@@ -15,12 +15,16 @@ sealed class StreetRenderSetup : IPreprocessBuildWithReport
 
     static StreetRenderSetup() => EditorApplication.delayCall += SetUp;
 
-    public int callbackOrder => 0;
+    // URP collects its build assets at int.MinValue + 100.
+    public int callbackOrder => int.MinValue;
     public void OnPreprocessBuild(BuildReport report)
     {
         SetUp();
         if (report.summary.platform == BuildTarget.WebGL)
+        {
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            PrepareWebGlShaders();
+        }
     }
 
     [MenuItem("Growing Street/Configure URP")]
@@ -67,6 +71,35 @@ sealed class StreetRenderSetup : IPreprocessBuildWithReport
             AssetDatabase.CreateAsset(material, MaterialPath);
         }
         AssetDatabase.SaveAssets();
+    }
+
+    static void PrepareWebGlShaders()
+    {
+        var settings = GraphicsSettings.GetSettingsForRenderPipeline<UniversalRenderPipeline>();
+        if (!GraphicsSettings.TryGetRenderPipelineSettings<UniversalRenderPipelineRuntimeShaders>(out var runtime) ||
+            !GraphicsSettings.TryGetRenderPipelineSettings<UniversalRendererResources>(out var renderer))
+            throw new BuildFailedException("URP runtime shader settings are missing from Graphics Settings.");
+
+        runtime.coreBlitPS = RequireShader("Shaders/Utils/CoreBlit.shader");
+        runtime.coreBlitColorAndDepthPS = RequireShader("Shaders/Utils/CoreBlitColorAndDepth.shader");
+        runtime.blitHDROverlay = RequireShader("Shaders/Utils/BlitHDROverlay.shader");
+        runtime.samplingPS = RequireShader("Shaders/Utils/Sampling.shader");
+        renderer.copyDepthPS = RequireShader("Shaders/Utils/CopyDepth.shader");
+        renderer.cameraMotionVector = RequireShader("Shaders/CameraMotionVectors.shader");
+        renderer.stencilDeferredPS = RequireShader("Shaders/Utils/StencilDeferred.shader");
+
+        EditorUtility.SetDirty(settings);
+        AssetDatabase.SaveAssetIfDirty(settings);
+        Debug.Log("Growing Street: verified URP runtime shader references for WebGL.");
+    }
+
+    static Shader RequireShader(string relativePath)
+    {
+        var shader = AssetDatabase.LoadAssetAtPath<Shader>(
+            UniversalRenderPipelineAsset.packagePath + "/" + relativePath);
+        if (!shader)
+            throw new BuildFailedException("Missing URP shader: " + relativePath);
+        return shader;
     }
 
     static void EnsureUrpGlobalSettings()
