@@ -44,7 +44,9 @@ namespace GrowingStreet
             material = template ? new Material(template) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
             material.name = hex;
             material.color = ColorOf(hex);
-            material.SetFloat("_Smoothness", .14f);
+            bool brass = hex == "B3A071" || hex == "D7A65B";
+            material.SetFloat("_Metallic", brass ? .56f : 0f);
+            material.SetFloat("_Smoothness", brass ? .41f : .14f);
             material.enableInstancing = true;
             if (masonry)
             {
@@ -243,6 +245,19 @@ namespace GrowingStreet
             foreach (int side in new[] { -1, 1 })
                 Box(bench, "Stone bench support", side * .75f, .25f, .015f, .25f, .5f, .51f, "D4B49C", true);
 
+            var hose = Group(root, "Coiled irrigation hose", new Vector3(-5.76f, .052f, 1.58f));
+            var line = hose.gameObject.AddComponent<LineRenderer>();
+            line.useWorldSpace = false;
+            line.sharedMaterial = Paint("476956");
+            line.widthMultiplier = .046f;
+            line.positionCount = 64;
+            for (int point = 0; point < line.positionCount; point++)
+            {
+                float t = point / 63f;
+                float angle = t * 5 * Mathf.PI;
+                float radius = Mathf.Lerp(.18f, .44f, t);
+                line.SetPosition(point, new Vector3(radius*Mathf.Cos(angle), .025f, radius*Mathf.Sin(angle)));
+            }
             var pots = Group(root, "Terracotta pots", new Vector3(-6.38f, 0, 4.13f));
             for (int i = 0; i < 3; i++)
             {

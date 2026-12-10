@@ -14,7 +14,7 @@ namespace GrowingStreet
         static readonly Vector3 Tap = new(-5.1f, 0, 1.6f);
         readonly Dictionary<string, Texture2D> labels = new();
         readonly Transform[] bedRoots = new Transform[3];
-        Transform hero, arm, hand, held, scenery, targetMarker;
+        Transform hero, arm, hand, held, scenery, targetMarker, rightForearm, rightPalm;
         Transform basket, basketGrip;
         BoxCollider basketCollider;
         bool carrying;
@@ -91,9 +91,16 @@ namespace GrowingStreet
             Box(root, "Valve", 0, 1.31f, 0, .28f, .05f, .075f, "AF674E");
         }
 
+        AudioSource gardenAudio;
+        AudioClip footfall, pour;
+        float stepDistance;
+
         void BuildHero()
         {
             hero = Group(transform, "Hamza", new Vector3(0, .05f, 2.45f));
+            gardenAudio = hero.gameObject.AddComponent<AudioSource>();
+            footfall = Resources.Load<AudioClip>("Sound/step");
+            pour = Resources.Load<AudioClip>("Sound/pour");
             hero.gameObject.layer = 2;
             body = hero.gameObject.AddComponent<CharacterController>();
             body.radius = .28f;
@@ -101,8 +108,14 @@ namespace GrowingStreet
             body.center = new Vector3(0, .86f, 0);
             body.stepOffset = .21f;
             body.minMoveDistance = 0;
-            Ball(hero, "Yellow shirt", new Vector3(0, 1.08f, 0), new Vector3(.52f, .63f, .32f), "DDA63F");
-            Ball(hero, "Face", new Vector3(0, 1.57f, .02f), new Vector3(.43f, .49f, .42f), "D79A70");
+            CourtyardCharacter.Garment(hero, "Oxford overshirt", "DBA449",
+                new(.19f,.81f,.14f), new(.224f,.84f,.161f), new(.205f,1.01f,.146f),
+                new(.231f,1.16f,.165f), new(.261f,1.25f,.144f), new(.19f,1.30f,.126f), new(.091f,1.345f,.088f));
+            var face = CourtyardCharacter.Garment(hero, "Jaw cheeks and brow", "D79A70",
+                new(.055f,1.355f,.088f), new(.134f,1.404f,.153f), new(.185f,1.492f,.192f),
+                new(.202f,1.565f,.199f), new(.198f,1.656f,.19f), new(.153f,1.735f,.145f));
+            face.localPosition = new Vector3(0,0,.017f);
+            Ball(hero, "Lower lip", new Vector3(0,1.47f,.20f), new Vector3(.067f,.015f,.017f), "AC6F59");
             Ball(hero, "Hair", new Vector3(0, 1.73f, -.034f), new Vector3(.455f, .25f, .426f), "4D342C");
             for (int ring = 0; ring < 2; ring++)
                 for (int curl = 0; curl < 8; curl++)
@@ -122,6 +135,8 @@ namespace GrowingStreet
             for (int i = 0; i < 2; i++)
             {
                 float sign = i == 0 ? -1 : 1;
+                Ball(hero, "Eyebrow", new Vector3(sign*.09f,1.645f,.191f),
+                    new Vector3(.081f,.018f,.028f), "513627").localRotation = Quaternion.Euler(0, sign*20, sign*4);
                 Ball(hero, "Eye", new Vector3(sign * .093f, 1.61f, .204f), new Vector3(.08f, .053f, .038f), "FFF1DB");
                 Ball(hero, "Pupil", new Vector3(sign * .093f, 1.609f, .223f), new Vector3(.033f, .036f, .018f), "48342D");
                 Ball(hero, "Ear", new Vector3(sign * .207f, 1.56f, .008f),
@@ -137,8 +152,9 @@ namespace GrowingStreet
                 var shoulder = Group(hero, "Shoulder pivot", new Vector3(sign * .28f, 1.25f, .025f));
                 sleeves[i] = shoulder;
                 Ball(shoulder, "Sleeve", new Vector3(0, -.105f, 0), new Vector3(.15f, .24f, .16f), "DDA63F");
-                Ball(shoulder, "Forearm", new Vector3(0, -.275f, 0), new Vector3(.11f, .25f, .11f), "D79A70");
-                Ball(shoulder, "Hand", new Vector3(0, -.405f, 0), Vector3.one * .115f, "D79A70");
+                var forearm = Ball(shoulder, "Forearm", new Vector3(0, -.275f, 0), new Vector3(.11f, .25f, .11f), "D79A70");
+                var palm = Ball(shoulder, "Hand", new Vector3(0, -.405f, 0), Vector3.one * .115f, "D79A70");
+                if (i == 1) { rightForearm = forearm; rightPalm = palm; }
             }
             Ball(hero, "Trouser waist", new Vector3(0, .836f, 0), new Vector3(.40f, .33f, .31f), "70563D");
             Ball(hero, "Neck", new Vector3(0, 1.37f, .015f), new Vector3(.185f, .25f, .178f), "D79A70");
@@ -226,6 +242,8 @@ namespace GrowingStreet
             busy = false;
         }
 
+        readonly List<Transform> neighbours = new();
+
         void BuildFamily()
         {
             AddNeighbor("Omar", new Vector3(3.95f, 0, -1.18f), "4D8A80", "54372C", false, 1.16f);
@@ -240,7 +258,11 @@ namespace GrowingStreet
             model.localRotation = Quaternion.Euler(0, name == "Grandma" ? -42 : 22, 0);
             var collider = model.gameObject.AddComponent<CapsuleCollider>();
             collider.radius = .22f; collider.height = 1.64f; collider.center = Vector3.up * .82f;
-            Ball(model, "Clothing", new Vector3(0, .96f, 0), new Vector3(.45f, scarf ? .86f : .59f, .31f), clothing);
+            float hem = scarf || name == "Grandpa" ? .27f : .76f;
+            CourtyardCharacter.Garment(model, "Tailored garment", clothing,
+                new(.239f,hem,.174f), new(.226f,hem+.08f,.16f), new(.188f,.91f,.139f),
+                new(.215f,1.11f,.155f), new(.239f,1.20f,.138f), new(.090f,1.27f,.086f));
+            neighbours.Add(model);
             Ball(model, "Head", new Vector3(0, 1.48f, .015f), new Vector3(.38f, .42f, .36f), "D49B75");
             Ball(model, scarf ? "Headscarf" : "Hair", new Vector3(0, 1.61f, -.062f), new Vector3(.40f, .28f, .36f), hair);
             Ball(model, "Nose", new Vector3(0, 1.46f, .189f), new Vector3(.063f, .066f, .062f), "C78B67");
@@ -345,6 +367,12 @@ namespace GrowingStreet
             Vector3 traveled = hero.position - before;
             traveled.y = 0;
             walkSpeed = Mathf.Clamp01(traveled.magnitude / Mathf.Max(.001f, Time.deltaTime * 3.45f));
+            stepDistance += traveled.magnitude;
+            if (stepDistance >= .47f && body.isGrounded)
+            {
+                stepDistance %= .47f;
+                if (footfall) gardenAudio.PlayOneShot(footfall, .42f);
+            }
             stride += traveled.magnitude / .94f;
             float swing = Mathf.Sin(stride * Mathf.PI * 2) * 30 * walkSpeed;
             sleeves[0].localRotation = Quaternion.Euler(carrying ? -15 : -swing * .65f, 0, 0);
@@ -392,23 +420,42 @@ namespace GrowingStreet
         void LateUpdate()
         {
             PoseFeet();
+            if (mode == ScreenMode.Play)
+                foreach (var neighbour in neighbours)
+                {
+                    Vector3 toward = hero.position - neighbour.position;
+                    toward.y = 0;
+                    if (toward.sqrMagnitude > .2f && toward.sqrMagnitude < 8)
+                        neighbour.rotation = Quaternion.RotateTowards(neighbour.rotation,
+                            Quaternion.LookRotation(toward), 65 * Time.deltaTime);
+                }
             var rotation = Quaternion.Euler(pitch, yaw, 0);
             targetMarker.gameObject.SetActive(mode == ScreenMode.Play);
             targetMarker.position = (chosen == 3 ? Tap : Beds[chosen]) + Vector3.up * (chosen == 3 ? .272f : .331f);
             Vector3 target = hero.position + Vector3.up * (first ? 1.63f : 1.28f);
             if (first) target += rotation * Vector3.forward * .15f;
-            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.75f, .27f, -4.35f);
+            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.66f, .32f, -3.85f);
             if (offset.sqrMagnitude > 0 && Physics.SphereCast(target, .17f, offset.normalized,
                 out RaycastHit hit, offset.magnitude, 1 << 0, QueryTriggerInteraction.Ignore))
                 offset = offset.normalized * Mathf.Max(.22f, hit.distance - .08f);
             view.transform.SetPositionAndRotation(target + offset,
-                first ? rotation : Quaternion.LookRotation(target - (target + offset)));
+                first ? rotation : Quaternion.LookRotation(target + rotation * Vector3.right * .35f - (target + offset)));
             if (first)
             {
                 var grip = view.transform.TransformPoint(new Vector3(.33f, -.34f, .62f));
                 if (!busy) hand.position = grip;
             }
             else if (!busy) hand.localPosition = GripOffset;
+            if (!first)
+            {
+                var wrist = hand.localPosition - Vector3.forward * .035f;
+                var elbow = new Vector3(.015f, -.20f, -.02f);
+                rightPalm.localPosition = wrist;
+                PoseTrouser(rightForearm, elbow, wrist, .101f);
+                var scale = rightForearm.localScale;
+                scale.y = Vector3.Distance(elbow, wrist) + .065f;
+                rightForearm.localScale = scale;
+            }
         }
 
         void ReadInput()
@@ -578,6 +625,7 @@ namespace GrowingStreet
             direction.y = 0;
             if (direction.sqrMagnitude > .02f) hero.rotation = Quaternion.LookRotation(direction);
             bool liquid = action is Act.Water or Act.Fill;
+            if (liquid && pour) gardenAudio.PlayOneShot(pour, .55f);
             bool soil = action is Act.Dig or Act.Cover;
             var seedRenderer = action == Act.Sow ? held.GetComponentInChildren<Renderer>() : null;
             Transform[] particles = new Transform[liquid ? 16 : soil ? 7 : 1];
@@ -601,7 +649,7 @@ namespace GrowingStreet
                 arm.localRotation = Quaternion.Euler(-29 - reach * (liquid ? 51 : 64), 0, 0);
                 hand.localPosition = GripOffset;
                 Vector3 idle = first ? view.transform.TransformPoint(new Vector3(.33f, -.34f, .62f)) : hand.position;
-                hand.SetPositionAndRotation(Vector3.Lerp(idle, aim, reach),
+                hand.SetPositionAndRotation(Vector3.Lerp(idle, first ? aim : arm.position + Vector3.ClampMagnitude(aim - arm.position, .46f), reach),
                     Quaternion.Euler(action == Act.Water ? 38 * reach : soil ? 24 * reach : 0, hero.eulerAngles.y, 0));
                 for (int i = 0; i < particles.Length; i++)
                 {
