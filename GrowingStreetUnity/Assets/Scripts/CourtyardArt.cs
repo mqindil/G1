@@ -98,10 +98,10 @@ namespace GrowingStreet
             var light = new GameObject("Afternoon sunlight").AddComponent<Light>();
             light.type = LightType.Directional;
             light.color = ColorOf("FFE2B0");
-            light.intensity = 1.02f;
+            light.intensity = 1.15f;
             RenderSettings.sun = light;
             light.shadows = LightShadows.Soft;
-            light.shadowStrength = .74f;
+            light.shadowStrength = .65f;
             light.transform.rotation = Quaternion.Euler(36, -43, 0);
             QualitySettings.shadows = ShadowQuality.All;
             QualitySettings.shadowDistance = 23;
@@ -164,6 +164,8 @@ namespace GrowingStreet
             }
 
             AddGardenDetails(root);
+            AddPlantedBorders(root);
+
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
             StaticBatchingUtility.Combine(root.gameObject);
         }
@@ -185,6 +187,44 @@ namespace GrowingStreet
                 var stone = Box(gate, "Arch stone", Mathf.Cos(angle) * 1.37f, 2.02f + Mathf.Sin(angle) * 1.37f,
                     0, .46f, .34f, .65f, i % 2 == 0 ? "BB916F" : "C8A17B", masonry: true);
                 stone.localRotation = Quaternion.Euler(0, 0, angle * Mathf.Rad2Deg);
+            }
+        }
+
+        static void AddPlantedBorders(Transform root)
+        {
+            var plants = Group(root, "Planted garden edges", Vector3.zero);
+            var random = new System.Random(922);
+            string[] greens = { "3F643B", "59844A", "729753", "85A95A" };
+            string[] petals = { "A93B79", "D25E92", "DF9DAF", "E8B05E" };
+            foreach (int side in new[] { -1, 1 })
+            {
+                float x = side * 6.55f;
+                Box(plants, "Border earth", x, .061f, -1, 1.16f, .12f, 7.4f, "79553E", masonry: true);
+                for (int i = 0; i < 14; i++)
+                {
+                    float z = -4.4f + i * .52f;
+                    Box(plants, "West or east border stone", x - side * .58f, .10f, z, .17f, .19f, .50f, "AE896A", masonry: true);
+                    for (int j = 0; j < 4; j++)
+                    {
+                        float angle = j * 2.4f + i;
+                        var leaf = Ball(plants, "Border leaf", new Vector3(x + Mathf.Cos(angle) * .24f,
+                            .28f + (float)random.NextDouble() * .36f, z + Mathf.Sin(angle) * .22f),
+                            new Vector3(.21f, .38f, .13f), greens[(i + j) % greens.Length]);
+                        leaf.localRotation = Quaternion.Euler(22, angle * Mathf.Rad2Deg, j % 2 == 0 ? 36 : -36);
+                    }
+                    Ball(plants, "Border bloom", new Vector3(x - side * .23f, .56f, z),
+                        new Vector3(.19f, .13f, .17f), petals[i % petals.Length]);
+                }
+                for (int i = 0; i < 20; i++)
+                {
+                    float along = i / 19f;
+                    Vector3 at = new(side * (1.65f + along * 1.92f),
+                        2.61f + Mathf.Sin(along * 7) * .55f + (float)random.NextDouble() * .2f,
+                        -6.49f + (float)random.NextDouble() * .13f);
+                    Ball(plants, "Bougainvillea foliage", at, new Vector3(.45f, .36f, .40f), greens[i % greens.Length]);
+                    Ball(plants, "Bougainvillea bracts", at + new Vector3(.055f, .13f, .13f),
+                        new Vector3(.27f, .16f, .23f), petals[i % 3]);
+                }
             }
         }
 

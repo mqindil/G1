@@ -36,7 +36,7 @@ namespace GrowingStreet
             bagArt = Resources.Load<Texture2D>("Art/Bag");
             toolImages = new Texture2D[ToolNames.Length];
             for (int i = 0; i < toolImages.Length; i++)
-                toolImages[i] = Resources.Load<Texture2D>("Art/Tool" + i);
+                toolImages[i] = MakeToolIcon((Tool)i);
             mapLocked = Solid("40625D");
             mapComplete = Solid("498456");
             glass = Solid("123A32");
@@ -135,6 +135,76 @@ namespace GrowingStreet
             DrawText(Area(rect, .06f, .72f, .88f, .25f), null, count.ToString(), 18, Ivory);
         }
 
+        // Draw consistent tool symbols into transparent textures once at startup.
+        static Texture2D MakeToolIcon(Tool tool)
+        {
+            const int size = 64;
+            var pixels = new Color32[size * size];
+
+            void Stroke(float x1, float y1, float x2, float y2, float radius, string hex)
+            {
+                var from = new Vector2(x1, y1);
+                var delta = new Vector2(x2, y2) - from;
+                float length = delta.sqrMagnitude;
+                Color32 color = ColorOf(hex);
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++)
+                    {
+                        var offset = new Vector2(x + .5f, y + .5f) - from;
+                        float t = length > 0 ? Mathf.Clamp01(Vector2.Dot(offset, delta) / length) : 0;
+                        byte alpha = (byte)(255 * Mathf.Clamp01(radius + .6f - (offset - t * delta).magnitude));
+                        if (alpha == 0) continue;
+                        int index = y * size + x;
+                        if (alpha >= pixels[index].a)
+                            pixels[index] = new Color32(color.r, color.g, color.b, alpha);
+                    }
+            }
+
+            switch (tool)
+            {
+                case Tool.Trowel:
+                    Stroke(18, 15, 31, 30, 10, "416568");
+                    Stroke(18, 16, 30, 29, 7, "CDE3DC");
+                    Stroke(30, 29, 40, 40, 4, "839F9B");
+                    Stroke(39, 39, 51, 51, 6, "684434");
+                    Stroke(41, 41, 51, 51, 3.5f, "C88A55");
+                    break;
+                case Tool.Seed:
+                    Stroke(15, 19, 22, 24, 9, "8F5339");
+                    Stroke(33, 14, 43, 20, 9, "8F5339");
+                    Stroke(29, 41, 38, 46, 9, "8F5339");
+                    Stroke(16, 22, 22, 26, 6, "F4D7A0");
+                    Stroke(34, 17, 42, 22, 6, "F0BD80");
+                    Stroke(30, 43, 37, 48, 6, "F4D7A0");
+                    break;
+                case Tool.Can:
+                    Stroke(42, 29, 51, 41, 3, "426B66");
+                    Stroke(51, 41, 42, 46, 3, "426B66");
+                    Stroke(17, 30, 8, 45, 4, "547C76");
+                    Stroke(7, 46, 14, 49, 4, "A3C7B1");
+                    Stroke(24, 24, 36, 24, 13, "426B66");
+                    Stroke(23, 27, 36, 27, 10, "88B6A0");
+                    Stroke(25, 38, 34, 38, 3, "D5E5C7");
+                    break;
+                case Tool.Hand:
+                    Stroke(29, 16, 34, 32, 12, "AD6A4E");
+                    Stroke(23, 27, 12, 36, 5, "AD6A4E");
+                    Stroke(24, 33, 22, 48, 4.5f, "D99D73");
+                    Stroke(31, 35, 30, 54, 4.5f, "E7B184");
+                    Stroke(38, 35, 38, 52, 4.5f, "E7B184");
+                    Stroke(44, 32, 46, 45, 4.5f, "D99D73");
+                    Stroke(29, 17, 34, 33, 9, "E7B184");
+                    Stroke(22, 28, 13, 36, 3.5f, "E7B184");
+                    break;
+            }
+            var icon = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            icon.name = tool + " transparent icon";
+            icon.wrapMode = TextureWrapMode.Clamp;
+            icon.SetPixels32(pixels);
+            icon.Apply(false, true);
+            return icon;
+        }
+
         void DrawTool(Rect r, Tool item)
         {
             int i = (int)item;
@@ -219,6 +289,20 @@ namespace GrowingStreet
             string amount = bagChoice == Tool.Can ? $"{water} / 3" : bagChoice == Tool.Seed ? seeds.ToString() : "";
             DrawText(Area(detail, 0, 0, .28f, 1), null, amount, font, Ivory);
             Button(Area(box, .11f, .77f, .78f, .16f), "equip_tool", "Equip", EquipFromBag, true);
+        }
+
+        (string key, string title) GardenGoal()
+        {
+            if (chosen == 3) return ("action_fill", "Fill watering can");
+            return beds[chosen] switch
+            {
+                0 => ("action_dig", "Dig"),
+                1 => ("action_sow", "Plant"),
+                2 => ("action_cover", "Cover"),
+                3 => ("action_water", "Water"),
+                4 or 5 => ("next_day", "Next day"),
+                _ => ("action_harvest", "Harvest")
+            };
         }
 
         (string key, string title) CurrentAction()
