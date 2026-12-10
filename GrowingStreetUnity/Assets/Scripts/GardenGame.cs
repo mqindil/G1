@@ -64,9 +64,9 @@ namespace GrowingStreet
                 Vector3.zero, new Vector3(.29f, .006f, .29f), "DABB70");
             view = new GameObject("Follow camera").AddComponent<Camera>();
             view.gameObject.AddComponent<AudioListener>();
-            view.backgroundColor = ColorOf("A5D4DA");
+            view.backgroundColor = ColorOf("A9C8D3");
             view.clearFlags = CameraClearFlags.SolidColor;
-            view.fieldOfView = 62;
+            view.fieldOfView = 55;
             view.allowHDR = false;
             view.nearClipPlane = .065f;
             view.farClipPlane = 90;
@@ -102,6 +102,17 @@ namespace GrowingStreet
             Ball(hero, "Yellow shirt", new Vector3(0, 1.08f, 0), new Vector3(.52f, .63f, .32f), "DDA63F");
             Ball(hero, "Face", new Vector3(0, 1.57f, .02f), new Vector3(.43f, .49f, .42f), "D79A70");
             Ball(hero, "Hair", new Vector3(0, 1.73f, -.034f), new Vector3(.455f, .25f, .426f), "4D342C");
+            for (int ring = 0; ring < 2; ring++)
+                for (int curl = 0; curl < 8; curl++)
+                {
+                    float angle = (curl + .35f * ring) * Mathf.PI / 4;
+                    float radius = ring == 0 ? .17f : .105f;
+                    Ball(hero, "Hair curl", new Vector3(Mathf.Cos(angle) * radius,
+                            1.76f + ring * .065f + Mathf.Sin(angle * 3) * .018f,
+                            Mathf.Sin(angle) * radius - .036f),
+                        new Vector3(.14f, .13f, .14f), curl % 3 == 0 ? "58392B" : "3D281F");
+                }
+            Ball(hero, "Nose", new Vector3(0, 1.55f, .228f), new Vector3(.066f, .069f, .060f), "C98862");
             legs = new Transform[2];
             sleeves = new Transform[2];
             for (int i = 0; i < 2; i++)
@@ -109,8 +120,10 @@ namespace GrowingStreet
                 float sign = i == 0 ? -1 : 1;
                 Ball(hero, "Eye", new Vector3(sign * .093f, 1.61f, .204f), new Vector3(.08f, .053f, .038f), "FFF1DB");
                 Ball(hero, "Pupil", new Vector3(sign * .093f, 1.609f, .223f), new Vector3(.033f, .036f, .018f), "48342D");
+                Ball(hero, "Ear", new Vector3(sign * .207f, 1.56f, .008f),
+                    new Vector3(.067f, .11f, .068f), "D79A70");
                 legs[i] = Group(hero, "Hip pivot", new Vector3(sign * .13f, .83f, 0));
-                Ball(legs[i], "Denim", new Vector3(0, -.31f, 0), new Vector3(.20f, .63f, .21f), "59758A");
+                Ball(legs[i], "Denim", new Vector3(0, -.31f, 0), new Vector3(.20f, .63f, .21f), "70563D");
                 Ball(legs[i], "Shoe", new Vector3(0, -.72f, .05f), new Vector3(.21f, .135f, .30f), "665043");
                 var shoulder = Group(hero, "Shoulder pivot", new Vector3(sign * .28f, 1.25f, .025f));
                 sleeves[i] = shoulder;
@@ -121,7 +134,7 @@ namespace GrowingStreet
             basketGrip = Group(sleeves[0], "Basket grip", new Vector3(-.12f, -.64f, .13f));
             arm = sleeves[1];
             hand = Group(arm, "Tool grip", GripOffset);
-            Ball(hero, "Canvas backpack", new Vector3(0, 1.10f, -.202f), new Vector3(.39f, .48f, .23f), "5F806B");
+            Ball(hero, "Canvas backpack", new Vector3(0, 1.10f, -.202f), new Vector3(.39f, .48f, .23f), "825B3C");
             Box(hero, "Backpack pocket", 0, 1.01f, -.31f, .26f, .15f, .07f, "9E7C55");
             Box(hero, "Overshirt placket", 0, 1.08f, .161f, .047f, .34f, .025f, "F2D6AB");
             for (int side = -1; side <= 1; side += 2)
@@ -219,7 +232,18 @@ namespace GrowingStreet
             Ball(model, "Clothing", new Vector3(0, .96f, 0), new Vector3(.45f, scarf ? .86f : .59f, .31f), clothing);
             Ball(model, "Head", new Vector3(0, 1.48f, .015f), new Vector3(.38f, .42f, .36f), "D49B75");
             Ball(model, scarf ? "Headscarf" : "Hair", new Vector3(0, 1.61f, -.062f), new Vector3(.40f, .28f, .36f), hair);
-            if (scarf) Ball(model, "Draped scarf", new Vector3(-.12f, 1.23f, -.08f), new Vector3(.29f, .40f, .23f), hair);
+            Ball(model, "Nose", new Vector3(0, 1.46f, .189f), new Vector3(.063f, .066f, .062f), "C78B67");
+            if (scarf)
+            {
+                Ball(model, "Scarf below chin", new Vector3(0, 1.28f, .09f), new Vector3(.32f, .18f, .22f), hair);
+                Ball(model, "Draped scarf", new Vector3(-.12f, 1.23f, -.08f), new Vector3(.29f, .40f, .23f), hair);
+            }
+            if (name == "Grandpa")
+            {
+                Ball(model, "Silver moustache", new Vector3(0, 1.405f, .175f),
+                    new Vector3(.147f, .04f, .061f), "C5B9AA");
+                Box(model, "Glasses bridge", 0, 1.515f, .199f, .052f, .018f, .019f, "634E3F");
+            }
             foreach (int side in new[] { -1, 1 })
             {
                 Ball(model, "Leg", new Vector3(side * .112f, .40f, 0), new Vector3(.17f, .69f, .21f), scarf ? clothing : "746650");
