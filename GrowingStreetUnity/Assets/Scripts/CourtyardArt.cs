@@ -90,7 +90,7 @@ namespace GrowingStreet
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = ColorOf("B4C5D2");
-            RenderSettings.ambientEquatorColor = ColorOf("B6A382") * .68f;
+            RenderSettings.ambientEquatorColor = ColorOf("B9B8A5") * .84f;
             RenderSettings.ambientGroundColor = ColorOf("8E6747") * .65f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
@@ -103,7 +103,7 @@ namespace GrowingStreet
             light.intensity = 1.15f;
             RenderSettings.sun = light;
             light.shadows = LightShadows.Soft;
-            light.shadowStrength = .65f;
+            light.shadowStrength = .72f;
             light.transform.rotation = Quaternion.Euler(36, -43, 0);
             QualitySettings.shadows = ShadowQuality.All;
             QualitySettings.shadowDistance = 23;

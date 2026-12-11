@@ -19,7 +19,7 @@ namespace GrowingStreet
         BoxCollider basketCollider;
         bool carrying;
         static readonly Vector3 BasketHome = new(2.25f, 0, 2.05f);
-        static readonly Vector3 GripOffset = new(0, -.41f, .07f);
+        static readonly Vector3 GripOffset = new(.07f, -.40f, .11f);
         Vector3 previousMouse;
         Transform[] thighs, shins, boots, sleeves;
         float walkSpeed;
@@ -59,6 +59,7 @@ namespace GrowingStreet
                 bedRoots[i] = Group(transform, "Bed contents", p);
             }
             BuildTap();
+            BuildHerbShelf();
             BuildHero();
             BuildBasket();
             BuildFamily();
@@ -81,9 +82,50 @@ namespace GrowingStreet
             Equip(Tool.Trowel);
         }
 
+        readonly GameObject[] herbPots = new GameObject[3];
+
+        void BuildHerbShelf()
+        {
+            var shelf = Group(transform, "Family herb shelf", Tap + new Vector3(1.65f,0,-.8f));
+            Box(shelf,"Cedar bench",0,.52f,0,1.34f,.09f,.43f,"95714F",true);
+            foreach (int side in new[] {-1,1})
+                Box(shelf,"Bench support",side*.54f,.25f,0,.11f,.50f,.34f,"816349",true);
+            for (int i = 0; i < herbPots.Length; i++)
+            {
+                var pot = Group(shelf,"Harvest keepsake",new Vector3((i-1)*.40f,.57f,0));
+                Shape(pot,"Tin planter",PrimitiveType.Cylinder,Vector3.up*.11f,new Vector3(.28f,.11f,.28f),"A9ABA1");
+                Shape(pot,"Painted stripe",PrimitiveType.Cylinder,Vector3.up*.12f,new Vector3(.284f,.023f,.284f),"398C89");
+                for (int leaf = 0; leaf < 8; leaf++)
+                {
+                    float angle = leaf * 137.5f;
+                    var pivot = Group(pot,"Sprig",Vector3.up*(.24f + leaf*.012f));
+                    pivot.localRotation = Quaternion.Euler(0,angle,0);
+                    Ball(pivot,"Mint leaf",new Vector3(0,0,.058f),new Vector3(.089f,.041f,.16f),
+                        leaf%2 == 0 ? "497B48" : "77A45C").localRotation = Quaternion.Euler(-24,0,0);
+                }
+                herbPots[i] = pot.gameObject;
+            }
+            ShowHarvest();
+        }
+
+        void ShowHarvest()
+        {
+            for (int i = 0; i < herbPots.Length; i++)
+                herbPots[i].SetActive(!duel && harvest > i);
+        }
+
         void BuildTap()
         {
             var root = Group(transform, "Garden tap", Tap);
+            Box(root, "Limestone splashback", 0,.81f,-.24f,1.12f,1.62f,.16f,"D9C9A9",true);
+            for (int row = 0; row < 5; row++)
+                for (int col = 0; col < 5; col++)
+                    Box(root,"Glazed tile",(col-2)*.204f,.61f+row*.202f,-.148f,
+                        .197f,.196f,.027f,(row+col)%2 == 0 ? "38858E" : "327181");
+            Box(root,"Basin back lip",0,.29f,-.13f,.81f,.12f,.075f,"CBBA99");
+            foreach (int side in new[] {-1,1})
+                Box(root,"Basin side lip",side*.38f,.29f,.10f,.07f,.12f,.48f,"CBBA99");
+            Box(root,"Basin front lip",0,.29f,.32f,.81f,.12f,.07f,"CBBA99");
             Box(root, "Stone base", 0, .13f, 0, .78f, .24f, .68f, "C0B5A0", true);
             Shape(root, "Pipe", PrimitiveType.Cylinder, Vector3.up * .64f,
                 new Vector3(.11f, .59f, .11f), "8B9D8B", true);
@@ -152,7 +194,7 @@ namespace GrowingStreet
             }
             Ball(hero, "Trouser waist", new Vector3(0, .836f, 0), new Vector3(.40f, .33f, .31f), "454F59");
             Ball(hero, "Neck", new Vector3(0, 1.37f, .015f), new Vector3(.185f, .25f, .178f), "D79A70");
-            basketGrip = Group(sleeves[0], "Basket grip", new Vector3(0, -.42f, .055f));
+            basketGrip = Group(sleeves[0], "Basket grip", new Vector3(-.018f, -.42f, .055f));
             arm = sleeves[1];
             hand = Group(arm, "Tool grip", GripOffset);
             Ball(hero, "Canvas backpack", new Vector3(0, 1.10f, -.202f), new Vector3(.39f, .48f, .23f), "825B3C");
@@ -298,11 +340,17 @@ namespace GrowingStreet
                 Ball(held, "Bean", Vector3.forward * .055f, new Vector3(.091f, .044f, .067f), "A56544");
             if (tool == Tool.Can)
             {
-                Shape(held, "Can body", PrimitiveType.Cylinder, Vector3.forward * .14f,
-                    new Vector3(.235f, .105f, .25f), "50877E");
-                var spout = Box(held, "Can spout", 0, .055f, .30f, .052f, .052f, .27f, "79A899");
-                spout.localRotation = Quaternion.Euler(-18, 0, 0);
-                Box(held, "Handle", 0, .134f, .08f, .054f, .047f, .20f, "457367");
+                var shell = CourtyardCharacter.Garment(held, "Enamel watering can", "398C89",
+                    new(.12f,-.31f,.13f), new(.147f,-.29f,.146f), new(.141f,-.13f,.143f),
+                    new(.118f,-.095f,.119f));
+                shell.localPosition = Vector3.forward * .055f;
+                for (int side = -1; side <= 1; side += 2)
+                    Box(held, "Handle upright", 0, -.05f, .053f + side * .095f, .026f,.114f,.027f,"558981");
+                Box(held, "Carry grip", 0,0,.053f,.032f,.032f,.215f,"B3A071");
+                var spout = Box(held, "Pouring neck", 0,-.159f,.251f,.044f,.045f,.25f,"398C89");
+                spout.localRotation = Quaternion.Euler(-30,0,0);
+                Ball(held, "Brass sprinkler rose", new Vector3(0,-.09f,.368f),
+                    new Vector3(.095f,.075f,.05f),"B3A071");
             }
         }
 
@@ -370,9 +418,20 @@ namespace GrowingStreet
                 stepDistance %= .47f;
                 if (footfall) gardenAudio.PlayOneShot(footfall, .42f);
             }
+            if (traveled.sqrMagnitude > .00001f)
+            {
+                float nearest = 1.65f;
+                for (int i = 0; i <= Beds.Length; i++)
+                {
+                    float distance = Vector3.Distance(hero.position, i == Beds.Length ? Tap : Beds[i]);
+                    if (distance >= nearest) continue;
+                    nearest = distance;
+                    chosen = i;
+                }
+            }
             stride += traveled.magnitude / .94f;
             float swing = Mathf.Sin(stride * Mathf.PI * 2) * 30 * walkSpeed;
-            sleeves[0].localRotation = Quaternion.Euler(carrying ? -15 : -swing * .65f, 0, 0);
+            sleeves[0].localRotation = Quaternion.Euler(carrying ? -12 : -swing * .65f, 0, carrying ? -32 : 0);
             arm.localRotation = Quaternion.Euler(first ? -56 : -29, 0, 0);
         }
 
@@ -548,6 +607,7 @@ namespace GrowingStreet
                 for (int i = 0; i < beds.Length; i++)
                     if (beds[i] > beds[chosen]) chosen = i;
             }
+            ShowHarvest();
             body.enabled = false;
             hero.position = new Vector3(0, .05f, 2.45f);
             body.enabled = true;
@@ -652,8 +712,8 @@ namespace GrowingStreet
                     float q = Mathf.Repeat(elapsed * 2.65f + i / (float)particles.Length, 1);
                     if (liquid)
                     {
-                        Vector3 from = action == Act.Fill ? spout : held.TransformPoint(new Vector3(0, .055f, .43f));
-                        Vector3 to = action == Act.Fill ? held.TransformPoint(new Vector3(0, .10f, .14f)) :
+                        Vector3 from = action == Act.Fill ? spout : held.TransformPoint(new Vector3(0, -.09f, .39f));
+                        Vector3 to = action == Act.Fill ? held.TransformPoint(new Vector3(0, -.095f, .055f)) :
                             soilCenter + new Vector3((i % 5 - 2) * .075f, 0, (i % 3 - 1) * .073f);
                         particle.position = Vector3.Lerp(from, to, q) + Vector3.up * (.16f * q * (1 - q));
                     }
@@ -687,7 +747,7 @@ namespace GrowingStreet
                 case Act.Fill: water = 3; message = "filled"; break;
                 case Act.Water: water--; beds[bedIndex] = 4; message = "wait"; break;
                 case Act.Harvest:
-                    beds[bedIndex] = 0; seeds += 2; harvest++; message = "picked";
+                    beds[bedIndex] = 0; seeds += 2; harvest++; ShowHarvest(); message = "picked";
                     if (!duel) finishedStages = 2;
                     if (duel)
                     {
@@ -808,7 +868,7 @@ namespace GrowingStreet
             if (Event.current.type == EventType.Repaint) buttons.Clear();
             Rect r = Layout;
             int font = Mathf.Clamp(Mathf.RoundToInt(r.height * .039f), 13, 25);
-            float bh = Mathf.Clamp(r.height * .114f, 37, 70);
+            float bh = Mathf.Clamp(r.height * .135f, 39, 98);
             if (mode == ScreenMode.Home) { DrawLobby(r, font); return; }
             if (mode == ScreenMode.Map) { DrawLevelMap(r, font); return; }
             if (mode == ScreenMode.Inventory) { DrawInventory(r, font); return; }
@@ -843,7 +903,8 @@ namespace GrowingStreet
                     Button(new Rect(r.x, r.y + bh + 6, bw * 1.35f, bh), carrying ? "basket_put" : "basket_pick",
                         carrying ? "Put down basket" : "Pick up basket", MoveBasket);
                 var action = CurrentAction();
-                Button(new Rect(r.xMax - bw * 1.2f, r.yMax - bh, bw * 1.2f, bh), action.key, action.title, Interact, true);
+                if (Vector3.Distance(hero.position, chosen == Beds.Length ? Tap : Beds[chosen]) <= 2.05f)
+                    Button(new Rect(r.xMax - bw * 1.2f, r.yMax - bh, bw * 1.2f, bh), action.key, action.title, Interact, true);
                 if (System.Array.Exists(beds, stage => stage is 4 or 5))
                     Button(new Rect(r.xMax - bw * 1.2f, r.yMax - bh * 2.07f, bw * 1.2f, bh), "next_day", "Next day", AdvanceDay);
             }
@@ -888,7 +949,7 @@ namespace GrowingStreet
             else Button(area, null, "", () => Equip(item), tool == item);
             if (toolImages[(int)item])
             {
-                DrawTool(Area(area, .10f, .05f, .80f, .67f), item);
+                DrawTool(Area(area, .04f, .01f, .92f, .70f), item);
                 string quantity = item == Tool.Can ? $"{water}/3" : item == Tool.Seed ? seeds.ToString() : "";
                 if (quantity.Length > 0)
                     DrawText(Area(area, .71f, .03f, .27f, .33f), null, quantity, 12,
