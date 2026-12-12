@@ -7,67 +7,82 @@ namespace GrowingStreet
     public static class CourtyardArt
     {
         static readonly Dictionary<string, Material> Materials = new();
-        static Texture2D grain;
-
-        static Texture2D MasonryGrain()
+        static readonly Dictionary<string,Texture2D> Surfaces = new();
+        static Material template;
+        static Texture2D Surface(string name)
         {
-            if (grain) return grain;
-            const int size = 64;
-            grain = new Texture2D(size, size, TextureFormat.RGBA32, true);
-            grain.name = "Courtyard plaster grain";
-            var pixels = new Color32[size * size];
-            var random = new System.Random(311);
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    float patch = Mathf.PerlinNoise(x * .086f, y * .086f);
-                    byte shade = (byte)(181 + patch * 55 + random.Next(20));
-                    pixels[y * size + x] = new Color32(shade, shade, shade, 255);
-                }
-            grain.SetPixels32(pixels);
-            grain.Apply(true, true);
-            return grain;
+            if(!Surfaces.TryGetValue(name,out Texture2D value) || !value)
+                Surfaces[name]=value=Resources.Load<Texture2D>("Maadi/"+name);
+            return value;
         }
+
         public static Color ColorOf(string hex)
         {
             ColorUtility.TryParseHtmlString("#" + hex, out Color color);
             return color;
         }
 
-        public static Material Paint(string hex) => Paint(hex, false);
+        public static Material Paint(string hex) => Finish(hex, null);
 
-        static Material Paint(string hex, bool masonry)
+        static Material Finish(string hex, string texture)
         {
-            string key = masonry ? hex + "/stone" : hex;
-            if (Materials.TryGetValue(key, out Material material) && material) return material;
-            var template = Resources.Load<Material>("Art/CourtyardLit");
-            material = template ? new Material(template) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            material.name = hex;
-            material.color = ColorOf(hex);
-            bool brass = hex == "B3A071" || hex == "D7A65B";
-            material.SetFloat("_Metallic", brass ? .56f : 0f);
-            material.SetFloat("_Smoothness", brass ? .41f : .14f);
-            material.enableInstancing = true;
-            if (masonry)
+            string key=texture==null?hex:hex+"/"+texture;
+            if(Materials.TryGetValue(key,out var mat) && mat) return mat;
+            if (!template) template=Resources.Load<Material>("Art/CourtyardLit");
+            mat = template ? new Material(template) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            mat.name=key;
+            bool metal=hex is "B3A071" or "D7A65B" or "398C89" or "A9BAB8";
+            mat.SetFloat("_Metallic",metal ? .47f:0);
+            mat.SetFloat("_Smoothness",metal ? .49f:hex=="274856" ? .77f:.13f);
+            mat.enableInstancing=true;
+            Color color=ColorOf(hex);
+            if(texture!=null)
             {
-                material.SetTexture("_BaseMap", MasonryGrain());
-                material.SetFloat("_Smoothness", .07f);
+                mat.SetTexture("_BaseMap",Surface(texture));
+                if (texture=="Loam") color=hex=="5D4939"?ColorOf("988D89"):Color.white;
+                else color=Color.Lerp(color,Color.white,texture=="Cedar" ? .72f:.62f);
+                if(texture=="Plaster") mat.SetTextureScale("_BaseMap",new Vector2(3,3));
             }
-            Materials[key] = material;
-            return material;
+            mat.color=color;
+            Materials[key]=mat;
+            return mat;
         }
+
+        static string Detail(string label,bool stone) => label switch
+        {
+            "Plaster volume" or "Garden wall" or "West boundary" or "East boundary" or "Far boundary" => "Plaster",
+            "Soil" or "Soil shoulder" or "Soil rim" or "Recess base" or "Border earth" => "Loam",
+            "Cedar beam" or "Cedar post" or "Overhead trellis" or "Door" or "Cedar bench" or "Bark" or
+            "Backrest" or "Seat" or "Handle" or "Counter" or "Woven side" or "Woven base" or "Crate" => "Cedar",
+            "Stone base" or "Limestone splashback" or "Left stone" or "Right stone" or "Front stone" or
+            "Back stone" or "Step" or "Terracotta paver" or "Earth foundation" => "Stone",
+            _ => stone ? "Stone" : null
+        };
+
+        static readonly Dictionary<PrimitiveType,Mesh> Shapes = new();
 
         public static Transform Shape(Transform parent, string label, PrimitiveType type, Vector3 p,
             Vector3 scale, string color, bool solid = false, bool masonry = false)
         {
-            var item = GameObject.CreatePrimitive(type);
+            GameObject item;
+            if(solid || !Shapes.TryGetValue(type,out var source) || !source)
+            {
+                item=GameObject.CreatePrimitive(type);
+                Shapes[type]=item.GetComponent<MeshFilter>().sharedMesh;
+                if(!solid) item.GetComponent<Collider>().enabled=false;
+            }
+            else
+            {
+                item=new GameObject();
+                item.AddComponent<MeshFilter>().sharedMesh=source;
+                item.AddComponent<MeshRenderer>();
+            }
             item.name = label;
             item.transform.SetParent(parent, false);
             item.transform.localPosition = p;
             item.transform.localScale = scale;
-            item.GetComponent<Renderer>().sharedMaterial = Paint(color, masonry);
+            item.GetComponent<Renderer>().sharedMaterial = Finish(color, Detail(label,masonry));
             item.layer = solid ? 0 : 2;
-            if (!solid) item.GetComponent<Collider>().enabled = false;
             return item.transform;
         }
 
@@ -89,28 +104,31 @@ namespace GrowingStreet
         public static void Build(Transform root)
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = ColorOf("B4C5D2");
-            RenderSettings.ambientEquatorColor = ColorOf("B9B8A5") * .84f;
-            RenderSettings.ambientGroundColor = ColorOf("8E6747") * .65f;
+            RenderSettings.ambientSkyColor = ColorOf("CBDEEE") * 1.10f;
+            RenderSettings.ambientEquatorColor = ColorOf("C8C9BB") * .90f;
+            RenderSettings.ambientGroundColor = ColorOf("B69576") * .73f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = ColorOf("BBDDDC");
-            RenderSettings.fogStartDistance = 24;
-            RenderSettings.fogEndDistance = 88;
+            RenderSettings.fogColor = ColorOf("D8E7E6");
+            RenderSettings.fogStartDistance = 13;
+            RenderSettings.fogEndDistance = 54;
             var light = new GameObject("Afternoon sunlight").AddComponent<Light>();
             light.type = LightType.Directional;
-            light.color = ColorOf("FFE2B0");
-            light.intensity = 1.15f;
+            light.color = ColorOf("FFE6C5");
+            light.intensity = 1.23f;
             RenderSettings.sun = light;
             light.shadows = LightShadows.Soft;
-            light.shadowStrength = .72f;
-            light.transform.rotation = Quaternion.Euler(36, -43, 0);
+            light.shadowStrength = .78f;
+            light.shadowBias = .045f;
+            light.shadowNormalBias = .30f;
+            light.transform.rotation = Quaternion.Euler(44, -35, 0);
             QualitySettings.shadows = ShadowQuality.All;
             QualitySettings.shadowDistance = 23;
             QualitySettings.shadowCascades = 2;
             QualitySettings.antiAliasing = 2;
 
-            Box(root, "Earth foundation", 0, -.25f, 4, 49, .5f, 42, "A38262", true);
+            var baseSoil=Box(root,"Earth foundation",0,-.25f,4,49,.5f,42,"AD9E88",true);
+            baseSoil.GetComponent<Renderer>().sharedMaterial.SetTextureScale("_BaseMap",new Vector2(22,20));
             string[] tiles = { "BCA184", "B59C87", "C7AA8C", "AD9380", "BFA78F" };
             var random = new System.Random(633);
             for (int row = 0; row < 16; row++)
@@ -118,34 +136,22 @@ namespace GrowingStreet
                 {
                     float x = col * .88f + (row % 2) * .44f;
                     var paver = Box(root, "Hand laid courtyard stone", x, .012f, -7.3f + row * .89f,
-                        .855f, .024f, .864f, tiles[random.Next(tiles.Length)], masonry: true);
-                    paver.localRotation = Quaternion.Euler(0, random.Next(-1, 2), 0);
+                        .873f, .024f, .882f, tiles[random.Next(tiles.Length)], masonry: true);
+                    paver.localRotation = Quaternion.Euler(0, 180*random.Next(2), 0);
                 }
+            var terrace = Group(root,"Terrace floor",new Vector3(0,.012f,-.63f)).gameObject.AddComponent<BoxCollider>();
+            terrace.size=new Vector3(21.7f,.024f,14.15f);
             House(root, -5.4f, -7.8f, 2, 0);
             House(root, 5.8f, -8.9f, 2, 1);
             for (int i = 0; i < 5; i++)
-                House(root, -17 + 8 * i, -17 - (i % 3), 2 + (i % 3 == 0 ? 1 : 0), i + 2);
+                House(root, -17 + 8 * i, -16 - (i % 2), 2 + (i % 3 == 0 ? 1 : 0), i + 2);
             GardenGate(root);
-            Tree(root, new Vector3(-4.1f, 0, -4.8f), 1.24f, 7);
-            Tree(root, new Vector3(5.5f, 0, -4.6f), 1.18f, 15);
-            Tree(root, new Vector3(-6.8f, 0, 2.8f), 1.3f, 21);
-            Tree(root, new Vector3(7, 0, -.8f), 1.1f, 26);
-
             Box(root, "West boundary", -23, .63f, -2.85f, .45f, 1.26f, 28.75f, "DCBD99", true);
             Box(root, "East boundary", 23, .63f, -2.85f, .45f, 1.26f, 28.75f, "DCBD99", true);
             Box(root, "Far boundary", 0, .63f, -17, 46, 1.26f, .40f, "DCBD99", true);
             Box(root, "Garden wall", 0, .61f, 11.4f, 46, 1.22f, .45f, "DDBF9D", true);
             for (int i = -7; i <= 7; i++)
                 Box(root, "Wall coping", i * 2.1f, 1.26f, 11.4f, 2.08f, .14f, .62f, "F0D8B3");
-            for (int i = 0; i < 31; i++)
-            {
-                float x = -8.5f + i * .55f;
-                foreach (int side in new[] {-1, 1})
-                {
-                    if (Mathf.Abs(x) < 4.5f) continue;
-                    Flower(root, new Vector3(x, 0, side * 3.9f), i + side);
-                }
-            }
             var pergola = Group(root, "Bougainvillea pergola", new Vector3(5.5f, 0, 5));
             foreach (int side in new[] { -1, 1 })
                 Box(pergola, "Cedar post", side * 1.35f, 1.23f, 0, .16f, 2.46f, .16f, "967053", true);
@@ -153,11 +159,8 @@ namespace GrowingStreet
             {
                 float x = -1.5f + i * .38f;
                 Box(pergola, "Overhead trellis", x, 2.43f, 0, .12f, .12f, 1.22f, "AB815B");
-                Ball(pergola, "Vine leaves", new Vector3(x, 2.61f + Mathf.Sin(i) * .1f, .1f),
-                    new Vector3(.62f, .32f, .7f), i % 2 == 0 ? "658747" : "7D9B53");
-                Ball(pergola, "Bougainvillea", new Vector3(x, 2.55f, .39f),
-                    new Vector3(.31f, .19f, .25f), i % 2 == 0 ? "A83D76" : "D66A9C");
             }
+            Box(pergola,"Cedar beam",0,2.35f,0,3.4f,.15f,.18f,"906D4A");
             for (int i = 0; i < 12; i++)
             {
                 float x = -22 + i * 4;
@@ -166,10 +169,47 @@ namespace GrowingStreet
             }
 
             AddGardenDetails(root);
-            AddPlantedBorders(root);
+            StreetDetails.Build(root);
 
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
-            StaticBatchingUtility.Combine(root.gameObject);
+            BakeBlocks(root);
+            new Canopy().Plant(root);
+        }
+
+        // Bake only the immutable neighborhood. Keep separate blocks for frustum culling.
+        static void BakeBlocks(Transform root)
+        {
+            var blocks=new Dictionary<(Material,int,int),List<CombineInstance>>();
+            Matrix4x4 local=root.worldToLocalMatrix;
+            foreach(MeshFilter filter in root.GetComponentsInChildren<MeshFilter>())
+            {
+                if(!filter.sharedMesh || !filter.sharedMesh.isReadable) continue;
+                var renderer=filter.GetComponent<MeshRenderer>();
+                if(!renderer || !renderer.enabled) continue;
+                Vector3 p=filter.transform.position;
+                var key=(renderer.sharedMaterial,Mathf.FloorToInt((p.x+6)/12),Mathf.FloorToInt((p.z+6)/12));
+                if(!blocks.TryGetValue(key,out var batch)) blocks[key]=batch=new List<CombineInstance>();
+                batch.Add(new CombineInstance { mesh=filter.sharedMesh, transform=local*filter.transform.localToWorldMatrix });
+                renderer.enabled=false;
+                if(filter.GetComponent<Collider>() is Collider solid && solid.enabled)
+                {
+                    Object.Destroy(renderer);
+                    Object.Destroy(filter);
+                }
+                else if(filter.transform.childCount==0) Object.Destroy(filter.gameObject);
+            }
+            foreach(var pair in blocks)
+            {
+                var host=Group(root,"Block / "+pair.Key.Item1.name,Vector3.zero);
+                var mesh=new Mesh { name="Street details" };
+                int count=0;
+                foreach(var part in pair.Value) count+=part.mesh.vertexCount;
+                if(count>65535) mesh.indexFormat=IndexFormat.UInt32;
+                mesh.CombineMeshes(pair.Value.ToArray(),true,true);
+                mesh.UploadMeshData(true);
+                host.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
+                host.gameObject.AddComponent<MeshRenderer>().sharedMaterial=pair.Key.Item1;
+            }
         }
 
         static void GardenGate(Transform root)
@@ -189,44 +229,6 @@ namespace GrowingStreet
                 var stone = Box(gate, "Arch stone", Mathf.Cos(angle) * 1.37f, 2.02f + Mathf.Sin(angle) * 1.37f,
                     0, .46f, .34f, .65f, i % 2 == 0 ? "BB916F" : "C8A17B", masonry: true);
                 stone.localRotation = Quaternion.Euler(0, 0, angle * Mathf.Rad2Deg);
-            }
-        }
-
-        static void AddPlantedBorders(Transform root)
-        {
-            var plants = Group(root, "Planted garden edges", Vector3.zero);
-            var random = new System.Random(922);
-            string[] greens = { "3F643B", "59844A", "729753", "85A95A" };
-            string[] petals = { "A93B79", "D25E92", "DF9DAF", "E8B05E" };
-            foreach (int side in new[] { -1, 1 })
-            {
-                float x = side * 6.55f;
-                Box(plants, "Border earth", x, .061f, -1, 1.16f, .12f, 7.4f, "79553E", masonry: true);
-                for (int i = 0; i < 14; i++)
-                {
-                    float z = -4.4f + i * .52f;
-                    Box(plants, "West or east border stone", x - side * .58f, .10f, z, .17f, .19f, .50f, "AE896A", masonry: true);
-                    for (int j = 0; j < 4; j++)
-                    {
-                        float angle = j * 2.4f + i;
-                        var leaf = Ball(plants, "Border leaf", new Vector3(x + Mathf.Cos(angle) * .24f,
-                            .28f + (float)random.NextDouble() * .36f, z + Mathf.Sin(angle) * .22f),
-                            new Vector3(.21f, .38f, .13f), greens[(i + j) % greens.Length]);
-                        leaf.localRotation = Quaternion.Euler(22, angle * Mathf.Rad2Deg, j % 2 == 0 ? 36 : -36);
-                    }
-                    Ball(plants, "Border bloom", new Vector3(x - side * .23f, .56f, z),
-                        new Vector3(.19f, .13f, .17f), petals[i % petals.Length]);
-                }
-                for (int i = 0; i < 20; i++)
-                {
-                    float along = i / 19f;
-                    Vector3 at = new(side * (1.65f + along * 1.92f),
-                        2.61f + Mathf.Sin(along * 7) * .55f + (float)random.NextDouble() * .2f,
-                        -6.49f + (float)random.NextDouble() * .13f);
-                    Ball(plants, "Bougainvillea foliage", at, new Vector3(.45f, .36f, .40f), greens[i % greens.Length]);
-                    Ball(plants, "Bougainvillea bracts", at + new Vector3(.055f, .13f, .13f),
-                        new Vector3(.27f, .16f, .23f), petals[i % 3]);
-                }
             }
         }
 
@@ -266,19 +268,21 @@ namespace GrowingStreet
                     new Vector3(.43f, .17f, .43f), "B76D53", true);
                 Shape(pots, "Glazed rim", PrimitiveType.Cylinder, new Vector3(x, .335f, 0),
                     new Vector3(.48f, .023f, .48f), "D78E70");
-                Flower(pots, new Vector3(x, .33f, 0), i);
+
             }
         }
 
-        static void House(Transform scene, float x, float z, int floors, int variant)
+        public static void House(Transform scene, float x, float z, int floors, int variant, float yaw=0)
         {
             string[] palette = { "C9A27F", "CDAE8C", "BDA686", "CFB397" };
             string[] shutters = { "52857B", "5D8A83", "66816F", "819A8C" };
-            var house = Group(scene, "Delta townhouse " + (variant + 1), new Vector3(x, 0, z));
+            var house = Group(scene, "Maadi villa " + (variant + 1), new Vector3(x, 0, z));
+            house.localRotation=Quaternion.Euler(0,yaw,0);
             float h = floors * 2.45f;
             string plaster = palette[variant % 4], green = shutters[variant % 4];
             Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
             Box(house, "Cornice", 0, h, 0, 5.56f, .22f, 4.26f, "EEDDCA");
+            StreetDetails.Facade(house,h,variant);
             Box(house, "Door", 0, .99f, 2.04f, 1.02f, 1.98f, .09f, green);
             Box(house, "Step", 0, .09f, 2.3f, 1.42f, .18f, .65f, "D0BB9D", true);
             for (int f = 0; f < floors; f++)
@@ -290,7 +294,7 @@ namespace GrowingStreet
                     if (f == 0 && j == 0) continue;
                     float wx = j * 1.60f;
                     Box(house, "Window frame", wx, y + 1.38f, 2.06f, 1.03f, 1.20f, .11f, "F3E6CF");
-                    Box(house, "Glazing", wx, y + 1.38f, 2.13f, .87f, 1.04f, .035f, "476E70");
+                    Box(house, "Glazing", wx, y + 1.38f, 2.13f, .87f, 1.04f, .035f, "274856");
                     Box(house, "Mullion", wx, y + 1.38f, 2.16f, .036f, 1.0f, .035f, "EAD9BF");
                     foreach (int side in new[] { -1, 1 })
                     {
@@ -304,33 +308,10 @@ namespace GrowingStreet
                 Box(house, "Balcony rail", 0, y + .91f, 2.84f, 2.1f, .07f, .07f, green);
                 for (int i = -4; i <= 4; i++)
                     Box(house, "Baluster", i * .25f, y + .57f, 2.84f, .042f, .66f, .042f, green);
-                Flower(house, new Vector3(.68f, y + .28f, 2.52f), variant + f);
+                Box(house,"Flower box",.52f,y+.36f,2.63f,.83f,.23f,.28f,"B06444");
+                Box(house,"Sill",0,y+.81f,2.18f,1.17f,.095f,.30f,"F8EAD3");
             }
         }
 
-        static void Tree(Transform root, Vector3 at, float size, int salt)
-        {
-            var trunk = Shape(root, "Citrus trunk", PrimitiveType.Cylinder, at + Vector3.up * 1.05f * size,
-                new Vector3(.26f, 1.05f, .26f) * size, "89634C", true);
-            trunk.localRotation = Quaternion.Euler(0, 0, -4);
-            string[] tones = { "547B42", "749A51", "84A961", "678B49" };
-            for (int i = 0; i < 12; i++)
-            {
-                float a = i * 2.4f + salt, r = i == 0 ? 0 : .82f * size;
-                var leaf = at + new Vector3(Mathf.Cos(a) * r, (2.57f + Mathf.Sin(i * 1.9f) * .34f) * size, Mathf.Sin(a) * r);
-                Ball(root, "Citrus leaves", leaf, new Vector3(1.55f, 1.32f, 1.4f) * size, tones[i % 4]);
-                if (i % 2 == 0)
-                    Ball(root, "Orange", leaf - Vector3.up * (.61f * size), Vector3.one * (.18f * size), "ECAE50");
-            }
-        }
-
-        static void Flower(Transform root, Vector3 at, int variant)
-        {
-            Ball(root, "Low foliage", at + Vector3.up * .15f, new Vector3(.53f, .32f, .40f), "73945A");
-            string[] colors = { "D8809E", "F2BF60", "ECA0A2" };
-            for (int j = 0; j < 3; j++)
-                Ball(root, "Bloom", at + new Vector3((j - 1) * .12f, .30f + (j % 2) * .05f, -.04f),
-                    new Vector3(.115f, .073f, .115f), colors[Mathf.Abs(variant + j) % 3]);
-        }
     }
 }

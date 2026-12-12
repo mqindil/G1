@@ -7,19 +7,19 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame : MonoBehaviour
     {
-        enum ScreenMode { Language, Home, Map, Play, Inventory, Pass, Results }
+        enum ScreenMode { Language, Home, Map, Play, Inventory, Pass, Results, Journal, GardenMap, Pause }
         enum Tool { Trowel, Seed, Can, Hand }
         enum Act { Dig, Sow, Cover, Fill, Water, Harvest }
         static readonly Vector3[] Beds = { new(-2.7f, 0, 0), Vector3.zero, new(2.7f, 0, 0) };
         static readonly Vector3 Tap = new(-5.1f, 0, 1.6f);
         readonly Dictionary<string, Texture2D> labels = new();
         readonly Transform[] bedRoots = new Transform[3];
-        Transform hero, arm, hand, held, scenery, targetMarker, rightForearm, rightPalm;
+        Transform hero, arm, hand, held, scenery, rightForearm, rightPalm;
         Transform basket, basketGrip;
         BoxCollider basketCollider;
         bool carrying;
         static readonly Vector3 BasketHome = new(2.25f, 0, 2.05f);
-        static readonly Vector3 GripOffset = new(.07f, -.40f, .11f);
+        static readonly Vector3 GripOffset = new(.088f, -.405f, .126f);
         Vector3 previousMouse;
         Transform[] thighs, shins, boots, sleeves;
         float walkSpeed;
@@ -27,14 +27,15 @@ namespace GrowingStreet
         string visibleHint;
         CharacterController body;
         Camera view;
-        Texture2D cover, panel, gold, muted;
+        bool gardenReady;
         ScreenMode mode;
         Tool tool;
         bool arabic, first, busy, duel;
         int chosen = 1, water, seeds = 3, day = 1, harvest, mistakes, player, timerStart;
         int[] beds = new int[3], scores = new int[2];
         string message = "start_hint";
-        float yaw = 180, pitch = 16, stride;
+        float yaw = 180, pitch = 16, desiredYaw=180, desiredPitch=16, stride;
+        Vector3 velocity;
         Vector2 anchor, stick, move;
         int moveFinger = -1, lookFinger = -1;
 
@@ -50,6 +51,21 @@ namespace GrowingStreet
             UnityEngine.Screen.orientation = ScreenOrientation.LandscapeLeft;
             Application.targetFrameRate = 60;
             Input.simulateMouseWithTouches = false;
+            view = new GameObject("Follow camera").AddComponent<Camera>();
+            view.gameObject.AddComponent<AudioListener>();
+            view.backgroundColor = ColorOf("A9C8D3");
+            view.clearFlags = CameraClearFlags.SolidColor;
+            view.fieldOfView = 57;
+            view.allowHDR = false;
+            view.allowMSAA = true;
+            view.nearClipPlane = .065f;
+            view.farClipPlane = 90;
+            LoadAdventure();
+        }
+
+        void EnsureGarden()
+        {
+            if (gardenReady) return;
             scenery = new GameObject("Courtyard geometry").transform;
             CourtyardArt.Build(scenery);
             for (int i = 0; i < Beds.Length; i++)
@@ -63,23 +79,8 @@ namespace GrowingStreet
             BuildHero();
             BuildBasket();
             BuildFamily();
-            targetMarker = Shape(transform, "Selected location", PrimitiveType.Cylinder,
-                Vector3.zero, new Vector3(.29f, .006f, .29f), "DABB70");
-            view = new GameObject("Follow camera").AddComponent<Camera>();
-            view.gameObject.AddComponent<AudioListener>();
-            view.backgroundColor = ColorOf("A9C8D3");
-            view.clearFlags = CameraClearFlags.SolidColor;
-            view.fieldOfView = 55;
-            view.allowHDR = false;
-            view.nearClipPlane = .065f;
-            view.farClipPlane = 90;
-            cover = Resources.Load<Texture2D>("Art/Cover");
-            panel = Solid("173E38");
-            gold = Solid("EDBC68");
-            muted = Solid("306057");
-            LoadAdventure();
-            RefreshBeds();
-            Equip(Tool.Trowel);
+
+            gardenReady = true;
         }
 
         readonly GameObject[] herbPots = new GameObject[3];
@@ -145,21 +146,17 @@ namespace GrowingStreet
             pour = Resources.Load<AudioClip>("Sound/pour");
             hero.gameObject.layer = 2;
             body = hero.gameObject.AddComponent<CharacterController>();
-            body.radius = .28f;
-            body.height = 1.72f;
-            body.center = new Vector3(0, .86f, 0);
-            body.stepOffset = .21f;
+            body.radius = .308f;
+            body.skinWidth = .032f;
+            body.height = 1.83f;
+            body.center = new Vector3(0, .915f, 0);
+            body.stepOffset = .12f;
             body.minMoveDistance = 0;
+            BuildAmbience();
             CourtyardCharacter.Garment(hero, "Oxford overshirt", "DBA449",
                 new(.19f,.81f,.14f), new(.224f,.84f,.161f), new(.205f,1.01f,.146f),
                 new(.231f,1.16f,.165f), new(.261f,1.25f,.144f), new(.19f,1.30f,.126f), new(.091f,1.345f,.088f));
-            var face = CourtyardCharacter.Garment(hero, "Jaw cheeks and brow", "D79A70",
-                new(.055f,1.355f,.088f), new(.134f,1.404f,.153f), new(.185f,1.492f,.192f),
-                new(.202f,1.565f,.199f), new(.198f,1.656f,.19f), new(.153f,1.735f,.145f));
-            face.localPosition = new Vector3(0,0,.017f);
-            Ball(hero, "Lower lip", new Vector3(0,1.47f,.20f), new Vector3(.067f,.015f,.017f), "AC6F59");
-            CourtyardCharacter.CurlyHair(hero);
-            Ball(hero, "Nose", new Vector3(0, 1.55f, .228f), new Vector3(.066f, .069f, .060f), "C98862");
+            heroHead=FamilyFaces.Create(hero,0,new Vector3(0,1.375f,.015f),1.04f);
             thighs = new Transform[2];
             shins = new Transform[2];
             boots = new Transform[2];
@@ -167,12 +164,6 @@ namespace GrowingStreet
             for (int i = 0; i < 2; i++)
             {
                 float sign = i == 0 ? -1 : 1;
-                Ball(hero, "Eyebrow", new Vector3(sign*.09f,1.645f,.191f),
-                    new Vector3(.081f,.018f,.028f), "513627").localRotation = Quaternion.Euler(0, sign*20, sign*4);
-                Ball(hero, "Eye", new Vector3(sign * .093f, 1.61f, .204f), new Vector3(.08f, .053f, .038f), "FFF1DB");
-                Ball(hero, "Pupil", new Vector3(sign * .093f, 1.609f, .223f), new Vector3(.033f, .036f, .018f), "48342D");
-                Ball(hero, "Ear", new Vector3(sign * .207f, 1.56f, .008f),
-                    new Vector3(.067f, .11f, .068f), "D79A70");
                 thighs[i] = CourtyardCharacter.Garment(hero, "Trouser thigh", "454F59",
                     new(.45f,-.57f,.48f), new(.54f,-.34f,.54f), new(.50f,.18f,.50f), new(.42f,.54f,.43f));
                 shins[i] = CourtyardCharacter.Garment(hero, "Trouser leg", "454F59",
@@ -185,7 +176,10 @@ namespace GrowingStreet
                     new Vector3(.168f, .188f, .151f), "705039");
                 var shoulder = Group(hero, "Shoulder pivot", new Vector3(sign * .28f, 1.25f, .025f));
                 sleeves[i] = shoulder;
-                Ball(shoulder, "Sleeve", new Vector3(0, -.105f, 0), new Vector3(.15f, .24f, .16f), "DDA63F");
+                CourtyardCharacter.Garment(shoulder,"Rolled sleeve","DBA449",
+                    new(.074f,-.23f,.079f),new(.079f,-.195f,.085f),new(.072f,-.15f,.081f),
+                    new(.084f,-.066f,.088f),new(.073f,.009f,.074f),new(.02f,.053f,.02f));
+                Shape(shoulder,"Folded cuff",PrimitiveType.Cylinder,new Vector3(0,-.209f,0),new Vector3(.164f,.02f,.177f),"B67C35");
                 var forearm = Ball(shoulder, "Forearm", new Vector3(0, -.275f, 0), new Vector3(.11f, .25f, .11f), "D79A70");
                 var palm = Ball(shoulder, "Hand", new Vector3(0, -.405f, 0), new Vector3(.087f, .129f, .098f), "D79A70");
                 Ball(palm, "Thumb", new Vector3(-sign * .40f, .08f, .20f),
@@ -194,10 +188,18 @@ namespace GrowingStreet
             }
             Ball(hero, "Trouser waist", new Vector3(0, .836f, 0), new Vector3(.40f, .33f, .31f), "454F59");
             Ball(hero, "Neck", new Vector3(0, 1.37f, .015f), new Vector3(.185f, .25f, .178f), "D79A70");
-            basketGrip = Group(sleeves[0], "Basket grip", new Vector3(-.018f, -.42f, .055f));
+            basketGrip = Group(sleeves[0], "Basket grip", new Vector3(-.065f, -.416f, .055f));
             arm = sleeves[1];
             hand = Group(arm, "Tool grip", GripOffset);
-            Ball(hero, "Canvas backpack", new Vector3(0, 1.10f, -.202f), new Vector3(.39f, .48f, .23f), "825B3C");
+            var sack=CourtyardCharacter.Garment(hero,"Waxed canvas rucksack","7B6545",
+                new(.001f,.862f,.001f),new(.178f,.88f,.087f),new(.193f,.94f,.114f),
+                new(.188f,1.201f,.108f),new(.161f,1.276f,.084f),new(.074f,1.306f,.051f),new(.001f,1.306f,.001f));
+            sack.localPosition=Vector3.back*.206f;
+            Box(hero,"Flap",0,1.189f,-.308f,.32f,.132f,.036f,"9D7648");
+            Box(hero,"Leather patch",0,1.20f,-.332f,.091f,.055f,.016f,"6A3E27");
+            Box(hero,"Stitched edge",0,1.134f,-.332f,.3f,.008f,.008f,"D6B879");
+            for(int j=0;j<5;j++) Ball(hero,"Button",new Vector3(0,.908f+j*.075f,.182f),
+                new Vector3(.018f,.018f,.008f),"805C33");
             var pocket = CourtyardCharacter.Garment(hero, "Canvas gusset pocket", "AF8153",
                 new(.100f,.932f,.036f), new(.146f,.958f,.060f), new(.143f,1.052f,.061f),
                 new(.120f,1.074f,.046f), new(.001f,1.081f,.001f));
@@ -272,7 +274,7 @@ namespace GrowingStreet
                 yield return null;
             }
             carrying = pickingUp;
-            sleeves[0].localRotation = Quaternion.identity;
+            sleeves[0].localRotation = Quaternion.Euler(carrying?-12:0,0,carrying?-32:0);
             basket.SetParent(carrying ? basketGrip : transform, false);
             basket.SetPositionAndRotation(carrying ? basketGrip.TransformPoint(Vector3.down * .375f) : place, hero.rotation);
             basketCollider.enabled = !carrying;
@@ -285,14 +287,14 @@ namespace GrowingStreet
 
         void BuildFamily()
         {
-            AddNeighbor("Omar", new Vector3(3.95f, 0, -1.18f), "4D8A80", "54372C", false, 1.16f);
-            AddNeighbor("Grandma", new Vector3(5.9f, 0, 3.5f), "8D526B", "AF7486", true, 1.28f);
-            AddNeighbor("Grandpa", new Vector3(-4.5f, 0, -1.7f), "A0885E", "C5B9AA", false, 1.32f);
+            AddNeighbor("Omar", new Vector3(3.95f, 0, -1.18f), "294968", false, 1.046f);
+            AddNeighbor("Grandma", new Vector3(5.9f, 0, 3.5f), "8D526B", true, 1.118f);
+            AddNeighbor("Grandpa", new Vector3(-4.5f, 0, -1.7f), "A0885E", false, 1.168f);
         }
 
-        void AddNeighbor(string name, Vector3 position, string clothing, string hair, bool scarf, float scale)
+        void AddNeighbor(string name, Vector3 position, string clothing, bool scarf, float scale)
         {
-            var model = Group(transform, name, position);
+            var model = Group(transform, name, position+Vector3.up*.009f);
             model.localScale = Vector3.one * scale;
             model.localRotation = Quaternion.Euler(0, name == "Grandma" ? -42 : 22, 0);
             var collider = model.gameObject.AddComponent<CapsuleCollider>();
@@ -302,27 +304,19 @@ namespace GrowingStreet
                 new(.239f,hem,.174f), new(.226f,hem+.08f,.16f), new(.188f,.91f,.139f),
                 new(.215f,1.11f,.155f), new(.239f,1.20f,.138f), new(.090f,1.27f,.086f));
             neighbours.Add(model);
-            Ball(model, "Head", new Vector3(0, 1.48f, .015f), new Vector3(.38f, .42f, .36f), "D49B75");
-            Ball(model, scarf ? "Headscarf" : "Hair", new Vector3(0, 1.61f, -.062f), new Vector3(.40f, .28f, .36f), hair);
-            Ball(model, "Nose", new Vector3(0, 1.46f, .189f), new Vector3(.063f, .066f, .062f), "C78B67");
-            if (scarf)
-            {
-                Ball(model, "Scarf below chin", new Vector3(0, 1.28f, .09f), new Vector3(.32f, .18f, .22f), hair);
-                Ball(model, "Draped scarf", new Vector3(-.12f, 1.23f, -.08f), new Vector3(.29f, .40f, .23f), hair);
-            }
-            if (name == "Grandpa")
-            {
-                Ball(model, "Silver moustache", new Vector3(0, 1.405f, .175f),
-                    new Vector3(.147f, .04f, .061f), "C5B9AA");
-                Box(model, "Glasses bridge", 0, 1.515f, .199f, .052f, .018f, .019f, "634E3F");
-            }
+            int portrait = scarf ? 2 : name=="Omar" ? 1 : 3;
+            Ball(model,"Neck",new Vector3(0,1.293f,.005f),new Vector3(.164f,.221f,.16f),"C78460");
+            var face=FamilyFaces.Create(model,portrait,new Vector3(0,1.296f,.012f),portrait==1 ? .98f:.93f);
+            familyHeads.Add(face);
+            for(int j=0;j<4;j++)
+                Ball(model,"Shirt button",new Vector3(0,1.185f-j*.064f,.155f),Vector3.one*.022f,"E2C699");
             foreach (int side in new[] { -1, 1 })
             {
                 Ball(model, "Leg", new Vector3(side * .112f, .40f, 0), new Vector3(.17f, .69f, .21f), scarf ? clothing : "746650");
                 Ball(model, "Shoe", new Vector3(side * .112f, .081f, .05f), new Vector3(.19f, .13f, .29f), "654839");
                 Ball(model, "Arm", new Vector3(side * .247f, .96f, .015f), new Vector3(.12f, .45f, .13f), clothing);
                 Ball(model, "Hand", new Vector3(side * .249f, .73f, .025f), Vector3.one * .11f, "D49B75");
-                Ball(model, "Eye", new Vector3(side * .075f, 1.51f, .176f), new Vector3(.042f, .028f, .019f), "58453A");
+                Box(model,"Shoe sole",side*.112f,.027f,.05f,.182f,.045f,.278f,"40342D");
             }
         }
 
@@ -334,7 +328,10 @@ namespace GrowingStreet
             if (tool == Tool.Trowel)
             {
                 Box(held, "Handle", 0, 0, .10f, .064f, .064f, .22f, "A98155");
-                Ball(held, "Steel blade", new Vector3(0, 0, .29f), new Vector3(.14f, .036f, .25f), "A9BAB8");
+                Shape(held,"Ferrule",PrimitiveType.Cylinder,Vector3.forward*.19f,new Vector3(.068f,.034f,.068f),"D7A65B").localRotation=Quaternion.Euler(90,0,0);
+                var blade=CourtyardCharacter.Garment(held,"Trowel scoop","398C89",
+                    new(.023f,.19f,.012f),new(.079f,.258f,.021f),new(.072f,.326f,.017f),new(.01f,.432f,.005f));
+                blade.localRotation=Quaternion.Euler(90,0,0);
             }
             if (tool == Tool.Seed)
                 Ball(held, "Bean", Vector3.forward * .055f, new Vector3(.091f, .044f, .067f), "A56544");
@@ -344,6 +341,9 @@ namespace GrowingStreet
                     new(.12f,-.31f,.13f), new(.147f,-.29f,.146f), new(.141f,-.13f,.143f),
                     new(.118f,-.095f,.119f));
                 shell.localPosition = Vector3.forward * .055f;
+                Shape(held,"Can base",PrimitiveType.Cylinder,new Vector3(0,-.306f,.055f),new Vector3(.265f,.012f,.265f),"307571");
+                Shape(held,"Can lip",PrimitiveType.Cylinder,new Vector3(0,-.097f,.055f),new Vector3(.251f,.008f,.251f),"7EC2AD");
+                Shape(held,"Can opening",PrimitiveType.Cylinder,new Vector3(0,-.088f,.055f),new Vector3(.214f,.004f,.214f),"183C3F");
                 for (int side = -1; side <= 1; side += 2)
                     Box(held, "Handle upright", 0, -.05f, .053f + side * .095f, .026f,.114f,.027f,"558981");
                 Box(held, "Carry grip", 0,0,.053f,.032f,.032f,.215f,"B3A071");
@@ -395,8 +395,13 @@ namespace GrowingStreet
         void Update()
         {
             ReadButtons();
+            if (mode == ScreenMode.Map) ReadMapGesture();
+            if (Input.GetKeyDown(KeyCode.Escape) && !busy) NavigateBack();
             if (mode != ScreenMode.Play || busy) return;
             ReadInput();
+            yaw = Mathf.LerpAngle(yaw, desiredYaw, 1-Mathf.Exp(-20f*Time.deltaTime));
+            pitch = Mathf.Lerp(pitch, desiredPitch, 1-Mathf.Exp(-20f*Time.deltaTime));
+            Nearby();
             if (Input.GetKeyDown(KeyCode.I)) { OpenInventory(); return; }
             if (Input.GetKeyDown(KeyCode.Tab)) SelectNextTarget();
             if (Input.GetKeyDown(KeyCode.E)) Interact();
@@ -408,7 +413,8 @@ namespace GrowingStreet
             else if (motion.sqrMagnitude > .0001f)
                 hero.rotation = Quaternion.Slerp(hero.rotation, Quaternion.LookRotation(motion), 1 - Mathf.Exp(-16 * Time.deltaTime));
             Vector3 before = hero.position;
-            body.Move((motion * 3.45f + Vector3.down * 4f) * Time.deltaTime);
+            velocity = Vector3.MoveTowards(velocity,motion*3.45f,Time.deltaTime*(motion.sqrMagnitude>.01f?16:24));
+            body.Move((velocity + Vector3.down * 4f) * Time.deltaTime);
             Vector3 traveled = hero.position - before;
             traveled.y = 0;
             walkSpeed = Mathf.Clamp01(traveled.magnitude / Mathf.Max(.001f, Time.deltaTime * 3.45f));
@@ -418,7 +424,8 @@ namespace GrowingStreet
                 stepDistance %= .47f;
                 if (footfall) gardenAudio.PlayOneShot(footfall, .42f);
             }
-            if (traveled.sqrMagnitude > .00001f)
+            if (Vector3.Distance(hero.position,Site(chosen))<1.44f) focusUntil=0;
+            if (Time.unscaledTime >= focusUntil && traveled.sqrMagnitude > .00001f)
             {
                 float nearest = 1.65f;
                 for (int i = 0; i <= Beds.Length; i++)
@@ -432,7 +439,7 @@ namespace GrowingStreet
             stride += traveled.magnitude / .94f;
             float swing = Mathf.Sin(stride * Mathf.PI * 2) * 30 * walkSpeed;
             sleeves[0].localRotation = Quaternion.Euler(carrying ? -12 : -swing * .65f, 0, carrying ? -32 : 0);
-            arm.localRotation = Quaternion.Euler(first ? -56 : -29, 0, 0);
+            arm.localRotation = Quaternion.Euler(first ? -56 : -29 + swing*.12f, 0, tool==Tool.Can?13:4);
         }
 
         void PoseFeet()
@@ -475,6 +482,8 @@ namespace GrowingStreet
 
         void LateUpdate()
         {
+            if (!gardenReady || view.cullingMask == 0) return;
+            UpdateWorldMood();
             PoseFeet();
             if (mode == ScreenMode.Play)
                 foreach (var neighbour in neighbours)
@@ -486,22 +495,27 @@ namespace GrowingStreet
                             Quaternion.LookRotation(toward), 65 * Time.deltaTime);
                 }
             var rotation = Quaternion.Euler(pitch, yaw, 0);
-            targetMarker.gameObject.SetActive(mode == ScreenMode.Play);
-            targetMarker.position = (chosen == 3 ? Tap : Beds[chosen]) + Vector3.up * (chosen == 3 ? .272f : .331f);
+
             Vector3 target = hero.position + Vector3.up * (first ? 1.63f : 1.28f);
             if (first) target += rotation * Vector3.forward * .15f;
-            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.66f, .32f, -3.85f);
+            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.79f, .29f, -3.35f);
             if (offset.sqrMagnitude > 0 && Physics.SphereCast(target, .17f, offset.normalized,
                 out RaycastHit hit, offset.magnitude, 1 << 0, QueryTriggerInteraction.Ignore))
                 offset = offset.normalized * Mathf.Max(.22f, hit.distance - .08f);
             view.transform.SetPositionAndRotation(target + offset,
-                first ? rotation : Quaternion.LookRotation(target + rotation * Vector3.right * .35f - (target + offset)));
+                first ? rotation : Quaternion.LookRotation(target + rotation * Vector3.right * .49f - (target + offset)));
             if (first)
             {
                 var grip = view.transform.TransformPoint(new Vector3(.33f, -.34f, .62f));
                 if (!busy) hand.position = grip;
             }
             else if (!busy) hand.localPosition = GripOffset;
+            if (carrying && !first)
+            {
+                basket.rotation = hero.rotation;
+                basket.position = basketGrip.position - Vector3.up*.375f;
+            }
+            if (!busy) hand.rotation=Quaternion.Euler(first?pitch-5:tool==Tool.Can?0:8,hero.eulerAngles.y,0);
             if (!first)
             {
                 var wrist = hand.localPosition - Vector3.forward * .035f;
@@ -559,11 +573,11 @@ namespace GrowingStreet
 
         void Look(Vector2 delta)
         {
-            yaw = Mathf.Repeat(yaw + delta.x * 125 / Mathf.Max(480, Screen.height), 360);
-            pitch = Mathf.Clamp(pitch - delta.y * 100 / Mathf.Max(480, Screen.height), -25, 59);
+            desiredYaw = Mathf.Repeat(desiredYaw + delta.x * 125 / Mathf.Max(480, Screen.height), 360);
+            desiredPitch = Mathf.Clamp(desiredPitch - delta.y * 100 / Mathf.Max(480, Screen.height), -25, 59);
         }
 
-        void ResetStick() { moveFinger = -1; stick = move = Vector2.zero; }
+        void ResetStick() { moveFinger = -1; stick = move = Vector2.zero; velocity=Vector3.zero; }
 
         void OnApplicationFocus(bool focused)
         {
@@ -590,9 +604,13 @@ namespace GrowingStreet
 
         void StartTurn(bool challenge, bool second = false)
         {
+            EnsureGarden();
+            view.cullingMask = ~0;
+            if(breeze) breeze.UnPause();
             duel = challenge;
             if (!second) { player = 0; scores = new int[2]; }
             if (first) ToggleCamera();
+            sleeves[0].localRotation=Quaternion.identity;
             mode = ScreenMode.Play;
             beds = new int[3];
             chosen = 1;
@@ -609,20 +627,24 @@ namespace GrowingStreet
             }
             ShowHarvest();
             body.enabled = false;
-            hero.position = new Vector3(0, .05f, 2.45f);
+            hero.position = new Vector3(0, .05f, 2.08f);
             body.enabled = true;
             carrying = false;
             basket.SetParent(transform, false);
             basket.SetPositionAndRotation(BasketHome, Quaternion.identity);
             basketCollider.enabled = true;
             UpdateHeroVisibility();
-            yaw = 184; pitch = 18;
+            desiredYaw=yaw=180; desiredPitch=pitch=15;
+            velocity=Vector3.zero;
+            helper=-1;
             walkSpeed = 0;
-            hintUntil = Time.unscaledTime + 7;
+            hintUntil = Time.unscaledTime + 5;
+            visibleHint = null;
+            focusUntil = 0;
             hero.rotation = Quaternion.Euler(0, yaw, 0);
             timerStart = Mathf.FloorToInt(Time.time);
             RefreshBeds();
-            Equip(Tool.Trowel);
+            Equip(beds[chosen] switch { 1 => Tool.Seed, 3 => Tool.Can, 6 => Tool.Hand, _ => Tool.Trowel });
             message = "start_hint";
         }
 
@@ -640,12 +662,13 @@ namespace GrowingStreet
 
         void SelectNextTarget()
         {
-            if (!busy) chosen = (chosen + 1) % (Beds.Length + 1);
+            if (!busy) FocusSite((chosen + 1) % (Beds.Length + 1));
         }
 
         void Interact()
         {
             if (busy || mode != ScreenMode.Play) return;
+            visibleHint=null;
             Vector3 p = chosen == 3 ? Tap : Beds[chosen];
             if (Vector3.Distance(hero.position, p) > 2.05f) { message = "closer"; return; }
             if (chosen == 3)
@@ -693,7 +716,18 @@ namespace GrowingStreet
             Vector3 aim = action == Act.Fill ? spout - Vector3.up * .27f :
                 soilCenter + Vector3.up * (action == Act.Water ? .47f : action == Act.Harvest ? .28f : .10f)
                 - facing * (action is Act.Dig or Act.Cover or Act.Water ? .28f : 0);
-            if (first) yaw = hero.eulerAngles.y;
+            if (first) desiredYaw = yaw = hero.eulerAngles.y;
+            LineRenderer stream=null;
+            if(liquid)
+            {
+                stream=Group(transform,"Water stream",Vector3.zero).gameObject.AddComponent<LineRenderer>();
+                stream.sharedMaterial=Paint("8EDCEB");
+                stream.positionCount=9;
+                stream.widthMultiplier=action==Act.Fill ? .026f : .016f;
+                stream.useWorldSpace=true;
+                stream.enabled=false;
+                stream.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
 
             for (float elapsed = 0; elapsed < 1.14f; elapsed += Time.deltaTime)
             {
@@ -715,7 +749,17 @@ namespace GrowingStreet
                         Vector3 from = action == Act.Fill ? spout : held.TransformPoint(new Vector3(0, -.09f, .39f));
                         Vector3 to = action == Act.Fill ? held.TransformPoint(new Vector3(0, -.095f, .055f)) :
                             soilCenter + new Vector3((i % 5 - 2) * .075f, 0, (i % 3 - 1) * .073f);
-                        particle.position = Vector3.Lerp(from, to, q) + Vector3.up * (.16f * q * (1 - q));
+                        Vector3 fall=to-from;
+                        particle.position=from+new Vector3(fall.x*q,fall.y*q*q,fall.z*q);
+                        if (i==0)
+                        {
+                            stream.enabled=f>=.30f && f<=.82f;
+                            for(int j=0;j<9;j++)
+                            {
+                                float u=j/8f;
+                                stream.SetPosition(j,from+new Vector3(fall.x*u,fall.y*u*u,fall.z*u));
+                            }
+                        }
                     }
                     else if (soil)
                         particle.position = soilCenter + new Vector3((i - 3) * .087f * q, Mathf.Sin(q * Mathf.PI) * .19f, q * .17f);
@@ -726,6 +770,7 @@ namespace GrowingStreet
                 }
                 yield return null;
             }
+            if(stream) Destroy(stream.gameObject);
             foreach (Transform particle in particles) Destroy(particle.gameObject);
             hand.localPosition = GripOffset;
             hand.localRotation = Quaternion.identity;
@@ -743,10 +788,17 @@ namespace GrowingStreet
                     beds[bedIndex] = 3;
                     if (!duel) finishedStages = Mathf.Max(finishedStages, 1);
                     message = "water_hint";
+                    if(water==0) FocusSite(3);
                     break;
-                case Act.Fill: water = 3; message = "filled"; break;
+                case Act.Fill:
+                    water = 3;
+                    message = "filled";
+                    for(int i=0;i<beds.Length;i++)
+                        if(beds[i]==3) { FocusSite(i); break; }
+                    break;
                 case Act.Water: water--; beds[bedIndex] = 4; message = "wait"; break;
                 case Act.Harvest:
+                    Celebrate();
                     beds[bedIndex] = 0; seeds += 2; harvest++; ShowHarvest(); message = "picked";
                     if (!duel) finishedStages = 2;
                     if (duel)
@@ -767,6 +819,7 @@ namespace GrowingStreet
             for (int i = 0; i < beds.Length; i++)
                 if (beds[i] is 4 or 5) beds[i]++;
             day++;
+            Celebrate();
             message = System.Array.Exists(beds, stage => stage == 6) ? "harvest_hint" : "wait";
             RefreshBeds();
             Save();
@@ -782,14 +835,6 @@ namespace GrowingStreet
             }
         }
 
-        static Texture2D Solid(string color)
-        {
-            var texture = new Texture2D(1, 1);
-            texture.SetPixel(0, 0, ColorOf(color));
-            texture.Apply();
-            return texture;
-        }
-
         struct HitArea
         {
             public Rect Rect;
@@ -799,166 +844,6 @@ namespace GrowingStreet
         readonly List<HitArea> buttons = new();
         readonly Dictionary<int, HitArea> touchButtons = new();
         GUIStyle label;
-
-        bool OverUI(Vector2 point)
-            => buttons.Exists(button => button.Rect.Contains(point));
-
-        void ReadButtons()
-        {
-            bool handled = false;
-            for (int i = 0; i < Input.touchCount; i++)
-            {
-                Touch finger = Input.GetTouch(i);
-                var point = new Vector2(finger.position.x, Screen.height - finger.position.y);
-                if (finger.phase == TouchPhase.Began)
-                {
-                    int hit = buttons.FindLastIndex(button => button.Rect.Contains(point));
-                    if (hit >= 0) touchButtons[finger.fingerId] = buttons[hit];
-                }
-                if (finger.phase is not (TouchPhase.Ended or TouchPhase.Canceled)) continue;
-                if (moveFinger == finger.fingerId) ResetStick();
-                if (lookFinger == finger.fingerId) lookFinger = -1;
-                if (!touchButtons.Remove(finger.fingerId, out HitArea origin) || handled ||
-                    finger.phase != TouchPhase.Ended) continue;
-                int released = buttons.FindLastIndex(button => button.Rect.Contains(point) &&
-                    (origin.Target >= 0 ? button.Target == origin.Target : button.Rect == origin.Rect));
-                if (released < 0) continue;
-                buttons[released].Action();
-                handled = true;
-            }
-        }
-
-        void DrawText(Rect rect, string key, string english, int size, Color color)
-        {
-            if ((arabic || key == "arabic") && !string.IsNullOrEmpty(key))
-            {
-                if (!labels.TryGetValue(key, out Texture2D texture))
-                {
-                    texture = Resources.Load<Texture2D>("Arabic/" + key);
-                    labels[key] = texture;
-                }
-                if (texture)
-                {
-                    float height = Mathf.Min(rect.height, size * 1.46f);
-                    float width = Mathf.Min(rect.width, height * texture.width / texture.height);
-                    var placement = new Rect(rect.center.x - width / 2, rect.center.y - height / 2, width, height);
-                    GUI.color = color;
-                    GUI.DrawTexture(placement, texture, ScaleMode.ScaleToFit, true);
-                    GUI.color = Color.white;
-                    return;
-                }
-            }
-            label.fontSize = size;
-            label.normal.textColor = color;
-            GUI.Label(rect, english, label);
-        }
-
-        void Button(Rect rect, string key, string english, System.Action click, bool selected = false, int target = -1, Texture2D background = null)
-        {
-            if (Event.current.type == EventType.Repaint) buttons.Add(new HitArea { Rect = rect, Action = click, Target = target });
-            GUI.DrawTexture(rect, background ? background : selected ? gold : muted);
-            if (Input.touchCount == 0 && GUI.Button(rect, GUIContent.none, GUIStyle.none)) click();
-            DrawText(rect, key, english, Mathf.Clamp(Mathf.RoundToInt(Screen.height * .037f), 13, 24),
-                selected ? ColorOf("35291A") : ColorOf("FFF4D8"));
-        }
-
-        void OnGUI()
-        {
-            label ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
-            if (Event.current.type == EventType.Repaint) buttons.Clear();
-            Rect r = Layout;
-            int font = Mathf.Clamp(Mathf.RoundToInt(r.height * .039f), 13, 25);
-            float bh = Mathf.Clamp(r.height * .135f, 39, 98);
-            if (mode == ScreenMode.Home) { DrawLobby(r, font); return; }
-            if (mode == ScreenMode.Map) { DrawLevelMap(r, font); return; }
-            if (mode == ScreenMode.Inventory) { DrawInventory(r, font); return; }
-            if (mode != ScreenMode.Play)
-            {
-                DrawMenu(r, font, bh);
-                return;
-            }
-
-            float bw = Mathf.Min(r.width * .134f, 126);
-            float topHeight = bh * .79f;
-            Rect objective = new(r.center.x - r.width * .17f, r.y, r.width * .34f, topHeight);
-            GUI.DrawTexture(objective, panel);
-            var goal = GardenGoal();
-            DrawText(Area(objective, .04f, 0, .76f, 1), goal.key, goal.title, font, Ivory);
-            if (chosen < Beds.Length)
-                DrawText(Area(objective, .80f, 0, .17f, 1), null, (chosen + 1).ToString(), font, ColorOf("EDBC68"));
-            Button(new Rect(r.x, r.y, bw, topHeight), "menu", "Menu", Home);
-            Button(new Rect(r.xMax - bw, r.y, bw, topHeight), null, first ? "3P" : "1P", ToggleCamera);
-
-            Vector2 start = new(r.center.x - bw * 2.5f, r.yMax - bh);
-            ToolSlot(start, bw, bh, Tool.Trowel, "trowel", "Trowel");
-            ToolSlot(start + Vector2.right * bw, bw, bh, Tool.Seed, "seeds", "Seeds");
-            ToolSlot(start + Vector2.right * (2 * bw), bw, bh, Tool.Can, "can", "Can");
-            ToolSlot(start + Vector2.right * (3 * bw), bw, bh, Tool.Hand, "hand", "Hand");
-            if (!busy)
-            {
-                Button(new Rect(start.x + 4 * bw + 2, start.y, bw - 4, bh), "inventory", "Bag", OpenInventory);
-                Button(new Rect(r.xMax - bw * 1.2f, r.y + bh + 6, bw * 1.2f, bh * .80f),
-                    "next_target", "Next target", SelectNextTarget);
-                if (BasketWithinReach())
-                    Button(new Rect(r.x, r.y + bh + 6, bw * 1.35f, bh), carrying ? "basket_put" : "basket_pick",
-                        carrying ? "Put down basket" : "Pick up basket", MoveBasket);
-                var action = CurrentAction();
-                if (Vector3.Distance(hero.position, chosen == Beds.Length ? Tap : Beds[chosen]) <= 2.05f)
-                    Button(new Rect(r.xMax - bw * 1.2f, r.yMax - bh, bw * 1.2f, bh), action.key, action.title, Interact, true);
-                if (System.Array.Exists(beds, stage => stage is 4 or 5))
-                    Button(new Rect(r.xMax - bw * 1.2f, r.yMax - bh * 2.07f, bw * 1.2f, bh), "next_day", "Next day", AdvanceDay);
-            }
-            for (int i = 0; i < 4; i++)
-            {
-                int index = i;
-                Vector3 target = i == 3 ? Tap + Vector3.up * 1.40f : Beds[i] + Vector3.up * .49f;
-                Vector3 at = view.WorldToScreenPoint(target);
-                var badge = new Rect(at.x - 23, Screen.height - at.y - 15, 46, 30);
-                if (at.z > .1f && badge.xMin > r.x && badge.xMax < r.xMax && badge.yMin > r.y + bh && badge.yMax < r.yMax - bh * 2.6f && !busy)
-                {
-                    if (i == chosen) Button(badge, i == 3 ? "tap" : null, i == 3 ? "Tap" : (i + 1).ToString(),
-                        () => chosen = index, true, index);
-                    else
-                    {
-                        if (Event.current.type == EventType.Repaint)
-                            buttons.Add(new HitArea { Rect = badge, Action = () => chosen = index, Target = index });
-                        if (Input.touchCount == 0 && GUI.Button(badge, GUIContent.none, GUIStyle.none))
-                            chosen = index;
-                    }
-                }
-            }
-
-            var tip = new Rect(r.center.x - r.width * .30f, r.yMax - bh * 2.05f, r.width * .60f, bh * .82f);
-            if (visibleHint != message)
-            {
-                visibleHint = message;
-                hintUntil = Time.unscaledTime + 6;
-            }
-            if (busy || Time.unscaledTime < hintUntil)
-            {
-                GUI.DrawTexture(tip, panel);
-                DrawText(tip, busy ? "working" : message, busy ? "Working…" : EnglishHint(message), font, Ivory);
-            }
-            DrawStick();
-        }
-
-        void ToolSlot(Vector2 at, float width, float height, Tool item, string key, string english)
-        {
-            Rect area = new(at.x + 2, at.y, width - 4, height);
-            if (busy) GUI.DrawTexture(area, tool == item ? gold : muted);
-            else Button(area, null, "", () => Equip(item), tool == item);
-            if (toolImages[(int)item])
-            {
-                DrawTool(Area(area, .04f, .01f, .92f, .70f), item);
-                string quantity = item == Tool.Can ? $"{water}/3" : item == Tool.Seed ? seeds.ToString() : "";
-                if (quantity.Length > 0)
-                    DrawText(Area(area, .71f, .03f, .27f, .33f), null, quantity, 12,
-                        tool == item ? ColorOf("35291A") : Ivory);
-                DrawText(Area(area, .03f, .72f, .94f, .25f), key, english,
-                    Mathf.Clamp(Mathf.RoundToInt(height * .24f), 10, 16), tool == item ? ColorOf("35291A") : Ivory);
-            }
-            else DrawText(area, key, english, 16, tool == item ? ColorOf("35291A") : Ivory);
-        }
 
         void DrawStick()
         {
@@ -993,6 +878,11 @@ namespace GrowingStreet
             if (busy) return;
             ResetStick();
             lookFinger = -1;
+            view.cullingMask = 0;
+            if(breeze) breeze.Pause();
+            savedSeeds = PlayerPrefs.GetInt("seeds",3);
+            savedHarvest = PlayerPrefs.GetInt("harvest",0);
+            savedDay = PlayerPrefs.GetInt("day",1);
             mode = ScreenMode.Home;
         }
 
@@ -1002,40 +892,6 @@ namespace GrowingStreet
         void StartGarden() => StartTurn(false);
         void StartDuel() => StartTurn(true);
         void SecondTurn() { player = 1; StartTurn(true, true); }
-
-        void DrawMenu(Rect r, int font, float bh)
-        {
-            if (cover) GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), cover, ScaleMode.ScaleAndCrop);
-            GUI.color = new Color(1, 1, 1, .92f);
-            var card = new Rect(r.x + r.width * .03f, r.y + r.height * .10f, r.width * .46f, r.height * .80f);
-            GUI.DrawTexture(card, panel);
-            GUI.color = Color.white;
-            Color cream = ColorOf("FFF3D7");
-            float inset = card.width * .07f;
-            var title = new Rect(card.x + inset, card.y + bh * .16f, card.width - 2 * inset, bh * 1.25f);
-            var desc = new Rect(title.x, title.yMax, title.width, bh * 1.36f);
-            var a = new Rect(title.x, desc.yMax + 4, title.width, bh);
-            var b = new Rect(a.x, a.yMax + 6, a.width, bh);
-            if (mode == ScreenMode.Language)
-            {
-                DrawText(title, null, "Our Growing Street", font + 11, cream);
-                Button(a, "arabic", "Arabic", SetArabic, true);
-                Button(b, null, "English", SetEnglish);
-                return;
-            }
-            if (mode == ScreenMode.Pass)
-            {
-                DrawText(title, "pass", "Player two", font + 10, cream);
-                DrawText(desc, "pass_hint", "Pass the phone to the next player.", font, cream);
-                Button(a, "ready", "Ready", SecondTurn, true);
-                return;
-            }
-            string result = scores[0] == scores[1] ? "tie" : scores[0] > scores[1] ? "win1" : "win2";
-            DrawText(title, result, result == "tie" ? "Draw" : result == "win1" ? "Player 1 wins" : "Player 2 wins", font + 8, cream);
-            DrawText(desc, null, $"{scores[0]}   –   {scores[1]}", font + 8, cream);
-            Button(a, "duel", "Play again", StartDuel, true);
-            Button(b, "menu", "Menu", Home);
-        }
 
         static string EnglishHint(string key) => key switch
         {
@@ -1049,14 +905,14 @@ namespace GrowingStreet
             "cover_hint" => "Cover the bean with the trowel.",
             "water_hint" => "Fill your can at the tap, then water the soil.",
             "filled" => "The can is full. Go back to your planted bed.",
-            "wait" => "Give the plant time. Use Next day to check on it.",
+            "wait" => "Tap Next day to watch it grow.",
             "picked" => "Harvested. You saved two beans for replanting.",
             "harvest_hint" => "The pods are ready. Pick them by hand.",
             "already_wet" => "The soil is already moist. Give the plant time.",
             "empty" => "The can is empty. Fill it at the tap.",
             "dig_first" => "Dig a small hole first.",
             "check_stage" => "Check the bed and choose a tool for its current stage.",
-            _ => "Drag left to walk. Drag right to look. Select a bed and use your tool."
+            _ => "Left thumb to walk. Right thumb to look."
         };
     }
 }

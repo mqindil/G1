@@ -1,0 +1,152 @@
+using UnityEngine;
+
+namespace GrowingStreet
+{
+    public sealed partial class GardenGame
+    {
+        // Normalized coordinates in the uncropped district illustration, from its top left.
+        static readonly Vector2[] Sites =
+        {
+            new(.148f,.767f),new(.282f,.724f),new(.465f,.773f),new(.707f,.708f),new(.899f,.789f),
+            new(.833f,.368f),new(.611f,.536f),new(.49f,.338f),new(.639f,.146f),new(.182f,.173f)
+        };
+        static readonly string[] Places = { "Family garden","Courtyard fountain","Fruit market","Pocket park",
+            "Repair shop","School yard","Corner house","The villa","Greenhouse","Riverside square" };
+        float mapZoom=1;
+        Vector2 pan, mapDown, panStart;
+        int mapFinger=-1;
+        bool dragging;
+        Rect Board
+        {
+            get
+            {
+                var safe=Layout;
+                float ratio=mapArt.width/(float)mapArt.height;
+                float w=Mathf.Min(safe.width,safe.height*.86f*ratio)*mapZoom;
+                float h=w/ratio;
+                float dx=Mathf.Max(0,(w-safe.width)*.5f);
+                float dy=Mathf.Max(0,(h-safe.height*.86f)*.5f);
+                pan.x=Mathf.Clamp(pan.x,-dx,dx);
+                pan.y=Mathf.Clamp(pan.y,-dy,dy);
+                return new Rect(safe.center.x+pan.x-w*.5f,safe.y+safe.height*.425f+pan.y-h*.5f,w,h);
+            }
+        }
+        void ResetMap() { mapZoom=1; pan=Vector2.zero; mapFinger=-1; dragging=false; }
+        void ZoomIn() => Zoom(1.44f);
+        void ZoomOut() => Zoom(1/1.44f);
+        void Zoom(float amount)
+        {
+            Rect old=Board;
+            Vector2 focus=Vector2.Scale(Sites[selectedStage]-Vector2.one*.5f,old.size);
+            float prev=mapZoom;
+            mapZoom=Mathf.Clamp(mapZoom*amount,1,2.9f);
+            pan=mapZoom==1?Vector2.zero: -focus*(mapZoom/prev);
+        }
+
+        void ReadMapGesture()
+        {
+            if (Input.touchCount==0)
+            {
+                Vector2 p=new(Input.mousePosition.x,Screen.height-Input.mousePosition.y);
+                if (Input.GetMouseButtonDown(0)) StartPan(MousePointer,p);
+                if (Input.GetMouseButton(0)) DragMap(MousePointer,p);
+                if (Input.GetMouseButtonUp(0)) mapFinger=-1;
+                if(Mathf.Abs(Input.mouseScrollDelta.y)>.05f) Zoom(Input.mouseScrollDelta.y>0?1.2f:1/1.2f);
+                return;
+            }
+            for(int i=0;i<Input.touchCount;i++)
+            {
+                Touch t=Input.GetTouch(i);
+                Vector2 p=new(t.position.x,Screen.height-t.position.y);
+                if(t.phase==TouchPhase.Began) StartPan(t.fingerId,p);
+                if(t.phase==TouchPhase.Moved) DragMap(t.fingerId,p);
+                if(t.fingerId==mapFinger && (t.phase==TouchPhase.Canceled || t.phase==TouchPhase.Ended)) mapFinger=-1;
+            }
+        }
+        void StartPan(int id,Vector2 p)
+        {
+            if(mapFinger!=-1 || !Board.Contains(p) || p.y>Layout.y+.845f*Layout.height) return;
+            if(touchButtons.TryGetValue(id,out var hit) && hit.Target<100) return;
+            mapFinger=id; mapDown=p; panStart=pan; dragging=false;
+        }
+        void DragMap(int id,Vector2 p)
+        {
+            if(mapFinger!=id || mapZoom<=1) return;
+            if(!dragging && Vector2.Distance(p,mapDown)<Screen.height*.022f) return;
+            dragging=true;
+            touchButtons.Remove(id);
+            pan=panStart+p-mapDown;
+        }
+
+        void MapAction()
+        {
+            if(selectedStage<2 && selectedStage<=finishedStages) StartGarden();
+        }
+
+        void DrawLevelMap(Rect r)
+        {
+            float h=r.height;
+            GUI.DrawTexture(Full,mapArt,ScaleMode.ScaleAndCrop);
+            Fill(Full,new Color(.008f,.046f,.054f,.80f));
+            Rect board=Board;
+            GUI.DrawTexture(board,mapArt);
+            float size=Mathf.Min(h*.104f,board.width*.091f);
+            Vector2 Point(int i) => board.position+Vector2.Scale(Sites[i],board.size);
+            for(int i=1;i<Sites.Length;i++)
+            {
+                Vector2 a=Point(i-1), b=Point(i);
+                int count=Mathf.CeilToInt((a-b).magnitude/(h*.033f));
+                for(int j=1;j<count;j++)
+                {
+                    Vector2 p=Vector2.Lerp(a,b,j/(float)count);
+                    if(!Full.Contains(p)) continue;
+                    Fill(Around(p,h*.016f),Ink,h*.009f);
+                    Fill(Around(p,h*.010f),i<=finishedStages?Sand:Ivory,h*.006f);
+                }
+            }
+            for(int i=0;i<Sites.Length;i++)
+            {
+                int index=i;
+                Vector2 point=Point(i);
+                if(point.y>r.y+h*.848f || !Full.Contains(point)) continue;
+                bool selected=i==selectedStage,done=i<finishedStages,available=i<2 && i<=finishedStages;
+                Rect pin=Around(point,size);
+                if(selected)
+                {
+                    float halo=size*(1.30f+.07f*Mathf.Sin(Time.unscaledTime*4));
+                    Fill(Around(point,halo),new Color(1,.78f,.38f,.55f),halo*.5f);
+                }
+                Plate(pin,selected?Sand:done?Mint:available?Ivory:Panel,available||selected?Ivory:Edge,size*.5f);
+                DrawText(pin,null,Numbers[i],size*.58f,available||selected?Ink:Ivory,true);
+                if(!available || done)
+                {
+                    Rect badge=Around(point+new Vector2(.34f,.34f)*size,size*.405f);
+                    Fill(badge,Ink,size*.23f);
+                    Icon(Inset(badge,size*.049f),done?Glyph.Check:Glyph.Lock,done?Mint:Ivory);
+                }
+                Hit(Around(point,size*1.20f),100+i,()=>selectedStage=index);
+            }
+            float d=h*.122f;
+            RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,Home);
+            RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Plus,ZoomIn);
+            RoundButton(new Rect(r.xMax-d,r.y+d*1.11f,d,d),3,Glyph.Minus,ZoomOut);
+            if(mapZoom>1) RoundButton(new Rect(r.xMax-d,r.y+d*2.22f,d,d),4,Glyph.Map,ResetMap);
+
+            Rect bar=new(r.x,r.yMax-h*.151f,r.width,h*.151f);
+            Plate(bar,Panel,Edge,.024f*h);
+            DrawText(Area(bar,.018f,.02f,.208f,.5f),"level_map","MAADI",h*.059f,Ivory,true);
+            DrawText(Area(bar,.018f,.50f,.208f,.397f),null,finishedStages+" / 10",h*.044f,Mint);
+            Fill(Area(bar,.239f,.2f,.0015f,.6f),Edge);
+            DrawText(Area(bar,.262f,.045f,.44f,.535f),StageKeys[selectedStage],Numbers[selectedStage]+"   "+LevelNames[selectedStage],h*.055f,Ivory);
+            DrawText(Area(bar,.26f,.54f,.44f,.37f),null,Places[selectedStage],h*.039f,Sand);
+            Rect enter=Area(bar,.735f,.095f,.25f,.81f);
+            if (selectedStage < 2 && selectedStage <= finishedStages)
+                Button(enter,5,GardenComplete?"free_garden":"play_stage",GardenComplete?"GARDEN":"PLAY",MapAction,true,Glyph.Play);
+            else
+            {
+                Icon(Area(enter,.04f,.21f,.24f,.58f),Glyph.Lock,Sand);
+                DrawText(Area(enter,.26f,0,.74f,1),"stage_locked",selectedStage==1?"Plant first":"Coming soon",h*.04f,Ivory);
+            }
+        }
+    }
+}

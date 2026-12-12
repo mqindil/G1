@@ -1,0 +1,98 @@
+using UnityEngine;
+using static GrowingStreet.CourtyardArt;
+
+namespace GrowingStreet
+{
+    static class StreetDetails
+    {
+        const string Trim="EFDFC3", Iron="274644";
+        public static void Facade(Transform house,float height,int variant)
+        {
+            foreach(int side in new[]{-1,1})
+            {
+                Box(house,"Pilaster",side*2.48f,height*.5f,2.048f,.245f,height,.125f,Trim);
+                Box(house,"Raised door panel",side*.225f,1.05f,2.106f,.35f,1.42f,.045f,"275952");
+                Box(house,"Door surround",side*.58f,1.05f,2.085f,.112f,2.1f,.14f,Trim);
+                Box(house,"Stone base",side*1.615f,.18f,2.04f,1.97f,.36f,.13f,"C0A384");
+                Box(house,"Roof parapet",side*2.56f,height+.22f,0,.15f,.40f,4,Trim);
+            }
+            Box(house,"Lintel",0,2.08f,2.1f,1.35f,.14f,.22f,Trim);
+            Box(house,"Roof parapet",0,height+.21f,1.92f,5.15f,.34f,.14f,Trim);
+            Box(house,"Roof lip",0,height+.41f,1.92f,5.25f,.07f,.21f,"D7C29E");
+            Ball(house,"Door knob",new Vector3(.32f,1.06f,2.156f),Vector3.one*.086f,"D7A65B");
+            Box(house,"Street number",-.796f,1.54f,2.045f,.255f,.225f,.095f,"30777A");
+            Box(house,"Lantern bracket",.77f,1.93f,2.16f,.035f,.05f,.32f,Iron);
+            Box(house,"Frosted lantern",.77f,1.78f,2.27f,.15f,.235f,.15f,"FFE6AD");
+            for(int j=0;j<2;j++)
+                Box(house,"Lantern frame",.77f,1.66f+j*.24f,2.27f,.19f,.035f,.19f,Iron);
+            if(variant%3==0)
+            {
+                Shape(house,"Roof cistern",PrimitiveType.Cylinder,new Vector3(1.21f,height+.61f,-.36f),
+                    new Vector3(1.05f,.56f,1.05f),"54777B");
+                for(int j=0;j<3;j++) Shape(house,"Cistern band",PrimitiveType.Cylinder,
+                    new Vector3(1.21f,height+.34f+j*.36f,-.36f),new Vector3(1.095f,.023f,1.095f),Iron);
+            }
+        }
+
+        public static void Build(Transform root)
+        {
+            for(int i=0;i<5;i++)
+                House(root,-14.8f+i*7.35f,15.6f+i%2,2+i%2,i+9,180);
+            foreach(int side in new[]{-1,1})
+            {
+                for(int i=0;i<4;i++)
+                    House(root,side*(19.82f+.58f*(i%2)),-10+i*6.5f,2+(i+1)%2,i+1,-side*90);
+                Box(root,"Promenade",side*13.61f,.005f,-2,5.21f,.018f,26,"716C61",false,true);
+                for(int i=0;i<17;i++)
+                {
+                    Box(root,"Curb",side*10.94f,.064f,-14+i*1.50f,.19f,.115f,1.48f,
+                        i%2==0?"E6D8B6":"59605A",false,true);
+                    if(i%2==0) Box(root,"Road marking",side*13.61f,.016f,-14+i*1.50f,.087f,.008f,1.15f,"DECEAC");
+                }
+                for(int i=0;i<3;i++)
+                {
+                    Vector3 pos=new(side*10.27f,0,-9.8f+i*8.48f);
+                    var lamp=Group(root,"Promenade lantern",pos);
+                    Shape(lamp,"Post",PrimitiveType.Cylinder,Vector3.up*1.7f,new Vector3(.106f,1.7f,.106f),Iron,true);
+                    Shape(lamp,"Foot",PrimitiveType.Cylinder,Vector3.up*.24f,new Vector3(.24f,.24f,.24f),Iron);
+                    Box(lamp,"Lantern",0,3.45f,0,.33f,.52f,.33f,"FFF3CA");
+                    Box(lamp,"Lantern cap",0,3.74f,0,.43f,.09f,.43f,Iron);
+                    Box(lamp,"Lantern base",0,3.19f,0,.38f,.085f,.38f,Iron);
+                    for(int j=0;j<4;j++)
+                        Box(lamp,"Frame",j%2==0?-.16f:.16f,3.45f,j<2?-.16f:.16f,.031f,.54f,.031f,Iron);
+                }
+            }
+            Market(root,new Vector3(-8.86f,0,5.81f),115);
+            Market(root,new Vector3(9.1f,0,-8.35f),-65);
+            var arch=Group(root,"Garden walk",new Vector3(.6f,.02f,-8.75f));
+            for(int row=0;row<6;row++)
+                for(int j=-1;j<=1;j++)
+                    Box(arch,"Terracotta paver",j*.73f,0,-row*.81f,.715f,.034f,.789f,"E8B58B");
+            for(int side=-1;side<=1;side+=2)
+                for(int i=0;i<7;i++)
+                    Box(arch,"Border trim",side*1.17f,.013f,1.04f-i*.84f,.135f,.058f,.83f,"C2B29A",false,true);
+        }
+
+        static void Market(Transform root,Vector3 at,float yaw)
+        {
+            var stall=Group(root,"Produce stand",at);
+            stall.localRotation=Quaternion.Euler(0,yaw,0);
+            Box(stall,"Counter",0,.51f,0,2.76f,1.02f,.92f,"A36943",true);
+            foreach(int side in new[]{-1,1})
+                Box(stall,"Cedar post",side*1.29f,1.23f,-.31f,.092f,2.46f,.092f,"855236");
+            for(int j=0;j<11;j++)
+            {
+                string stripe=j%2==0?"DF863F":"FFE9BC";
+                Box(stall,"Canvas",.266f*(j-5),2.34f,.27f,.266f,.044f,1.78f,stripe).localRotation=Quaternion.Euler(12,0,0);
+                Box(stall,"Valance",.266f*(j-5),2.061f,1.13f,.264f,.198f,.043f,stripe);
+            }
+            for(int j=-1;j<=1;j++)
+            {
+                Box(stall,"Crate",j*.88f,1.075f,0,.83f,.155f,.80f,"AF804B");
+                for(int i=0;i<8;i++)
+                    Ball(stall,"Produce",new Vector3(j*.88f+(i%4-1.5f)*.165f,1.19f,(i/4-.5f)*.235f),
+                        new Vector3(.158f,.155f,.16f),j<0?"F6AD45":j==0?"9FBE56":"C04A31");
+            }
+        }
+    }
+}
