@@ -110,12 +110,12 @@ namespace GrowingStreet
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = ColorOf("D8E7E6");
-            RenderSettings.fogStartDistance = 13;
-            RenderSettings.fogEndDistance = 54;
+            RenderSettings.fogStartDistance = 15;
+            RenderSettings.fogEndDistance = 78;
             var light = new GameObject("Afternoon sunlight").AddComponent<Light>();
             light.type = LightType.Directional;
             light.color = ColorOf("FFE6C5");
-            light.intensity = 1.23f;
+            light.intensity = 1.06f;
             RenderSettings.sun = light;
             light.shadows = LightShadows.Soft;
             light.shadowStrength = .78f;
@@ -127,7 +127,7 @@ namespace GrowingStreet
             QualitySettings.shadowCascades = 2;
             QualitySettings.antiAliasing = 2;
 
-            var baseSoil=Box(root,"Earth foundation",0,-.25f,4,49,.5f,42,"AD9E88",true);
+            var baseSoil=Box(root,"Earth foundation",0,-.25f,2,49,.5f,42,"AD9E88",true);
             baseSoil.GetComponent<Renderer>().sharedMaterial.SetTextureScale("_BaseMap",new Vector2(22,20));
             string[] tiles = { "BCA184", "B59C87", "C7AA8C", "AD9380", "BFA78F" };
             var random = new System.Random(633);
@@ -141,17 +141,30 @@ namespace GrowingStreet
                 }
             var terrace = Group(root,"Terrace floor",new Vector3(0,.012f,-.63f)).gameObject.AddComponent<BoxCollider>();
             terrace.size=new Vector3(21.7f,.024f,14.15f);
-            House(root, -5.4f, -7.8f, 2, 0);
-            House(root, 5.8f, -8.9f, 2, 1);
+            House(root, -5.65f, -8.16f, 2, 0);
+            House(root, 6.05f, -8.9f, 2, 1);
             for (int i = 0; i < 5; i++)
-                House(root, -17 + 8 * i, -16 - (i % 2), 2 + (i % 3 == 0 ? 1 : 0), i + 2);
+                House(root, -14.4f + 7.2f * i, -16.4f - (i % 2), 2 + (i % 3 == 0 ? 1 : 0), i + 2);
             GardenGate(root);
-            Box(root, "West boundary", -23, .63f, -2.85f, .45f, 1.26f, 28.75f, "DCBD99", true);
-            Box(root, "East boundary", 23, .63f, -2.85f, .45f, 1.26f, 28.75f, "DCBD99", true);
-            Box(root, "Far boundary", 0, .63f, -17, 46, 1.26f, .40f, "DCBD99", true);
-            Box(root, "Garden wall", 0, .61f, 11.4f, 46, 1.22f, .45f, "DDBF9D", true);
-            for (int i = -7; i <= 7; i++)
-                Box(root, "Wall coping", i * 2.1f, 1.26f, 11.4f, 2.08f, .14f, .62f, "F0D8B3");
+            // Continue pavement past the walkable perimeter, under the next streets.
+            Box(root,"District ground",0,-.38f,0,157,.29f,157,"BBA388");
+            for (int side=-1; side<=1; side+=2)
+            {
+                Box(root,"Cross street",0,-.083f,side*21.7f,59,.12f,5.7f,"807B70");
+                Box(root,"Street extension",side*13.61f,-.083f,0,5.21f,.12f,63,"807B70");
+                for (int i=0;i<9;i++)
+                {
+                    float z=-15+i*3.15f;
+                    Box(root,"Boundary pillar",side*23,.93f,z,.62f,1.86f,.56f,"D4B793",true);
+                    Box(root,"Pillar cap",side*23,1.87f,z,.71f,.12f,.67f,"EFDBBD");
+                }
+            }
+            Box(root, "West boundary", -23, .78f, -2.85f, .45f, 1.56f, 28.75f, "DCBD99", true);
+            Box(root, "East boundary", 23, .78f, -2.85f, .45f, 1.56f, 28.75f, "DCBD99", true);
+            Box(root, "Far boundary", 0, .78f, -17, 46, 1.56f, .40f, "DCBD99", true);
+            Box(root, "Garden wall", 0, .73f, 11.4f, 46, 1.46f, .45f, "DDBF9D", true);
+            for (int i = -11; i <= 11; i++)
+                Box(root, "Wall coping", i * 2f, 1.49f, 11.4f, 1.99f, .14f, .62f, "F0D8B3");
             var pergola = Group(root, "Bougainvillea pergola", new Vector3(5.5f, 0, 5));
             foreach (int side in new[] { -1, 1 })
                 Box(pergola, "Cedar post", side * 1.35f, 1.23f, 0, .16f, 2.46f, .16f, "967053", true);
@@ -161,19 +174,13 @@ namespace GrowingStreet
                 Box(pergola, "Overhead trellis", x, 2.43f, 0, .12f, .12f, 1.22f, "AB815B");
             }
             Box(pergola,"Cedar beam",0,2.35f,0,3.4f,.15f,.18f,"906D4A");
-            for (int i = 0; i < 12; i++)
-            {
-                float x = -22 + i * 4;
-                if (Mathf.Abs(x) > 11)
-                    Box(root, "Far skyline", x, 2 + i % 4, -24, 3.9f, 5 + i % 4, 5, "C7B7A7");
-            }
-
             AddGardenDetails(root);
             StreetDetails.Build(root);
 
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
             BakeBlocks(root);
             new Canopy().Plant(root);
+            new MaadiSkyline().Build(root);
         }
 
         // Bake only the immutable neighborhood. Keep separate blocks for frustum culling.
@@ -278,11 +285,14 @@ namespace GrowingStreet
             string[] shutters = { "52857B", "5D8A83", "66816F", "819A8C" };
             var house = Group(scene, "Maadi villa " + (variant + 1), new Vector3(x, 0, z));
             house.localRotation=Quaternion.Euler(0,yaw,0);
+            // Keep sills, doors, balcony rails and physics in the same local frame.
+            house.localScale=new Vector3(1.13f,1.18f,1.09f);
             float h = floors * 2.45f;
             string plaster = palette[variant % 4], green = shutters[variant % 4];
             Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
             Box(house, "Cornice", 0, h, 0, 5.56f, .22f, 4.26f, "EEDDCA");
             StreetDetails.Facade(house,h,variant);
+            StreetDetails.SideWindows(house,floors,green);
             Box(house, "Door", 0, .99f, 2.04f, 1.02f, 1.98f, .09f, green);
             Box(house, "Step", 0, .09f, 2.3f, 1.42f, .18f, .65f, "D0BB9D", true);
             for (int f = 0; f < floors; f++)

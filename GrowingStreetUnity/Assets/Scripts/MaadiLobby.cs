@@ -12,55 +12,172 @@ namespace GrowingStreet
         static readonly string[] StageKeys = { "stage1","stage2","stage3","stage4","stage5",
             "stage6","stage7","stage8","stage9","stage10" };
 
-        void DrawGate()
+        bool inLobby;
+        int turnFinger = -1;
+        float turnX, turnSpeed, stageAngle = -17;
+        Tool? lobbyChoice;
+        int savedWater;
+
+        void EnterLobby()
         {
-            float scale = Mathf.Max(Screen.width/(float)lobbyArt.width, Screen.height/(float)lobbyArt.height);
-            float t = Time.unscaledTime;
-            scale *= 1.02f + .008f*Mathf.Sin(t*.26f);
-            float w = lobbyArt.width*scale, h = lobbyArt.height*scale;
-            GUI.DrawTexture(new Rect((Screen.width-w)*.46f,(Screen.height-h)*.23f,w,h),lobbyArt);
-            GUI.DrawTexture(Area(Full,.48f,0,.52f,1),shade);
+            view.cullingMask = ~0;
+            view.fieldOfView = 37;
+            turnFinger = -1;
+            turnSpeed = 0;
+            if (inLobby) return;
+            inLobby = true;
+            duel = first = carrying = false;
+            helper = -1;
+            body.enabled = false;
+            hamza.ResetPose();
+            hamza.SetHipHeight(0);
+            hero.position = new Vector3(-2.38f,.024f,1.94f);
+            basket.SetParent(transform,false);
+            basket.SetPositionAndRotation(BasketHome,Quaternion.identity);
+            basketCollider.enabled = true;
+            UpdateHeroVisibility();
+            stageAngle = -17;
+            savedWater = Mathf.Clamp(PlayerPrefs.GetInt("water"),0,3);
+            harvest = savedHarvest;
+            ShowHarvest();
+            for (int i=0;i<beds.Length;i++)
+                beds[i]=Mathf.Clamp(PlayerPrefs.GetInt("bed"+i),0,6);
+            RefreshBeds();
+            Equip(Tool.Hand);
+            PoseLobby();
+        }
+
+        void PoseLobby()
+        {
+            float time = Time.unscaledTime;
+            if (turnFinger == -1)
+            {
+                stageAngle += turnSpeed*Time.unscaledDeltaTime;
+                turnSpeed *= Mathf.Exp(-7*Time.unscaledDeltaTime);
+            }
+            hero.rotation = Quaternion.Euler(0,stageAngle,0);
+            UpdateWorldMood();
+            hamza.Idle(time,0);
+            heroHead.localRotation = Quaternion.Euler(1.8f*Mathf.Sin(time*1.5f),6+4*Mathf.Sin(time*.82f),-2);
+            if (tool != Tool.Hand)
+            {
+                hand.localPosition = new Vector3(.284f,.847f+.01f*Mathf.Sin(time*1.84f),.297f);
+                hand.localRotation = Quaternion.Euler(tool==Tool.Trowel ? -28 : 0,24,0);
+                FitTool();
+            }
+
+            // Fit the full standing silhouette to the safe area, including wide phones.
+            var safe = Layout;
+            float stageHeight = 1.76f*Screen.height/safe.height;
+            float distance = .5f*stageHeight/Mathf.Tan(.5f*view.fieldOfView*Mathf.Deg2Rad);
+            float offset = (.5f-(safe.x+safe.width*.385f)/Screen.width)*stageHeight*view.aspect;
+            view.transform.SetPositionAndRotation(hero.position + new Vector3(-offset,.95f,distance),
+                Quaternion.Euler(4.4f,180,0));
+        }
+
+        void Turn(int id, Vector2 p, TouchPhase phase)
+        {
+            if (phase == TouchPhase.Began && turnFinger == -1 && !OverUI(p) &&
+                Area(Layout,.15f,0,.48f,1).Contains(p))
+            {
+                turnFinger = id;
+                turnX = p.x;
+                turnSpeed = 0;
+            }
+            if (id != turnFinger) return;
+            if (phase is TouchPhase.Ended or TouchPhase.Canceled)
+            {
+                turnFinger = -1;
+                if (phase == TouchPhase.Canceled) turnSpeed = 0;
+                return;
+            }
+            float angle = (turnX-p.x)*310f/Layout.height;
+            stageAngle += angle;
+            turnSpeed = Mathf.Clamp(angle/Mathf.Max(.008f,Time.unscaledDeltaTime),-320,320);
+            turnX = p.x;
+        }
+
+        void ReadLobbyTurn()
+        {
+            for (int i=0;i<Input.touchCount;i++)
+            {
+                Touch t=Input.GetTouch(i);
+                Turn(t.fingerId,new Vector2(t.position.x,Screen.height-t.position.y),t.phase);
+            }
+            if (Input.touchCount>0) return;
+            Vector2 p = new(Input.mousePosition.x,Screen.height-Input.mousePosition.y);
+            if (Input.GetMouseButtonDown(0)) Turn(MousePointer,p,TouchPhase.Began);
+            else if (Input.GetMouseButton(0)) Turn(MousePointer,p,TouchPhase.Moved);
+            else if (Input.GetMouseButtonUp(0)) Turn(MousePointer,p,TouchPhase.Ended);
+        }
+
+        void TryTool(Tool item)
+        {
+            lobbyChoice = tool == item ? (Tool?)null : item;
+            Equip(lobbyChoice ?? Tool.Hand);
         }
 
         void DrawLobby(Rect r)
         {
-            DrawGate();
-            float h = r.height;
-            float w = Mathf.Min(.355f*r.width,h*.67f);
-            Rect column = new(r.xMax-w-.022f*r.width,r.y,w,h);
-            Rect journal = new(r.x,r.y,Mathf.Min(.27f*r.width,.48f*h),.142f*h);
-            bool pressed = Hit(journal,1,Journal);
-            Plate(journal,pressed ? Ink : Panel,Edge,h*.04f);
-            Icon(Area(journal,.06f,.20f,.18f,.60f),Glyph.Leaf,Mint);
-            DrawText(Area(journal,.26f,.06f,.41f,.6f),"hamza","Hamza",h*.047f,Ivory);
-            DrawText(Area(journal,.68f,.06f,.27f,.6f),null,finishedStages+"/10",h*.041f,Sand);
-            Rect track = Area(journal,.29f,.71f,.62f,.062f);
-            Fill(track,Edge,h*.005f);
-            if (finishedStages>0) Fill(Area(track,0,0,finishedStages/10f,1),Mint,h*.005f);
-            RoundButton(new Rect(r.xMax-.123f*h,r.y,.123f*h,.123f*h),2,Glyph.Language,ChooseLanguage);
-
-            DrawText(Area(column,0,.065f,1,.072f),null,"M A A D I     /     C A I R O",.031f*h,Sand,true);
-            if (!arabic)
+            float h=r.height;
+            float w=Mathf.Min(.346f*r.width,.72f*h);
+            Rect column=new(r.xMax-w-.023f*r.width,r.y,w,h);
+            GUI.DrawTexture(Area(Full,.43f,0,.29f,1),shade);
+            Fill(Area(Full,.72f,0,.28f,1),new Color(.01f,.04f,.05f,.92f));
+            Rect top=Area(r,0,0,.274f,.125f);
+            Plate(top,Panel,Edge,h*.032f);
+            Icon(Area(top,.026f,.17f,.18f,.67f),Glyph.Leaf,Mint);
+            DrawText(Area(top,.22f,.08f,.43f,.69f),"hamza","HAMZA",h*.056f,Ivory,true);
+            DrawText(Area(top,.65f,.08f,.31f,.69f),null,finishedStages+" / 10",h*.038f,Sand);
+            Rect track=Area(top,.23f,.795f,.694f,.054f);
+            Fill(track,Edge);
+            if (finishedStages>0) Fill(Area(track,0,0,finishedStages/10f,1),Mint);
+            Hit(top,1,Journal);
+            RoundButton(new Rect(r.xMax-.11f*h,r.y,.11f*h,.11f*h),2,Glyph.Language,ChooseLanguage);
+            DrawText(Area(column,.01f,.01f,.73f,.085f),null,"MAADI   /   DAY "+savedDay,h*.042f,Mint,true,TextAnchor.MiddleLeft);
+            if (arabic)
+                DrawText(Area(column,0,.135f,1,.235f),"title","Our Growing Street",h*.139f,Ivory);
+            else
             {
-                DrawText(Area(column,0,.132f,1,.15f),null,"OUR GROWING",.141f*h,Ivory,true);
-                DrawText(Area(column,0,.258f,1,.17f),null,"STREET",.176f*h,Sand,true);
+                DrawText(Area(column,0,.113f,1,.126f),null,"OUR GROWING",.112f*h,Ivory,true,TextAnchor.MiddleLeft);
+                DrawText(Area(column,0,.211f,1,.176f),null,"STREET",.169f*h,Sand,true,TextAnchor.MiddleLeft);
             }
-            else DrawText(Area(column,.04f,.14f,.92f,.27f),"title","Our Growing Street",.14f*h,Ivory);
-            Rect goal = Area(column,0,.454f,1,.078f);
-            Fill(goal,new Color(.025f,.08f,.09f,.72f),goal.height*.5f);
-            DrawText(Inset(goal,h*.004f), GardenComplete ? "garden_complete" : StageKeys[CurrentStage],
-                GardenComplete ? "Garden complete" : "0"+(CurrentStage+1)+"   /   "+LevelNames[CurrentStage],.039f*h,Ivory);
-            Button(Area(column,0,.55f,1,.154f),3,GardenComplete ? "free_garden" : finishedStages==0 ? "begin_adventure" : "resume_adventure",
+            Fill(Area(column,0,.415f,1,.002f),Edge);
+            DrawText(Area(column,0,.44f,1,.077f),GardenComplete ? "garden_complete" : StageKeys[CurrentStage],
+                GardenComplete ? "Garden complete" : "0"+(CurrentStage+1)+"   /   "+LevelNames[CurrentStage],h*.043f,Ivory,false,TextAnchor.MiddleLeft);
+            Button(Area(column,0,.547f,1,.163f),3,GardenComplete ? "free_garden" : finishedStages==0 ? "begin_adventure" : "resume_adventure",
                 GardenComplete ? "FREE GARDEN" : finishedStages==0 ? "PLAY" : "CONTINUE",StartGarden,true,Glyph.Play);
-            Button(Area(column,0,.725f,1,.12f),4,"level_map","Street map",OpenMap,false,Glyph.Map);
-            Button(Area(column,0,.867f,1,.12f),5,"duel","Two players",StartDuel,false,Glyph.Duo);
-            Button(new Rect(r.x,r.yMax-.13f*h,Mathf.Min(.49f*h,.29f*r.width),.13f*h),6,"collection",
-                "My garden",Journal,false,Glyph.Basket);
+            Button(Area(column,0,.741f,1,.112f),4,"level_map","Street map",OpenMap,false,Glyph.Map);
+            Button(Area(column,0,.875f,1,.112f),5,"duel","Two players",StartDuel,false,Glyph.Duo);
+
+            Rect rail = new(r.x,r.y+h*.18f,h*.155f,h*.608f);
+            Plate(rail,Panel,Edge,h*.039f);
+            DrawText(Area(rail,0,.01f,1,.1f),null,"KIT",.042f*h,Mint,true);
+            for (int i=0;i<3;i++)
+            {
+                Tool item=(Tool)i;
+                Rect slot=Area(rail,.064f,.116f+.294f*i,.872f,.28f);
+                bool down=Hit(slot,20+i,()=>TryTool(item));
+                bool active=tool==item;
+                Fill(slot,active ? Sand : down ? Edge : new Color(.32f,.49f,.44f,.22f),h*.023f);
+                DrawTool(Area(slot,.06f,.024f,.88f,.72f),item);
+                string value=i==0 ? "Dig" : i==1 ? savedSeeds+" left" : savedWater+"/3";
+                DrawText(Area(slot,.02f,.694f,.96f,.285f),null,value,.031f*h,active ? Ink : Ivory);
+            }
+            Rect inventory = new(r.x,r.yMax-.129f*h,Mathf.Min(.42f*h,r.width*.229f),.129f*h);
+            Plate(inventory,Panel,Edge,h*.032f);
+            Hit(inventory,6,Journal);
+            Icon(Area(inventory,.044f,.14f,.25f,.72f),Glyph.Basket,Sand);
+            DrawText(Area(inventory,.31f,.05f,.65f,.48f),"collection","My garden",.034f*h,Ivory);
+            DrawText(Area(inventory,.31f,.5f,.65f,.42f),null,savedHarvest+" picked",.032f*h,Mint);
+            Rect spin=Area(r,.261f,.927f,.248f,.073f);
+            Fill(spin,Panel,h*.036f);
+            DrawText(spin,null,turnFinger==-1 ? "<   Swipe to turn   >" : "HAMZA",h*.032f,Ivory);
         }
+
 
         void DrawJournal(Rect r)
         {
-            DrawGate();
             Fill(Full,new Color(0,.05f,.06f,.48f));
             Rect box = Area(r,.21f,.065f,.58f,.87f);
             Plate(box,Panel,Edge,r.height*.05f);
@@ -106,7 +223,6 @@ namespace GrowingStreet
 
         void DrawMenu(Rect r)
         {
-            if (mode!=ScreenMode.Pause) DrawGate();
             Fill(Full,new Color(.005f,.03f,.05f,.49f));
             Rect card=Area(r,.265f,.116f,.47f,.768f);
             Plate(card,Panel,Edge,r.height*.05f);

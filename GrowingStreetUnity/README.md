@@ -1,6 +1,6 @@
 # شارعنا بيكبر · Our Growing Street
 
-مشروع Unity للموبايل بالعرض. النسخة الأولى تغطي جنينة بيت جدو وتيتة. اللوبي وخريطة المعادي لوحتان ثنائيتا الأبعاد مع عناصر تحكم تفاعلية. الفناء والشخصيات والأدوات مجسّمات تتكوّن عند بدء اللعب.
+مشروع Unity للموبايل بالعرض. النسخة الأولى تغطي جنينة بيت جدو وتيتة. اللوبي مشهد حي من الجنينة. اسحب حمزة يمين وشمال لتدويره، واضغط على أداة في KIT لتجربتها وبدء اللعب بها. اضغط عليها مرة تانية لإلغاء الاختيار. الأرصدة وأصص الأعشاب من حفظ المغامرة. خريطة المعادي لوحة تفاعلية، والمباني البعيدة امتداد بصري خارج حدود الفناء.
 
 ## تشغيل المشروع
 
@@ -26,7 +26,7 @@
 
 - `Assets/Scripts/GardenGame.cs` التحكم والكاميرا والزرع والأدوات والواجهة.
 - `Assets/Scripts/CourtyardArt.cs` الحي والخامات والإضاءة والتفاصيل.
-- `Assets/Resources/Maadi` لوحات الافتتاح والخريطة، خامات الفناء والشخصيات، أصوات وأيقونات وخطوط.
+- `Assets/Resources/Maadi` مجسّمات العيلة والخريطة، خامات الفناء والشخصيات، أصوات وأيقونات وخطوط.
 - `Assets/Resources/Arabic` واجهة عربية مرسومة من النص المشكَّل.
 
 ## ارتباط الفناء بالبروبوزال
@@ -56,7 +56,7 @@
 
 The original UI glyph sheet lives in `ArtSource/Navigation.svg`. The matching four-column texture ships with the illustrated tool atlas. Manrope and Barlow Condensed include their OFL notices in Assets. The game loads the English typefaces directly. The original Arabic raster labels remain available for translated actions.
 
-`StreetInterface` handles pointer capture and shared drawing. `DistrictMap` uses normalized positions on the neighborhood artwork. `GardenGuide` projects the courtyard from world coordinates. `FamilyFaces`, `StreetDetails` and `Canopy` generate geometry. The two project shaders and all surface maps are under `Resources/Maadi`. The build process expects the `Resources/Art` folder for the URP material.
+`StreetInterface` handles pointer capture and shared drawing. `DistrictMap` uses normalized positions on the neighborhood artwork. `GardenGuide` projects the courtyard from world coordinates. `FamilyRig` loads the four skinned models from `Resources/Maadi`. To regenerate their packed mesh files, run `python ArtSource/family.py` from the Unity project folder with NumPy and SciPy installed. Unity loads the committed files directly. `MaadiSkyline` builds four distant blocks around the playable courtyard. The project shaders and surface maps are under `Resources/Maadi`. The build process expects the `Resources/Art` folder for the URP material.
 
 ### إعداد Unity 6 URP
 

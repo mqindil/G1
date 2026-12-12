@@ -133,6 +133,14 @@ namespace GrowingStreet
             Palm(root,new Vector3(8.45f,0,8.2f),6.65f);
             Palm(root,new Vector3(-13.9f,0,-2.3f),6.85f);
             Flowers(root);
+            // Tall crowns frame the distant intersections, outside the playable walls.
+            for (int side=-1;side<=1;side+=2)
+                for (int i=0;i<5;i++)
+                {
+                    float along=-20+i*9.6f+Range(-1,1);
+                    Palm(root,new Vector3(side*24.8f,0,along),Range(7.5f,11.5f));
+                    Palm(root,new Vector3(along,0,side*19.5f),Range(6.8f,10.8f));
+                }
             var mesh=new Mesh { name="Maadi canopy and flower borders" };
             mesh.SetVertices(positions);
             mesh.SetColors(colors);

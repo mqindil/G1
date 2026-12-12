@@ -14,14 +14,14 @@ namespace GrowingStreet
         static readonly Vector3 Tap = new(-5.1f, 0, 1.6f);
         readonly Dictionary<string, Texture2D> labels = new();
         readonly Transform[] bedRoots = new Transform[3];
-        Transform hero, arm, hand, held, scenery, rightForearm, rightPalm;
+        Transform hero, hand, held, scenery;
+        FamilyRig hamza;
         Transform basket, basketGrip;
         BoxCollider basketCollider;
         bool carrying;
         static readonly Vector3 BasketHome = new(2.25f, 0, 2.05f);
-        static readonly Vector3 GripOffset = new(.088f, -.405f, .126f);
+        static readonly Vector3 GripOffset = new(.303f, .787f, .264f);
         Vector3 previousMouse;
-        Transform[] thighs, shins, boots, sleeves;
         float walkSpeed;
         float hintUntil;
         string visibleHint;
@@ -59,7 +59,7 @@ namespace GrowingStreet
             view.allowHDR = false;
             view.allowMSAA = true;
             view.nearClipPlane = .065f;
-            view.farClipPlane = 90;
+            view.farClipPlane = 125;
             LoadAdventure();
         }
 
@@ -146,72 +146,17 @@ namespace GrowingStreet
             pour = Resources.Load<AudioClip>("Sound/pour");
             hero.gameObject.layer = 2;
             body = hero.gameObject.AddComponent<CharacterController>();
-            body.radius = .308f;
+            body.radius = .278f;
             body.skinWidth = .032f;
-            body.height = 1.83f;
-            body.center = new Vector3(0, .915f, 0);
+            body.height = 1.48f;
+            body.center = new Vector3(0, .74f, 0);
             body.stepOffset = .12f;
             body.minMoveDistance = 0;
             BuildAmbience();
-            CourtyardCharacter.Garment(hero, "Oxford overshirt", "DBA449",
-                new(.19f,.81f,.14f), new(.224f,.84f,.161f), new(.205f,1.01f,.146f),
-                new(.231f,1.16f,.165f), new(.261f,1.25f,.144f), new(.19f,1.30f,.126f), new(.091f,1.345f,.088f));
-            heroHead=FamilyFaces.Create(hero,0,new Vector3(0,1.375f,.015f),1.04f);
-            thighs = new Transform[2];
-            shins = new Transform[2];
-            boots = new Transform[2];
-            sleeves = new Transform[2];
-            for (int i = 0; i < 2; i++)
-            {
-                float sign = i == 0 ? -1 : 1;
-                thighs[i] = CourtyardCharacter.Garment(hero, "Trouser thigh", "454F59",
-                    new(.45f,-.57f,.48f), new(.54f,-.34f,.54f), new(.50f,.18f,.50f), new(.42f,.54f,.43f));
-                shins[i] = CourtyardCharacter.Garment(hero, "Trouser leg", "454F59",
-                    new(.48f,-.54f,.49f), new(.52f,-.24f,.52f), new(.43f,.36f,.44f), new(.45f,.51f,.45f));
-                boots[i] = Group(hero, "Boot", Vector3.zero);
-                Box(boots[i], "Flat boot sole", 0, .023f, .061f, .184f, .046f, .286f, "432E22");
-                Ball(boots[i], "Leather upper", new Vector3(0, .088f, .067f),
-                    new Vector3(.182f, .142f, .285f), "785739");
-                Ball(boots[i], "Ankle", new Vector3(0, .141f, -.008f),
-                    new Vector3(.168f, .188f, .151f), "705039");
-                var shoulder = Group(hero, "Shoulder pivot", new Vector3(sign * .28f, 1.25f, .025f));
-                sleeves[i] = shoulder;
-                CourtyardCharacter.Garment(shoulder,"Rolled sleeve","DBA449",
-                    new(.074f,-.23f,.079f),new(.079f,-.195f,.085f),new(.072f,-.15f,.081f),
-                    new(.084f,-.066f,.088f),new(.073f,.009f,.074f),new(.02f,.053f,.02f));
-                Shape(shoulder,"Folded cuff",PrimitiveType.Cylinder,new Vector3(0,-.209f,0),new Vector3(.164f,.02f,.177f),"B67C35");
-                var forearm = Ball(shoulder, "Forearm", new Vector3(0, -.275f, 0), new Vector3(.11f, .25f, .11f), "D79A70");
-                var palm = Ball(shoulder, "Hand", new Vector3(0, -.405f, 0), new Vector3(.087f, .129f, .098f), "D79A70");
-                Ball(palm, "Thumb", new Vector3(-sign * .40f, .08f, .20f),
-                    new Vector3(.42f, .55f, .50f), "D79A70");
-                if (i == 1) { rightForearm = forearm; rightPalm = palm; }
-            }
-            Ball(hero, "Trouser waist", new Vector3(0, .836f, 0), new Vector3(.40f, .33f, .31f), "454F59");
-            Ball(hero, "Neck", new Vector3(0, 1.37f, .015f), new Vector3(.185f, .25f, .178f), "D79A70");
-            basketGrip = Group(sleeves[0], "Basket grip", new Vector3(-.065f, -.416f, .055f));
-            arm = sleeves[1];
-            hand = Group(arm, "Tool grip", GripOffset);
-            var sack=CourtyardCharacter.Garment(hero,"Waxed canvas rucksack","7B6545",
-                new(.001f,.862f,.001f),new(.178f,.88f,.087f),new(.193f,.94f,.114f),
-                new(.188f,1.201f,.108f),new(.161f,1.276f,.084f),new(.074f,1.306f,.051f),new(.001f,1.306f,.001f));
-            sack.localPosition=Vector3.back*.206f;
-            Box(hero,"Flap",0,1.189f,-.308f,.32f,.132f,.036f,"9D7648");
-            Box(hero,"Leather patch",0,1.20f,-.332f,.091f,.055f,.016f,"6A3E27");
-            Box(hero,"Stitched edge",0,1.134f,-.332f,.3f,.008f,.008f,"D6B879");
-            for(int j=0;j<5;j++) Ball(hero,"Button",new Vector3(0,.908f+j*.075f,.182f),
-                new Vector3(.018f,.018f,.008f),"805C33");
-            var pocket = CourtyardCharacter.Garment(hero, "Canvas gusset pocket", "AF8153",
-                new(.100f,.932f,.036f), new(.146f,.958f,.060f), new(.143f,1.052f,.061f),
-                new(.120f,1.074f,.046f), new(.001f,1.081f,.001f));
-            pocket.localPosition = new Vector3(0,0,-.287f);
-            Box(hero, "Overshirt placket", 0, 1.08f, .161f, .047f, .34f, .025f, "F2D6AB");
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Box(hero, "Canvas shoulder strap", side * .146f, 1.16f, .153f, .056f, .29f, .045f, "606B4A")
-                    .localRotation = Quaternion.Euler(-15, 0, side * 9);
-                Box(hero, "Backpack leather strap", side * .082f, 1.08f, -.327f, .041f, .29f, .032f, "826043");
-                Box(hero, "Brass strap buckle", side * .082f, 1.015f, -.351f, .05f, .055f, .019f, "D7A65B");
-            }
+            hamza = new FamilyRig(hero, "Hamza");
+            heroHead = hamza.Head;
+            basketGrip = Group(hamza.LeftHand, "Basket grip", new Vector3(.012f,-.055f,.021f));
+            hand = Group(hero, "Tool grip", GripOffset);
         }
 
         void BuildBasket()
@@ -266,7 +211,7 @@ namespace GrowingStreet
             for (float elapsed = 0; elapsed < .36f; elapsed += Time.deltaTime)
             {
                 float t = Mathf.SmoothStep(0, 1, elapsed / .36f);
-                sleeves[0].localRotation = Quaternion.Euler(-45 * Mathf.Sin(t * Mathf.PI), 0, 0);
+                hamza.LeftArm.localRotation = Quaternion.Euler(-45 * Mathf.Sin(t * Mathf.PI), 0, 0);
                 basket.SetPositionAndRotation(
                     Vector3.Lerp(origin, pickingUp ? basketGrip.TransformPoint(Vector3.down * .375f) : place, t)
                         + Vector3.up * (.26f * Mathf.Sin(t * Mathf.PI)),
@@ -274,7 +219,7 @@ namespace GrowingStreet
                 yield return null;
             }
             carrying = pickingUp;
-            sleeves[0].localRotation = Quaternion.Euler(carrying?-12:0,0,carrying?-32:0);
+            hamza.LeftArm.localRotation = Quaternion.Euler(carrying?-12:0,0,carrying?-39:-3);
             basket.SetParent(carrying ? basketGrip : transform, false);
             basket.SetPositionAndRotation(carrying ? basketGrip.TransformPoint(Vector3.down * .375f) : place, hero.rotation);
             basketCollider.enabled = !carrying;
@@ -285,46 +230,42 @@ namespace GrowingStreet
 
         readonly List<Transform> neighbours = new();
 
+        readonly List<FamilyRig> residents = new();
         void BuildFamily()
         {
-            AddNeighbor("Omar", new Vector3(3.95f, 0, -1.18f), "294968", false, 1.046f);
-            AddNeighbor("Grandma", new Vector3(5.9f, 0, 3.5f), "8D526B", true, 1.118f);
-            AddNeighbor("Grandpa", new Vector3(-4.5f, 0, -1.7f), "A0885E", false, 1.168f);
+            AddNeighbor("Omar", new Vector3(3.95f, .024f, -1.18f), 1.025f, -52);
+            AddNeighbor("Grandma", new Vector3(5.9f, .024f, 3.5f), 1.09f, -123);
+            AddNeighbor("Grandpa", new Vector3(-4.5f, .024f, -1.7f), 1.15f, 53);
         }
 
-        void AddNeighbor(string name, Vector3 position, string clothing, bool scarf, float scale)
+        void AddNeighbor(string name, Vector3 position, float scale, float angle)
         {
-            var model = Group(transform, name, position+Vector3.up*.009f);
+            var model = Group(transform, name, position);
             model.localScale = Vector3.one * scale;
-            model.localRotation = Quaternion.Euler(0, name == "Grandma" ? -42 : 22, 0);
+            model.localRotation = Quaternion.Euler(0, angle, 0);
             var collider = model.gameObject.AddComponent<CapsuleCollider>();
-            collider.radius = .22f; collider.height = 1.64f; collider.center = Vector3.up * .82f;
-            float hem = scarf || name == "Grandpa" ? .27f : .76f;
-            CourtyardCharacter.Garment(model, "Tailored garment", clothing,
-                new(.239f,hem,.174f), new(.226f,hem+.08f,.16f), new(.188f,.91f,.139f),
-                new(.215f,1.11f,.155f), new(.239f,1.20f,.138f), new(.090f,1.27f,.086f));
+            collider.radius = .26f;
+            collider.height = 1.46f;
+            collider.center = Vector3.up * .73f;
             neighbours.Add(model);
-            int portrait = scarf ? 2 : name=="Omar" ? 1 : 3;
-            Ball(model,"Neck",new Vector3(0,1.293f,.005f),new Vector3(.164f,.221f,.16f),"C78460");
-            var face=FamilyFaces.Create(model,portrait,new Vector3(0,1.296f,.012f),portrait==1 ? .98f:.93f);
-            familyHeads.Add(face);
-            for(int j=0;j<4;j++)
-                Ball(model,"Shirt button",new Vector3(0,1.185f-j*.064f,.155f),Vector3.one*.022f,"E2C699");
-            foreach (int side in new[] { -1, 1 })
-            {
-                Ball(model, "Leg", new Vector3(side * .112f, .40f, 0), new Vector3(.17f, .69f, .21f), scarf ? clothing : "746650");
-                Ball(model, "Shoe", new Vector3(side * .112f, .081f, .05f), new Vector3(.19f, .13f, .29f), "654839");
-                Ball(model, "Arm", new Vector3(side * .247f, .96f, .015f), new Vector3(.12f, .45f, .13f), clothing);
-                Ball(model, "Hand", new Vector3(side * .249f, .73f, .025f), Vector3.one * .11f, "D49B75");
-                Box(model,"Shoe sole",side*.112f,.027f,.05f,.182f,.045f,.278f,"40342D");
-            }
+            residents.Add(new FamilyRig(model, name));
         }
+
+        readonly Transform[] equipment = new Transform[4];
 
         void Equip(Tool next)
         {
             tool = next;
-            if (held) { held.gameObject.SetActive(false); Destroy(held.gameObject); }
+            if (held) held.gameObject.SetActive(false);
+            held = equipment[(int)next];
+            if (held)
+            {
+                held.gameObject.SetActive(true);
+                foreach (var part in held.GetComponentsInChildren<Renderer>()) part.enabled = true;
+                return;
+            }
             held = Group(hand, next.ToString(), Vector3.zero);
+            equipment[(int)next] = held;
             if (tool == Tool.Trowel)
             {
                 Box(held, "Handle", 0, 0, .10f, .064f, .064f, .22f, "A98155");
@@ -396,6 +337,7 @@ namespace GrowingStreet
         {
             ReadButtons();
             if (mode == ScreenMode.Map) ReadMapGesture();
+            if (mode == ScreenMode.Home) ReadLobbyTurn();
             if (Input.GetKeyDown(KeyCode.Escape) && !busy) NavigateBack();
             if (mode != ScreenMode.Play || busy) return;
             ReadInput();
@@ -437,52 +379,56 @@ namespace GrowingStreet
                 }
             }
             stride += traveled.magnitude / .94f;
-            float swing = Mathf.Sin(stride * Mathf.PI * 2) * 30 * walkSpeed;
-            sleeves[0].localRotation = Quaternion.Euler(carrying ? -12 : -swing * .65f, 0, carrying ? -32 : 0);
-            arm.localRotation = Quaternion.Euler(first ? -56 : -29 + swing*.12f, 0, tool==Tool.Can?13:4);
+            float swing = Mathf.Sin(stride * Mathf.PI * 2) * walkSpeed;
+            hamza.Chest.localRotation = Quaternion.Euler(3*walkSpeed, -6*swing, 1.7f*swing);
+            hamza.LeftArm.localRotation = Quaternion.Euler(carrying ? -12 : -swing*23, 0, carrying ? -39 : -4);
+            hamza.RelaxArms();
+            if (tool == Tool.Hand)
+                hamza.RightArm.localRotation = Quaternion.Euler(23*swing,0,4);
         }
 
         void PoseFeet()
         {
             float speed = mode == ScreenMode.Play && !busy ? walkSpeed : 0;
+            // Offset the controller's skin width and lower the pelvis at heel strike.
+            float ground = hero.position.y;
+            if (Physics.Raycast(hero.position + Vector3.up*.12f,Vector3.down,out RaycastHit surface,
+                .32f,1,QueryTriggerInteraction.Ignore)) ground=surface.point.y;
+            float split = Mathf.Abs(Mathf.Cos((stride-.04f)*Mathf.PI*2));
+            hamza.SetHipHeight(ground-hero.position.y-.008f-speed*(.019f+.036f*split));
             for (int i = 0; i < 2; i++)
             {
-                float side = i == 0 ? -.125f : .125f;
+                float side = i == 0 ? -.095f : .095f;
                 float phase = Mathf.Repeat(stride + .5f * i, 1);
-                const float stance = .60f;
+                const float stance = .58f;
                 float progress = phase < stance ? phase / stance : (phase - stance) / (1 - stance);
-                float forward = (phase < stance ? Mathf.Lerp(.29f, -.29f, progress)
-                    : Mathf.Lerp(-.29f, .29f, Mathf.SmoothStep(0, 1, progress))) * speed;
-                float lift = phase < stance ? 0 : Mathf.Sin(progress * Mathf.PI) * .15f * speed;
+                float forward = (phase < stance ? Mathf.Lerp(.27f, -.27f, progress)
+                    : Mathf.Lerp(-.27f, .27f, Mathf.SmoothStep(0, 1, progress))) * speed;
+                float lift = phase < stance ? 0 : Mathf.Sin(progress * Mathf.PI)*.113f*speed;
                 Vector3 footprint = hero.TransformPoint(new Vector3(side, 0, forward));
-                float floor = hero.position.y - body.skinWidth;
-                if (Physics.Raycast(footprint + Vector3.up * .20f, Vector3.down, out RaycastHit hit,
+                float floor = ground;
+                if (Physics.Raycast(footprint + Vector3.up*.20f, Vector3.down, out RaycastHit hit,
                     .50f, 1 << 0, QueryTriggerInteraction.Ignore) && hit.normal.y > .65f)
                     floor = hit.point.y;
-                Vector3 foot = hero.InverseTransformPoint(new Vector3(footprint.x, floor + lift, footprint.z));
-                boots[i].localPosition = foot;
-                Vector3 hip = new(side, .884f, 0);
-                Vector3 ankle = foot + Vector3.up * .146f;
-                Vector3 axis = ankle - hip;
-                Vector3 bend = Vector3.ProjectOnPlane(Vector3.forward, axis).normalized;
-                float bendDepth = Mathf.Sqrt(Mathf.Max(.0016f, .385f * .385f - axis.sqrMagnitude * .25f));
-                Vector3 knee = (hip + ankle) * .5f + bend * bendDepth;
-                PoseSegment(thighs[i], hip, knee, .218f, .025f);
-                PoseSegment(shins[i], knee, ankle, .180f, .025f);
+                footprint.y = floor + lift;
+                hamza.Step(i, footprint, lift*120f);
             }
         }
 
-        static void PoseSegment(Transform part, Vector3 from, Vector3 to, float width, float overlap)
+        void FitTool()
         {
-            Vector3 segment = to - from;
-            part.localPosition = (from + to) * .5f;
-            part.localRotation = Quaternion.FromToRotation(Vector3.up, segment);
-            part.localScale = new Vector3(width, segment.magnitude + overlap, width);
+            hamza.Grip(hand.position,hand.rotation);
+            hand.position = hamza.RightHand.TransformPoint(new Vector3(-.012f,-.055f,.02f));
         }
 
         void LateUpdate()
         {
             if (!gardenReady || view.cullingMask == 0) return;
+            if (inLobby)
+            {
+                PoseLobby();
+                return;
+            }
             UpdateWorldMood();
             PoseFeet();
             if (mode == ScreenMode.Play)
@@ -496,33 +442,27 @@ namespace GrowingStreet
                 }
             var rotation = Quaternion.Euler(pitch, yaw, 0);
 
-            Vector3 target = hero.position + Vector3.up * (first ? 1.63f : 1.28f);
+            Vector3 target = hero.position + Vector3.up * (first ? 1.32f : .99f);
             if (first) target += rotation * Vector3.forward * .15f;
-            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.79f, .29f, -3.35f);
+            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.71f, .26f, -3.06f);
             if (offset.sqrMagnitude > 0 && Physics.SphereCast(target, .17f, offset.normalized,
                 out RaycastHit hit, offset.magnitude, 1 << 0, QueryTriggerInteraction.Ignore))
                 offset = offset.normalized * Mathf.Max(.22f, hit.distance - .08f);
             view.transform.SetPositionAndRotation(target + offset,
-                first ? rotation : Quaternion.LookRotation(target + rotation * Vector3.right * .49f - (target + offset)));
+                first ? rotation : Quaternion.LookRotation(target + rotation * Vector3.right * .43f - (target + offset)));
             if (first)
             {
                 var grip = view.transform.TransformPoint(new Vector3(.33f, -.34f, .62f));
                 if (!busy) hand.position = grip;
             }
-            else if (!busy) hand.localPosition = GripOffset;
+            else if (!busy) hand.localPosition = GripOffset + Vector3.up * (.024f * walkSpeed * Mathf.Sin(stride*2*Mathf.PI));
             if (carrying && !first)
             {
                 basket.rotation = hero.rotation;
                 basket.position = basketGrip.position - Vector3.up*.375f;
             }
             if (!busy) hand.rotation=Quaternion.Euler(first?pitch-5:tool==Tool.Can?0:8,hero.eulerAngles.y,0);
-            if (!first)
-            {
-                var wrist = hand.localPosition - Vector3.forward * .035f;
-                var elbow = new Vector3(.015f, -.20f, -.02f);
-                rightPalm.localPosition = wrist;
-                PoseSegment(rightForearm, elbow, wrist, .101f, .065f);
-            }
+            if (!first && !busy && tool != Tool.Hand) FitTool();
         }
 
         void ReadInput()
@@ -581,7 +521,7 @@ namespace GrowingStreet
 
         void OnApplicationFocus(bool focused)
         {
-            if (!focused) { ResetStick(); lookFinger = -1; touchButtons.Clear(); }
+            if (!focused) { turnFinger = -1; turnSpeed = 0; ResetStick(); lookFinger = -1; touchButtons.Clear(); }
         }
 
         void ToggleCamera()
@@ -605,12 +545,15 @@ namespace GrowingStreet
         void StartTurn(bool challenge, bool second = false)
         {
             EnsureGarden();
+            inLobby = false;
+            view.fieldOfView = 57;
             view.cullingMask = ~0;
             if(breeze) breeze.UnPause();
             duel = challenge;
             if (!second) { player = 0; scores = new int[2]; }
             if (first) ToggleCamera();
-            sleeves[0].localRotation=Quaternion.identity;
+            hamza.ResetPose();
+            hamza.SetHipHeight(0);
             mode = ScreenMode.Play;
             beds = new int[3];
             chosen = 1;
@@ -644,7 +587,9 @@ namespace GrowingStreet
             hero.rotation = Quaternion.Euler(0, yaw, 0);
             timerStart = Mathf.FloorToInt(Time.time);
             RefreshBeds();
-            Equip(beds[chosen] switch { 1 => Tool.Seed, 3 => Tool.Can, 6 => Tool.Hand, _ => Tool.Trowel });
+            Tool suggested = beds[chosen] switch { 1 => Tool.Seed, 3 => Tool.Can, 6 => Tool.Hand, _ => Tool.Trowel };
+            Equip(!challenge && lobbyChoice.HasValue ? lobbyChoice.Value : suggested);
+            lobbyChoice = null;
             message = "start_hint";
         }
 
@@ -734,11 +679,12 @@ namespace GrowingStreet
                 float f = elapsed / 1.14f;
                 if (seedRenderer) seedRenderer.enabled = f < .30f;
                 float reach = Mathf.SmoothStep(0, 1, Mathf.Min(f / .26f, (1 - f) / .23f));
-                arm.localRotation = Quaternion.Euler(-29 - reach * (liquid ? 51 : 64), 0, 0);
+                hamza.Chest.localRotation = Quaternion.Euler((liquid ? 12 : 36)*reach,-12*reach,0);
                 hand.localPosition = GripOffset;
                 Vector3 idle = first ? view.transform.TransformPoint(new Vector3(.33f, -.34f, .62f)) : hand.position;
-                hand.SetPositionAndRotation(Vector3.Lerp(idle, first ? aim : arm.position + Vector3.ClampMagnitude(aim - arm.position, .46f), reach),
+                hand.SetPositionAndRotation(Vector3.Lerp(idle, aim, reach),
                     Quaternion.Euler(action == Act.Water ? 38 * reach : soil ? 24 * reach : 0, hero.eulerAngles.y, 0));
+                if (!first) FitTool();
                 for (int i = 0; i < particles.Length; i++)
                 {
                     Transform particle = particles[i];
@@ -770,11 +716,12 @@ namespace GrowingStreet
                 }
                 yield return null;
             }
+            if (seedRenderer) seedRenderer.enabled = true;
             if(stream) Destroy(stream.gameObject);
             foreach (Transform particle in particles) Destroy(particle.gameObject);
             hand.localPosition = GripOffset;
             hand.localRotation = Quaternion.identity;
-            arm.localRotation = Quaternion.Euler(-30, 0, 0);
+            hamza.Chest.localRotation = Quaternion.identity;
             switch (action)
             {
                 case Act.Dig: beds[bedIndex] = 1; message = "sow_hint"; break;
@@ -878,12 +825,12 @@ namespace GrowingStreet
             if (busy) return;
             ResetStick();
             lookFinger = -1;
-            view.cullingMask = 0;
-            if(breeze) breeze.Pause();
+            EnsureGarden();
             savedSeeds = PlayerPrefs.GetInt("seeds",3);
             savedHarvest = PlayerPrefs.GetInt("harvest",0);
             savedDay = PlayerPrefs.GetInt("day",1);
             mode = ScreenMode.Home;
+            EnterLobby();
         }
 
         void SetArabic() => SetLanguage(true);

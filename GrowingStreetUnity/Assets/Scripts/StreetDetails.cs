@@ -34,6 +34,28 @@ namespace GrowingStreet
             }
         }
 
+        public static void SideWindows(Transform house,int floors,string shutter)
+        {
+            for (int side=-1;side<=1;side+=2)
+            {
+                var facade=Group(house,"Side elevation",new Vector3(2.65f*side,0,0));
+                facade.localRotation=Quaternion.Euler(0,90*side,0);
+                for (int f=0;f<floors;f++)
+                {
+                    float y=f*2.45f+1.38f;
+                    for (int j=-1;j<=1;j+=2)
+                    {
+                        float x=j*.96f;
+                        Box(facade,"Side frame",x,y,.035f,.97f,1.17f,.09f,Trim);
+                        Box(facade,"Glazing",x,y,.092f,.84f,1.04f,.045f,"274856");
+                        Box(facade,"Side sash",x,y,.116f,.042f,1.05f,.03f,Trim);
+                        Box(facade,"Shutter",x+j*.58f,y,.081f,.26f,1.09f,.095f,shutter);
+                        Box(facade,"Sill",x,y-.62f,.087f,1.11f,.085f,.24f,Trim);
+                    }
+                }
+            }
+        }
+
         public static void Build(Transform root)
         {
             for(int i=0;i<5;i++)
@@ -41,7 +63,7 @@ namespace GrowingStreet
             foreach(int side in new[]{-1,1})
             {
                 for(int i=0;i<4;i++)
-                    House(root,side*(19.82f+.58f*(i%2)),-10+i*6.5f,2+(i+1)%2,i+1,-side*90);
+                    House(root,side*(19.65f+.46f*(i%2)),-10+i*6.5f,2+(i+1)%2,i+1,-side*90);
                 Box(root,"Promenade",side*13.61f,.005f,-2,5.21f,.018f,26,"716C61",false,true);
                 for(int i=0;i<17;i++)
                 {
@@ -63,7 +85,7 @@ namespace GrowingStreet
                 }
             }
             Market(root,new Vector3(-8.86f,0,5.81f),115);
-            Market(root,new Vector3(9.1f,0,-8.35f),-65);
+            Market(root,new Vector3(10.54f,0,-8.35f),-65);
             var arch=Group(root,"Garden walk",new Vector3(.6f,.02f,-8.75f));
             for(int row=0;row<6;row++)
                 for(int j=-1;j<=1;j++)

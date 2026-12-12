@@ -15,7 +15,7 @@ namespace GrowingStreet
         };
         static readonly string[] ToolKeys = { "trowel", "seeds", "can", "hand" };
         static readonly string[] ToolNames = { "Trowel", "Seeds", "Can", "Hand" };
-        Texture2D lobbyArt, mapArt;
+        Texture2D mapArt;
         int finishedStages, selectedStage;
         Tool bagChoice;
         int CurrentStage => Mathf.Min(finishedStages, 1);
@@ -24,7 +24,6 @@ namespace GrowingStreet
         void LoadAdventure()
         {
             LoadInterface();
-            lobbyArt = Resources.Load<Texture2D>("Maadi/Gate");
             int legacy = PlayerPrefs.GetInt("harvest") > 0 ? 2 : 0;
             for (int i = 0; i < Beds.Length; i++)
                 if (PlayerPrefs.GetInt("bed" + i) >= 3) legacy = Mathf.Max(1, legacy);
@@ -53,6 +52,7 @@ namespace GrowingStreet
             if (!mapArt) mapArt = Resources.Load<Texture2D>("Maadi/District");
             ResetMap();
             selectedStage = CurrentStage;
+            view.cullingMask = 0;
             mode = ScreenMode.Map;
         }
 

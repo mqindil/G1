@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using UnityEngine;
+using static GrowingStreet.CourtyardArt;
+
+namespace GrowingStreet
+{
+    // One continuous skinned mesh per family member, authored by ArtSource/family.py.
+    sealed class FamilyRig
+    {
+        static readonly int[] Parents = { -1,0,1, 1,3,4, 1,6,7, 0,9,10, 0,12,13 };
+        static readonly string[] Names =
+        {
+            "Hips","Chest","Head","Left shoulder","Left elbow","Left wrist",
+            "Right shoulder","Right elbow","Right wrist","Left hip","Left knee","Left ankle",
+            "Right hip","Right knee","Right ankle"
+        };
+        static Material fabric;
+        readonly Transform[] joints = new Transform[Names.Length];
+        readonly Transform model;
+        public Transform Chest => joints[1];
+        public Transform Head => joints[2];
+        public Transform LeftArm => joints[3];
+        public Transform RightArm => joints[6];
+        public Transform LeftHand => joints[5];
+        public Transform RightHand => joints[8];
+
+        public FamilyRig(Transform parent, string name)
+        {
+            model = parent;
+            var data = Resources.Load<TextAsset>("Maadi/" + name);
+            using var input = new MemoryStream(data.bytes);
+            using var gzip = new GZipStream(input, CompressionMode.Decompress);
+            using var buffer = new BufferedStream(gzip,32768);
+            using var reader = new BinaryReader(buffer);
+            if (reader.ReadUInt32() != 0x3153474f || reader.ReadUInt16() != Names.Length)
+                throw new InvalidDataException("Unknown family rig " + name);
+            int count = reader.ReadUInt16();
+            int indexCount = reader.ReadInt32();
+            var bind = new Matrix4x4[joints.Length];
+            for (int i = 0; i < joints.Length; i++)
+            {
+                Transform root = i == 0 ? parent : joints[Parents[i]];
+                var point = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                joints[i] = Group(root, Names[i], Vector3.zero);
+                joints[i].position = parent.TransformPoint(point);
+                bind[i] = joints[i].worldToLocalMatrix * parent.localToWorldMatrix;
+            }
+
+            var positions = new Vector3[count];
+            var normals = new Vector3[count];
+            var uvs = new List<Vector3>(count);
+            var colors = new Color32[count];
+            var weights = new BoneWeight[count];
+            for (int i = 0; i < count; i++)
+            {
+                positions[i] = new Vector3(reader.ReadInt16(),reader.ReadInt16(),reader.ReadInt16()) / 16000f;
+                normals[i] = new Vector3(reader.ReadSByte(),reader.ReadSByte(),reader.ReadSByte()).normalized;
+                float u = reader.ReadUInt16()/65535f, v = reader.ReadUInt16()/65535f;
+                byte r = reader.ReadByte(), g = reader.ReadByte(), b = reader.ReadByte();
+                int surface = reader.ReadByte();
+                uvs.Add(new Vector3(u,v,Mathf.Min(surface,2)));
+                colors[i] = new Color32(r,g,b,(byte)(surface < 2 ? 255 : surface-2));
+                int a = reader.ReadByte(), other = reader.ReadByte();
+                float amount = reader.ReadByte()/255f;
+                if (amount > .5f)
+                {
+                    (a,other) = (other,a);
+                    amount = 1-amount;
+                }
+                weights[i] = new BoneWeight {boneIndex0=a, boneIndex1=other, weight0=1-amount, weight1=amount};
+            }
+            var indices = new int[indexCount];
+            for (int i = 0; i < indices.Length; i++) indices[i] = reader.ReadUInt16();
+            var mesh = new Mesh {name=name, vertices=positions, normals=normals, colors32=colors,
+                triangles=indices, bindposes=bind, boneWeights=weights};
+            mesh.SetUVs(0,uvs);
+            if (!fabric)
+            {
+                fabric = new Material(Resources.Load<Shader>("Maadi/Family"));
+                fabric.SetTexture("_Cloth", Resources.Load<Texture2D>("Maadi/Textiles"));
+                fabric.SetTexture("_Faces", Resources.Load<Texture2D>("Maadi/Faces"));
+            }
+            var skin = parent.gameObject.AddComponent<SkinnedMeshRenderer>();
+            skin.quality = SkinQuality.Bone2;
+            skin.sharedMesh = mesh;
+            skin.sharedMaterial = fabric;
+            skin.bones = joints;
+            skin.rootBone = joints[0];
+            skin.localBounds = new Bounds(Vector3.zero,new Vector3(1.95f,1.93f,1.95f));
+        }
+
+        public void ResetPose()
+        {
+            foreach (var joint in joints) joint.localRotation = Quaternion.identity;
+        }
+
+        public void RelaxArms()
+        {
+            joints[4].localRotation = Quaternion.Euler(-8,0,0);
+            joints[7].localRotation = Quaternion.Euler(-8,0,0);
+            RightHand.localRotation = LeftHand.localRotation = Quaternion.identity;
+        }
+
+        public void Idle(float t, float phase)
+        {
+            float breath = Mathf.Sin(t*1.84f + phase);
+            Chest.localRotation = Quaternion.Euler(-1.2f+breath*.85f,3*Mathf.Sin(.77f*t+phase),-1.5f);
+            LeftArm.localRotation = Quaternion.Euler(5+2*breath,0,-3);
+            joints[4].localRotation = Quaternion.Euler(-13,0,0);
+            RightArm.localRotation = Quaternion.Euler(-3-2*breath,0,3);
+            joints[7].localRotation = Quaternion.Euler(-6,0,0);
+            LeftHand.localRotation = RightHand.localRotation = Quaternion.identity;
+        }
+
+        // Solve a two-link chain in world space and leave the hand/sole orientation independent.
+        void Reach(int start, Vector3 goal, Vector3 pole, Quaternion endRotation)
+        {
+            Transform root=joints[start], mid=joints[start+1], tip=joints[start+2];
+            float a=Vector3.Distance(mid.position,root.position);
+            float b=Vector3.Distance(tip.position,mid.position);
+            Vector3 delta=goal-root.position;
+            Vector3 axis=delta.normalized;
+            float length=Mathf.Clamp(delta.magnitude,Mathf.Abs(a-b)+.001f,a+b-.0001f);
+            float projection=(a*a-b*b+length*length)/(2*length);
+            Vector3 bend=Vector3.ProjectOnPlane(pole,axis).normalized;
+            Vector3 joint=axis*projection+bend*Mathf.Sqrt(Mathf.Max(0,a*a-projection*projection));
+            root.localRotation=mid.localRotation=Quaternion.identity;
+            root.rotation=Quaternion.FromToRotation(mid.position-root.position,joint)*root.rotation;
+            Vector3 end=root.position+axis*length;
+            mid.rotation=Quaternion.FromToRotation(tip.position-mid.position,end-mid.position)*mid.rotation;
+            tip.rotation=endRotation;
+        }
+
+        public void SetHipHeight(float offset)
+        {
+            joints[0].localPosition = Vector3.up * (.71f + offset);
+        }
+
+        public void Step(int leg, Vector3 sole, float pitch)
+        {
+            Reach(9+leg*3,sole+Vector3.up*.091f,model.forward,model.rotation*Quaternion.Euler(pitch,0,0));
+        }
+
+        public void Grip(Vector3 point, Quaternion rotation)
+        {
+            Reach(6, point - rotation*new Vector3(-.012f,-.055f,.02f),
+                model.right*.53f-model.forward-Vector3.up*.56f, rotation);
+        }
+    }
+}
