@@ -1,0 +1,103 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+namespace GrowingStreet
+{
+    public sealed partial class GardenGame
+    {
+        // Each route stays on the paved side of the raised flower borders.
+        sealed class Walk
+        {
+            public readonly Transform actor;
+            public readonly FamilyRig rig;
+            public readonly Vector3[] path;
+            public readonly float pace;
+            public float rest, speed;
+            public int next, direction=1;
+            public Walk(Transform actor,FamilyRig rig,float pace,float delay,params Vector3[] path)
+            {
+                this.actor=actor;
+                this.rig=rig;
+                this.path=path;
+                this.pace=pace;
+                rest=delay;
+            }
+        }
+        readonly List<Walk> walks=new();
+        static Vector3 Patio(float x,float z) => new(x,.024f,z);
+
+        void BuildWalks()
+        {
+            walks.Add(new Walk(neighbours[0],residents[0],1.22f,.4f,
+                Patio(1.45f,-1.62f),Patio(.45f,-4.84f),Patio(3.87f,-3.10f),Patio(4.21f,-1.35f)));
+            walks.Add(new Walk(neighbours[1],residents[1],.74f,1.6f,
+                Patio(4.89f,3.68f),Patio(4.75f,1.42f),Patio(4.68f,-.46f),Patio(4.97f,2.24f),Patio(5.88f,3.57f)));
+            walks.Add(new Walk(neighbours[2],residents[2],.81f,.9f,
+                Patio(-3.28f,-1.64f),Patio(-1.62f,-2.43f),Patio(-2.22f,-3.98f),Patio(-4.79f,-2.62f),Patio(-4.5f,-1.7f)));
+            // These two belong to the street, outside the family garden and the advice UI.
+            StreetWalker("Vendor",1.17f,.98f, new Vector3(-9.42f,.024f,-5.02f),
+                new Vector3(-9.42f,.024f,3.17f),new Vector3(-9.42f,.024f,-5.02f));
+            StreetWalker("Walker",1.11f,1.09f,new Vector3(9.14f,.024f,5.85f),
+                new Vector3(9.14f,.024f,-5.91f),new Vector3(9.14f,.024f,5.85f));
+        }
+
+        void StreetWalker(string name,float scale,float speed,Vector3 from,Vector3 to,Vector3 back)
+        {
+            Transform actor=Resident(name,from,scale,to.z>from.z?0:180);
+            walks.Add(new Walk(actor,new FamilyRig(actor,name),speed,.1f,to,back));
+        }
+
+        void WalkResidents(float now)
+        {
+            for(int i=0;i<walks.Count;i++)
+            {
+                Walk w=walks[i];
+                var actor=w.actor;
+                float dt=Time.deltaTime;
+                Vector3 toPlayer=hero.position-actor.position;
+                toPlayer.y=0;
+                bool family=i<neighbours.Count;
+                bool talk=family && !inLobby && helper==i && Time.unscaledTime<hintUntil && message=="talk"+i;
+                Vector3 toward=w.path[w.next]-actor.position;
+                toward.y=0;
+                float d=toward.magnitude;
+                bool awake=mode==ScreenMode.Play || mode==ScreenMode.Home || (inLobby && mode==ScreenMode.Map);
+                if(awake && w.rest>0) w.rest-=dt;
+                if(d<.045f)
+                {
+                    w.next=(w.next+w.direction+w.path.Length)%w.path.Length;
+                    w.rest=family?1.6f+Mathf.Repeat(i*1.24f+w.next*.7f,2.8f):.7f;
+                }
+                bool close=toPlayer.sqrMagnitude<(family?1.68f:1.05f);
+                bool halt=!awake || w.rest>0 || talk || close;
+                Vector3 heading=close || talk?toPlayer:toward;
+                if(awake && (close || talk || !halt) && heading.sqrMagnitude>.001f)
+                    actor.rotation=Quaternion.RotateTowards(actor.rotation,Quaternion.LookRotation(heading),dt*(family?137:165));
+                if(Vector3.Dot(actor.forward,toward.normalized)<.86f) halt=true;
+                Vector3 ahead=actor.position+toward.normalized*.44f;
+                if(!carrying && (basket.position-ahead).sqrMagnitude<.68f) halt=true;
+                for(int j=0;j<walks.Count;j++)
+                    if(i!=j && (walks[j].actor.position-ahead).sqrMagnitude<.63f) halt=true;
+                if(halt && !close && !talk && w.rest<=0 && awake && d>.3f &&
+                    Vector3.Dot(actor.forward,toward.normalized)>.87f)
+                {
+                    w.direction=-w.direction;
+                    w.next=(w.next+w.path.Length+w.direction)%w.path.Length;
+                    w.rest=1;
+                }
+                w.speed=Mathf.MoveTowards(w.speed,halt?0:Mathf.Min(w.pace,d*3.7f),dt*3.1f);
+                Vector3 delta=toward.normalized*(halt?0:Mathf.Min(d,w.speed*dt));
+                if(delta.sqrMagnitude>.0000001f) actor.position+=delta;
+
+                w.rig.Travel(delta,0);
+                if(w.rig.Pace<.03f) w.rig.Idle(now,i*2.4f);
+                Transform head=w.rig.Head;
+                Vector3 local=actor.InverseTransformDirection(toPlayer);
+                float look=local.sqrMagnitude<12 && local.z>0?
+                    Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-32,32):Mathf.Sin(now*.72f+i)*8;
+                float nod=talk?Mathf.Sin(now*6)*3:Mathf.Sin(now*1.8f+i)*1.3f;
+                head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler(2+nod,look,0),dt*5);
+            }
+        }
+    }
+}

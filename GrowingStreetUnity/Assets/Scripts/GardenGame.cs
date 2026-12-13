@@ -21,8 +21,11 @@ namespace GrowingStreet
         bool carrying;
         static readonly Vector3 BasketHome = new(2.25f, 0, 2.05f);
         static readonly Vector3 GripOffset = new(.303f, .787f, .264f);
+#if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
         Vector3 previousMouse;
-        float walkSpeed;
+#endif
+        float walkSpeed, turnRate, cameraLead;
+        Vector3 travel;
         float hintUntil;
         string visibleHint;
         CharacterController body;
@@ -34,7 +37,7 @@ namespace GrowingStreet
         int chosen = 1, water, seeds = 3, day = 1, harvest, mistakes, player, timerStart;
         int[] beds = new int[3], scores = new int[2];
         string message = "start_hint";
-        float yaw = 180, pitch = 16, desiredYaw=180, desiredPitch=16, stride;
+        float yaw = 180, pitch = 16, desiredYaw=180, desiredPitch=16;
         Vector3 velocity;
         Vector2 anchor, stick, move;
         int moveFinger = -1, lookFinger = -1;
@@ -131,12 +134,11 @@ namespace GrowingStreet
             Shape(root, "Pipe", PrimitiveType.Cylinder, Vector3.up * .64f,
                 new Vector3(.11f, .59f, .11f), "8B9D8B", true);
             Box(root, "Spout", 0, 1.21f, .13f, .12f, .10f, .39f, "B3A071", true);
-            Box(root, "Valve", 0, 1.31f, 0, .28f, .05f, .075f, "AF674E");
+            valve=Box(root, "Valve", 0, 1.31f, 0, .28f, .05f, .075f, "AF674E");
         }
 
         AudioSource gardenAudio;
         AudioClip footfall, pour;
-        float stepDistance;
 
         void BuildHero()
         {
@@ -148,8 +150,8 @@ namespace GrowingStreet
             body = hero.gameObject.AddComponent<CharacterController>();
             body.radius = .278f;
             body.skinWidth = .032f;
-            body.height = 1.48f;
-            body.center = new Vector3(0, .74f, 0);
+            body.height = 1.49f;
+            body.center = new Vector3(0, .745f, 0);
             body.stepOffset = .12f;
             body.minMoveDistance = 0;
             BuildAmbience();
@@ -201,7 +203,8 @@ namespace GrowingStreet
         IEnumerator AnimateBasket(Vector3 place)
         {
             busy = true;
-            ResetStick();
+            StopMoving();
+            touchButtons.Clear();
             lookFinger = -1;
             bool pickingUp = !carrying;
             basketCollider.enabled = false;
@@ -211,13 +214,19 @@ namespace GrowingStreet
             for (float elapsed = 0; elapsed < .36f; elapsed += Time.deltaTime)
             {
                 float t = Mathf.SmoothStep(0, 1, elapsed / .36f);
-                hamza.LeftArm.localRotation = Quaternion.Euler(-45 * Mathf.Sin(t * Mathf.PI), 0, 0);
+                float dip=Mathf.Sin(t*Mathf.PI);
+                hamza.Crouch(dip);
+                hamza.Chest.localRotation=Quaternion.Euler(33*dip,11*dip,0);
+                hamza.LeftArm.localRotation=Quaternion.Euler(-33*dip,0,-36*(pickingUp?t:1-t));
+                if(!first && tool!=Tool.Hand) FitTool();
                 basket.SetPositionAndRotation(
                     Vector3.Lerp(origin, pickingUp ? basketGrip.TransformPoint(Vector3.down * .375f) : place, t)
                         + Vector3.up * (.26f * Mathf.Sin(t * Mathf.PI)),
                     Quaternion.Slerp(rotation, hero.rotation, t));
                 yield return null;
             }
+            hamza.Crouch(0);
+            hamza.Chest.localRotation=Quaternion.identity;
             carrying = pickingUp;
             hamza.LeftArm.localRotation = Quaternion.Euler(carrying?-12:0,0,carrying?-39:-3);
             basket.SetParent(carrying ? basketGrip : transform, false);
@@ -236,9 +245,17 @@ namespace GrowingStreet
             AddNeighbor("Omar", new Vector3(3.95f, .024f, -1.18f), 1.025f, -52);
             AddNeighbor("Grandma", new Vector3(5.9f, .024f, 3.5f), 1.09f, -123);
             AddNeighbor("Grandpa", new Vector3(-4.5f, .024f, -1.7f), 1.15f, 53);
+            BuildWalks();
         }
 
         void AddNeighbor(string name, Vector3 position, float scale, float angle)
+        {
+            Transform model=Resident(name,position,scale,angle);
+            neighbours.Add(model);
+            residents.Add(new FamilyRig(model,name));
+        }
+
+        Transform Resident(string name,Vector3 position,float scale,float angle)
         {
             var model = Group(transform, name, position);
             model.localScale = Vector3.one * scale;
@@ -247,8 +264,7 @@ namespace GrowingStreet
             collider.radius = .26f;
             collider.height = 1.46f;
             collider.center = Vector3.up * .73f;
-            neighbours.Add(model);
-            residents.Add(new FamilyRig(model, name));
+            return model;
         }
 
         readonly Transform[] equipment = new Transform[4];
@@ -256,6 +272,7 @@ namespace GrowingStreet
         void Equip(Tool next)
         {
             tool = next;
+            if(next==Tool.Can) ShowCan(water/3f);
             if (held) held.gameObject.SetActive(false);
             held = equipment[(int)next];
             if (held)
@@ -285,6 +302,8 @@ namespace GrowingStreet
                 Shape(held,"Can base",PrimitiveType.Cylinder,new Vector3(0,-.306f,.055f),new Vector3(.265f,.012f,.265f),"307571");
                 Shape(held,"Can lip",PrimitiveType.Cylinder,new Vector3(0,-.097f,.055f),new Vector3(.251f,.008f,.251f),"7EC2AD");
                 Shape(held,"Can opening",PrimitiveType.Cylinder,new Vector3(0,-.088f,.055f),new Vector3(.214f,.004f,.214f),"183C3F");
+                waterSurface=Shape(held,"Water level",PrimitiveType.Cylinder,Vector3.zero,Vector3.one,"8DD5E3");
+                ShowCan(water/3f);
                 for (int side = -1; side <= 1; side += 2)
                     Box(held, "Handle upright", 0, -.05f, .053f + side * .095f, .026f,.114f,.027f,"558981");
                 Box(held, "Carry grip", 0,0,.053f,.032f,.032f,.215f,"B3A071");
@@ -295,12 +314,16 @@ namespace GrowingStreet
             }
         }
 
+        readonly Transform[] shoots=new Transform[Beds.Length];
+        readonly float[] growthBase=new float[Beds.Length];
+
         void RefreshBeds()
         {
             for (int i = 0; i < beds.Length; i++)
             {
                 var root = bedRoots[i];
                 foreach (Transform item in root) { item.gameObject.SetActive(false); Destroy(item.gameObject); }
+                shoots[i]=null;
                 int stage = beds[i];
                 string soil = stage >= 4 ? "5D4939" : "87674D";
                 if (stage is 1 or 2)
@@ -317,26 +340,28 @@ namespace GrowingStreet
                 else Box(root, "Soil", 0, .281f, 0, 1.53f, .075f, 1.09f, soil);
 
                 if (stage < 5) continue;
+                root=shoots[i]=Group(root,"Bean growth",Vector3.up*.317f);
                 float height = stage == 5 ? .31f : .66f;
-                Shape(root, "Stem", PrimitiveType.Cylinder, Vector3.up * (.31f + height / 2),
+                Shape(root, "Stem", PrimitiveType.Cylinder, Vector3.up * (height / 2),
                     new Vector3(.035f, height / 2, .035f), "5E8A4E");
                 for (int j = 0; j < (stage == 5 ? 3 : 6); j++)
                 {
-                    float sign = j % 2 == 0 ? 1 : -1;
-                    Ball(root, "Bean leaf", new Vector3(sign * .12f, .42f + j * height / 8, 0),
-                        new Vector3(.25f, .062f, .145f), j % 2 == 0 ? "82AB56" : "64934C")
-                       .localRotation = Quaternion.Euler(0, j * 57, sign * 12);
+                    var sprig=Group(root,"Petiole",Vector3.up*(height*(.30f+j*.123f)));
+                    sprig.localRotation=Quaternion.Euler(0,137.5f*j,0);
+                    Ball(sprig,"Bean leaf",new Vector3(.108f,.034f,0),
+                        new Vector3(.24f,.035f,.12f),j%2==0?"82AB56":"64934C")
+                        .localRotation=Quaternion.Euler(0,0,18);
                     if (stage == 6 && j % 2 == 0)
-                        Ball(root, "Bean pod", new Vector3(sign * .09f, .39f + j * height / 8, .065f),
-                            new Vector3(.066f, .22f, .065f), "8FB858");
+                        Ball(sprig,"Bean pod",new Vector3(.087f,-.052f,0),
+                            new Vector3(.054f,.19f,.052f),"91B74D").localRotation=Quaternion.Euler(0,0,14);
                 }
             }
         }
 
         void Update()
         {
-            ReadButtons();
-            if (mode == ScreenMode.Map) ReadMapGesture();
+            if(!busy) ReadButtons();
+            if (mode == ScreenMode.Map && district) ReadMapGesture();
             if (mode == ScreenMode.Home) ReadLobbyTurn();
             if (Input.GetKeyDown(KeyCode.Escape) && !busy) NavigateBack();
             if (mode != ScreenMode.Play || busy) return;
@@ -349,25 +374,29 @@ namespace GrowingStreet
             if (Input.GetKeyDown(KeyCode.E)) Interact();
             if (Input.GetKeyDown(KeyCode.F)) MoveBasket();
             if (busy) return;
-            Vector3 motion = Quaternion.Euler(0, yaw, 0) * new Vector3(move.x, 0, move.y);
-            if (first)
-                hero.rotation = Quaternion.Euler(0, yaw, 0);
-            else if (motion.sqrMagnitude > .0001f)
-                hero.rotation = Quaternion.Slerp(hero.rotation, Quaternion.LookRotation(motion), 1 - Mathf.Exp(-16 * Time.deltaTime));
-            Vector3 before = hero.position;
-            velocity = Vector3.MoveTowards(velocity,motion*3.45f,Time.deltaTime*(motion.sqrMagnitude>.01f?16:24));
-            body.Move((velocity + Vector3.down * 4f) * Time.deltaTime);
-            Vector3 traveled = hero.position - before;
-            traveled.y = 0;
-            walkSpeed = Mathf.Clamp01(traveled.magnitude / Mathf.Max(.001f, Time.deltaTime * 3.45f));
-            stepDistance += traveled.magnitude;
-            if (stepDistance >= .47f && body.isGrounded)
+            float dt=Time.deltaTime;
+            Vector3 motion=Quaternion.Euler(0,yaw,0)*new Vector3(move.x,0,move.y);
+            float input=motion.magnitude;
+            float angle=hero.eulerAngles.y;
+            float speed=Mathf.Lerp(0,1.52f,Mathf.Clamp01(input/.65f))+
+                Mathf.SmoothStep(0,1,Mathf.InverseLerp(.65f,1,input))*(carrying?.59f:1.7f);
+            if(first) hero.rotation=Quaternion.Euler(0,yaw,0);
+            else if(input>.015f)
             {
-                stepDistance %= .47f;
-                if (footfall) gardenAudio.PlayOneShot(footfall, .42f);
+                hero.rotation=Quaternion.RotateTowards(hero.rotation,Quaternion.LookRotation(motion),
+                    Mathf.Lerp(550,370,walkSpeed)*dt);
+                // Brake before reversing so the planted foot can release.
+                speed*=Mathf.SmoothStep(.05f,1,Mathf.InverseLerp(-.47f,.81f,Vector3.Dot(hero.forward,motion.normalized)));
             }
+            turnRate=Mathf.DeltaAngle(angle,hero.eulerAngles.y)/Mathf.Max(.001f,dt);
+            Vector3 before=hero.position;
+            velocity=Vector3.MoveTowards(velocity,motion.normalized*speed,dt*(speed>velocity.magnitude?9f:15f));
+            body.Move((velocity+Vector3.down*4)*dt);
+            travel=hero.position-before;
+            travel.y=0;
+            walkSpeed=Mathf.Lerp(walkSpeed,Mathf.Clamp01(travel.magnitude/Mathf.Max(.001f,dt*3.22f)),1-Mathf.Exp(-12*dt));
             if (Vector3.Distance(hero.position,Site(chosen))<1.44f) focusUntil=0;
-            if (Time.unscaledTime >= focusUntil && traveled.sqrMagnitude > .00001f)
+            if (Time.unscaledTime >= focusUntil && travel.sqrMagnitude > .00001f)
             {
                 float nearest = 1.65f;
                 for (int i = 0; i <= Beds.Length; i++)
@@ -378,41 +407,16 @@ namespace GrowingStreet
                     chosen = i;
                 }
             }
-            stride += traveled.magnitude / .94f;
-            float swing = Mathf.Sin(stride * Mathf.PI * 2) * walkSpeed;
-            hamza.Chest.localRotation = Quaternion.Euler(3*walkSpeed, -6*swing, 1.7f*swing);
-            hamza.LeftArm.localRotation = Quaternion.Euler(carrying ? -12 : -swing*23, 0, carrying ? -39 : -4);
-            hamza.RelaxArms();
-            if (tool == Tool.Hand)
-                hamza.RightArm.localRotation = Quaternion.Euler(23*swing,0,4);
         }
 
-        void PoseFeet()
+        void PoseWalk()
         {
-            float speed = mode == ScreenMode.Play && !busy ? walkSpeed : 0;
-            // Offset the controller's skin width and lower the pelvis at heel strike.
-            float ground = hero.position.y;
-            if (Physics.Raycast(hero.position + Vector3.up*.12f,Vector3.down,out RaycastHit surface,
-                .32f,1,QueryTriggerInteraction.Ignore)) ground=surface.point.y;
-            float split = Mathf.Abs(Mathf.Cos((stride-.04f)*Mathf.PI*2));
-            hamza.SetHipHeight(ground-hero.position.y-.008f-speed*(.019f+.036f*split));
-            for (int i = 0; i < 2; i++)
-            {
-                float side = i == 0 ? -.095f : .095f;
-                float phase = Mathf.Repeat(stride + .5f * i, 1);
-                const float stance = .58f;
-                float progress = phase < stance ? phase / stance : (phase - stance) / (1 - stance);
-                float forward = (phase < stance ? Mathf.Lerp(.27f, -.27f, progress)
-                    : Mathf.Lerp(-.27f, .27f, Mathf.SmoothStep(0, 1, progress))) * speed;
-                float lift = phase < stance ? 0 : Mathf.Sin(progress * Mathf.PI)*.113f*speed;
-                Vector3 footprint = hero.TransformPoint(new Vector3(side, 0, forward));
-                float floor = ground;
-                if (Physics.Raycast(footprint + Vector3.up*.20f, Vector3.down, out RaycastHit hit,
-                    .50f, 1 << 0, QueryTriggerInteraction.Ignore) && hit.normal.y > .65f)
-                    floor = hit.point.y;
-                footprint.y = floor + lift;
-                hamza.Step(i, footprint, lift*120f);
-            }
+            if(busy) return;
+            if(mode!=ScreenMode.Play) { travel=Vector3.zero; turnRate=0; }
+            if(hamza.Travel(travel,turnRate,carrying) && body.isGrounded && footfall)
+                gardenAudio.PlayOneShot(footfall,Mathf.Lerp(.25f,.47f,walkSpeed));
+            if(hamza.Pace<.008f && !carrying) hamza.Idle(Time.time,0);
+            travel=Vector3.zero;
         }
 
         void FitTool()
@@ -424,45 +428,47 @@ namespace GrowingStreet
         void LateUpdate()
         {
             if (!gardenReady || view.cullingMask == 0) return;
+            if(mode==ScreenMode.Map || mode==ScreenMode.GardenMap)
+            {
+                PositionOverview();
+                if(inLobby) UpdateWorldMood();
+                return;
+            }
             if (inLobby)
             {
                 PoseLobby();
                 return;
             }
             UpdateWorldMood();
-            PoseFeet();
-            if (mode == ScreenMode.Play)
-                foreach (var neighbour in neighbours)
-                {
-                    Vector3 toward = hero.position - neighbour.position;
-                    toward.y = 0;
-                    if (toward.sqrMagnitude > .2f && toward.sqrMagnitude < 8)
-                        neighbour.rotation = Quaternion.RotateTowards(neighbour.rotation,
-                            Quaternion.LookRotation(toward), 65 * Time.deltaTime);
-                }
-            var rotation = Quaternion.Euler(pitch, yaw, 0);
+            PoseWalk();
+            cameraLead=Mathf.Lerp(cameraLead,busy?0:walkSpeed,1-Mathf.Exp(-Time.deltaTime*5));
+            view.fieldOfView=57+cameraLead*(first?1.8f:3.4f);
+            float skyView=timeLapse?Mathf.Clamp01(night+.55f*sunset):0;
+            float actionPitch=Mathf.Lerp(pitch,first?(chosen==3?24:44):23,workCamera);
+            var rotation=Quaternion.Euler(Mathf.Lerp(actionPitch,first?-27:-9,skyView),yaw,0);
 
             Vector3 target = hero.position + Vector3.up * (first ? 1.32f : .99f);
             if (first) target += rotation * Vector3.forward * .15f;
-            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.71f, .26f, -3.06f);
+            else target+=Vector3.up*(skyView*.45f-.19f*workCamera);
+            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.71f,.26f,-3.06f-.25f*cameraLead+.9f*skyView+.47f*workCamera);
             if (offset.sqrMagnitude > 0 && Physics.SphereCast(target, .17f, offset.normalized,
                 out RaycastHit hit, offset.magnitude, 1 << 0, QueryTriggerInteraction.Ignore))
                 offset = offset.normalized * Mathf.Max(.22f, hit.distance - .08f);
             view.transform.SetPositionAndRotation(target + offset,
-                first ? rotation : Quaternion.LookRotation(target + rotation * Vector3.right * .43f - (target + offset)));
+                first ? rotation : Quaternion.LookRotation(target + rotation * Vector3.right * .43f + Vector3.up*(skyView*.86f) - (target + offset)));
             if (first)
             {
                 var grip = view.transform.TransformPoint(new Vector3(.33f, -.34f, .62f));
-                if (!busy) hand.position = grip;
+                if (!busy || timeLapse) hand.position = grip;
             }
-            else if (!busy) hand.localPosition = GripOffset + Vector3.up * (.024f * walkSpeed * Mathf.Sin(stride*2*Mathf.PI));
-            if (carrying && !first)
+            else if (!busy || timeLapse) hand.localPosition = GripOffset+new Vector3(.012f*walkSpeed,.022f*hamza.Sway,.054f*hamza.Sway);
+            if (carrying && !first && basket.parent==basketGrip)
             {
                 basket.rotation = hero.rotation;
                 basket.position = basketGrip.position - Vector3.up*.375f;
             }
-            if (!busy) hand.rotation=Quaternion.Euler(first?pitch-5:tool==Tool.Can?0:8,hero.eulerAngles.y,0);
-            if (!first && !busy && tool != Tool.Hand) FitTool();
+            if (!busy || timeLapse) hand.rotation=Quaternion.Euler(first?pitch-5:tool==Tool.Can?0:8,hero.eulerAngles.y,0);
+            if (!first && (!busy || timeLapse) && tool != Tool.Hand) FitTool();
         }
 
         void ReadInput()
@@ -517,11 +523,20 @@ namespace GrowingStreet
             desiredPitch = Mathf.Clamp(desiredPitch - delta.y * 100 / Mathf.Max(480, Screen.height), -25, 59);
         }
 
-        void ResetStick() { moveFinger = -1; stick = move = Vector2.zero; velocity=Vector3.zero; }
+        void StopMoving()
+        {
+            ResetStick();
+            lookFinger=-1;
+            velocity=travel=Vector3.zero;
+            walkSpeed=turnRate=0;
+            hamza.ResetSteps();
+            hamza.Crouch(0);
+        }
+        void ResetStick() { moveFinger = -1; stick = move = Vector2.zero; }
 
         void OnApplicationFocus(bool focused)
         {
-            if (!focused) { turnFinger = -1; turnSpeed = 0; ResetStick(); lookFinger = -1; touchButtons.Clear(); }
+            if (!focused) { velocity=Vector3.zero; turnFinger = -1; turnSpeed = 0; ResetStick(); lookFinger = -1; touchButtons.Clear(); }
         }
 
         void ToggleCamera()
@@ -544,6 +559,7 @@ namespace GrowingStreet
 
         void StartTurn(bool challenge, bool second = false)
         {
+            LeaveOverview();
             EnsureGarden();
             inLobby = false;
             view.fieldOfView = 57;
@@ -580,7 +596,8 @@ namespace GrowingStreet
             desiredYaw=yaw=180; desiredPitch=pitch=15;
             velocity=Vector3.zero;
             helper=-1;
-            walkSpeed = 0;
+            cameraLead=walkSpeed=turnRate=0;
+            travel=Vector3.zero;
             hintUntil = Time.unscaledTime + 5;
             visibleHint = null;
             focusUntil = 0;
@@ -620,6 +637,13 @@ namespace GrowingStreet
             {
                 if (tool != Tool.Can) { Wrong("pick_can"); return; }
                 if (water >= 3) { message = "full"; return; }
+                if(hero.position.z<Tap.z+.08f)
+                {
+                    message="tap_front";
+                    visibleHint=null;
+                    FocusSite(3);
+                    return;
+                }
                 StartCoroutine(Perform(Act.Fill, p));
                 return;
             }
@@ -640,88 +664,10 @@ namespace GrowingStreet
         IEnumerator Perform(Act action, Vector3 target)
         {
             busy = true;
-            ResetStick();
-            lookFinger = -1;
+            StopMoving();
             int bedIndex = chosen;
-            Vector3 direction = target - hero.position;
-            direction.y = 0;
-            if (direction.sqrMagnitude > .02f) hero.rotation = Quaternion.LookRotation(direction);
-            bool liquid = action is Act.Water or Act.Fill;
-            if (liquid && pour) gardenAudio.PlayOneShot(pour, .55f);
-            bool soil = action is Act.Dig or Act.Cover;
-            var seedRenderer = action == Act.Sow ? held.GetComponentInChildren<Renderer>() : null;
-            Transform[] particles = new Transform[liquid ? 16 : soil ? 7 : 1];
-            for (int i = 0; i < particles.Length; i++)
-                particles[i] = Ball(transform, liquid ? "Water drop" : soil ? "Soil fleck" : "Crop",
-                    target, Vector3.one * (liquid ? .035f : .065f),
-                    liquid ? "86CBD7" : soil ? "AE855B" : action == Act.Sow ? "A56544" : "8FB858");
-            Vector3 soilCenter = target + Vector3.up * .32f;
-            Vector3 spout = Tap + new Vector3(0, 1.16f, .31f);
-            Vector3 facing = hero.forward;
-            Vector3 aim = action == Act.Fill ? spout - Vector3.up * .27f :
-                soilCenter + Vector3.up * (action == Act.Water ? .47f : action == Act.Harvest ? .28f : .10f)
-                - facing * (action is Act.Dig or Act.Cover or Act.Water ? .28f : 0);
-            if (first) desiredYaw = yaw = hero.eulerAngles.y;
-            LineRenderer stream=null;
-            if(liquid)
-            {
-                stream=Group(transform,"Water stream",Vector3.zero).gameObject.AddComponent<LineRenderer>();
-                stream.sharedMaterial=Paint("8EDCEB");
-                stream.positionCount=9;
-                stream.widthMultiplier=action==Act.Fill ? .026f : .016f;
-                stream.useWorldSpace=true;
-                stream.enabled=false;
-                stream.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-
-            for (float elapsed = 0; elapsed < 1.14f; elapsed += Time.deltaTime)
-            {
-                float f = elapsed / 1.14f;
-                if (seedRenderer) seedRenderer.enabled = f < .30f;
-                float reach = Mathf.SmoothStep(0, 1, Mathf.Min(f / .26f, (1 - f) / .23f));
-                hamza.Chest.localRotation = Quaternion.Euler((liquid ? 12 : 36)*reach,-12*reach,0);
-                hand.localPosition = GripOffset;
-                Vector3 idle = first ? view.transform.TransformPoint(new Vector3(.33f, -.34f, .62f)) : hand.position;
-                hand.SetPositionAndRotation(Vector3.Lerp(idle, aim, reach),
-                    Quaternion.Euler(action == Act.Water ? 38 * reach : soil ? 24 * reach : 0, hero.eulerAngles.y, 0));
-                if (!first) FitTool();
-                for (int i = 0; i < particles.Length; i++)
-                {
-                    Transform particle = particles[i];
-                    particle.gameObject.SetActive(f >= .30f && f <= .82f);
-                    float q = Mathf.Repeat(elapsed * 2.65f + i / (float)particles.Length, 1);
-                    if (liquid)
-                    {
-                        Vector3 from = action == Act.Fill ? spout : held.TransformPoint(new Vector3(0, -.09f, .39f));
-                        Vector3 to = action == Act.Fill ? held.TransformPoint(new Vector3(0, -.095f, .055f)) :
-                            soilCenter + new Vector3((i % 5 - 2) * .075f, 0, (i % 3 - 1) * .073f);
-                        Vector3 fall=to-from;
-                        particle.position=from+new Vector3(fall.x*q,fall.y*q*q,fall.z*q);
-                        if (i==0)
-                        {
-                            stream.enabled=f>=.30f && f<=.82f;
-                            for(int j=0;j<9;j++)
-                            {
-                                float u=j/8f;
-                                stream.SetPosition(j,from+new Vector3(fall.x*u,fall.y*u*u,fall.z*u));
-                            }
-                        }
-                    }
-                    else if (soil)
-                        particle.position = soilCenter + new Vector3((i - 3) * .087f * q, Mathf.Sin(q * Mathf.PI) * .19f, q * .17f);
-                    else
-                        particle.position = action == Act.Sow
-                            ? Vector3.Lerp(aim, soilCenter, Mathf.InverseLerp(.32f, .55f, f))
-                            : Vector3.Lerp(soilCenter + Vector3.up * .32f, hand.position, Mathf.InverseLerp(.32f, .72f, f));
-                }
-                yield return null;
-            }
-            if (seedRenderer) seedRenderer.enabled = true;
-            if(stream) Destroy(stream.gameObject);
-            foreach (Transform particle in particles) Destroy(particle.gameObject);
-            hand.localPosition = GripOffset;
-            hand.localRotation = Quaternion.identity;
-            hamza.Chest.localRotation = Quaternion.identity;
+            touchButtons.Clear();
+            yield return ActOut(action,target);
             switch (action)
             {
                 case Act.Dig: beds[bedIndex] = 1; message = "sow_hint"; break;
@@ -755,6 +701,7 @@ namespace GrowingStreet
                     }
                     break;
             }
+            ShowCan(water/3f);
             RefreshBeds();
             Save();
             busy = false;
@@ -763,13 +710,7 @@ namespace GrowingStreet
         void AdvanceDay()
         {
             if (busy || !System.Array.Exists(beds, stage => stage is 4 or 5)) return;
-            for (int i = 0; i < beds.Length; i++)
-                if (beds[i] is 4 or 5) beds[i]++;
-            day++;
-            Celebrate();
-            message = System.Array.Exists(beds, stage => stage == 6) ? "harvest_hint" : "wait";
-            RefreshBeds();
-            Save();
+            StartCoroutine(NightToMorning());
         }
 
         static Rect Layout
@@ -825,6 +766,7 @@ namespace GrowingStreet
             if (busy) return;
             ResetStick();
             lookFinger = -1;
+            LeaveOverview();
             EnsureGarden();
             savedSeeds = PlayerPrefs.GetInt("seeds",3);
             savedHarvest = PlayerPrefs.GetInt("harvest",0);
@@ -846,6 +788,7 @@ namespace GrowingStreet
             "basket_held" => "You're carrying the basket.",
             "basket_down" => "The basket is back on the ground.",
             "closer" => "Walk closer to the selected spot.",
+            "tap_front" => "Walk around to the blue tiles in front of the tap.",
             "pick_can" => "Choose the watering can at the tap.",
             "full" => "The can is full.",
             "sow_hint" => "Put a seed in the hole.",

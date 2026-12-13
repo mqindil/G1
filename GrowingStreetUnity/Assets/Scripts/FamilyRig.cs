@@ -7,7 +7,7 @@ using static GrowingStreet.CourtyardArt;
 namespace GrowingStreet
 {
     // One continuous skinned mesh per family member, authored by ArtSource/family.py.
-    sealed class FamilyRig
+    sealed partial class FamilyRig
     {
         static readonly int[] Parents = { -1,0,1, 1,3,4, 1,6,7, 0,9,10, 0,12,13 };
         static readonly string[] Names =
@@ -93,6 +93,7 @@ namespace GrowingStreet
 
         public void ResetPose()
         {
+            ResetSteps();
             foreach (var joint in joints) joint.localRotation = Quaternion.identity;
         }
 
@@ -121,10 +122,11 @@ namespace GrowingStreet
             float a=Vector3.Distance(mid.position,root.position);
             float b=Vector3.Distance(tip.position,mid.position);
             Vector3 delta=goal-root.position;
-            Vector3 axis=delta.normalized;
+            Vector3 axis=delta.sqrMagnitude>.000001f?delta.normalized:Vector3.down;
             float length=Mathf.Clamp(delta.magnitude,Mathf.Abs(a-b)+.001f,a+b-.0001f);
             float projection=(a*a-b*b+length*length)/(2*length);
             Vector3 bend=Vector3.ProjectOnPlane(pole,axis).normalized;
+            if(bend.sqrMagnitude<.0001f) bend=Vector3.Cross(axis,model.right).normalized;
             Vector3 joint=axis*projection+bend*Mathf.Sqrt(Mathf.Max(0,a*a-projection*projection));
             root.localRotation=mid.localRotation=Quaternion.identity;
             root.rotation=Quaternion.FromToRotation(mid.position-root.position,joint)*root.rotation;
@@ -140,7 +142,10 @@ namespace GrowingStreet
 
         public void Step(int leg, Vector3 sole, float pitch)
         {
-            Reach(9+leg*3,sole+Vector3.up*.091f,model.forward,model.rotation*Quaternion.Euler(pitch,0,0));
+            float toe = pitch>0 ? .142f : -.063f;
+            float h=.091f+toe*Mathf.Sin(pitch*Mathf.Deg2Rad);
+            Reach(9+leg*3,sole+Vector3.up*(h*model.lossyScale.y),model.forward,
+                model.rotation*Quaternion.Euler(pitch,0,0));
         }
 
         public void Grip(Vector3 point, Quaternion rotation)

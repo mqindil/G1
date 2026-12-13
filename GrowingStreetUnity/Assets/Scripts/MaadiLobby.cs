@@ -37,7 +37,7 @@ namespace GrowingStreet
             basketCollider.enabled = true;
             UpdateHeroVisibility();
             stageAngle = -17;
-            savedWater = Mathf.Clamp(PlayerPrefs.GetInt("water"),0,3);
+            water=savedWater = Mathf.Clamp(PlayerPrefs.GetInt("water"),0,3);
             harvest = savedHarvest;
             ShowHarvest();
             for (int i=0;i<beds.Length;i++)

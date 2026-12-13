@@ -7,10 +7,10 @@ namespace GrowingStreet
         // Normalized coordinates in the uncropped district illustration, from its top left.
         static readonly Vector2[] Sites =
         {
-            new(.148f,.767f),new(.282f,.724f),new(.465f,.773f),new(.707f,.708f),new(.899f,.789f),
+            new(.134f,.795f),new(.231f,.764f),new(.465f,.773f),new(.707f,.708f),new(.899f,.789f),
             new(.833f,.368f),new(.611f,.536f),new(.49f,.338f),new(.639f,.146f),new(.182f,.173f)
         };
-        static readonly string[] Places = { "Family garden","Courtyard fountain","Fruit market","Pocket park",
+        static readonly string[] Places = { "Family garden / beds","Family garden / blue tap","Fruit market","Pocket park",
             "Repair shop","School yard","Corner house","The villa","Greenhouse","Riverside square" };
         float mapZoom=1;
         Vector2 pan, mapDown, panStart;
@@ -80,11 +80,26 @@ namespace GrowingStreet
 
         void MapAction()
         {
-            if(selectedStage<2 && selectedStage<=finishedStages) StartGarden();
+            if(selectedStage>=2 || selectedStage>finishedStages) return;
+            if(district) { district=false; PositionOverview(); return; }
+            bool hasKit=lobbyChoice.HasValue;
+            StartGarden();
+            // Focus the selected task without clearing an already planted bed.
+            for(int i=0;i<beds.Length;i++)
+                if(selectedStage==0?beds[i]<3:beds[i]>=3)
+                {
+                    if(!hasKit) Equip(beds[i] switch
+                    {
+                        1=>Tool.Seed,3=>Tool.Can,6=>Tool.Hand,4 or 5=>Tool.Hand,_=>Tool.Trowel
+                    });
+                    FocusSite(beds[i]==3 && water==0?3:i);
+                    break;
+                }
         }
 
         void DrawLevelMap(Rect r)
         {
+            if(!district) { DrawOverview(r,false); return; }
             float h=r.height;
             GUI.DrawTexture(Full,mapArt,ScaleMode.ScaleAndCrop);
             Fill(Full,new Color(.008f,.046f,.054f,.80f));
@@ -127,7 +142,7 @@ namespace GrowingStreet
                 Hit(Around(point,size*1.20f),100+i,()=>selectedStage=index);
             }
             float d=h*.122f;
-            RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,Home);
+            RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,ToggleDistrict);
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Plus,ZoomIn);
             RoundButton(new Rect(r.xMax-d,r.y+d*1.11f,d,d),3,Glyph.Minus,ZoomOut);
             if(mapZoom>1) RoundButton(new Rect(r.xMax-d,r.y+d*2.22f,d,d),4,Glyph.Map,ResetMap);
@@ -138,10 +153,10 @@ namespace GrowingStreet
             DrawText(Area(bar,.018f,.50f,.208f,.397f),null,finishedStages+" / 10",h*.044f,Mint);
             Fill(Area(bar,.239f,.2f,.0015f,.6f),Edge);
             DrawText(Area(bar,.262f,.045f,.44f,.535f),StageKeys[selectedStage],Numbers[selectedStage]+"   "+LevelNames[selectedStage],h*.055f,Ivory);
-            DrawText(Area(bar,.26f,.54f,.44f,.37f),null,Places[selectedStage],h*.039f,Sand);
+            DrawText(Area(bar,.26f,.54f,.44f,.37f),null,Stories[selectedStage/2]+"   /   "+Places[selectedStage],h*.039f,Sand);
             Rect enter=Area(bar,.735f,.095f,.25f,.81f);
             if (selectedStage < 2 && selectedStage <= finishedStages)
-                Button(enter,5,GardenComplete?"free_garden":"play_stage",GardenComplete?"GARDEN":"PLAY",MapAction,true,Glyph.Play);
+                Button(enter,5,null,"VIEW GARDEN",MapAction,true,Glyph.Map);
             else
             {
                 Icon(Area(enter,.04f,.21f,.24f,.58f),Glyph.Lock,Sand);

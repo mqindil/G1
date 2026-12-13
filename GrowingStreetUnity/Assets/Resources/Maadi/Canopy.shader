@@ -56,12 +56,13 @@ Shader "GrowingStreet/Canopy"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            float _StreetNight;
             half4 Frag(Leaf i) : SV_Target
             {
                 half3 albedo = ReadLeaf(i.uv);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.world));
                 half3 tint = half3(.51,.59,.65) + sun.color*sun.shadowAttenuation*.54h;
-                return half4(MixFog(albedo*i.color.rgb*tint,i.fog),1);
+                return half4(MixFog(albedo*i.color.rgb*tint*lerp(half3(1,1,1),half3(.16,.22,.36),_StreetNight),i.fog),1);
             }
             ENDHLSL
         }

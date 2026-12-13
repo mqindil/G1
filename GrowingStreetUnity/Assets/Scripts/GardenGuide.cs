@@ -53,6 +53,14 @@ namespace GrowingStreet
 
         void DrawGarden(Rect r)
         {
+            if(timeLapse)
+            {
+                var labelBox=Area(r,.395f,.81f,.21f,.106f);
+                Plate(labelBox,Panel,Edge,r.height*.052f);
+                Icon(Area(labelBox,.07f,.19f,.24f,.62f),night>.55f?Glyph.Leaf:Glyph.Sun,Sand);
+                DrawText(Area(labelBox,.31f,.04f,.59f,.92f),null,"DAY "+day,r.height*.058f,Ivory,true);
+                return;
+            }
             float h=r.height, d=h*.138f;
             Rect menu=new(r.x,r.y,d,d);
             Rect camera=new(r.xMax-d,r.y,d,d);
@@ -72,7 +80,7 @@ namespace GrowingStreet
                 RoundButton(menu,1,Glyph.Menu,Pause);
                 RoundButton(camera,2,Glyph.Camera,ToggleCamera);
                 RoundButton(bag,3,Glyph.Bag,OpenInventory);
-                DrawRadar(radar,false);
+                DrawRadar(radar);
                 Hit(radar,4,OpenPlan);
                 Hit(objective,5,SelectNextTarget);
                 if(BasketWithinReach())
@@ -155,8 +163,8 @@ namespace GrowingStreet
             Hit(Around(pixel,d*1.24f),30+site,()=>FocusSite(site));
         }
 
-        // The small and large plans use the same world-space projection (north is +Z).
-        void DrawRadar(Rect box,bool expanded)
+        // North is +Z in both the radar and the overhead scene.
+        void DrawRadar(Rect box)
         {
             Plate(box,Panel,Edge,box.height*.15f);
             var plot=Inset(box,box.height*.08f);
@@ -165,49 +173,40 @@ namespace GrowingStreet
             Vector2 Project(Vector3 v) => new(plot.center.x+v.x*plot.width/(2*xRange),
                 plot.center.y-v.z*plot.height/(2*zRange));
             float unit=box.height;
-            Fill(Area(plot,0,.40f,1,.27f),new Color(.86f,.78f,.59f,.16f),unit*.03f);
-            Fill(Area(plot,.456f,0,.09f,1),new Color(.86f,.78f,.59f,.16f),unit*.03f);
+            float mx=plot.width/(2*xRange), mz=plot.height/(2*zRange);
+            void Mark(float x,float z,float w,float h,Color c)
+            {
+                Vector2 p=Project(new Vector3(x,0,z));
+                Rect patch=new(p.x-w*mx*.5f,p.y-h*mz*.5f,w*mx,h*mz);
+                if(patch.Overlaps(plot)) Fill(Rect.MinMaxRect(Mathf.Max(plot.x,patch.x),Mathf.Max(plot.y,patch.y),
+                    Mathf.Min(plot.xMax,patch.xMax),Mathf.Min(plot.yMax,patch.yMax)),c,unit*.012f);
+            }
+            Mark(0,0,21.7f,14,new Color(.93f,.74f,.47f,.20f));
+            for(int s=-1;s<=1;s+=2)
+            {
+                Mark(6.55f*s,-1,1.16f,7.4f,new Color(.19f,.52f,.32f,.92f));
+                Mark(5.9f*s,-8.5f,6,4.36f,new Color(.95f,.78f,.54f,.41f));
+            }
             for(int i=0;i<4;i++)
             {
-                int index=i;
-                Vector2 center=Project(Site(i));
-                float mark=unit*(expanded ? .157f:.164f);
-                mark=Mathf.Min(mark,plot.width*1.12f/xRange);
-                var spot=Around(center,mark);
-                Fill(spot,i==chosen?Sand:i==3?ColorOf("75DDEB"):Mint,mark*.28f);
-                if(expanded)
-                {
-                    if(i==3) DrawTool(Inset(spot,mark*.085f),Tool.Can);
-                    else DrawText(spot,null,Numbers[i],mark*.61f,Ink,true);
-                    Hit(Inset(spot,-mark*.07f),40+i,()=>Locate(index));
-                }
+                Vector3 p=Site(i);
+                float mark=unit*.113f;
+                Color tint=i==chosen?Sand:i==3?ColorOf("75DDEB"):Mint;
+                if(i<3) Mark(p.x,p.z,1.67f,1.22f,tint);
+                else Fill(Around(Project(p),mark),tint,mark*.5f);
             }
+            foreach(var person in neighbours)
+                if(plot.Contains(Project(person.position))) Fill(Around(Project(person.position),unit*.05f),Ivory,unit*.025f);
             Vector2 me=Project(hero.position);
             if(!plot.Contains(me))
             {
                 me.x=Mathf.Clamp(me.x,plot.x,plot.xMax);
                 me.y=Mathf.Clamp(me.y,plot.y,plot.yMax);
             }
-            float arrow=unit*(expanded ? .067f:.17f);
+            float arrow=unit*.138f;
             Fill(Around(me,arrow),Ivory,arrow*.5f);
             float rad=yaw*Mathf.Deg2Rad;
             Fill(Around(me+new Vector2(Mathf.Sin(rad),-Mathf.Cos(rad))*arrow*.64f,arrow*.44f),Sand,arrow*.24f);
-        }
-        void DrawPlan(Rect r)
-        {
-            Fill(Full,new Color(0,.045f,.06f,.65f));
-            Rect panelRect=Area(r,.035f,.04f,.93f,.92f);
-            Plate(panelRect,Panel,Edge,r.height*.052f);
-            RoundButton(Area(panelRect,.02f,.03f,.088f,.14f),1,Glyph.Back,Resume);
-            DrawText(Area(panelRect,.12f,.023f,.47f,.14f),"level_map","GARDEN MAP",r.height*.079f,Ivory,true);
-            DrawRadar(Area(panelRect,.03f,.21f,.548f,.695f),true);
-            for(int i=0;i<4;i++)
-            {
-                int index=i;
-                string name=i==3?"Tap   /   "+water+" of 3":Numbers[i]+"   "+SoilState[beds[i]];
-                Button(Area(panelRect,.607f,.12f+i*.20f,.36f,.162f),50+i,
-                    i==3?"tap":SoilKeys[beds[i]],name,()=>Locate(index),chosen==i);
-            }
         }
     }
 }

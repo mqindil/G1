@@ -1,0 +1,251 @@
+using UnityEngine;
+using System.Collections;
+using static GrowingStreet.CourtyardArt;
+
+namespace GrowingStreet
+{
+    public sealed partial class GardenGame
+    {
+        Transform valve,waterSurface;
+        readonly Transform[] flecks=new Transform[18];
+        readonly LineRenderer[] streams=new LineRenderer[3];
+        float workCamera;
+        static Vector3 TapOutlet=>Tap+new Vector3(0,1.16f,.31f);
+
+        void CreateEffects()
+        {
+            if(flecks[0]) return;
+            for(int i=0;i<flecks.Length;i++)
+            {
+                flecks[i]=Ball(transform,"Garden particle",Vector3.zero,Vector3.one,"9CD6E6");
+                flecks[i].gameObject.SetActive(false);
+                flecks[i].GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            for(int i=0;i<streams.Length;i++)
+            {
+                var line=Group(transform,"Water jet",Vector3.zero).gameObject.AddComponent<LineRenderer>();
+                line.sharedMaterial=Paint(i==0?"8EDCEB":"B4E9EE");
+                line.positionCount=10;
+                line.useWorldSpace=true;
+                line.enabled=false;
+                line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                line.receiveShadows=false;
+                streams[i]=line;
+            }
+        }
+
+        void ShowCan(float amount)
+        {
+            if(!waterSurface) return;
+            waterSurface.gameObject.SetActive(amount>.015f);
+            waterSurface.localPosition=new Vector3(0,-.098f+.017f*amount,.055f);
+            waterSurface.localScale=new Vector3(.18f,.003f,.18f)*Mathf.Lerp(.59f,1,amount);
+        }
+
+        static float Ease(float t,float a,float b)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
+
+        // A short, collision-resolved approach. Never move the character through a bed.
+        IEnumerator SettleAt(Vector3 target,bool fill)
+        {
+            Vector3 start=hero.position;
+            Vector3 aim=fill?TapOutlet:target;
+            aim.y=start.y;
+            var toward=aim-start;
+            var facing=toward.sqrMagnitude>.001f?Quaternion.LookRotation(toward):hero.rotation;
+            float length=fill?.49f:.91f;
+            Quaternion from=hero.rotation;
+            float initialYaw=yaw;
+            hand.localPosition=GripOffset;
+            float duration=Mathf.Clamp((toward.magnitude-length)/1.88f,.22f,.63f);
+            for(float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
+            {
+                float t=elapsed/duration;
+                hero.rotation=Quaternion.Slerp(from,facing,Ease(t,0,.8f));
+                Vector3 before=hero.position;
+                var next=aim-before;
+                next.y=0;
+                float step=Mathf.Min(Mathf.Max(0,next.magnitude-length),Time.deltaTime*1.95f*Ease(t,0,.28f));
+                if(fill && before.z<Tap.z+.27f)
+                    next=new Vector3(0,0,1);
+                body.Move(next.normalized*step-Vector3.up*(4*Time.deltaTime));
+                Vector3 shift=hero.position-before;
+                shift.y=0;
+                hamza.Travel(shift,0,carrying);
+                if(!first && tool!=Tool.Hand)
+                {
+                    hand.localPosition=GripOffset;
+                    FitTool();
+                }
+                if(first) hand.position=view.transform.TransformPoint(new Vector3(.33f,-.34f,.62f));
+                yaw=desiredYaw=Mathf.LerpAngle(initialYaw,facing.eulerAngles.y,Ease(t,0,1));
+                yield return null;
+            }
+            Vector3 finalDirection=aim-hero.position;
+            finalDirection.y=0;
+            hero.rotation=finalDirection.sqrMagnitude>.0001f?Quaternion.LookRotation(finalDirection):facing;
+            desiredYaw=yaw=hero.eulerAngles.y;
+            hamza.ResetSteps();
+        }
+
+        IEnumerator ActOut(Act action,Vector3 target)
+        {
+            bool fill=action==Act.Fill,waterBed=action==Act.Water;
+            bool liquid=fill||waterBed;
+            bool soil=action is Act.Dig or Act.Cover;
+            CreateEffects();
+            yield return SettleAt(target,fill);
+            var bean=action==Act.Sow?held.GetComponentInChildren<Renderer>():null;
+            Vector3 center=target+Vector3.up*.32f;
+            var spadeTip=new Vector3(0,0,.426f);
+            int count=liquid?flecks.Length:soil?10:1;
+            Material tint=Paint(liquid?"A2DFEC":soil?"A37851":action==Act.Sow?"B97755":"8FB858");
+            for(int i=0;i<count;i++) flecks[i].GetComponent<Renderer>().sharedMaterial=tint;
+            float duration=liquid?1.73f:soil?1.33f:1.22f;
+            bool sounded=false;
+            Vector3 release=Vector3.zero;
+            bool released=false;
+            Transform wet=null;
+            if(waterBed)
+                wet=Shape(bedRoots[chosen],"Wet earth",PrimitiveType.Cylinder,
+                    Vector3.up*.32f,Vector3.zero,"604731");
+            for(float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
+            {
+                float f=elapsed/duration;
+                float reach=Ease(f,0,.29f)*(1-Ease(f,.75f,1));
+                float stroke=Ease(f,.23f,.42f)*(1-Ease(f,.53f,.72f));
+                float sweep=Ease(f,.31f,.73f);
+                float streamTime=Ease(f,.27f,.38f)*(1-Ease(f,.69f,.79f));
+                float bend=liquid?.28f:action==Act.Harvest?.72f:1;
+                workCamera=reach;
+                hamza.Crouch(reach*bend);
+                hamza.Chest.localRotation=Quaternion.Euler((liquid?17:45)*reach,-15*reach,-4*reach);
+                if(!carrying)
+                    hamza.LeftArm.localRotation=Quaternion.Euler(-18*reach,0,-5-17*reach);
+                Vector3 aim;
+                float tilt=0;
+                if(soil)
+                {
+                    tilt=Mathf.Lerp(8,40,stroke);
+                    float lateral=action==Act.Dig?.034f:.21f*(1-sweep);
+                    var tip=center+hero.right*lateral+Vector3.up*(.17f-.204f*stroke)
+                        -hero.forward*(.017f+.105f*(action==Act.Dig?sweep:1-sweep));
+                    aim=tip-hero.rotation*Quaternion.Euler(tilt,0,0)*spadeTip;
+                }
+                else if(fill)
+                {
+                    aim=TapOutlet-Vector3.up*.235f-hero.forward*.055f;
+                    valve.localRotation=Quaternion.Euler(0,streamTime*80,0);
+                }
+                else if(waterBed)
+                {
+                    tilt=reach*(32+5*streamTime+2*Mathf.Sin(sweep*2*Mathf.PI));
+                    aim=center-hero.forward*.34f+Vector3.up*.62f+hero.right*(.19f-.33f*sweep);
+                }
+                else if(action==Act.Harvest)
+                    aim=center-hero.forward*.09f+Vector3.up*(.35f+.13f*sweep);
+                else
+                    aim=center-hero.forward*.11f+Vector3.up*.24f;
+                var idle=first?view.transform.TransformPoint(new Vector3(.33f,-.34f,.62f)):hero.TransformPoint(GripOffset);
+                var rot=hero.rotation*Quaternion.Euler(tilt,0,waterBed?4*reach:0);
+                hand.SetPositionAndRotation(Vector3.Lerp(idle,aim,reach),rot);
+                if(!first) FitTool();
+                if(liquid)
+                {
+                    if(!sounded && f>=.28f)
+                    {
+                        if(pour) gardenAudio.PlayOneShot(pour,.50f);
+                        sounded=true;
+                    }
+                    ShowCan(fill?Mathf.Lerp(water/3f,1,sweep):(water-sweep)/3f);
+                    Vector3 land=fill?held.TransformPoint(new Vector3(0,-.079f,.055f)):
+                        center+hero.right*(.21f-.42f*sweep);
+                    Vector3 source=fill?TapOutlet:held.TransformPoint(new Vector3(0,-.09f,.39f));
+                    WaterJets(fill,source,land,elapsed,streamTime);
+                    if(wet) wet.localScale=new Vector3(1.23f,.002f,.86f)*Ease(f,.30f,.84f);
+                }
+                else if(soil)
+                {
+                    Vector3 tip=held.TransformPoint(spadeTip);
+                    for(int i=0;i<count;i++)
+                    {
+                        float t=Mathf.InverseLerp(.365f+i*.014f,.63f+i*.014f,f);
+                        var dirt=flecks[i];
+                        dirt.gameObject.SetActive(t>0 && t<1);
+                        dirt.localScale=Vector3.one*((.034f+.013f*(i%3))*(1-t*t));
+                        var end=center+hero.right*((i%2==0?-1:1)*(.17f+i*.021f))+hero.forward*(.11f-.031f*i);
+                        dirt.position=Vector3.Lerp(tip,end,t)+Vector3.up*(4*t*(1-t)*(.1f+.032f*(i%4)));
+                    }
+                }
+                else
+                {
+                    bool sow=action==Act.Sow;
+                    float t=Mathf.InverseLerp(.35f,.69f,f);
+                    if(bean) bean.enabled=f<.35f;
+                    Transform particle=flecks[0];
+                    if(!released && t>0)
+                    {
+                        release=held.TransformPoint(Vector3.forward*.055f);
+                        released=true;
+                    }
+                    particle.gameObject.SetActive(sow?f>=.35f:f>=.36f && f<=.93f);
+                    particle.localScale=sow?new Vector3(.105f,.05f,.07f):new Vector3(.056f,.19f,.053f);
+                    particle.position=sow?Vector3.Lerp(release,center-Vector3.up*.05f,t*t):
+                        Vector3.Lerp(center+Vector3.up*.32f,hand.position,Ease(f,.35f,.69f));
+                    particle.rotation=hero.rotation*Quaternion.Euler(sow?t*180:0,0,sow?t*100:14);
+                }
+                yield return null;
+            }
+            if(bean) bean.enabled=true;
+            valve.localRotation=Quaternion.identity;
+            foreach(var line in streams) line.enabled=false;
+            foreach(var piece in flecks) piece.gameObject.SetActive(false);
+            workCamera=0;
+            hand.localPosition=GripOffset;
+            hand.localRotation=Quaternion.identity;
+            hamza.Crouch(0);
+            hamza.Chest.localRotation=Quaternion.identity;
+        }
+
+        static Vector3 Drop(Vector3 from,Vector3 to,float t)
+        {
+            var point=Vector3.Lerp(from,to,t);
+            point.y=Mathf.Lerp(from.y,to.y,.2f*t+.8f*t*t);
+            return point;
+        }
+
+        void WaterJets(bool fill,Vector3 source,Vector3 land,float seconds,float flow)
+        {
+            for(int i=0;i<streams.Length;i++)
+            {
+                var line=streams[i];
+                line.enabled=flow>.025f && (!fill || i==0);
+                if(!line.enabled) continue;
+                float side=i==0?0:i==1?1:-1;
+                Vector3 offset=hero.right*side;
+                line.widthMultiplier=flow*(fill?.024f:i==0?.012f:.007f);
+                for(int j=0;j<10;j++)
+                    line.SetPosition(j,Drop(source+offset*.017f,land+offset*.083f,j/9f));
+            }
+            for(int i=0;i<flecks.Length;i++)
+            {
+                Transform bead=flecks[i];
+                bead.gameObject.SetActive(flow>.06f);
+                if(flow<=.06f) continue;
+                var radial=new Vector3(Mathf.Cos(i*2.4f),0,Mathf.Sin(i*2.4f));
+                float t=Mathf.Repeat(seconds*2.68f+i*.382f,1);
+                if(i<12)
+                {
+                    Vector3 to=land+radial*(fill?.041f:.105f);
+                    bead.position=Drop(source,to,t);
+                    bead.rotation=Quaternion.FromToRotation(Vector3.up,Drop(source,to,Mathf.Min(1,t+.03f))-bead.position);
+                    bead.localScale=new Vector3(.016f,.038f,.016f)*flow;
+                }
+                else
+                {
+                    bead.position=land+radial*t*(fill?.082f:.15f)+Vector3.up*(.22f*t*(1-t));
+                    bead.localScale=Vector3.one*(.028f*flow*(1-t*t));
+                }
+            }
+        }
+    }
+}

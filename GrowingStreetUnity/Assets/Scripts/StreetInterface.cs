@@ -96,6 +96,7 @@ namespace GrowingStreet
 
         void Pointer(int id, Vector2 point, TouchPhase phase)
         {
+            if(busy) return;
             if (phase == TouchPhase.Began)
             {
                 for (int i=buttons.Count-1;i>=0;i--)
@@ -169,6 +170,7 @@ namespace GrowingStreet
                 case ScreenMode.Pause:
                 case ScreenMode.GardenMap:
                 case ScreenMode.Inventory: Resume(); break;
+                case ScreenMode.Map when district: ToggleDistrict(); break;
                 case ScreenMode.Home: break;
                 default: Home(); break;
             }
@@ -176,13 +178,13 @@ namespace GrowingStreet
         void Overlay(ScreenMode next)
         {
             if (busy) return;
-            ResetStick();
+            StopMoving();
             lookFinger = -1;
             mode = next;
         }
         void Pause() => Overlay(ScreenMode.Pause);
-        void Resume() => mode = ScreenMode.Play;
-        void OpenPlan() => Overlay(ScreenMode.GardenMap);
+        void Resume() { LeaveOverview(); mode=ScreenMode.Play; }
+        void OpenPlan() { Overlay(ScreenMode.GardenMap); if(mode==ScreenMode.GardenMap) PositionOverview(); }
         void Journal() => mode = ScreenMode.Journal;
 
         void OnGUI()
@@ -199,7 +201,7 @@ namespace GrowingStreet
                 case ScreenMode.Map: DrawLevelMap(r); break;
                 case ScreenMode.Inventory: DrawInventory(r); break;
                 case ScreenMode.Play: DrawGarden(r); break;
-                case ScreenMode.GardenMap: DrawPlan(r); break;
+                case ScreenMode.GardenMap: DrawOverview(r,true); break;
                 case ScreenMode.Journal: DrawJournal(r); break;
                 default: DrawMenu(r); break;
             }

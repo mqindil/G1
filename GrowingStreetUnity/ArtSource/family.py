@@ -1,4 +1,4 @@
-"""Author the four original Maadi meshes in metres, facing +Z.
+"""Author original Maadi meshes in metres, facing +Z.
 Run python ArtSource/family.py from the project root with numpy and scipy.
 The joint order and packed vertex layout match FamilyRig.cs.
 """
@@ -14,7 +14,7 @@ ROOT, CHEST, HEAD, LA, LE, LH, RA, RE, RH, LT, LK, LF, RT, RK, RF = range(15)
 TAU = 2*pi
 WHITE = "ffffff"
 GOLD = "e6a942"
-SKINS = ["ba744d", "995737", "ae6b48", "ac6844"]
+SKINS = ["d38e66", "b47853", "ca8c68", "bd815b", "b97b53", "c48762"]
 
 
 def vec(x=0, y=0, z=0):
@@ -52,18 +52,32 @@ class Model:
         self.vertices, self.faces = [], []
         self.skin = SKINS[who]
         self.rng = np.random.default_rng(352+who)
-        self.head_scale = [1,.99,.89,.86][who]
-        self.chin = [1.205,1.208,1.22,1.221][who]
+        self.head_scale = [1.045,1.02,.984,.975,.948,.947][who]
+        self.chin = [1.221,1.221,1.229,1.226,1.225,1.232][who]
         self.joints = [vec(0,.71),vec(0,.796),vec(0,self.chin+.032,-.009)]
         for s in (-1,1):
             self.joints.extend([vec(s*.168,1.155),vec(s*.205,.925,-.025),vec(s*.215,.726,.037)])
         for s in (-1,1):
             self.joints.extend([vec(s*.085,.713),vec(s*.087,.413,.035),vec(s*.091,.091)])
+        # Narrow the boys' shoulders and taper the adult silhouettes separately.
+        self.width = [.865,.90,.961,.985,.936,.905][who]
+        for joint in self.joints[3:9]:
+            joint[0]*=self.width
         self.is_head = False
 
     def vertex(self, p, bone, color, uv=(0,0,0)):
         if self.is_head:
-            p = vec(0,self.chin,.008) + p*self.head_scale
+            p = vec(0,self.chin,.004) + p*self.head_scale
+        else:
+            p=p.copy()
+            # Taper shoulders toward collar and relax the upper sleeve.
+            if p[1]>1.09 and abs(p[0])>.124:
+                p[1]-=min(1,(abs(p[0])-.124)/.09)*.024*min(1,(p[1]-1.09)/.064)
+            width = self.width
+            if self.id<2:
+                width = width if p[1]>.775 else .914
+                p[2]*=.89 if p[1]>.71 else .925
+            p[0]*=width
         if isinstance(bone,int):
             bone = (bone,bone,0)
         self.vertices.append((p,bone,color,uv))
@@ -130,7 +144,8 @@ class Model:
         for column in faces.T:
             np.add.at(normals,column,cross)
         normals /= np.maximum(1e-10,np.linalg.norm(normals,axis=1,keepdims=True))
-        assert len(pos)<65536
+        assert len(pos)<65536 and np.isfinite(pos).all() and np.abs(pos).max()<2
+        assert faces.min()>=0 and faces.max()<len(pos)
         with gzip.GzipFile(str(path),"wb",mtime=0) as out:
             out.write(struct.pack("<4sHHI",b"OGS1",len(self.joints),len(pos),faces.size))
             out.write(np.asarray(self.joints,"<f4").tobytes())
@@ -156,9 +171,14 @@ class Model:
             (.17,.084,-.102,.073),(.192,.074,-.088,.058),
             (.209,.056,-.071,.041),(.221,.032,-.050,.018),
             (.226,.002,-.017,-.014)])
-        if not child:
-            profile[2:7,1] *= 1.065
-            profile[:,3] *= 1.045
+        if child:
+            profile[1:7,1]*=1.025 if self.id==0 else .983
+            profile[:7,2:]-=np.array([.007,.006,.005,.004,.003,.002,.001])[:,None]
+            profile[4:10,3]+=.003
+        else:
+            profile[2:7,1] *= [1.04,1.082,1.075,1.005][self.id-2]
+            profile[:,3] *= 1.035
+            profile[:5,2:] -= .004
         shape = PchipInterpolator(profile[:,0],profile[:,1:])
         def skull(a,y):
             w,back,front = shape(y)
@@ -167,102 +187,157 @@ class Model:
             return x,z
         def face(j,u,a):
             a -= pi
-            y = .226*(j/48)**1.18
+            y = .226*(j/(54 if self.id<4 else 30))**1.18
             x,z = skull(a,y)
             front = max(0,cos(a))
             k = abs(x)
             def bump(cx,cy,sx,sy):
                 return exp(-((k-cx)/sx)**2-((y-cy)/sy)**2)
-            nose = .016 if child else .021
-            relief = (.009*bump(0,.087,.009,.029)+nose*bump(0,.071,.012,.010)
-                      +.007*bump(.013,.069,.007,.007)-.003*bump(.009,.064,.004,.0025)
-                      -.006*bump(.032,.103,.023,.012)+.004*bump(.032,.103,.012,.007)
-                      +.005*bump(.034,.122,.027,.008)+.007*bump(.045,.081,.022,.018)
-                      +.0035*bump(0,.044,.023,.004)+.003*bump(0,.035,.019,.004)
-                      -.002*bump(.029,.044,.006,.006)+.004*bump(0,.016,.022,.01))
-            z += front*(relief+.015*sin(a)**2)
-            # Fade to matching plain skin before the temples and under the chin.
-            fade = min(1,max(0,(front-.43)/.27),max(0,(.17-y)/.033),y/.009)
-            if self.id>=2:
-                fade = min(fade,max(0,(.065-k)/.013))
-            tu = np.clip(.5-x/.137,.008,.992)
-            tv = np.clip((y-.006)/.14,.01,.99)
-            uv = atlas(4+self.id,tu,tv)
-            self.vertex(vec(x,y,z),HEAD,dye(self.skin),(*uv[:2],2+round(253*fade)))
-        self.grid(49,72,face)
+            nose = [.011,.013,.015,.017,.017,.014][self.id]
+            # Cheek pads, orbital rim, upper lid, bridge, nostrils and the lip line.
+            smile=.041+.004*min(1,(k/.029)**2)
+            relief = (.008*bump(0,.087,.010,.028)+nose*bump(0,.070,.011,.010)
+                      +.005*bump(.012,.068,.007,.006)-.002*bump(.009,.064,.004,.003)
+                      -.005*bump(.031,.104,.024,.014)+.004*bump(.031,.103,.013,.0075)
+                      +.001*bump(.032,.11,.012,.003)+.003*bump(.035,.122,.028,.009)
+                      +(.010 if child else .007)*bump(.045,.080,.023,.024)
+                      +.0023*bump(.006,smile+.004,.019,.004)+.003*bump(0,smile-.005,.018,.005)
+                      -.0015*bump(0,smile,.024,.002)-.003*bump(.029,.046,.006,.006)
+                      +.002*bump(0,.016,.024,.011))
+            z += front*(relief+.017*sin(a)**2)
+            # Keep all outer edges inside the texture cell. Match portraits by landmarks.
+            fade = min(1,max(0,(front-.40)/.30),max(0,(.145-y)/.021),
+                       max(0,(.067-k)/.019),y/.017)
+            fade=fade*fade*(3-2*fade)
+            tile=[0,1,2,3,1,0][self.id]
+            scale=[.130,.128,.132,.127,.129,.127][self.id]
+            tu=np.clip(.5-x/scale,.002,.998)
+            tv=np.clip((y-.006)/.14,.002,.998)
+            uv=atlas(4+tile,tu,tv)
+            self.vertex(vec(x,y,z),HEAD,dye(self.skin),(*uv[:2],2+round(250*fade)))
+        self.grid(55 if self.id<4 else 31,80 if self.id<4 else 48,face)
+        scarf = self.id in (2,5)
         for s in (-1,1):
-            self.oval(HEAD,self.skin,vec(s*.082,.091,-.009),(.013,.023,.012),12,9,-s*.19)
-            self.oval(HEAD,dye(self.skin,.79),vec(s*.087,.092,-.001),(.006,.014,.006))
-            self.oval(HEAD,self.skin,vec(s*.086,.085,.003),(.004,.007,.004))
-        scarf = self.id==2
-        hair = ["33221c","221a1b","853952","c9bba4"][self.id]
-        def edge(a):
-            if scarf:
-                return -.035+.201*max(0,cos(a))**2
-            return .141+.018*cos(a) if self.id==3 else .101+.051*cos(a)+.009*sin(a*3+.4)
-        def hairline(j,u,a):
-            a -= pi
-            f=j/15
-            lo=edge(a)
-            y = lo+(.226-lo)*sin(f*pi/2)
-            x,z=skull(a,max(.094 if scarf else .04,y))
-            wave=.003*sin(11*a+f*4)+.002*cos(17*a-f*7)
-            thick = (.022 if scarf else .007 if child else .012)+(wave if self.id!=3 else .001*cos(30*a))
-            if scarf and y<.1:
-                thick+=.025*(.1-y)/.14
-            p=vec(x+sin(a)*thick*cos(f*pi/2), y+thick*(f+.12),
-                  z+cos(a)*thick*cos(f*pi/2)+.018*max(0,cos(a))*sin(a)**2)
-            if scarf and y<.094:
-                p[2]-=.04*(.094-y)/.13
-            if child:
-                tint=dye(WHITE,.78+.17*f)
-                self.vertex(p,HEAD,tint,atlas(3,u,f))
-            else:
-                self.vertex(p,HEAD,dye(hair,.88+.10*cos(14*a+f*2)+.05*sin(22*a)))
-        self.grid(16,57,hairline,False)
-        if child:
-            # Overlapping tapered, swept locks. Shorter sides follow the jawline.
-            for i in range(139 if self.id==0 else 98):
-                a=i*2.39996
-                h=(i+.1)/140 if self.id==0 else (i+.1)/99
-                lo=edge(a)
-                y=lo+(.223-lo)*h
-                x,z=skull(a,y)
-                normal=unit(vec(sin(a),max(0,y-.152)*17,cos(a)))
-                tangent=unit(vec(cos(a),self.rng.uniform(-.75,.74),-sin(a)))
-                up=unit(np.cross(normal,tangent))
-                center=vec(x,y,z)+normal*.006
-                r=(.010+.006*h)*self.rng.uniform(.66,1.36)*(1 if self.id==0 else .82)
-                light=self.rng.uniform(.72,1.18)
-                def lock(j,u,b):
-                    t=(j/5-.5)*pi
-                    p=center+r*(tangent*(1.26*sin(t))+up*(cos(t)*sin(b)+.38*sin(t*2))+
-                                normal*(cos(t)*cos(b)+.44*cos(t*2)))
-                    self.vertex(p,HEAD,dye(WHITE,light),atlas(3,u,j/5))
-                self.grid(6,8,lock,flip=True)
-        if self.id==3:
-            # Knit edge of a light cotton taqiyah.
-            def braid(j,u,a):
-                y=edge(a)+.014*j/3
-                x,z=skull(a,max(.04,y))
-                r=.016+.0015*sin(40*a)
-                col="f5ebd5" if j%3 else "b89866"
-                self.vertex(vec(x+sin(a)*r,y,z+cos(a)*r+.018*max(0,cos(a))*sin(a)**2),HEAD,dye(col))
-            self.grid(4,96,braid)
+            if scarf: continue
+            self.oval(HEAD,self.skin,vec(s*.080,.091,-.001),(.014,.024,.012),12,9,-s*.19)
+            self.oval(HEAD,dye(self.skin,.77),vec(s*.086,.092,.007),(.006,.014,.006))
+            self.oval(HEAD,self.skin,vec(s*.086,.085,.01),(.004,.007,.004))
+        hair = ["32221c","251a18","964364","d7c9b7","275761","28716e"][self.id]
         if scarf:
-            self.loft(HEAD,"94415e",[(-.133,.123,.116,.012),(-.102,.158,.112,.009),(-.075,.158,.115,.006),
-                (-.058,.135,.098,.007),(-.043,.119,.106,.016),(-.035,.112,.098,.013),
-                (-.017,.089,.084,.012),(-.008,.072,.078,.008)],32,folds=.056)
-            self.loft(HEAD,"db997b",[(-.060,.14,.100,.009),(-.055,.14,.101,.01)],32)
+            # A soft continuous hood. Each cross-section starts at the nape,
+            # wraps round the temple, and meets under the chin or above the brow.
+            hood=np.array([
+                (-.103,.151,.135,-.119,0),(-.077,.161,.131,-.134,0),
+                (-.050,.126,.126,-.129,0),(-.020,.103,.109,-.127,0),
+                (.001,.094,.090,-.121,0),(.020,.091,.088,-.115,.48),
+                (.044,.092,.078,-.113,.78),(.070,.095,.068,-.116,.89),
+                (.098,.095,.067,-.124,.91),(.125,.095,.073,-.125,.77),
+                (.145,.094,.088,-.124,.50),(.157,.093,.092,-.122,0),
+                (.18,.086,.084,-.114,0),(.205,.072,.062,-.099,0),
+                (.227,.051,.038,-.073,0),(.24,.028,.012,-.046,0),(.245,.001,-.014,-.015,0)])
+            shapeH=PchipInterpolator(hood[:,0],hood[:,1:])
+            def drape(y,u):
+                rx,front,back,gap=shapeH(y)
+                a=(u*2-1)*(pi-gap)
+                fall=max(0,(.04-y)*6)
+                pleat=(.0026+.004*fall)*cos(a*11+y*18)
+                z=(front+back)/2-(front-back)*cos(a)/2
+                fall=max(0,-y/.103)**2
+                return vec(-sin(a)*(rx+pleat),y+fall*(.028*sin(a)**2-.029*max(0,-cos(a))),z-cos(a)*pleat+.023*max(0,-cos(a))*sin(a)**2)
+            def veil(j,u,a):
+                y=-.103+.348*j/47
+                self.vertex(drape(y,u),HEAD,dye(hair,.89+.06*cos(9*a-y*11)+.05*sin(y*44)))
+            self.grid(48,49,veil,False)
+            for side in (0,1):
+                self.cord(HEAD,"e8b186" if self.id==2 else "9ed4b0",
+                    [drape(y,side) for y in np.linspace(-.005,.158,30)],.0027)
+            for h in (-.09,-.081):
+                self.cord(HEAD,"da8c75" if self.id==2 else "70a89a",
+                    [drape(h+.017*sin(u*TAU+.8),u)+vec(0,0,.002) for u in np.linspace(0,.25,18)],.0026)
+                self.cord(HEAD,"da8c75" if self.id==2 else "70a89a",
+                    [drape(h+.017*sin(u*TAU+.8),u)+vec(0,0,.002) for u in np.linspace(.75,1,18)],.0026)
+        else:
+            def edge(a):
+                if child:
+                    return (.098+.060*cos(a)+.009*sin(a*3+.4)+(.009 if self.id else 0)
+                            -.026*exp(-((cos(a)-.31)/.145)**2))
+                return .141+.018*cos(a)
+            def hairline(j,u,a):
+                a-=pi
+                f=j/15
+                y=edge(a)+(.226-edge(a))*sin(f*pi/2)
+                x,z=skull(a,max(.04,y))
+                wave=.0014*sin(11*a+f*4)+.001*cos(17*a-f*7)
+                thick=(.006+wave if child else .009+.001*cos(30*a))
+                p=vec(x+sin(a)*thick*cos(f*pi/2), y+thick*(f+.12),
+                      z+cos(a)*thick*cos(f*pi/2)+.018*max(0,cos(a))*sin(a)**2)
+                if child:
+                    self.vertex(p,HEAD,dye(WHITE,.89+.15*f),atlas(3,u,f))
+                else:
+                    self.vertex(p,HEAD,dye(hair,.94+.06*cos(14*a+f*2)))
+            self.grid(16,57,hairline,False)
+            if child:
+                # Dark, close-cropped temple hair beneath the curls.
+                for side in (-1,1):
+                    self.oval(HEAD,"36251e",vec(.078*side,.124,-.012),(.008,.029,.049),14,10,.09*side)
+                count=112 if self.id==0 else 68
+                for i in range(count):
+                    a=i*2.39996
+                    h=(i+.1)/count
+                    lo=edge(a)
+                    y=lo+(.223-lo)*h
+                    x,z=skull(a,y)
+                    normal=unit(vec(sin(a),max(0,y-.152)*17,cos(a)))
+                    tangent=unit(vec(cos(a),self.rng.uniform(.08,.7),-sin(a)))
+                    up=unit(np.cross(normal,tangent))
+                    center=vec(x,y,z+.016*max(0,cos(a))*sin(a)**2)+normal*.005
+                    r=(.007+.010*h+.004*max(0,cos(a)))*self.rng.uniform(.66,1.22)*(1 if self.id==0 else .8)
+                    light=self.rng.uniform(.80,1.23)
+                    def lock(j,u,b):
+                        t=(j/6-.5)*pi
+                        p=center+r*(tangent*((1.55 if self.id==0 else 2.1)*sin(t))
+                            +up*(.74*cos(t)*sin(b)+.28*sin(t*2))
+                            +normal*(.69*cos(t)*cos(b)+.24*cos(t*2)))
+                        self.vertex(p,HEAD,dye(WHITE,light),atlas(3,u,j/6))
+                    self.grid(7,7,lock,flip=True)
+            else:
+                for s in (-1,1):
+                    self.oval(HEAD,"cec2af" if self.id==3 else "342920",vec(s*.076,.133,-.024),(.009,.03,.061),16,9)
+                def braid(j,u,a):
+                    y=edge(a)-.002+.016*j/3
+                    x,z=skull(a,max(.04,y))
+                    r=.014+.001*sin(40*a)
+                    col=("f5ebd5" if j%3 else "b89866") if self.id==3 else "1c4346"
+                    self.vertex(vec(x+sin(a)*r,y,z+cos(a)*r+.018*max(0,cos(a))*sin(a)**2),HEAD,dye(col))
+                self.grid(4,96,braid)
+                if self.id==4:
+                    self.oval(HEAD,hair,vec(0,.154,.085),(.086,.006,.061),18,6)
+        if self.id==4:
+            # Short beard and sideburns for the stall keeper.
+            def stubble(j,u,a):
+                a-=pi
+                y=.002+j/8*(.03+.072*sin(a)**4)
+                x,z=skull(a,y)
+                z+=max(0,cos(a))*(.019*sin(a)**2+.004)
+                self.vertex(vec(x*1.028,y-.003,z+.002*cos(a)),HEAD,dye("432d23",.86+.15*sin(a*34)))
+            self.grid(9,52,stubble)
         self.is_head=False
 
 
     def clothes(self):
         child=self.id<2
-        shirt=[WHITE,"809cba","783652","b29b77"][self.id]
-        thread=["aa6224","283f57","d69476","746551"][self.id]
-        textile=[0,1,-1,-1][self.id]
+        shirt=[WHITE,"8ab5cb","803951","cdb693","618d88","327574"][self.id]
+        thread=["aa6224","283f57","d69476","746551","e6bf79","ddd8a2"][self.id]
+        textile=[0,1,-1,-1,-1,-1][self.id]
         def waist(p):
+            if p[1]<.70 and self.id in (2,3,5):
+                # Front and back pleats follow the shins without splitting the robe.
+                t=min(1,max(0,.5+p[0]/.195))
+                if p[1]<.39:
+                    return blend(LK,RK,t)
+                if p[1]<.57:
+                    return blend(LT,RT,t)
+                return blend(ROOT,LT if t<.5 else RT,(.71-p[1])/.21)
             return blend(ROOT,CHEST,(p[1]-.72)/.15)
         def fold(p,a,j,shade):
             if p[1]<.8:
@@ -275,32 +350,32 @@ class Model:
                 p[0]*=1+.044*sin(6*a+.3*j)
                 p[2]*=1+.058*cos(9*a+.38*j)
             return p,shade
-        self.loft(CHEST,self.skin,[(1.107,.061,.053),(1.16,.055,.05),
+        self.loft(CHEST,self.skin,[(1.107,.061,.053),(1.16,.056,.05),
             (1.194,.043,.045),(1.219,.044,.045,.005),(1.247,.046,.047,.002),(1.273,.044,.049,-.004),(1.293,.035,.034)])
-        if child:
-            self.loft(ROOT,WHITE,[(.64,.112,.07),(.667,.141,.097),
-                (.711,.152,.106),(.78,.138,.09),(.791,.125,.078)],24,1)
+        if child or self.id==4:
+            self.loft(ROOT,WHITE if child else "484b50",[(.64,.112,.07),(.667,.141,.097),
+                (.711,.152,.106),(.78,.138,.09),(.791,.125,.078)],24,1 if child else -1)
             hem=[(.699,.136,.092),(.704,.156,.108),(.725,.162,.111),
                  (.763,.153,.107),(.787,.144,.099),(.817,.151,.101)]
         else:
-            hem=[(.151,.196,.148),(.159,.205,.15),(.223,.201,.141),
+            hem=[(.151,.214,.164),(.159,.219,.169),(.223,.213,.16),
                  (.384,.187,.137),(.61,.174,.124),(.713,.172,.125),(.81,.158,.116)]
-        self.loft(waist,shirt,hem+[(.877,.146,.105),(.92,.147,.107),
+        self.loft(waist,shirt,hem+[(.877,.143,.101),(.92,.143,.106),
             (1.015,.16,.116),(1.073,.173,.116),(1.12,.189,.105),
-            (1.151,.194,.09),(1.169,.175,.077),(1.182,.105,.063),
+            (1.145,.191,.09),(1.159,.158,.077),(1.18,.097,.063),
             (1.199,.055,.052),(1.196,.043,.042)],32,textile,.035,fold)
         if child:
             # Contrast crew neck, folded collar and placket.
-            self.panel(CHEST,"faf1d8",[(-.059,1.184,.087),(-.046,1.095,.13),
-                (0,1.004,.128),(.05,1.095,.13),(.059,1.184,.087)])
+            self.panel(CHEST,"faf1d8",[(-.058,1.178,.081),(-.046,1.095,.13),
+                (0,1.004,.128),(.05,1.095,.13),(.058,1.178,.081)])
             self.panel(CHEST,thread,[(-.127,1.018,.092),(-.113,.96,.098),(-.081,.941,.108),
                 (-.050,.957,.115),(-.047,1.018,.116)])
             self.cord(CHEST,"f1c276",[(-.127,1.012,.094),(-.086,1.012,.109),(-.047,1.012,.12)],.002)
             for s in (-1,1):
-                pts=[(s*.058,1.207,.025),(s*.112,1.16,.092),
-                     (s*.082,1.098,.123),(s*.039,1.148,.111)]
+                pts=[(s*.058,1.192,.039),(s*.106,1.151,.094),
+                     (s*.076,1.102,.124),(s*.042,1.148,.111)]
                 self.panel(CHEST,"d68b2d" if self.id==0 else "365370",pts[:: -s])
-                self.cord(CHEST,thread,[pts[0],pts[3],(s*.037,1.101,.133),(0,1.006,.13)],.003)
+                self.cord(CHEST,thread,[pts[0],pts[3],(s*.041,1.101,.133),(0,1.006,.13)],.003)
             self.cord(CHEST,"bfa98b",[(-.05,1.186,.092),(-.028,1.17,.104),
                 (0,1.164,.11),(.028,1.17,.104),(.05,1.186,.092)],.005)
             self.cord(CHEST,thread,[(0,1.006,.123),(0,.93,.113),(0,.857,.11),(0,.81,.108)],.003)
@@ -309,7 +384,8 @@ class Model:
             for s in (-1,1):
                 self.cord(CHEST,thread,[(s*.017,1.18,.066),(s*.017,1.11,.115),
                     (s*.017,.97,.122),(s*.017,.9,.113),(0,.876,.112)],.004)
-            self.loft(ROOT,thread,[(.17,.208,.152),(.18,.208,.152)],28)
+            if self.id!=4:
+                self.loft(waist,thread,[(.17,.226,.18),(.18,.226,.18)],28)
         for j in range(4):
             self.oval(CHEST,"dabc82",vec(.005,.831+.055*j,.113+.004*j),(.007,.007,.004),8,5)
 
@@ -324,8 +400,8 @@ class Model:
                 (.33,.064,.069,.019),(.376,.061,.064,.028),(.405,.063,.066,.035),
                 (.425,.066,.073,.032),(.45,.062,.073,.028),(.49,.068,.081,.018),
                 (.58,.075,.086,.006),(.666,.078,.096,0),(.711,.076,.09,0),(.749,.067,.076,0)]
-            self.loft(leg,WHITE if child else "60534b",
-                [(y,w,d,z,side*(.092-y*.017)) for y,w,d,z in leg_rings],
+            self.loft(leg,WHITE if child else "484b50",
+                [(y,w,d,z,side*(.092-y*.017)) for y,w,d,z in leg_rings if child or self.id==4 or y<=.26],
                 16,1 if child else -1,.054)
             x=side*.091
             upper="784729" if self.id==0 else "33464a" if self.id==1 else "4a3830"
@@ -334,7 +410,7 @@ class Model:
                     (upper,[(.036,.057,.122,.046),(.057,.056,.117,.044),
                         (.071,.055,.101,.028),(.082,.052,.077,.007),(.103,.056,.068,-.005),
                         (.122,.053,.058,-.005),(.124,.04,.044,-.005)])]:
-                self.loft(foot,color,[(y,w,d,z,x) for y,w,d,z in sections],16)
+                self.loft(foot,color,[(y,w*.92,d*.9,z*.91,x) for y,w,d,z in sections],16)
             for j in range(3):
                 self.cord(foot,"efd7a9",[(x+a*.034,.093-.008*j-abs(a)*.012,.066+.016*j-abs(a)*.01)
                     for a in (-1,0,1)],.003,5)
@@ -406,7 +482,7 @@ class Model:
 
 
 if __name__ == "__main__":
-    for who,name in enumerate(["Hamza","Omar","Grandma","Grandpa"]):
+    for who,name in enumerate(["Hamza","Omar","Grandma","Grandpa","Vendor","Walker"]):
         model=Model(who)
         model.portrait()
         model.clothes()

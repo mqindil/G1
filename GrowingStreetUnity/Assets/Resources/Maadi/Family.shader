@@ -53,11 +53,32 @@ Shader "GrowingStreet/Family"
                 o.fog=ComputeFogFactor(o.p.z);
                 return o;
             }
+            float _StreetNight;
+            // Portraits have a two-by-two layout. Keep lids and glances inside each eye.
+            half3 Portrait(Varying i)
+            {
+                float2 uv=i.uv.xy;
+                float2 local=frac(uv*2);
+                float2 tile=floor(uv*2);
+                float blinkOffset=dot(tile,float2(1.37,2.13))+dot(TransformObjectToWorld(float3(0,0,0)).xz,float2(.013,.017));
+                float t=_Time.y+blinkOffset;
+                float cycle=frac(t/(3.63+tile.x*.56+tile.y*.29));
+                half blink=1-smoothstep(.006,.029,abs(cycle-.5));
+                float2 q=float2(abs(local.x-.5)-.236,local.y-lerp(.721,.698,tile.y));
+                half eye=1-smoothstep(.69,1.12,length(q*float2(7.4,19.4)));
+                uv.x+=eye*.0035*sin(1.65*t+.5*sin(3*t));
+                half3 skin=SAMPLE_TEXTURE2D(_Faces,sampler_Faces,uv).rgb;
+                // Soft bounce off the ground, with a dark lash line as the lids meet.
+                half3 baseTone=i.color.rgb;
+                half lid=1-smoothstep(.003,.008,abs(q.y+.012-1.03*q.x*q.x));
+                skin=lerp(skin,baseTone*(.97h-.60h*lid),blink*eye);
+                return lerp(baseTone,lerp(skin,baseTone,.09h),i.color.a);
+            }
             half4 Frag(Varying i) : SV_Target
             {
                 half3 color=i.color.rgb;
                 if(i.uv.z>1.5)
-                    color=lerp(color,SAMPLE_TEXTURE2D(_Faces,sampler_Faces,i.uv.xy).rgb,i.color.a);
+                    color=Portrait(i);
                 else if(i.uv.z>.5)
                     color*=SAMPLE_TEXTURE2D(_Cloth,sampler_Cloth,i.uv.xy).rgb;
                 half3 normal=normalize(i.normal);
@@ -66,7 +87,14 @@ Shader "GrowingStreet/Family"
                 half3 fill=lerp(half3(.38,.32,.30),half3(.64,.69,.75),normal.y*.5h+.5h);
                 half3 lighting=fill+sun.color*wrap*lerp(.19h,.69h,sun.shadowAttenuation);
                 half rim=1-saturate(dot(normal,GetWorldSpaceNormalizeViewDir(i.world)));
-                color*=lighting+.18h*rim*rim*saturate(normal.y+.25h);
+                half face=step(1.5h,i.uv.z);
+                half3 bounce=half3(.83,.82,.81)+sun.color*wrap*.32h;
+                lighting=lerp(lighting,bounce,.62h*face);
+                #if defined(UNITY_COLORSPACE_GAMMA)
+                    lighting=sqrt(max(lighting,.001h));
+                #endif
+                color*=(lighting+.14h*rim*rim*saturate(normal.y+.25h))
+                    *lerp(half3(1,1,1),half3(.18,.26,.46),_StreetNight);
                 return half4(MixFog(color,i.fog),1);
             }
             ENDHLSL

@@ -49,17 +49,17 @@ namespace GrowingStreet
 
         void OpenMap()
         {
-            if (!mapArt) mapArt = Resources.Load<Texture2D>("Maadi/District");
+            district=false;
             ResetMap();
             selectedStage = CurrentStage;
-            view.cullingMask = 0;
             mode = ScreenMode.Map;
+            PositionOverview();
         }
 
         void OpenInventory()
         {
             if (mode != ScreenMode.Play || busy) return;
-            ResetStick();
+            StopMoving();
             lookFinger = -1;
             bagChoice = tool;
             mode = ScreenMode.Inventory;

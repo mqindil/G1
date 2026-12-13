@@ -16,6 +16,7 @@ Shader "GrowingStreet/Distance"
                 float4 clip : SV_POSITION;
                 half3 tint : COLOR;
             };
+            float _StreetNight, _StreetDusk;
             SkyBlock Vert(float3 p : POSITION, half4 color : COLOR)
             {
                 SkyBlock o;
@@ -24,6 +25,8 @@ Shader "GrowingStreet/Distance"
                 float distanceToEye = length(GetWorldSpaceViewDir(world));
                 half haze = smoothstep(9,87,distanceToEye);
                 half3 paint = lerp(color.rgb,half3(.85,.902,.91),.12h+.88h*haze);
+                paint=lerp(paint,paint*half3(1,.82,.76),_StreetDusk);
+                paint=lerp(paint,paint*half3(.18,.26,.46),_StreetNight);
                 #if !defined(UNITY_COLORSPACE_GAMMA)
                     paint = SRGBToLinear(paint);
                 #endif
