@@ -11,7 +11,7 @@ namespace GrowingStreet
         enum Tool { Trowel, Seed, Can, Hand }
         enum Act { Dig, Sow, Cover, Fill, Water, Harvest }
         static readonly Vector3[] Beds = { new(-2.7f, 0, 0), Vector3.zero, new(2.7f, 0, 0) };
-        static readonly Vector3 Tap = new(-5.1f, 0, 1.6f);
+        static Vector3 Tap => StreetDetails.WaterPoint;
         readonly Dictionary<string, Texture2D> labels = new();
         readonly Transform[] bedRoots = new Transform[3];
         Transform hero, hand, held, scenery;
@@ -27,7 +27,7 @@ namespace GrowingStreet
         float walkSpeed, turnRate, cameraLead, cameraReach;
         Vector3 travel, viewLead;
         float manualLookUntil;
-        static float StickRadius => Mathf.Clamp(Screen.height*.105f,26,116);
+        static float StickRadius => Mathf.Max(45,Screen.height*.174f);
         float hintUntil;
         string visibleHint;
         CharacterController body;
@@ -93,7 +93,7 @@ namespace GrowingStreet
 
         void BuildHerbShelf()
         {
-            var shelf = Group(transform, "Family herb shelf", new Vector3(-4.81f,0,-.2f));
+            var shelf = Group(transform, "Family herb shelf", Tap+new Vector3(-.29f,0,-1.80f));
             Box(shelf,"Cedar bench",0,.52f,0,1.34f,.09f,.43f,"95714F",true);
             foreach (int side in new[] {-1,1})
                 Box(shelf,"Bench support",side*.54f,.25f,0,.11f,.50f,.34f,"816349",true);
@@ -393,8 +393,11 @@ namespace GrowingStreet
             if(first) hero.rotation=Quaternion.Euler(0,yaw,0);
             else if(input>.015f)
             {
-                hero.rotation=Quaternion.RotateTowards(hero.rotation,Quaternion.LookRotation(motion),
-                    Mathf.Lerp(610,410,walkSpeed)*dt);
+                var turnGoal=Quaternion.LookRotation(motion);
+                float remaining=Quaternion.Angle(hero.rotation,turnGoal);
+                float ease=remaining*(1-Mathf.Exp(-21*dt));
+                hero.rotation=Quaternion.RotateTowards(hero.rotation,turnGoal,
+                    Mathf.Min(Mathf.Lerp(550,395,walkSpeed)*dt,ease));
                 // Brake before reversing so the planted foot can release.
                 float alignment=Vector3.Dot(hero.forward,heading);
                 speed*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.38f,.84f,alignment));
@@ -402,9 +405,14 @@ namespace GrowingStreet
             }
             turnRate=Mathf.DeltaAngle(angle,hero.eulerAngles.y)/Mathf.Max(.001f,dt);
             Vector3 before=hero.position;
-            float acceleration=speed>velocity.magnitude?11.2f:17;
-            if(Vector3.Dot(velocity,heading)<0) acceleration=22;
-            velocity=Vector3.MoveTowards(velocity,heading*speed,dt*acceleration);
+            // Ease into the requested speed and still brake quickly on thumb-up.
+            bool braking=speed<velocity.magnitude;
+            bool reverse=Vector3.Dot(velocity,heading)<0;
+            float response=reverse?26:braking?21:14;
+            float acceleration=reverse?23:braking?18:11;
+            var eased=Vector3.Lerp(velocity,heading*speed,1-Mathf.Exp(-response*dt));
+            velocity=Vector3.MoveTowards(velocity,eased,dt*acceleration);
+            if(speed==0 && velocity.sqrMagnitude<.0004f) velocity=Vector3.zero;
             body.Move((velocity+Vector3.down*4)*dt);
             travel=hero.position-before;
             travel.y=0;
@@ -436,7 +444,7 @@ namespace GrowingStreet
             if(busy) return;
             if(mode!=ScreenMode.Play) { travel=Vector3.zero; turnRate=0; }
             if(hamza.Travel(travel,turnRate,carrying) && body.isGrounded && footfall)
-                gardenAudio.PlayOneShot(footfall,Mathf.Lerp(.25f,.47f,walkSpeed));
+                gardenAudio.PlayOneShot(footfall,Mathf.Lerp(.105f,.29f,walkSpeed));
             if(hamza.Pace<.008f && !carrying) hamza.Idle(Time.time,0);
             travel=Vector3.zero;
         }
@@ -469,7 +477,7 @@ namespace GrowingStreet
                 return;
             }
             cameraLead=Mathf.Lerp(cameraLead,busy?0:walkSpeed,1-Mathf.Exp(-Time.deltaTime*5));
-            view.fieldOfView=57+cameraLead*(first?1.8f:3.4f);
+            view.fieldOfView=57+cameraLead*(first?1.2f:2.5f);
             Vector3 lookAhead=!first && !busy && mode==ScreenMode.Play?
                 velocity*(.145f*cameraLead):Vector3.zero;
             viewLead=Vector3.Lerp(viewLead,lookAhead,1-Mathf.Exp(-Time.deltaTime*6.4f));
@@ -545,7 +553,7 @@ namespace GrowingStreet
                         anchor.y=Mathf.Clamp(anchor.y,0,Screen.height);
                     }
                     stick = Vector2.ClampMagnitude(p-anchor, radius);
-                    float amount = Mathf.Pow(Mathf.InverseLerp(.105f, 1, stick.magnitude / radius), 1.21f);
+                    float amount = Stride.Stick(stick.magnitude/radius);
                     move = new Vector2(stick.x, -stick.y).normalized * amount;
                 }
                 if (finger.fingerId == lookFinger && finger.phase == TouchPhase.Moved)
@@ -797,26 +805,44 @@ namespace GrowingStreet
         {
             float radius = StickRadius;
             if (moveFinger < 0) return;
-            Vector2 p = anchor;
-            GUI.color = new Color(.06f, .20f, .16f, .71f);
-            GUI.DrawTexture(new Rect(p.x - radius, p.y - radius, radius * 2, radius * 2), Disc);
-            p += stick;
-            GUI.color = new Color(1, .92f, .73f, .85f);
-            GUI.DrawTexture(new Rect(p.x - radius * .34f, p.y - radius * .34f, radius * .68f, radius * .68f), Disc);
-            GUI.color = Color.white;
+            bool running=stick.sqrMagnitude>radius*radius*Stride.WalkRing*Stride.WalkRing && !carrying;
+            var accent=running?Sand:Mint;
+            var old=GUI.color;
+            GUI.color=new Color(.022f,.093f,.096f,.48f);
+            GUI.DrawTexture(Around(anchor,radius*2),Disc);
+            GUI.color=new Color(1,.98f,.86f,.57f);
+            GUI.DrawTexture(Around(anchor,radius*2),stickRing);
+            GUI.color=accent;
+            GUI.DrawTexture(Around(anchor,radius*2*Stride.WalkRing),stickRing);
+            // Centre mark and a contrasting rim remain legible over sunlit stone.
+            GUI.DrawTexture(Around(anchor,.085f*radius),Disc);
+            GUI.color=Ink;
+            GUI.DrawTexture(Around(anchor+stick,.658f*radius),Disc);
+            GUI.color=accent;
+            GUI.DrawTexture(Around(anchor+stick,.592f*radius),Disc);
+            GUI.color=old;
         }
 
-        Texture2D disc;
+        Texture2D disc, stickRing;
         Texture2D Disc
         {
             get
             {
                 if (disc) return disc;
-                disc = new Texture2D(64, 64, TextureFormat.RGBA32, false);
-                for (int y = 0; y < 64; y++)
-                    for (int x = 0; x < 64; x++)
-                        disc.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01((32 - Vector2.Distance(new Vector2(x, y), new Vector2(31.5f, 31.5f))) / 1.2f)));
-                disc.Apply();
+                const int n=160;
+                disc=new Texture2D(n,n,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
+                stickRing=new Texture2D(n,n,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
+                var center=Vector2.one*((n-1)*.5f);
+                for(int y=0;y<n;y++)
+                    for(int x=0;x<n;x++)
+                    {
+                        float d=n*.5f-Vector2.Distance(new Vector2(x,y),center);
+                        float outer=Mathf.Clamp01(d);
+                        disc.SetPixel(x,y,new Color(1,1,1,outer));
+                        stickRing.SetPixel(x,y,new Color(1,1,1,outer*Mathf.Clamp01(2.55f-d)));
+                    }
+                disc.Apply(false,true);
+                stickRing.Apply(false,true);
                 return disc;
             }
         }

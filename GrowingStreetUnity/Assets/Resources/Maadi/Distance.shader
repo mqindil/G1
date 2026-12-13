@@ -23,8 +23,14 @@ Shader "GrowingStreet/Distance"
                 float3 world = TransformObjectToWorld(p);
                 o.clip = TransformWorldToHClip(world);
                 float distanceToEye = length(GetWorldSpaceViewDir(world));
-                half haze = smoothstep(9,87,distanceToEye);
-                half3 paint = lerp(color.rgb,half3(.85,.902,.91),.12h+.88h*haze);
+                half haze = smoothstep(14,96,distanceToEye);
+                // Only the Nile ribbons carry zero alpha. Vary their
+                // luminance in the vertex pass, without a second water camera.
+                half water=1-step(.5h,color.a);
+                half glint=sin(world.x*2.81+world.z*.84+_Time.y*1.28);
+                color.rgb*=1+water*glint*.083h;
+                haze*=1-water*.68h;
+                half3 paint = lerp(color.rgb,half3(.85,.902,.91),.066h+.90h*haze);
                 paint=lerp(paint,paint*half3(1,.82,.76),_StreetDusk);
                 paint=lerp(paint,paint*half3(.18,.26,.46),_StreetNight);
                 #if !defined(UNITY_COLORSPACE_GAMMA)

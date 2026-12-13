@@ -40,7 +40,7 @@ namespace GrowingStreet
             {
                 mat.SetTexture("_BaseMap",Surface(texture));
                 if (texture=="Loam") color=hex=="5D4939"?ColorOf("988D89"):Color.white;
-                else color=Color.Lerp(color,Color.white,texture=="Cedar" ? .72f:.62f);
+                else color=Color.Lerp(color,Color.white,hex=="859564" ? .10f:texture=="Cedar" ? .72f:.62f);
                 if(texture=="Plaster") mat.SetTextureScale("_BaseMap",new Vector2(3,3));
             }
             mat.color=color;
@@ -112,8 +112,8 @@ namespace GrowingStreet
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = ColorOf("D8E7E6");
-            RenderSettings.fogStartDistance = 15;
-            RenderSettings.fogEndDistance = 78;
+            RenderSettings.fogStartDistance = 20;
+            RenderSettings.fogEndDistance = 92;
             var light = new GameObject("Afternoon sunlight").AddComponent<Light>();
             light.type = LightType.Directional;
             light.color = ColorOf("FFEAD1");
@@ -129,7 +129,7 @@ namespace GrowingStreet
             QualitySettings.shadowCascades = 2;
             QualitySettings.antiAliasing = 2;
 
-            var baseSoil=Box(root,"Earth foundation",0,-.25f,0,55,.5f,53,"AD9E88",true);
+            var baseSoil=Box(root,"Earth foundation",3.55f,-.25f,0,47.9f,.5f,53,"859564",true);
             baseSoil.GetComponent<Renderer>().sharedMaterial.SetTextureScale("_BaseMap",new Vector2(22,20));
             string[] tiles = { "BCA184", "B59C87", "C7AA8C", "AD9380", "BFA78F" };
             var random = new System.Random(633);
@@ -143,9 +143,10 @@ namespace GrowingStreet
                 }
             var terrace = Group(root,"Terrace floor",new Vector3(0,.012f,-.625f)).gameObject.AddComponent<BoxCollider>();
             terrace.size=new Vector3(21.12f,.024f,14.24f);
-            StreetDetails.Build(root);
+            var canopy=new Canopy();
+            StreetDetails.Build(root,canopy);
             GardenGate(root);
-            Box(root,"District ground",0,-.38f,0,157,.29f,157,"BBA388");
+            Box(root,"District ground",0,-.38f,0,157,.29f,157,"577350");
             var pergola = Group(root, "Bougainvillea pergola", new Vector3(5.5f, 0, 5));
             foreach (int side in new[] { -1, 1 })
                 Box(pergola, "Cedar post", side * 1.35f, 1.23f, 0, .16f, 2.46f, .16f, "967053", true);
@@ -158,9 +159,9 @@ namespace GrowingStreet
             AddGardenDetails(root);
 
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
+            canopy.Plant(root);
             BakeBlocks(root);
             CourtyardPot.Arrange(root);
-            new Canopy().Plant(root);
             new MaadiSkyline().Build(root);
         }
 
@@ -235,7 +236,7 @@ namespace GrowingStreet
             foreach (int side in new[] { -1, 1 })
                 Box(bench, "Stone bench support", side * .75f, .25f, .015f, .25f, .5f, .51f, "D4B49C", true);
 
-            var hose = Group(root, "Coiled irrigation hose", new Vector3(-5.76f, .052f, 1.58f));
+            var hose = Group(root, "Coiled irrigation hose", StreetDetails.WaterPoint+new Vector3(.10f,.052f,-.92f));
             var line = hose.gameObject.AddComponent<LineRenderer>();
             line.useWorldSpace = false;
             line.sharedMaterial = Paint("476956");
@@ -245,12 +246,12 @@ namespace GrowingStreet
             {
                 float t = point / 63f;
                 float angle = t * 5 * Mathf.PI;
-                float radius = Mathf.Lerp(.18f, .44f, t);
+                float radius = Mathf.Lerp(.12f, .34f, t);
                 line.SetPosition(point, new Vector3(radius*Mathf.Cos(angle), .025f, radius*Mathf.Sin(angle)));
             }
         }
 
-        public static void House(Transform scene, float x, float z, int floors, int variant, float yaw=0)
+        internal static void House(Transform scene,Canopy canopy,float x,float z,int floors,int variant,float yaw=0)
         {
             string[] palette = { "C9A27F", "CDAE8C", "BDA686", "CFB397" };
             string[] shutters = { "52857B", "5D8A83", "66816F", "819A8C" };
@@ -262,7 +263,25 @@ namespace GrowingStreet
             string plaster = palette[variant % 4], green = shutters[variant % 4];
             Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
             Box(house, "Cornice", 0, h, 0, 5.56f, .22f, 4.26f, "EEDDCA");
+            canopy.Balcony(house,floors,variant);
             StreetDetails.Facade(house,h,variant);
+            if(z==StreetDetails.VillaZ || variant%3==1)
+            {
+                // Horseshoe fanlight and a pair of limestone collars give the
+                // family villas the same arched entry as the garden gate.
+                for(int i=0;i<=12;i++)
+                {
+                    float angle=i*Mathf.PI/12;
+                    Box(house,"Carved arch",.592f*Mathf.Cos(angle),2.06f+.30f*Mathf.Sin(angle),
+                        2.155f,.112f,.17f,.16f,"EFDFC3").localRotation=Quaternion.Euler(0,0,
+                        Mathf.Atan2(.592f*Mathf.Sin(angle),.30f*Mathf.Cos(angle))*Mathf.Rad2Deg);
+                }
+                foreach(int sign in new[]{-1,1})
+                {
+                    Box(house,"Capital",sign*.58f,2.024f,2.186f,.24f,.12f,.24f,"EAD5B7");
+                    Box(house,"Stone foot",sign*.58f,.31f,2.182f,.21f,.25f,.24f,"C0A384");
+                }
+            }
             StreetDetails.SideWindows(house,floors,green);
             Box(house, "Door", 0, .99f, 2.04f, 1.02f, 1.98f, .09f, green);
             Box(house, "Step", 0, .09f, 2.3f, 1.42f, .18f, .65f, "D0BB9D", true);

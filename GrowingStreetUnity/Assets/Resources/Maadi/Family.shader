@@ -65,13 +65,15 @@ Shader "GrowingStreet/Family"
                 float cycle=frac(t/(3.63+tile.x*.56+tile.y*.29));
                 half blink=1-smoothstep(.006,.029,abs(cycle-.5));
                 float2 q=float2(abs(local.x-.5)-.236,local.y-lerp(.721,.698,tile.y));
-                half eye=1-smoothstep(.69,1.12,length(q*float2(7.4,19.4)));
+                // Follow the illustrated eye aperture. Keep the corners of the
+                // sclera hidden at full closure, with the brow outside the mask.
+                half eye=1-smoothstep(.85,1.14,length(q*float2(6.25,9.7)));
                 uv.x+=eye*.0035*sin(1.65*t+.5*sin(3*t));
                 half3 skin=SAMPLE_TEXTURE2D(_Faces,sampler_Faces,uv).rgb;
                 // Soft bounce off the ground, with a dark lash line as the lids meet.
                 half3 baseTone=i.color.rgb;
-                half lid=1-smoothstep(.003,.008,abs(q.y+.012-1.03*q.x*q.x));
-                skin=lerp(skin,baseTone*(.97h-.60h*lid),blink*eye);
+                half lid=1-smoothstep(.006,.014,abs(q.y+.012-1.03*q.x*q.x));
+                skin=lerp(skin,baseTone*(.97h-.64h*lid),blink*eye);
                 return lerp(baseTone,lerp(skin,baseTone,.09h),i.color.a);
             }
             half4 Frag(Varying i) : SV_Target

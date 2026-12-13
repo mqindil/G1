@@ -193,6 +193,7 @@ namespace GrowingStreet
                     Mathf.Min(plot.xMax,patch.xMax),Mathf.Min(plot.yMax,patch.yMax)),c,unit*.012f);
             }
             Mark(0,0,2*StreetDetails.EdgeX,2*StreetDetails.EdgeZ,new Color(.93f,.74f,.47f,.15f));
+            Mark(StreetDetails.Nursery.x,StreetDetails.Nursery.z,3.34f,3.51f,new Color(.39f,.77f,.70f,.88f));
             Mark(StreetDetails.Stand.x,StreetDetails.Stand.z,2.95f,1.6f,new Color(1,.59f,.25f,.9f));
             for(int s=-1;s<=1;s+=2)
             {

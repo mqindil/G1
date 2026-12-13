@@ -27,8 +27,12 @@ namespace GrowingStreet
                 vertices.Clear();
                 colors.Clear();
                 indices.Clear();
+                // Side three looks west. The first building row gives way
+                // to the Nile and the second row sits on the opposite bank.
+                bool west=side==3;
+                if(west) Nile();
                 // Fronts face inwards. A staggered second row closes the lines of sight down alleys.
-                for (int row=0;row<2;row++)
+                for (int row=west?1:0;row<2;row++)
                 {
                     int count = row==0 ? 7 : 9;
                     float spacing = row==0 ? 7.75f : 9.8f;
@@ -54,6 +58,81 @@ namespace GrowingStreet
                 renderer.shadowCastingMode=ShadowCastingMode.Off;
                 renderer.receiveShadows=false;
             }
+        }
+
+        void Nile()
+        {
+            // Local +Z is west and local +X is north. The water sits below
+            // the pavement and above the distant ground mesh.
+            const float shore=StreetDetails.Bank, across=46.5f, y=-.09f;
+            const float end=30;
+            var teal=ColorOf("357F82");
+            var blueWater=ColorOf("509BA0");
+            var sparkle=ColorOf("B6D9CB");
+            var rng=new System.Random(304);
+            float Pick(float lo,float hi)=>Mathf.Lerp(lo,hi,(float)rng.NextDouble());
+            void Ribbon(float x,float z,float w,float d,Color c,float level)
+            {
+                c.a=0; // Animated water tag in the distance pass.
+                Face(new(x,level,z),new(x+w,level,z),new(x+w,level,z+d),new(x,level,z+d),c);
+            }
+            for(int i=0;i<32;i++)
+            {
+                float depth=(across-shore)/32;
+                Ribbon(-end,shore+i*depth,2*end,depth,
+                    Color.Lerp(teal,blueWater,Mathf.Clamp01(.15f+i*.022f+Pick(-.09f,.09f))),y);
+            }
+            for(int i=0;i<285;i++)
+            {
+                float z=Pick(shore+.35f,across-.22f);
+                Ribbon(Pick(-29,28),z,Pick(.23f,1.96f),Pick(.037f,.145f),
+                    Color.Lerp(teal,sparkle,Pick(.08f,.74f)),y+.018f);
+            }
+            // A shaded quay, a long line of distant crowns and a landing.
+            Solid(0,-.21f,across,60,.49f,2.4f,ivory);
+            Solid(0,-.21f,shore-.13f,2*StreetDetails.RiverEnd,.37f,.13f,shade);
+            for(int side=-1;side<=1;side+=2)
+                Solid(side*30.28f,-.22f,shore,.62f,.58f,across-shore,shade);
+            for(int i=0;i<50;i++)
+            {
+                float x=-29+i*1.19f, z=across+Pick(.29f,1.64f);
+                float h=Pick(1.65f,4.8f);
+                var green=Color.Lerp(ColorOf("264D40"),ColorOf("698944"),Pick(.04f,.83f));
+                Quad(x-.12f,.24f,x+.12f,h,z,shade);
+                for(int j=-1;j<=1;j++)
+                {
+                    float cx=x+j*.87f, cy=h-.56f*Mathf.Abs(j);
+                    Face(new(cx-1.21f,cy,z),new(cx-.68f,cy+1.42f,z),new(cx+.76f,cy+1.35f,z),
+                        new(cx+1.16f,cy,z),green);
+                    Face(new(cx-1.21f,cy,z),new(cx-.54f,cy-.84f,z),new(cx+.68f,cy-.85f,z),
+                        new(cx+1.16f,cy,z),green*.82f);
+                }
+            }
+            Solid(-6.7f,.25f,shore,2.22f,.14f,4.95f,ColorOf("85573C"));
+            foreach(int side in new[]{-1,1})
+                for(int i=0;i<3;i++) Solid(-6.7f+side*.99f,y,21+i*2,.16f,.88f,.15f,shade);
+            Felucca(-9.4f,27.5f,1);
+            Felucca(9.4f,35,.79f);
+        }
+
+        void Felucca(float x,float z,float scale)
+        {
+            Vector3 Hull(float a,float b,float c)=>new(x+a*scale,-.084f+b*scale,z+c*scale);
+            var wood=ColorOf("784D31");
+            var sail=ColorOf("FFF2CE");
+            for(int s=-1;s<=1;s+=2)
+            {
+                Face(Hull(-2.68f,.51f,0),Hull(-1.68f,.02f,s*.51f),Hull(1.73f,.02f,s*.51f),
+                    Hull(2.40f,.43f,0),wood);
+                Face(Hull(-2.68f,.51f,0),Hull(-1.72f,.41f,s*.56f),Hull(1.69f,.40f,s*.56f),
+                    Hull(2.40f,.43f,0),blue);
+                Face(Hull(-1.72f,.41f,s*.56f),Hull(-1.68f,.02f,s*.51f),Hull(1.73f,.02f,s*.51f),
+                    Hull(1.69f,.40f,s*.56f),blue);
+            }
+            Solid(x-.54f*scale,.2f,z,.085f*scale,4.22f*scale,.095f*scale,wood);
+            Face(Hull(-1.56f,5.62f,0),Hull(-1.47f,5.68f,0),Hull(.82f,.92f,0),Hull(.75f,.86f,0),wood);
+            Face(Hull(-1.43f,5.54f,0),Hull(.76f,1,0),Hull(2.12f,1.4f,.12f),Hull(.32f,3.72f,.52f),sail);
+            Face(Hull(-1.49f,5.58f,0),Hull(-.61f,4.58f,0),Hull(-.61f,4.82f,0),Hull(-1.49f,5.74f,0),ColorOf("B14536"));
         }
 
         void Apartment(float x,float z,float width,int floors,bool near)

@@ -56,6 +56,65 @@ namespace GrowingStreet
             limb.localRotation=Quaternion.FromToRotation(Vector3.up,diff);
         }
 
+        // Street trees outside the fence need neither physics nor the dense
+        // branch cards used directly above the playable courtyard.
+        void AvenueTree(Transform root,Vector3 at,float size)
+        {
+            Vector3 fork=at+new Vector3(.07f,2.35f,-.09f)*size;
+            Limb(root,at,fork,.28f*size);
+            for(int j=0;j<4;j++)
+            {
+                float a=j*1.571f+Range(0,.38f);
+                var tip=fork+new Vector3(Mathf.Sin(a),Range(.58f,1.19f),Mathf.Cos(a))*size;
+                Limb(root,fork-Vector3.up*.13f,tip,.14f*size);
+                Fan(0,tip,1.82f*size,3,40);
+            }
+            Fan(0,fork+Vector3.up*size,2.04f*size,3,19);
+        }
+
+        void Streets(Transform root)
+        {
+            // Between the doors, at the curb and in the gaps between houses.
+            for(int i=0;i<4;i++)
+            {
+                float z=(i-1.5f)*StreetDetails.BlockStep;
+                AvenueTree(root,new Vector3(16.98f,.085f,z),Range(.85f,1.04f));
+                for(int j=0;j<4;j++)
+                    Fan(j==1?1:3,new Vector3(18.5f+j*.95f,.015f,z),1.16f,3,17);
+            }
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int i=0;i<2;i++)
+                    AvenueTree(root,new Vector3((i==0?-1:1)*3.76f,0,side*14.33f),.86f);
+                for(int i=0;i<7;i++)
+                {
+                    float x=-17.4f+i*5.8f;
+                    AvenueTree(root,new Vector3(x,0,side*28.67f),Range(1,1.56f));
+                    Fan(i%2, new Vector3(x,0,side*26.1f),2.22f,3,22);
+                }
+                for(int i=0;i<13;i++)
+                {
+                    Fan(i%4==1?1:3,new Vector3((i-6)*2.87f,.033f,side*26.6f),1.76f,3,16);
+                    Fan(0,new Vector3(25.8f,0,side*(i*1.93f+.85f)),2.05f,3,18);
+                }
+                for(int i=0;i<5;i++)
+                {
+                    float along=-17+i*8.55f;
+                    Palm(root,new Vector3(along,0,side*26.4f),Range(6.6f,9.8f),false);
+                    if(side>0) Palm(root,new Vector3(24.1f,0,along),Range(7.5f,10.6f),false);
+                }
+            }
+            for(int i=0;i<7;i++)
+            {
+                float z=-21+i*7;
+                Palm(root,new Vector3(-18.75f,.08f,z),Range(5.25f,7.45f),false);
+                for(int j=0;j<5;j++)
+                    Fan(j%3==0?1:3,new Vector3(-19.69f,.09f,z-2.2f+j*1.14f),.91f,3,10);
+            }
+            for(int i=0;i<4;i++)
+                AvenueTree(root,new Vector3(-17.10f,.086f,-14.95f+i*9.82f),Range(.91f,1.1f));
+        }
+
         void Ficus(Transform root,Vector3 at,float s)
         {
             Vector3 fork=at+new Vector3(.17f,1.85f,.12f)*s;
@@ -77,13 +136,16 @@ namespace GrowingStreet
             Fan(0,fork+Vector3.up*s,2.25f*s,5,19);
         }
 
-        void Palm(Transform root,Vector3 at,float height)
+        void Palm(Transform root,Vector3 at,float height,bool inside=true)
         {
             var crown=at+new Vector3(.32f,height,.25f);
             Limb(root,at,crown,.34f);
-            var collider=Group(root,"Date palm",at).gameObject.AddComponent<CapsuleCollider>();
-            collider.height=height; collider.center=Vector3.up*(height*.5f); collider.radius=.23f;
-            for(int i=0;i<15;i++) Frond(2,crown,Quaternion.Euler(22+4*i,i*137.5f,9),
+            if(inside)
+            {
+                var collider=Group(root,"Date palm",at).gameObject.AddComponent<CapsuleCollider>();
+                collider.height=height; collider.center=Vector3.up*(height*.5f); collider.radius=.23f;
+            }
+            for(int i=0;i<(inside?15:10);i++) Frond(2,crown,Quaternion.Euler(22+(inside?4:6)*i,i*137.5f,9),
                 1.66f,Range(2.4f,3.2f),1.16f);
         }
 
@@ -116,10 +178,13 @@ namespace GrowingStreet
                 float size=CourtyardPot.Scale(i);
                 Fan(i==1?1:3,CourtyardPot.Base(i)+Vector3.up*(.319f*size),.54f*size,3,17);
             }
+            // Low masonry retains the rear planting and keeps the avatar
+            // out of the foliage when looking through the railings.
+            Box(root,"Flower border",0,.176f,11.88f,20.85f,.352f,.84f,"CBAA85",true);
             for(int i=0;i<26;i++)
             {
-                var p=new Vector3(-9.9f+i*.79f,.025f,11.94f);
-                Fan(i%3==0?1:3,p,Range(.95f,1.71f),3,21);
+                var p=new Vector3(-9.9f+i*.79f,.346f,11.88f);
+                Fan(i%3==0?1:3,p,Range(.67f,1.16f),3,21);
             }
         }
 
@@ -129,33 +194,51 @@ namespace GrowingStreet
             Ficus(root,new Vector3(5.5f,0,-4.2f),1.20f);
             Ficus(root,new Vector3(-7.62f,0,3.18f),1.31f);
             Ficus(root,new Vector3(7.81f,0,-.8f),1.02f);
-            Ficus(root,new Vector3(2.94f,0,8.36f),1.3f);
+            Ficus(root,new Vector3(2.36f,0,9.42f),1.07f);
             Ficus(root,new Vector3(-8.29f,0,-2.73f),1.15f);
             Palm(root,new Vector3(-2.42f,0,-10.76f),5.6f);
             Palm(root,new Vector3(-7.9f,0,7.3f),4.9f);
             Palm(root,new Vector3(10.1f,0,-5.25f),6.1f);
             Palm(root,new Vector3(8.45f,0,8.2f),6.65f);
-            Palm(root,new Vector3(-17.24f,.086f,-3.65f),6.85f);
+
             Flowers(root);
-            // Tall crowns frame the distant intersections, outside the playable walls.
-            for (int side=-1;side<=1;side+=2)
-                for (int i=0;i<5;i++)
-                {
-                    float along=-20+i*9.6f+Range(-1,1);
-                    Palm(root,new Vector3(side*24.1f,0,along),Range(7.5f,11.5f));
-                    Palm(root,new Vector3(along,0,side*25.32f),Range(6.8f,10.8f));
-                }
+            // Garden foliage and distant crowns use one atlas. Split the far
+            // cards off to avoid rendering them again in the sun shadow map.
+            var mat=new Material(Resources.Load<Shader>("Maadi/Canopy"));
+            mat.SetTexture("_BaseMap",Resources.Load<Texture2D>("Maadi/Leaves"));
+            Flush(root,mat,true);
+            Streets(root);
+            Flush(root,mat,false);
+        }
+
+        public void Balcony(Transform house,int floors,int variant)
+        {
+            for(int f=1;f<floors;f++)
+            {
+                var plant=new Vector3(.52f,f*2.45f+.45f,2.75f);
+                var ledge=house.localPosition+house.localRotation*Vector3.Scale(plant,house.localScale);
+                Fan(variant%2==0?1:3,ledge,.68f,4,30);
+                if(variant%3==0)
+                    Fan(1,ledge+house.localRotation*new Vector3(.16f,-.29f,.35f),.74f,3,86);
+            }
+        }
+
+        void Flush(Transform root,Material mat,bool shadows)
+        {
             var mesh=new Mesh { name="Maadi canopy and flower borders" };
+            if(positions.Count>65535) mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(positions);
             mesh.SetColors(colors);
             mesh.SetUVs(0,uvs);
             mesh.SetTriangles(triangles,0);
             mesh.RecalculateBounds();
+            mesh.UploadMeshData(true);
+            positions.Clear(); colors.Clear(); uvs.Clear(); triangles.Clear();
             var host=Group(root,"Wind in the leaves",Vector3.zero).gameObject;
             host.AddComponent<MeshFilter>().sharedMesh=mesh;
-            var mat=new Material(Resources.Load<Shader>("Maadi/Canopy"));
-            mat.SetTexture("_BaseMap",Resources.Load<Texture2D>("Maadi/Leaves"));
-            host.AddComponent<MeshRenderer>().sharedMaterial=mat;
+            var renderer=host.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial=mat;
+            if(!shadows) renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
     }
 }

@@ -7,7 +7,7 @@ namespace GrowingStreet
         readonly Vector3[] contacts=new Vector3[2];
         readonly bool[] planted=new bool[2];
         readonly float[] lifts=new float[2], pitches=new float[2];
-        float phase, effort, lean, rate, turnStep, push;
+        float phase, effort, lean, rate, turnStep, push, hipHeight, hipVelocity;
         Vector3 path;
         public float Sway { get; private set; }
         public float Pace => effort;
@@ -15,7 +15,7 @@ namespace GrowingStreet
         public void ResetSteps()
         {
             planted[0]=planted[1]=false;
-            phase=rate=lean=turnStep=push=effort=Sway=0;
+            phase=rate=lean=turnStep=push=effort=Sway=hipHeight=hipVelocity=0;
             path=model.forward;
         }
 
@@ -28,11 +28,11 @@ namespace GrowingStreet
             float speed=metres/dt;
             float response=1-Mathf.Exp(-dt*15);
             // Accelerating, coasting and braking lead the torso in different directions.
-            push=Mathf.Lerp(push,Mathf.Clamp((speed-rate)*1.55f,-1,1),response);
+            push=Mathf.Lerp(push,Mathf.Clamp((speed-rate)*.88f,-1,1),response);
             rate=Mathf.Lerp(rate,speed,response);
-            float run=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.43f,2.94f,rate));
-            float moving=Mathf.InverseLerp(.025f,.76f,rate);
-            effort=Mathf.MoveTowards(effort,moving,dt*(moving>effort?9:6));
+            float run=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.49f,2.98f,rate));
+            float moving=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.018f,.54f,rate));
+            effort=Mathf.MoveTowards(effort,moving,dt*(moving>effort?7:5.5f));
             float pivot=Mathf.InverseLerp(45,275,Mathf.Abs(turn))*(1-effort);
             turnStep=Mathf.Lerp(turnStep,pivot,response);
             if(path.sqrMagnitude<.5f) path=model.forward;
@@ -42,10 +42,14 @@ namespace GrowingStreet
                 path=Vector3.Dot(path,heading)<-.45f ? heading :
                     Vector3.Slerp(path,heading,1-Mathf.Exp(-dt*24)).normalized;
             }
-            float cycle=Mathf.Lerp(.50f,1.06f,Mathf.Clamp01(rate/1.38f))+.76f*run;
-            float stance=.565f-.264f*run;
+            float cycle=Mathf.Lerp(.425f,.924f,Mathf.Clamp01(rate/1.42f))+.77f*run;
+            // Short steps at light thumb pressure. Scale the distance per
+            // cycle with the visible stride to avoid skating at walking pace.
+            float shortStep=Mathf.Lerp(.36f,1,Mathf.Clamp01(rate/.54f));
+            cycle*=shortStep;
+            float stance=Stride.Stance(run);
             int lastHalf=Mathf.FloorToInt(phase*2);
-            float movingPhase=metres/cycle+turnStep*Mathf.Abs(turn)*dt/235;
+            float movingPhase=metres/(cycle*Mathf.Max(.62f,effort))+turnStep*Mathf.Abs(turn)*dt/235;
             // Finish the last step instead of holding a bent knee mid-swing.
             if(speed<.05f && effort>.001f) movingPhase+=dt*.93f;
             phase=Mathf.Repeat(phase+Mathf.Min(.24f,movingPhase),1);
@@ -59,11 +63,11 @@ namespace GrowingStreet
             lean=Mathf.Lerp(lean,turning,1-Mathf.Exp(-dt*10));
             float upper=effort*(3.4f+9.2f*run)+4*push;
             Chest.localRotation=Quaternion.Euler(-1.2f+.8f*breath+upper,
-                -(11+8*run)*Sway+lean*6,2.25f*Sway-lean*effort*8-1.5f*(1-effort));
+                -(8+7*run)*Sway+lean*6,2.25f*Sway-lean*effort*8-1.5f*(1-effort));
             RelaxArms();
             // Retarget the source T-pose to our relaxed arm bind pose. Basket
             // and tool constraints retain ownership of the occupied wrists.
-            float amplitude=(20+16*run)*effort;
+            float amplitude=(17+15*run)*effort;
             float counter=5+run*14;
             float swingL=amplitude*(.7f*left.swing+.3f*swing);
             float swingR=amplitude*(.7f*right.swing-.3f*swing);
@@ -90,18 +94,19 @@ namespace GrowingStreet
                 float side=leg==0?-1:1;
                 float swingTime=Mathf.InverseLerp(stance,1,p);
                 float arcHeight=Mathf.Sin(swingTime*Mathf.PI);
-                float along=p<stance ? 1-2*p/stance : 2*Mathf.SmoothStep(0,1,swingTime)-1;
+                float along=Stride.Along(p,stance);
                 float spacing=.094f-.022f*effort;
                 float rest=side*(.026f*idle+.076f*turnStep*turning*along);
                 var sole=model.position+model.right*(side*scale*spacing)
                     +model.forward*(rest*scale)+path*(scale*along*halfStride*effort);
                 // On recovery the heel trails the knee, especially during a run.
-                sole-=path*(arcHeight*(1-swingTime)*run*.16f*scale);
-                bool locked=p<stance && effort>.72f && Mathf.Abs(turn)<155;
+                sole-=path*(arcHeight*arcHeight*(1-swingTime)*run*.045f*scale*effort);
+                bool locked=p<stance && effort>.38f && Mathf.Abs(turn)<155;
                 if(locked && planted[leg])
                 {
                     // Release a planted foot on sharp pivots before the shin can twist.
-                    Vector3 correction=Vector3.ClampMagnitude(contacts[leg]-sole,.043f*scale);
+                    Vector3 correction=Vector3.ClampMagnitude(contacts[leg]-sole,.034f*scale);
+                    correction*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(stance,stance-.085f,p));
                     sole+=new Vector3(correction.x,0,correction.z);
                 }
                 if(!levelPatio) sole=GardenGame.ClearPlanters(sole,model.forward,scale);
@@ -110,10 +115,10 @@ namespace GrowingStreet
                 Vector3 hip=model.position+model.right*((.085f*side-.018f*weight)*scale);
                 float distance=(sole-hip).magnitude/scale;
                 var clip=leg==0?left:right;
-                float lift=effort*Stride.Lift(swingTime,clip.lift,run)+turnStep*.043f*arcHeight;
-                float pitch=effort*(p<stance ? -6*(1-Mathf.Clamp01(p*9))+
-                    13*Mathf.SmoothStep(0,1,Mathf.InverseLerp(stance-.12f,stance,p)) :
-                    Mathf.Lerp(13,-6,swingTime)+arcHeight*Mathf.Clamp(clip.pitch*.45f,-12,29));
+                float lift=effort*Stride.Lift(swingTime,clip.lift,run)+turnStep*.036f*arcHeight*arcHeight;
+                float pitch=effort*(p<stance ? -6*(1-Mathf.SmoothStep(0,1,p*9))+
+                    10*Mathf.SmoothStep(0,1,Mathf.InverseLerp(stance-.12f,stance,p)) :
+                    Mathf.SmoothStep(10,-6,swingTime)+arcHeight*arcHeight*Mathf.Clamp(clip.pitch*.39f,-9,24));
                 lifts[leg]=lift;
                 pitches[leg]=pitch;
                 float heel=(pitch>0?.142f:-.063f)*Mathf.Sin(pitch*Mathf.Deg2Rad);
@@ -123,8 +128,21 @@ namespace GrowingStreet
             }
             float load=1-(left.rise+right.rise)*.5f;
             pelvis=Mathf.Min(pelvis,.0015f-effort*(.013f+.023f*load)+run*.014f*(1-load));
-            joints[0].localPosition=new Vector3(-weight*.018f,.71f+pelvis+baseOffset,0);
-            joints[0].localRotation=Quaternion.Euler(0,6*Sway-lean*2.2f,1.7f*weight);
+            // Anticipate heel strike to keep
+            // the IK reach limit from pulling the torso down in one frame.
+            float dip=Mathf.Max(0,.632f+.012f*run-Mathf.Sqrt(.625f*.625f-halfStride*halfStride));
+            float landing=.5f+.5f*Mathf.Cos(4*Mathf.PI*(phase+.055f*run-.006f));
+            pelvis=Mathf.Min(pelvis,-effort*Mathf.Lerp(.021f+.012f*run,dip,landing));
+            // Ease recovery from load. Limit extension so a planted foot can
+            // still reach the paving when a leg is at full stretch.
+            hipHeight=Mathf.SmoothDamp(hipHeight,pelvis,ref hipVelocity,.078f,1.2f,dt);
+            if(hipHeight>pelvis+.002f)
+            {
+                hipHeight=pelvis+.002f;
+                hipVelocity=Mathf.Min(0,hipVelocity);
+            }
+            joints[0].localPosition=new Vector3(-weight*.014f,.71f+hipHeight+baseOffset,0);
+            joints[0].localRotation=Quaternion.Euler(0,5*Sway-lean*2.2f,1.25f*weight);
             for(int i=0;i<2;i++)
             {
                 var foot=contacts[i];

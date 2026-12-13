@@ -43,20 +43,31 @@ class Verify
     static void Main()
     {
         ApproachTests();
+        if(Stride.Stick(.07f)!=0 || Stride.Stick(2)!=1 || Stride.Speed(Stride.Stick(Stride.WalkRing),false)>1.49f)
+            throw new Exception("Walking range");
+        const float h=.0005f;
+        foreach(float run in new[]{0f,.5f,1f})
+        {
+            float support=Stride.Stance(run);
+            float before=(Stride.Along(1,support)-Stride.Along(1-h,support))/h;
+            float after=(Stride.Along(support+h,support)-Stride.Along(support,support))/h;
+            if(Math.Abs(before+2/support)>.05f || Math.Abs(after+2/support)>.05f)
+                throw new Exception("Sole velocity discontinuity");
+        }
         int count=0;
         float discontinuity=0;
         foreach(bool loaded in new[]{true,false})
         {
             float previous=0;
             for(int step=0;step<=1000;step++){
-                float speed=Stride.Speed(step*.001f,loaded);
+                float speed=Stride.Speed(Stride.Stick(step*.001f),loaded);
                 if(speed<previous || speed>(loaded?2.031f:3.221f)) throw new Exception("Non-monotone speed");
                 previous=speed;
             }
         }
         for(int blend=0;blend<=20;blend++)
         {
-            float run=blend/20f, stance=.565f-.264f*run;
+            float run=blend/20f, stance=Stride.Stance(run);
             var last=Stride.At(0,stance,run);
             for(int i=1;i<=1000;i++)
             {

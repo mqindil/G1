@@ -31,7 +31,7 @@ namespace GrowingStreet
             walks.Add(new Walk(neighbours[0],residents[0],1.22f,.4f,
                 Patio(1.45f,-1.62f),Patio(.45f,-4.84f),Patio(3.87f,-3.10f),Patio(4.21f,-1.35f)));
             walks.Add(new Walk(neighbours[1],residents[1],.74f,1.6f,
-                Patio(4.89f,3.68f),Patio(4.75f,1.42f),Patio(4.68f,-.46f),Patio(4.97f,2.24f),Patio(5.88f,3.57f)));
+                Patio(4.52f,3.76f),Patio(3.51f,2.90f),Patio(3.9f,1.68f),Patio(4.02f,3.06f),Patio(5.88f,3.57f)));
             walks.Add(new Walk(neighbours[2],residents[2],.81f,.9f,
                 Patio(-3.28f,-1.64f),Patio(-1.62f,-2.43f),Patio(-2.22f,-3.98f),Patio(-4.79f,-2.62f),Patio(-4.5f,-1.7f)));
             // These two belong to the street, outside the family garden and the advice UI.

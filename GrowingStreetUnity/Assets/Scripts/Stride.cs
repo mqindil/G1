@@ -35,18 +35,41 @@ namespace GrowingStreet
             return Sample(Walk,unit).Blend(Sample(Run,unit),run);
         }
 
+        // A wide cruise band keeps walking easy to hold on a phone.
+        public const float WalkRing=.755f;
+        public static float Stick(float distance)
+        {
+            const float dead=.073f;
+            if(distance<=dead) return 0;
+            if(distance>=1) return 1;
+            if(distance<=WalkRing) return (distance-dead)*.68f/(WalkRing-dead);
+            return .68f+(distance-WalkRing)*.32f/(1-WalkRing);
+        }
+
         public static float Speed(float input,bool carry)
         {
-            // A continuous slope through the walk/run transition.
-            float sprint=Math.Max(0,(input-.64f)/.36f);
-            return 2.17f*input+1.05f*sprint*sprint-(carry?1.19f*sprint*sprint:0);
+            float walk=2.12f*input;
+            float run=Math.Max(0,(input-.68f)/.32f);
+            return walk+(carry?-.09f:1.10f)*run*run*(3-2*run);
+        }
+
+        public static float Stance(float run) => .54f-.225f*run;
+
+        // The sole travels backwards at ground speed on either side of contact.
+        // A cubic return matches that velocity at lift-off and landing.
+        public static float Along(float phase,float stance)
+        {
+            if(phase<stance) return 1-2*phase/stance;
+            float t=(phase-stance)/(1-stance);
+            float tangent=-2*(1-stance)/stance;
+            return -1+t*(tangent+(2-tangent)*t*(3-2*t));
         }
 
         public static float Lift(float swing,float clip,float run)
         {
             if(swing<=0 || swing>=1) return 0;
             float bell=4*swing*(1-swing);
-            return bell*(.054f+.038f*run+clip*(.024f+.042f*run));
+            return bell*bell*(.047f+.042f*run+clip*(.023f+.043f*run));
         }
     }
 }

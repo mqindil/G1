@@ -25,9 +25,13 @@ namespace GrowingStreet
             bodyFont = Resources.Load<Font>("Maadi/Manrope_700Bold");
             symbols = Resources.Load<Texture2D>("Maadi/Navigation");
             tools = Resources.Load<Texture2D>("Maadi/Tools");
-            shade = new Texture2D(128, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            for (int i = 0; i < 128; i++)
-                shade.SetPixel(i,0,new Color(.01f,.04f,.05f,Mathf.SmoothStep(0,.92f,i/71f)));
+            shade = new Texture2D(256, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int i = 0; i < 256; i++)
+            {
+                Color tint=new(.01f,.04f,.05f,Mathf.SmoothStep(0,.94f,i/148f));
+                shade.SetPixel(i,0,tint);
+                shade.SetPixel(i,1,tint);
+            }
             shade.Apply(false,true);
             uiAudio = gameObject.AddComponent<AudioSource>();
             uiAudio.playOnAwake = false;

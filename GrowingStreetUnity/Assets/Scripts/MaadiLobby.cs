@@ -58,7 +58,11 @@ namespace GrowingStreet
             hero.rotation = Quaternion.Euler(0,stageAngle,0);
             UpdateWorldMood();
             hamza.Idle(time,0);
-            heroHead.localRotation = Quaternion.Euler(1.8f*Mathf.Sin(time*1.5f),6+4*Mathf.Sin(time*.82f),-2);
+            // At the default three-quarter stance the camera is to Hamza's
+            // left and below his eye line. Keep the gaze relaxed on rotation.
+            float gaze=Mathf.Cos((stageAngle+17)*Mathf.Deg2Rad);
+            heroHead.localRotation = Quaternion.Euler(6.5f+1.3f*Mathf.Sin(time*1.5f),
+                4*gaze+3.4f*Mathf.Sin(time*.82f),-2.3f);
             if (tool != Tool.Hand)
             {
                 hand.localPosition = new Vector3(.284f,.847f+.01f*Mathf.Sin(time*1.84f),.297f);

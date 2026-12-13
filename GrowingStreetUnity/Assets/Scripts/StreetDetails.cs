@@ -59,7 +59,15 @@ namespace GrowingStreet
         // The playable island, map, and road loop all use the same survey, in metres.
         public const float EdgeX=10.82f, EdgeZ=12.54f, VillaX=6.68f, VillaZ=-9.16f;
         public const float StreetX=13.61f, StreetZ=21.65f, RoadWidth=5.2f;
-        public static readonly Vector3 Stand=new(-5.17f,0,8.92f);
+        // Garden plan viewed from above, north up. The nursery and river
+        // are west of the beds, with the blue tap and market on the east.
+        public static readonly Vector3 Stand=new(6.05f,0,8.92f);
+        public static readonly Vector3 Nursery=new(-5.15f,0,8.83f);
+        public static readonly Vector3 WaterPoint=new(5.10f,0,1.60f);
+        public const float Bank=20.4f, RiverEnd=26.2f;
+        public const float BlockStep=7.64f;
+        public static float BlockX(int i)=>20.42f+.30f*(i%2);
+        public static int BlockFloors(int i)=>2+(i+1)%2;
 
         static void Railing(Transform root,float x,float z,float yaw,float half)
         {
@@ -86,16 +94,18 @@ namespace GrowingStreet
             limit.size=new Vector3(half*2,.96f,.32f);
         }
 
-        public static void Build(Transform root)
+        public static void Build(Transform root,Canopy canopy)
         {
-            House(root,-VillaX,VillaZ,2,0);
-            House(root, VillaX,VillaZ,2,1);
+            House(root,canopy,-VillaX,VillaZ,2,0);
+            House(root,canopy, VillaX,VillaZ,2,1);
             foreach(int side in new[]{-1,1})
             {
                 for(int i=-1;i<=1;i++)
-                    House(root,i*7.52f,side*16.35f,i==0?3:2,4+i+side,side>0?180:0);
-                for(int i=0;i<5;i++)
-                    House(root,side*(20.42f+.3f*(i%2)),(i-2)*7.64f,2+(i+1)%2,i+1,-side*90);
+                    House(root,canopy,i*7.52f,side*16.35f,i==0?3:2,4+i+side,side>0?180:0);
+                // Leave the west frontage open to the river promenade.
+                if(side>0)
+                    for(int i=0;i<5;i++)
+                        House(root,canopy,BlockX(i),(i-2)*BlockStep,BlockFloors(i),i+1,-90);
                 Railing(root,side*EdgeX,0,side*90,EdgeZ);
                 Railing(root,0,side*EdgeZ,side>0?0:180,EdgeX);
                 // Tiled ground and road have different heights and surfaces. No flush faces.
@@ -124,8 +134,10 @@ namespace GrowingStreet
                 }
             }
             // Recessed market bay, outside the through route and facing the pergola.
-            Box(root,"Market terrace",Stand.x,.01f,8.5f,4.16f,.02f,3.82f,"BD9D79",false,true);
+            Box(root,"Market terrace",Stand.x,.01f,Stand.z-.42f,4.16f,.02f,3.82f,"BD9D79",false,true);
             Market(root,Stand,180);
+            Glasshouse(root);
+            Promenade(root);
             var arch=Group(root,"Garden walk",new Vector3(0,.02f,-8.15f));
             for(int row=0;row<5;row++)
                 for(int j=-1;j<=1;j++)
@@ -133,6 +145,65 @@ namespace GrowingStreet
             for(int side=-1;side<=1;side+=2)
                 for(int i=0;i<5;i++)
                     Box(arch,"Border trim",side*1.17f,.013f,-i*.81f,.135f,.058f,.79f,"C2B29A",false,true);
+        }
+
+        // A closed seed nursery facing the plots. The pale upper panes use
+        // opaque glazing so the roof needs no sorting or double rendering.
+        static void Glasshouse(Transform root)
+        {
+            var house=Group(root,"Family nursery",Nursery);
+            const string frame="386C5F";
+            Box(house,"Nursery plinth",0,.24f,0,3.32f,.48f,3.46f,"CBAA85",true,true);
+            Box(house,"Nursery glazing",0,1.34f,0,3.18f,1.78f,3.33f,"6F9E98",true);
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                Box(house,"Roof glass",sign*.815f,2.64f,0,1.86f,.075f,3.62f,"A8CCC0")
+                    .localRotation=Quaternion.Euler(0,0,-sign*27);
+                Box(house,"Eave",sign*1.61f,2.21f,0,.09f,.10f,3.62f,frame);
+                for(int i=-2;i<=2;i++)
+                {
+                    Box(house,"Rafter",sign*.815f,2.686f,i*.86f,1.88f,.075f,.069f,frame)
+                        .localRotation=Quaternion.Euler(0,0,-sign*27);
+                    Box(house,"Side post",sign*1.61f,1.33f,i*.83f,.07f,1.82f,.07f,frame);
+                    Box(house,"Sash",i*.79f,1.33f,sign*1.68f,.065f,1.82f,.08f,frame);
+                }
+                Box(house,"Transom",0,2.20f,sign*1.7f,3.28f,.1f,.08f,frame);
+                Box(house,"Sill",0,1.12f,sign*1.7f,3.28f,.068f,.08f,frame);
+                Box(house,"Door",sign*.40f,.98f,-1.76f,.77f,1.96f,.093f,frame);
+                Box(house,"Glazing",sign*.40f,1.22f,-1.816f,.62f,1.19f,.034f,"427575");
+                Ball(house,"Pull",new Vector3(sign*.105f,1,-1.87f),Vector3.one*.092f,"D7A65B");
+                // Fanlights are triangular to meet the roof without gaps.
+                var fan=new StreetMesh();
+                Vector3 a=new(-1.6f,2.21f,0), b=new(0,3.045f,0), c=new(1.6f,2.21f,0);
+                if(sign<0) fan.Triangle(a,b,c,ColorOf("88B5AC"));
+                else fan.Triangle(c,b,a,ColorOf("88B5AC"));
+                StreetMesh.Place(house,fan.Finish("Fanlight"),new Vector3(0,0,sign*1.68f));
+            }
+            Box(house,"Ridge",0,3.075f,0,.115f,.095f,3.69f,frame);
+        }
+
+        static void Promenade(Transform root)
+        {
+            Box(root,"Corniche paving",-19.26f,.038f,0,2.19f,.12f,RiverEnd*2,"CCB697",false,true);
+            Box(root,"River coping",-20.29f,.15f,0,.22f,.3f,RiverEnd*2,"EFDFC3");
+            Box(root,"River handrail",-20.29f,1.02f,0,.063f,.067f,RiverEnd*2,Iron);
+            Box(root,"River rail",-20.29f,.56f,0,.044f,.042f,RiverEnd*2,Iron);
+            for(int i=-24;i<=24;i++)
+            {
+                Box(root,"Quay post",-20.29f,.61f,i*1.08f,.086f,.91f,.086f,Iron);
+                if(i%4==0) Box(root,"Finial",-20.29f,1.09f,i*1.08f,.128f,.10f,.128f,"B3A071");
+            }
+            for(int s=-1;s<=1;s+=2)
+            {
+                // Continuous sidewalks under the houses and a shaded green
+                // strip beyond the turning lanes replace the bare earth plane.
+                Box(root,"Pavement",0,.012f,s*15.80f,21.67f,.024f,6.27f,"BBAA95");
+                Box(root,"Outer verge",0,.012f,s*27.62f,39.5f,.024f,6.33f,"688152");
+                Box(root,"Stone kerb",0,.078f,s*24.39f,39.5f,.156f,.22f,"CBAA85");
+                Box(root,"North walk",0,.038f,s*25.08f,37,.055f,1.12f,"BBAA95");
+            }
+            Box(root,"Eastern plots",24.93f,.013f,0,5.17f,.026f,45,"748B52");
+            Box(root,"Shopfront paving",19.95f,.009f,0,3.53f,.018f,38,"BBAA95");
         }
 
         static void Market(Transform root,Vector3 at,float yaw)
