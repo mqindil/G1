@@ -68,8 +68,8 @@ class Model:
     def vertex(self, p, bone, color, uv=(0,0,0)):
         if self.is_head:
             # Cheek width and chin height also deform the headwear and hair.
-            fullness = (1.056,1.045,1.018,1.024,1.01,1.037)[self.id]
-            short = (.948,.956,.975,.98,.992,.966)[self.id]
+            fullness = (1.056,.993,1.018,1.024,1.01,1.037)[self.id]
+            short = (.948,.993,.975,.98,.992,.966)[self.id]
             p = vec(0,self.chin,.004) + p*self.head_scale*vec(fullness,short,1)
         else:
             p=p.copy()
@@ -298,7 +298,7 @@ class Model:
                 # Dark, close-cropped temple hair beneath the curls.
                 for side in (-1,1):
                     self.oval(HEAD,"36251e",vec(.078*side,.124,-.012),(.008,.029,.049),14,10,.09*side)
-                count=112 if self.id==0 else 68
+                count=112 if self.id==0 else 41
                 for i in range(count):
                     a=i*2.39996
                     h=(i+.1)/count
@@ -339,6 +339,29 @@ class Model:
                 z+=max(0,cos(a))*(.019*sin(a)**2+.004)
                 self.vertex(vec(x*1.028,y-.003,z+.002*cos(a)),HEAD,dye("432d23",.86+.15*sin(a*34)))
             self.grid(9,52,stubble)
+        if self.id==1:
+            # Omar's thin sea-green rounded frames have open centres. No
+            # transparent material, and they move with the head, not the eyes.
+            frame="214448"
+            for side in (-1,1):
+                def rim(a):
+                    x=.032+.0265*cos(a)
+                    return vec(side*x,.104+.0215*sin(a),.091-.011*(x/.059)**2)
+                self.cord(HEAD,frame,[rim(a) for a in np.linspace(0,TAU,33)],.00185,6)
+                self.cord(HEAD,frame,[rim(0),vec(.073*side,.105,.064),
+                          vec(.085*side,.106,.019),vec(.087*side,.104,-.01)],.0021,6)
+                self.oval(HEAD,"dba754",vec(.058*side,.106,.082),(.002,.002,.0018),7,5)
+            self.cord(HEAD,frame,[vec(-.006,.105,.091),vec(0,.108,.092),vec(.006,.105,.091)],.0019)
+            # Short taper and a swept crest, distinct even from the rear.
+            for j in range(8):
+                t=j/7
+                self.cord(HEAD,"39261d" if j%3==0 else "30221e",[
+                    vec(-.071+.014*t,.158,-.041+.020*t),
+                    vec(-.065+.015*t,.189,.016+.02*t),
+                    vec(-.036+.025*t,.225,.012+.045*t),
+                    vec(.006+.028*t,.227-.022*t,.001+.058*t),
+                    vec(.048+.017*t,.195-.029*t,.028+.026*t)],
+                    [.002,.009,.012,.013,.002],9)
         self.is_head=False
 
 

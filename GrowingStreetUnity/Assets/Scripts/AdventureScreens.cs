@@ -18,8 +18,8 @@ namespace GrowingStreet
         Texture2D mapArt;
         int finishedStages, selectedStage;
         Tool bagChoice;
-        int CurrentStage => Mathf.Min(finishedStages, 1);
-        bool GardenComplete => finishedStages == 2;
+        int CurrentStage => Mathf.Min(finishedStages, 2);
+        bool GardenComplete => finishedStages >= 2;
 
         void LoadAdventure()
         {
@@ -27,7 +27,7 @@ namespace GrowingStreet
             int legacy = PlayerPrefs.GetInt("harvest") > 0 ? 2 : 0;
             for (int i = 0; i < Beds.Length; i++)
                 if (PlayerPrefs.GetInt("bed" + i) >= 3) legacy = Mathf.Max(1, legacy);
-            finishedStages = Mathf.Clamp(PlayerPrefs.GetInt(CompletedKey, legacy), 0, 2);
+            finishedStages = Mathf.Clamp(PlayerPrefs.GetInt(CompletedKey, legacy), 0, 3);
             // One new English launch for returning players. Respect later language choices.
             if (!PlayerPrefs.HasKey("street.maadiLanguage"))
             {
@@ -49,6 +49,7 @@ namespace GrowingStreet
 
         void OpenMap()
         {
+            if(!mapArt) mapArt=Resources.Load<Texture2D>("Maadi/District");
             district=false;
             ResetMap();
             selectedStage = CurrentStage;

@@ -23,7 +23,7 @@ namespace GrowingStreet
             }
             else
             {
-                if(selectedStage>=2) selectedStage=CurrentStage;
+                if(selectedStage>=3) selectedStage=CurrentStage;
                 PositionOverview();
             }
         }
@@ -56,13 +56,12 @@ namespace GrowingStreet
             Rect safe=Layout;
             bool inGame=mode==ScreenMode.GardenMap;
             Vector2 center=Area(safe,0,0,.69f,inGame?1:.85f).center;
-            // Keep the complete walkable perimeter on the in-game map, including
-            // the two promenades. The campaign preview stays closer to the beds.
-            float span=inGame?StreetDetails.EdgeZ+1.05f:10.6f;
+            // Include the whole route through the arch and down to the market.
+            float span=inGame?17.6f:17.95f;
             float radius=Mathf.Max(span,16.8f*safe.height/safe.width)*Screen.height/safe.height;
             view.orthographicSize=radius;
             Quaternion q=Quaternion.Euler(inGame?74:67,0,0);
-            Vector3 focus=new Vector3(0,0,inGame?.27f:-.4f);
+            Vector3 focus=new Vector3(0,0,inGame?-3.16f:-3.8f);
             float dx=(.5f-center.x/Screen.width)*2*radius*view.aspect;
             float dy=(center.y/Screen.height-.5f)*2*radius;
             view.transform.SetPositionAndRotation(focus+q*new Vector3(dx,dy,-28),q);
@@ -74,23 +73,57 @@ namespace GrowingStreet
             return new Vector2(p.x,Screen.height-p.y);
         }
 
+        // Match the selected stop on the illustration to its live 3D counterpart.
+        // Crop a neighbourhood detail without stretching it on narrower phones.
+        void NeighbourhoodDetail(Rect panel)
+        {
+            if(!mapArt) return;
+            float width=.575f;
+            float height=width*mapArt.width*panel.height/(mapArt.height*panel.width);
+            float top=Mathf.Clamp(.77f-height*.55f,0,1-height);
+            GUI.DrawTextureWithTexCoords(panel,mapArt,new Rect(0,1-top-height,width,height));
+            float d=Mathf.Min(.141f*panel.width,.385f*panel.height);
+            Vector2 previous=Vector2.zero;
+            for(int i=0;i<3;i++)
+            {
+                int stop=i;
+                var pos=panel.position+Vector2.Scale(panel.size,new Vector2(Sites[i].x/width,(Sites[i].y-top)/height));
+                if(i>0)
+                {
+                    float step=d*.28f/Vector2.Distance(previous,pos);
+                    for(float u=step*2;u<1-step*2;u+=step)
+                        Fill(Around(Vector2.Lerp(previous,pos,u),d*.116f),Ivory,d*.06f);
+                }
+                previous=pos;
+                Rect pin=Around(pos,d);
+                bool active=selectedStage==i;
+                Plate(pin,active?Sand:i<finishedStages?Mint:Ink,Ivory,d*.5f);
+                DrawText(pin,null,Numbers[i],d*.62f,active || i<finishedStages?Ink:Ivory,true);
+                Hit(Around(pos,d*1.12f),80+i,()=>selectedStage=stop);
+            }
+        }
+
         void DrawOverview(Rect r,bool inGame)
         {
             float h=r.height;
             Rect side=Area(r,.688f,0,.312f,inGame?1:.835f);
             Plate(side,Panel,Edge,.035f*h);
             var title=Area(side,.05f,.035f,.90f,.107f);
-            DrawText(title,null,inGame?"GARDEN MAP":"FAMILY GARDEN",.062f*h,Ivory,true);
+            if(inGame) DrawText(title,null,"GARDEN MAP",.062f*h,Ivory,true);
             float d=h*.118f;
             RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,inGame?Resume:Home);
             if(!inGame)
             {
                 Button(Area(r,.105f,.006f,.215f,.107f),2,"level_map","All 10 stops",ToggleDistrict,false,Glyph.Map);
-                DrawText(Area(side,.07f,.151f,.86f,.078f),null,"01    /    "+Stories[0],.039f*h,Mint);
-                for(int i=0;i<2;i++)
+                var detail=Area(side,.035f,.025f,.93f,.285f);
+                NeighbourhoodDetail(detail);
+                var marker=Area(r,.362f,.009f,.28f,.092f);
+                Plate(marker,Panel,Edge,.031f*h);
+                DrawText(marker,null,"MAADI    /    "+finishedStages+" of 10",.04f*h,Ivory,true);
+                for(int i=0;i<3;i++)
                 {
                     int index=i;
-                    Rect card=Area(side,.06f,.262f+.214f*i,.88f,.18f);
+                    Rect card=Area(side,.04f,.333f+.149f*i,.92f,.138f);
                     bool active=selectedStage==i;
                     Plate(card,active?Sand:Ink,active?Ivory:Edge,h*.021f);
                     DrawText(Area(card,.055f,.08f,.12f,.84f),null,Numbers[i],.077f*h,active?Ink:Sand,true);
@@ -98,10 +131,11 @@ namespace GrowingStreet
                     Icon(Area(card,.84f,.24f,.13f,.52f),finishedStages>i?Glyph.Check:finishedStages<i?Glyph.Lock:Glyph.Leaf,active?Ink:Mint);
                     Hit(card,12+i,()=>selectedStage=index);
                 }
-                DrawText(Area(side,.035f,.706f,.93f,.075f),null,"Day "+savedDay+"    /    "+savedHarvest+" picked",.035f*h,Ivory);
+
                 Rect play=Area(side,.055f,.803f,.89f,.157f);
                 if(selectedStage<=finishedStages)
-                    Button(play,5,GardenComplete?"free_garden":"play_stage",GardenComplete?"GARDEN":"PLAY",MapAction,true,Glyph.Play);
+                    Button(play,5,"play_stage",selectedStage==2?"TO MARKET":"PLAY",MapAction,true,Glyph.Play);
+                else if(selectedStage==2) MarketText(play,21,"Harvest first",.043f*h,Sand);
                 else DrawText(play,"stage_locked","Plant first",.044f*h,Sand);
                 Rect route=Area(r,0,.853f,1,.147f);
                 Plate(route,Panel,Edge,.026f*h);
@@ -114,13 +148,13 @@ namespace GrowingStreet
                     bool current=selectedStage==i;
                     Fill(pin,current?Sand:i<finishedStages?Mint:Ink,size/2);
                     DrawText(pin,null,Numbers[i],.061f*h,current||i<finishedStages?Ink:Ivory,true);
-                    if(i>finishedStages || i>=2)
+                    if(i>finishedStages || i>=3)
                     {
                         Rect lockPin=Around(point+new Vector2(.36f,.28f)*size,size*.42f);
                         Fill(lockPin,Ink,size*.23f);
                         Icon(Inset(lockPin,size*.042f),Glyph.Lock,Sand);
                     }
-                    Hit(Around(point,size*1.18f),30+i,()=>{selectedStage=index;if(index>=2) ToggleDistrict();});
+                    Hit(Around(point,size*1.18f),30+i,()=>{selectedStage=index;if(index>=3) ToggleDistrict();});
                 }
             }
             else
@@ -129,25 +163,51 @@ namespace GrowingStreet
                 {
                     int index=i;
                     string name=i==3?"Tap   /   "+water+" of 3":Numbers[i]+"   "+SoilState[beds[i]];
-                    Button(Area(side,.055f,.19f+i*.2f,.89f,.151f),50+i,
-                        i==3?"tap":SoilKeys[beds[i]],name,()=>Locate(index),chosen==i);
+                    Button(Area(side,.055f,.163f+i*.164f,.89f,.143f),50+i,
+                        i==3?"tap":SoilKeys[beds[i]],name,()=>Locate(index),!marketTrip && chosen==i);
+                }
+                var trip=Area(side,.055f,.824f,.89f,.142f);
+                if(MarketReady) MarketButton(trip,54,3,"03  /  Fruit market",GuideMarket,marketTrip);
+                else if(!duel) MarketText(trip,carrying?28:21,carrying?"Put down the basket":"Harvest first",.037f*h,Mint);
+            }
+
+            var stand=ProjectMap(StreetDetails.Stand+Vector3.up*2.44f);
+            bool toMarket=inGame?marketTrip:selectedStage==2;
+            if(toMarket)
+            {
+                Vector2 a=ProjectMap(new Vector3(0,.30f,-1.78f));
+                for(int n=1;n<=2;n++)
+                {
+                    Vector2 b=n==1?ProjectMap(new Vector3(0,.3f,-StreetDetails.EdgeZ)):stand;
+                    int steps=Mathf.CeilToInt(Vector2.Distance(a,b)/(.029f*h));
+                    for(int j=0;j<steps;j++)
+                    {
+                        Vector2 pt=Vector2.Lerp(a,b,j/(float)steps);
+                        Fill(Around(pt,.019f*h),Ink,.010f*h);
+                        Fill(Around(pt,.013f*h),Sand,.007f*h);
+                    }
+                    a=b;
                 }
             }
+            Rect stall=Around(stand,.095f*h);
+            Plate(stall,toMarket?Sand:Panel,Ivory,.048f*h);
+            DrawText(stall,null,"3",.061f*h,toMarket?Ink:Ivory,true);
+            if(!inGame || MarketReady) Hit(stall,74,()=>{ if(inGame) GuideMarket(); else selectedStage=2; });
 
             for(int i=0;i<4;i++)
             {
                 int index=i;
                 Vector2 point=ProjectMap(Site(i)+Vector3.up*(i==3?1.55f:.72f));
-                float size=Mathf.Min(.091f*h,r.width*.059f);
+                float size=Mathf.Min(.070f*h,r.width*.053f);
                 Rect spot=Around(point,size);
-                bool hot=inGame?chosen==i:(selectedStage==1)==(i==3);
+                bool hot=!toMarket && (inGame?chosen==i:(selectedStage==1)==(i==3));
                 Plate(spot,hot?Sand:Panel,Ivory,size*.48f);
                 if(i==3) DrawTool(Inset(spot,size*.078f),Tool.Can);
                 else if(inGame) DrawText(spot,null,Numbers[i],.052f*h,hot?Ink:Ivory,true);
                 else DrawTool(Inset(spot,size*.103f),beds[i]>=3?Tool.Hand:Tool.Seed);
                 Hit(Around(point,size*1.16f),70+i,()=>{
                     if(inGame) Locate(index);
-                    else selectedStage=index==3 || beds[index]>=3?1:0;
+                    else selectedStage=(index==3 || beds[index]>=3)?1:0;
                 });
             }
             var me=ProjectMap(hero.position+Vector3.up*1.58f);

@@ -203,7 +203,7 @@ namespace GrowingStreet
 
         static void GardenGate(Transform root)
         {
-            var gate = Group(root, "Garden entrance", new Vector3(0, 0, -6.85f));
+            var gate = Group(root, "Garden entrance", new Vector3(0, 0, StreetDetails.GateZ));
             foreach (int side in new[] { -1, 1 })
             {
                 Box(gate, "Sandstone pier", side * 1.37f, 1.07f, 0, .43f, 2.14f, .65f,

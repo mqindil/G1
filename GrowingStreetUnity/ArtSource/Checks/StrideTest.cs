@@ -40,8 +40,42 @@ class Verify
         Console.WriteLine($"Reach, approach and {cases} shoe placements passed.");
     }
 
+    static void LunchTests()
+    {
+        int wins=0;
+        for(int i=0;i<3;i++)
+        for(int j=0;j<3;j++)
+        {
+            var box=new LunchRound();
+            box.Choose(-1); box.Choose(3); box.Open(); box.Next();
+            if(box.AtBreak || box.Trip!=0 || box.Complete) throw new Exception("Skip");
+            foreach(int slot in new[]{i,j})
+            {
+                int trip=box.Trip;
+                box.Choose(slot); box.Open(); box.Choose((slot+1)%3);
+                if(box.Selection!=slot || box.Left<0 || box.Packed.Count!=box.Need+box.Left ||
+                    box.Clean!=(box.Left==0 && !box.Packed.Bag)) throw new Exception("Waste");
+                bool advance=box.Clean;
+                if(box.Complete) wins++;
+                box.Next();
+                if(box.Trip!=Math.Min(1,trip+(advance?1:0)) || box.AtBreak!=box.Complete)
+                    throw new Exception("Retry");
+            }
+        }
+        if(wins!=1) throw new Exception("Lunch paths");
+        Console.WriteLine("9 lunch paths, retry, selection lock and completion passed");
+    }
+
     static void Main()
     {
+        LunchTests();
+        foreach(float v in new[]{1.42f,3.22f})
+        {
+            float run=v>2?1:0;
+            float steps=2*v/Stride.Cycle(v,run);
+            if(steps<(run==0?2.3f:3f) || steps>(run==0?2.65f:3.5f)) throw new Exception("Cadence");
+            Console.WriteLine($"{v} m/s gives {steps:f2} steps/s");
+        }
         ApproachTests();
         if(Stride.Stick(.07f)!=0 || Stride.Stick(2)!=1 || Stride.Speed(Stride.Stick(Stride.WalkRing),false)>1.49f)
             throw new Exception("Walking range");
@@ -68,6 +102,7 @@ class Verify
         for(int blend=0;blend<=20;blend++)
         {
             float run=blend/20f, stance=Stride.Stance(run);
+            if(Stride.Cycle(3.22f,run)*stance>.61f) throw new Exception("Leg reach");
             var last=Stride.At(0,stance,run);
             for(int i=1;i<=1000;i++)
             {

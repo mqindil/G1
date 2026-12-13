@@ -13,10 +13,10 @@ namespace GrowingStreet
         void BuildTraffic()
         {
             Mesh wheel=Wheel();
-            string[] paint={"37878C","ECD7AE","C95F44"};
+            string[] paint={"317578","F3EAD5","A54234"};
             for(int i=0;i<cars.Length;i++)
             {
-                cars[i]=StreetMesh.Place(scenery,Hatchback(ColorOf(paint[i]),i==1),Vector3.zero);
+                cars[i]=StreetMesh.Place(scenery,CarBody(ColorOf(paint[i]),i),Vector3.zero);
                 for(int j=0;j<4;j++)
                     wheels[i,j]=StreetMesh.Place(cars[i],wheel,
                         new Vector3(j%2==0?-.72f:.72f,.287f,j<2?-1.14f:1.16f));
@@ -73,10 +73,11 @@ namespace GrowingStreet
             }
         }
 
-        static Mesh Hatchback(Color paint,bool taxi)
+        static Mesh CarBody(Color paint,int style)
         {
             var m=new StreetMesh();
             Color glass=ColorOf("284653"), chrome=ColorOf("D6DBCD"), rubber=ColorOf("222B31");
+            bool taxi=style==1, compact=style==2;
             // Clockwise around the roof as seen from above.
             Vector3[] Ring(float y,float x,float back,float front) => new Vector3[]{
                 new(-x+.14f,y,front),new(x-.14f,y,front),new(x,y,front-.21f),
@@ -93,16 +94,21 @@ namespace GrowingStreet
             var floor=Ring(.22f,.71f,-1.66f,1.66f);
             var belt=Ring(.49f,.78f,-1.79f,1.76f);
             var hood=Ring(.784f,.762f,-1.72f,1.65f);
-            var sill=Ring(.842f,.738f,-1.52f,.96f);
-            var top=Ring(1.31f,.61f,-1.21f,.36f);
-            var roof=Ring(1.37f,.574f,-1.19f,.31f);
+            // Short rear window and a real boot on the taxi, broad roof on the wagon.
+            float rear=taxi?-1.15f:compact?-1.46f:-1.61f;
+            float rearTop=taxi?-.67f:compact?-1.03f:-1.38f;
+            float frontTop=taxi?.26f:compact?.45f:.38f;
+            float high=taxi?1.25f:compact?1.29f:1.385f;
+            var sill=Ring(.842f,.738f,rear,.96f);
+            var top=Ring(high,.61f,rearTop,frontTop);
+            var roof=Ring(high+.06f,.574f,rearTop+.024f,frontTop-.05f);
             Join(floor,belt,paint*.72f);
             Join(belt,hood,paint);
             Join(hood,sill,paint);
             Join(sill,top,glass,true);
             Join(top,roof,paint);
             for(int j=0;j<8;j++)
-                m.Triangle(roof[j],roof[(j+1)%8],new Vector3(0,1.40f,-.44f),paint);
+                m.Triangle(roof[j],roof[(j+1)%8],new Vector3(0,high+.095f,(rearTop+frontTop)*.5f),paint);
             void Block(Vector3 center,Vector3 dimensions,Color tint)
             {
                 Vector3 h=dimensions*.5f;
@@ -119,19 +125,63 @@ namespace GrowingStreet
             }
             for(int s=-1;s<=1;s+=2)
             {
-                m.Panel(new Vector3(s*.742f,.84f,-.22f),new Vector3(s*.742f,.84f,-.22f-s*.093f),
-                    new Vector3(s*.613f,1.31f,-.35f-s*.093f),new Vector3(s*.613f,1.31f,-.35f),rubber);
-                Block(new Vector3(.485f*s,.64f,1.709f),new Vector3(.258f,.128f,.086f),ColorOf("FFF1B6"));
-                Block(new Vector3(.47f*s,.643f,-1.759f),new Vector3(.25f,.144f,.06f),ColorOf("C7342C"));
-                Block(new Vector3(.794f*s,.878f,.52f),new Vector3(.18f,.094f,.123f),paint);
-                Block(new Vector3(0,.391f,s*1.734f),new Vector3(1.36f,.097f,.111f),rubber);
-                Block(new Vector3(0,.501f,s*1.787f),new Vector3(.365f,.143f,.028f),chrome);
+                // Reflect the sky in a narrow band along the side windows.
+                Vector3 Side(float z,float t) => new(s*Mathf.Lerp(.742f,.614f,t),
+                    Mathf.Lerp(.842f,high,t),z);
+                void Strip(float z1,float z2,float back,float front,Color tint)
+                {
+                    var a=Side(z1,0); var b=Side(z2,1);
+                    var c=Side(back,1); var d=Side(front,0);
+                    if(s>0) m.Panel(a,b,c,d,tint);
+                    else m.Panel(a,d,c,b,tint);
+                }
+                Strip(-.29f,-.31f,-.236f,-.215f,rubber);
+                Strip(rear+.171f,rearTop+.175f,rearTop+.236f,rear+.224f,paint);
+                Strip(.678f,frontTop-.26f,frontTop-.204f,.755f,paint);
+                Color glint=ColorOf("567684");
+                float t=.835f;
+                Vector3 a=Side(Mathf.Lerp(rear,rearTop,t)+.243f,t);
+                Vector3 b=Side(Mathf.Lerp(.96f,frontTop,t)-.27f,t);
+                a.x+=s*.002f;
+                b.x+=s*.002f;
+                Vector3 up=new Vector3(-s*.014f,.048f,0);
+                m.Panel(a,a+up,b+up,b,glint);
+                m.Panel(b,b+up,a+up,a,glint);
+                Block(new Vector3(.76f*s,.84f,(rear+.96f)*.5f),
+                    new Vector3(.039f,.033f,.56f-rear),chrome);
+                Block(new Vector3(.485f*s,.64f,1.709f),new Vector3(.278f,.146f,.086f),rubber);
+                Block(new Vector3(.485f*s,.658f,1.737f),new Vector3(.254f,.085f,.05f),ColorOf("FFF1C0"));
+                Block(new Vector3(.574f*s,.589f,1.739f),new Vector3(.073f,.038f,.04f),ColorOf("FFAA47"));
+                Block(new Vector3(.47f*s,.643f,-1.759f),new Vector3(.28f,.144f,.066f),ColorOf("A52225"));
+                Block(new Vector3(.417f*s,.66f,-1.795f),new Vector3(.14f,.046f,.02f),ColorOf("FFD8A1"));
+                Block(new Vector3(.779f*s,.867f,.51f),new Vector3(.138f,.044f,.062f),rubber);
+                Block(new Vector3(.846f*s,.901f,.52f),new Vector3(.154f,.095f,.137f),paint);
+                Block(new Vector3(.846f*s,.901f,.449f),new Vector3(.13f,.066f,.018f),chrome);
+                Block(new Vector3(0,.391f,s*1.734f),new Vector3(1.27f,.096f,.113f),rubber);
+                Block(new Vector3(0,.486f,s*1.804f),new Vector3(.365f,.139f,.031f),chrome);
+                Block(new Vector3(0,.54f,s*1.823f),new Vector3(.365f,.03f,.011f),ColorOf("287FBB"));
+                Block(new Vector3(.777f*s,.37f,0),new Vector3(.035f,.078f,1.62f),rubber);
                 for(int j=0;j<2;j++)
-                    Block(new Vector3(s*.764f,.72f,-1+j*.97f),new Vector3(.025f,.033f,.16f),chrome);
+                    Block(new Vector3(s*.768f,.725f,-.85f+j*.78f),new Vector3(.025f,.033f,.16f),chrome);
+                if(taxi)
+                    for(int j=0;j<19;j++)
+                        Block(new Vector3(s*.78f,.612f+(j%2)*.075f,-.90f+j*.1f),
+                            new Vector3(.021f,.074f,.10f),rubber);
+                if(style==0)
+                    Block(new Vector3(.433f*s,high+.10f,-.50f),new Vector3(.044f,.06f,1.26f),rubber);
             }
-            Block(new Vector3(0,.626f,1.72f),new Vector3(.56f,.085f,.057f),rubber);
-            if(taxi) Block(new Vector3(0,1.435f,-.29f),new Vector3(.39f,.11f,.19f),ColorOf("FFBF42"));
-            return m.Finish(taxi?"Neighbourhood taxi":"City hatchback");
+            Block(new Vector3(0,.658f,1.719f),new Vector3(.586f,.155f,.086f),rubber);
+            for(int j=0;j<3;j++)
+                Block(new Vector3(0,.615f+j*.043f,1.765f),new Vector3(.518f,.012f,.012f),chrome);
+            Block(new Vector3(0,.659f,1.773f),new Vector3(.076f,.076f,.023f),chrome);
+            Block(new Vector3(0,.782f,-1.733f),new Vector3(.92f,.035f,.024f),chrome);
+            if(taxi)
+            {
+                Block(new Vector3(0,high+.151f,-.22f),new Vector3(.47f,.134f,.19f),ColorOf("FFB636"));
+                for(int j=-2;j<=2;j++)
+                    Block(new Vector3(.078f*j,high+.143f,-.22f),new Vector3(.041f,.049f,.20f),rubber);
+            }
+            return m.Finish(taxi?"Maadi taxi":compact?"City hatchback":"Family wagon");
         }
 
         static Mesh Wheel()
@@ -151,8 +201,8 @@ namespace GrowingStreet
                     int k=j+s;
                     float x=.091f*s;
                     m.Panel(Point(x,.285f,j),Point(x,.285f,k),Point(x,.18f,k),Point(x,.18f,j),tread);
-                    m.Panel(Point(x,.18f,j),Point(x,.18f,k),Point(x*1.13f,.06f,k),Point(x*1.13f,.06f,j),j%2==0?rim:cap);
-                    m.Triangle(Point(x*1.13f,.06f,j),Point(x*1.13f,.06f,k),Point(x*1.16f,0,k),rim);
+                    m.Panel(Point(x,.18f,j),Point(x,.18f,k),Point(x*1.13f,.06f,k),Point(x*1.13f,.06f,j),j%2==0?rim:tread);
+                    m.Triangle(Point(x*1.13f,.06f,j),Point(x*1.13f,.06f,k),Point(x*1.16f,0,k),cap);
                 }
             }
             return m.Finish("Alloy wheel");

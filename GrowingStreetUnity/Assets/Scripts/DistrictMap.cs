@@ -80,8 +80,9 @@ namespace GrowingStreet
 
         void MapAction()
         {
-            if(selectedStage>=2 || selectedStage>finishedStages) return;
+            if(selectedStage>=3 || selectedStage>finishedStages) return;
             if(district) { district=false; PositionOverview(); return; }
+            if(selectedStage==2) { StartMarket(); return; }
             bool hasKit=lobbyChoice.HasValue;
             StartGarden();
             // Focus the selected task without clearing an already planted bed.
@@ -124,7 +125,7 @@ namespace GrowingStreet
                 int index=i;
                 Vector2 point=Point(i);
                 if(point.y>r.y+h*.848f || !Full.Contains(point)) continue;
-                bool selected=i==selectedStage,done=i<finishedStages,available=i<2 && i<=finishedStages;
+                bool selected=i==selectedStage,done=i<finishedStages,available=i<3 && i<=finishedStages;
                 Rect pin=Around(point,size);
                 if(selected)
                 {
@@ -155,12 +156,12 @@ namespace GrowingStreet
             DrawText(Area(bar,.262f,.045f,.44f,.535f),StageKeys[selectedStage],Numbers[selectedStage]+"   "+LevelNames[selectedStage],h*.055f,Ivory);
             DrawText(Area(bar,.26f,.54f,.44f,.37f),null,Stories[selectedStage/2]+"   /   "+Places[selectedStage],h*.039f,Sand);
             Rect enter=Area(bar,.735f,.095f,.25f,.81f);
-            if (selectedStage < 2 && selectedStage <= finishedStages)
-                Button(enter,5,null,"VIEW GARDEN",MapAction,true,Glyph.Map);
+            if (selectedStage < 3 && selectedStage <= finishedStages)
+                Button(enter,5,null,selectedStage==2?"VIEW MARKET":"VIEW GARDEN",MapAction,true,Glyph.Map);
             else
             {
                 Icon(Area(enter,.04f,.21f,.24f,.58f),Glyph.Lock,Sand);
-                DrawText(Area(enter,.26f,0,.74f,1),"stage_locked",selectedStage==1?"Plant first":"Coming soon",h*.04f,Ivory);
+                DrawText(Area(enter,.26f,0,.74f,1),"stage_locked",selectedStage==1?"Plant first":selectedStage==2?"Harvest first":"Coming soon",h*.04f,Ivory);
             }
         }
     }

@@ -53,7 +53,15 @@ namespace GrowingStreet
             return walk+(carry?-.09f:1.10f)*run*run*(3-2*run);
         }
 
-        public static float Stance(float run) => .54f-.225f*run;
+        // Two footfalls per cycle. Lengthen the step while shortening support
+        // time at a run, keeping the ankle inside the leg's reachable arc.
+        public static float Cycle(float rate,float run)
+        {
+            float length=.514f+.606f*Math.Clamp(rate/1.42f,0,1)+.842f*run;
+            return length*(.36f+.64f*Math.Clamp(rate/.54f,0,1));
+        }
+
+        public static float Stance(float run) => .50f-.222f*run;
 
         // The sole travels backwards at ground speed on either side of contact.
         // A cubic return matches that velocity at lift-off and landing.

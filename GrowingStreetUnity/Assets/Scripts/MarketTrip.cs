@@ -1,0 +1,265 @@
+using UnityEngine;
+using static GrowingStreet.CourtyardArt;
+
+namespace GrowingStreet
+{
+    public sealed partial class GardenGame
+    {
+        bool marketTrip;
+        Transform gateLeft,gateRight;
+        BoxCollider gateStop;
+        float gateOpen;
+        LunchRound lunch;
+        Texture2D fruitArt,marketArabic;
+        float breakTime;
+        bool MarketReady => GardenComplete && !duel && !carrying;
+        bool AtStand
+        {
+            get
+            {
+                Vector3 delta=hero.position-StreetDetails.Stand;
+                return Mathf.Abs(delta.x)<1.68f && delta.z>.40f && delta.z<2.38f;
+            }
+        }
+
+        // Two shared leaves slide into the stone piers. The open passage is
+        // maintained for the whole outside trip, including the return journey.
+        void BuildGate()
+        {
+            var mesh=new StreetMesh();
+            void Beam(float x,float y,float w,float h,string colour)
+            {
+                Color32 c=ColorOf(colour);
+                Vector3 a=new(x-w/2,y-h/2,.033f), b=new(x+w/2,y-h/2,.033f);
+                Vector3 u=Vector3.up*h, v=Vector3.back*.066f;
+                mesh.Panel(a,b,b+u,a+u,c);
+                mesh.Panel(b+v,a+v,a+v+u,b+v+u,c);
+                mesh.Panel(a+v,a,a+u,a+u+v,c);
+                mesh.Panel(b,b+v,b+u+v,b+u,c);
+                mesh.Panel(a+u,b+u,b+u+v,a+u+v,c);
+                mesh.Panel(a+v,b+v,b,a,c);
+            }
+            for(int j=-4;j<=4;j++)
+            {
+                float height=1.54f-.016f*j*j;
+                Beam(.132f*j,.074f+height/2,.042f,height,"224441");
+                Beam(.132f*j,.11f+height,.057f,.075f,"DDA554");
+            }
+            Beam(0,.22f,1.15f,.14f,"28564A");
+            Beam(0,1.20f,1.15f,.09f,"28564A");
+            Beam(0,.65f,1.15f,.045f,"AA8850");
+            var gate=Group(transform,"Market gate",Vector3.forward*StreetDetails.GateZ);
+            Mesh leaf=mesh.Finish("Brass tipped grille");
+            gateLeft=StreetMesh.Place(gate,leaf,Vector3.left*.575f);
+            gateRight=StreetMesh.Place(gate,leaf,Vector3.right*.575f);
+            gateStop=gate.gameObject.AddComponent<BoxCollider>();
+            gateStop.center=Vector3.up*.78f;
+            gateStop.size=new Vector3(2.31f,1.56f,.12f);
+        }
+
+        void SlideGate()
+        {
+            bool outside=hero.position.z<StreetDetails.GateZ;
+            bool near=hero.position.z<StreetDetails.GateZ+3.05f && Mathf.Abs(hero.position.x)<2.40f;
+            float target=!inLobby && (outside || near)?1:0;
+            if(gateOpen==target) return;
+            gateOpen=Mathf.MoveTowards(gateOpen,target,Time.deltaTime*1.85f);
+            float offset=.575f+1.18f*Mathf.SmoothStep(0,1,gateOpen);
+            gateLeft.localPosition=Vector3.left*offset;
+            gateRight.localPosition=Vector3.right*offset;
+            gateStop.enabled=gateOpen<.94f;
+        }
+
+        void ContinueStory()
+        {
+            if(finishedStages==2) StartMarket();
+            else StartGarden();
+        }
+
+        void StartMarket()
+        {
+            if(!GardenComplete) return;
+            StartGarden();
+            body.enabled=false;
+            hero.position=new Vector3(0,.05f,-3.32f);
+            body.enabled=true;
+            GuideMarket();
+        }
+
+        void GuideMarket()
+        {
+            if(!MarketReady || busy) return;
+            StopMoving();
+            Resume();
+            marketTrip=true;
+            Equip(Tool.Hand);
+            FocusMarket();
+        }
+
+        Vector3 MarketWaypoint()
+        {
+            // If standing beside a villa, go round its front before aiming at the arch.
+            if(hero.position.z<-5.95f && Mathf.Abs(hero.position.x)>3.54f)
+                return new Vector3(hero.position.x,1,-5.31f);
+            if(hero.position.z>StreetDetails.GateZ+.4f) return new Vector3(0,1.37f,StreetDetails.GateZ);
+            if(hero.position.z>-StreetDetails.EdgeZ+.65f) return new Vector3(0,1,-StreetDetails.EdgeZ);
+            if(hero.position.z<StreetDetails.Stand.z+.48f)
+                return StreetDetails.Stand+new Vector3(-2.48f,1,1.31f);
+            return StreetDetails.Stand+new Vector3(0,1.61f,.56f);
+        }
+
+        void FocusMarket()
+        {
+            Vector3 to=MarketWaypoint()-hero.position;
+            desiredYaw=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg;
+            desiredPitch=first?4:14;
+            focusUntil=Time.unscaledTime+4;
+        }
+
+        void OpenLunch()
+        {
+            if(busy || mode!=ScreenMode.Play || !AtStand || !MarketReady) return;
+            marketTrip=true;
+            Overlay(ScreenMode.Lunch);
+            Equip(Tool.Hand);
+            Vector3 to=StreetDetails.Stand-hero.position;
+            to.y=0;
+            hero.rotation=Quaternion.LookRotation(to);
+            FocusMarket();
+            if(!fruitArt) fruitArt=Resources.Load<Texture2D>("Maadi/Lunch");
+            lunch=new LunchRound();
+        }
+
+        void DrawTrip(Rect r)
+        {
+            float h=r.height,d=h*.136f;
+            RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Menu,Pause);
+            RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
+            Rect radar=new(r.x+1.1f*d,r.y,1.34f*d,d);
+            DrawRadar(radar);
+            Hit(radar,4,OpenPlan);
+            Rect board=Area(r,.28f,0,.44f,.145f);
+            Plate(board,Panel,Edge,.029f*h);
+            MarketText(Area(board,.05f,.04f,.90f,.38f),3,"03   /   FRUIT MARKET",.036f*h,Mint);
+            bool inside=hero.position.z>StreetDetails.GateZ;
+            MarketText(Area(board,.04f,.41f,.92f,.52f),AtStand?2:inside?0:1,
+                AtStand?"Pack your lunch":inside?"Walk through the gate":"Go to the fruit stall",.048f*h,Ivory);
+            Hit(board,5,FocusMarket);
+            MarketButton(Area(r,.776f,.83f,.218f,.157f),25,AtStand?2:3,
+                AtStand?"Pack lunch":"Find stall",AtStand?OpenLunch:FocusMarket,true);
+            MarketButton(Area(r,.797f,.17f,.197f,.092f),26,4,"Garden tools",()=>marketTrip=false,false);
+            if(!AtStand)
+            {
+                Vector3 p=view.WorldToScreenPoint(MarketWaypoint());
+                Vector2 pt=new(p.x,Screen.height-p.y);
+                if(p.z<=0 || !Area(r,.052f,.20f,.896f,.516f).Contains(pt))
+                    pt=new Vector2(p.x<Screen.width*.5f?r.x+d*.55f:r.xMax-d*.55f,r.center.y);
+                Rect pin=Around(pt,h*.115f);
+                Plate(pin,Sand,Ivory,h*.06f);
+                DrawText(pin,null,"3",h*.064f,Ink,true);
+                Hit(pin,34,FocusMarket);
+            }
+            DrawStick();
+        }
+
+        // Pre-shaped Arabic atlas. The interface uses the existing Latin font for English.
+        void MarketText(Rect rect,int row,string english,float size,Color color)
+        {
+            if(arabic && !marketArabic) marketArabic=Resources.Load<Texture2D>("Maadi/MarketAR");
+            if(!arabic || !marketArabic) { DrawText(rect,null,english,size,color); return; }
+            float height=Mathf.Min(Mathf.Min(size*1.82f,rect.height),rect.width/8);
+            Rect uv=new(.5f*(row%2),1-(row/2+1)/16f,.5f,1/16f);
+            GUI.color=color;
+            GUI.DrawTextureWithTexCoords(new Rect(rect.center.x-height*4,rect.center.y-height/2,height*8,height),marketArabic,uv);
+            GUI.color=Color.white;
+        }
+
+        void MarketButton(Rect r,int id,int row,string title,System.Action action,bool hot)
+        {
+            Plate(r,hot?Sand:Panel,hot?Ivory:Edge,r.height*.25f);
+            MarketText(Area(r,.036f,.055f,.928f,.89f),row,title,r.height*.39f,hot?Ink:Ivory);
+            Hit(r,id,action);
+        }
+
+        void ShowBreak()
+        {
+            if(lunch.AtBreak || lunch.Selection<0) return;
+            lunch.Open();
+            breakTime=Time.unscaledTime;
+            if(lunch.Complete && finishedStages<3)
+            {
+                finishedStages=3;
+                Save();
+            }
+        }
+
+        void DrawMeal(Rect r,LunchRound.Plan plan,float eaten)
+        {
+            float width=Mathf.Min(r.width,r.height*1.42f);
+            var box=Around(r.center,width);
+            Sprite(box,fruitArt,plan.Bag?1:0,2,Color.white);
+            for(int i=0;i<plan.Count;i++)
+            {
+                float t=i<lunch.Need?Mathf.SmoothStep(0,1,Mathf.Clamp01(1.65f*eaten-.53f*i)):0;
+                if(t>=1) continue;
+                var point=box.center+width*new Vector2((i-(plan.Count-1)*.5f)*.248f,.044f-.20f*t);
+                Sprite(Around(point,width*.298f*(1-t)),fruitArt,2+lunch.Trip,2,Color.white);
+            }
+        }
+
+        void DrawLunch(Rect r)
+        {
+            float h=r.height;
+            Fill(Full,new Color(.016f,.067f,.079f,.77f));
+            RoundButton(new Rect(r.x,r.y,h*.122f,h*.122f),1,Glyph.Back,Resume);
+            var title=Area(r,.11f,.005f,.78f,.09f);
+            if(!lunch.AtBreak)
+            {
+                MarketText(title,27,"03   /   NO-WASTE LUNCH      "+(lunch.Trip+1)+" / 2",h*.047f,Mint);
+                MarketText(Area(r,.065f,.10f,.87f,.106f),6+lunch.Trip,
+                    lunch.Trip==0?"I'll eat 2 oranges. Pack a waste-free lunch.":"I'll eat 1 apple. Pack a waste-free lunch.",h*.055f,Ivory);
+                for(int i=0;i<3;i++)
+                {
+                    int choice=i;
+                    var plan=lunch.Option(i);
+                    var card=Area(r,.04f+.31f*i,.247f,.294f,.528f);
+                    bool picked=i==lunch.Selection;
+                    Plate(card,picked?Sand:Ivory,picked?Ivory:Edge,h*.037f);
+                    DrawMeal(Area(card,.04f,.136f,.92f,.61f),plan,0);
+                    DrawText(Area(card,.047f,.025f,.21f,.16f),null,"×"+plan.Count,h*.05f,Ink);
+                    if(picked) Icon(Area(card,.798f,.028f,.17f,.149f),Glyph.Check,Ink);
+                    MarketText(Area(card,.026f,.78f,.948f,.18f),plan.Bag?9:8,
+                        plan.Bag?"Single-use bag":"Reusable box",h*.042f,Ink);
+                    Hit(card,61+i,()=>lunch.Choose(choice));
+                }
+                Rect send=Area(r,.30f,.817f,.40f,.147f);
+                if(lunch.Selection>=0) MarketButton(send,68,11,"Open at break",ShowBreak,true);
+                else MarketText(send,10,"Choose a lunch",h*.044f,Ivory);
+                return;
+            }
+            float elapsed=Time.unscaledTime-breakTime;
+            MarketText(title,5,"BREAK TIME",h*.053f,Mint);
+            DrawMeal(Area(r,.34f,.15f,.32f,.32f),lunch.Packed,elapsed*1.21f);
+            if(elapsed<.85f) return;
+            bool bag=lunch.Packed.Bag;
+            int result=lunch.Clean?15:lunch.Left==0?14:bag?12:13;
+            string why=result switch
+            {
+                12=>"One fruit left over and a bag to throw away.",
+                13=>"One fruit left over. Take just what you need.",
+                14=>"The bag goes in the bin. Try the reusable box.",
+                _=>"All eaten! I can use my box again."
+            };
+            MarketText(Area(r,.055f,.502f,.89f,.10f),result,why,h*.056f,Ivory);
+            if(lunch.Complete)
+            {
+                MarketText(Area(r,.09f,.626f,.82f,.074f),19,"CLASS CHALLENGE",h*.041f,Mint);
+                MarketText(Area(r,.08f,.70f,.84f,.079f),20,"Tomorrow try a lunch with no leftovers or throwaway bags.",h*.043f,Ivory);
+                MarketButton(Area(r,.18f,.821f,.30f,.146f),65,23,"Back to garden",StartGarden,false);
+                MarketButton(Area(r,.52f,.821f,.30f,.146f),66,18,"Street map",()=>{ Home(); OpenMap(); },true);
+            }
+            else MarketButton(Area(r,.32f,.818f,.36f,.148f),67,lunch.Clean?17:16,
+                lunch.Clean?"Tomorrow's lunch":"Try again",lunch.Next,true);
+        }
+    }
+}

@@ -173,6 +173,7 @@ namespace GrowingStreet
                 case ScreenMode.Play: Pause(); break;
                 case ScreenMode.Pause:
                 case ScreenMode.GardenMap:
+                case ScreenMode.Lunch:
                 case ScreenMode.Inventory: Resume(); break;
                 case ScreenMode.Map when district: ToggleDistrict(); break;
                 case ScreenMode.Home: break;
@@ -204,6 +205,7 @@ namespace GrowingStreet
                 case ScreenMode.Home: DrawLobby(r); break;
                 case ScreenMode.Map: DrawLevelMap(r); break;
                 case ScreenMode.Inventory: DrawInventory(r); break;
+                case ScreenMode.Lunch: DrawLunch(r); break;
                 case ScreenMode.Play: DrawGarden(r); break;
                 case ScreenMode.GardenMap: DrawOverview(r,true); break;
                 case ScreenMode.Journal: DrawJournal(r); break;

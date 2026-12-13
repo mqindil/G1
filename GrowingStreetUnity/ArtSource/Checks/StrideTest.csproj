@@ -8,5 +8,6 @@
     <Compile Include="../../Assets/Scripts/Stride.cs" />
     <Compile Include="../../Assets/Scripts/StrideSamples.cs" />
     <Compile Include="../../Assets/Scripts/GardenReach.cs" />
+    <Compile Include="../../Assets/Scripts/LunchRound.cs" />
   </ItemGroup>
 </Project>

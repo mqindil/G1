@@ -47,7 +47,7 @@ namespace GrowingStreet
             WalkResidents(now);
             if(!busy || timeLapse)
                 for(int i=0;i<shoots.Length;i++) shoots[i]?.Breeze(now);
-            if(mode==ScreenMode.Play || mode==ScreenMode.Home) Drive(Time.deltaTime);
+            if(mode==ScreenMode.Play || mode==ScreenMode.Home || mode==ScreenMode.Map) Drive(Time.deltaTime);
             if(morning>0)
             {
                 morning=Mathf.MoveTowards(morning,0,Time.deltaTime*.82f);

@@ -7,7 +7,7 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame : MonoBehaviour
     {
-        enum ScreenMode { Language, Home, Map, Play, Inventory, Pass, Results, Journal, GardenMap, Pause }
+        enum ScreenMode { Language, Home, Map, Play, Inventory, Pass, Results, Journal, GardenMap, Pause, Lunch }
         enum Tool { Trowel, Seed, Can, Hand }
         enum Act { Dig, Sow, Cover, Fill, Water, Harvest }
         static readonly Vector3[] Beds = { new(-2.7f, 0, 0), Vector3.zero, new(2.7f, 0, 0) };
@@ -74,6 +74,7 @@ namespace GrowingStreet
             scenery = new GameObject("Courtyard geometry").transform;
             CourtyardArt.Build(scenery);
             BuildTraffic();
+            BuildGate();
             for (int i = 0; i < Beds.Length; i++)
             {
                 var p = Beds[i];
@@ -154,13 +155,16 @@ namespace GrowingStreet
             valve=Box(root, "Valve", 0, 1.31f, 0, .28f, .05f, .075f, "AF674E");
         }
 
-        AudioSource gardenAudio;
+        AudioSource gardenAudio, steps;
+        bool leftFoot;
         AudioClip footfall, pour;
 
         void BuildHero()
         {
             hero = Group(transform, "Hamza", new Vector3(0, .05f, 2.45f));
             gardenAudio = hero.gameObject.AddComponent<AudioSource>();
+            steps = hero.gameObject.AddComponent<AudioSource>();
+            steps.playOnAwake=false;
             footfall = Resources.Load<AudioClip>("Sound/step");
             pour = Resources.Load<AudioClip>("Sound/pour");
             hero.gameObject.layer = 2;
@@ -373,16 +377,21 @@ namespace GrowingStreet
             if(!busy) ReadButtons();
             if (mode == ScreenMode.Map && district) ReadMapGesture();
             if (mode == ScreenMode.Home) ReadLobbyTurn();
+            SlideGate();
             if (Input.GetKeyDown(KeyCode.Escape) && !busy) NavigateBack();
             if (mode != ScreenMode.Play || busy) return;
             ReadInput();
             yaw = Mathf.LerpAngle(yaw, desiredYaw, 1-Mathf.Exp(-20f*Time.deltaTime));
             pitch = Mathf.Lerp(pitch, desiredPitch, 1-Mathf.Exp(-20f*Time.deltaTime));
             Nearby();
-            if (Input.GetKeyDown(KeyCode.I)) { OpenInventory(); return; }
-            if (Input.GetKeyDown(KeyCode.Tab)) SelectNextTarget();
-            if (Input.GetKeyDown(KeyCode.E)) Interact();
-            if (Input.GetKeyDown(KeyCode.F)) MoveBasket();
+            if (!marketTrip && Input.GetKeyDown(KeyCode.I)) { OpenInventory(); return; }
+            if (!marketTrip && Input.GetKeyDown(KeyCode.Tab)) SelectNextTarget();
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+                if(AtStand && MarketReady) { OpenLunch(); return; }
+                if(!marketTrip) Interact();
+            }
+            if (!marketTrip && Input.GetKeyDown(KeyCode.F)) MoveBasket();
             if (busy) return;
             float dt=Time.deltaTime;
             Vector3 motion=Quaternion.Euler(0,yaw,0)*new Vector3(move.x,0,move.y);
@@ -444,7 +453,11 @@ namespace GrowingStreet
             if(busy) return;
             if(mode!=ScreenMode.Play) { travel=Vector3.zero; turnRate=0; }
             if(hamza.Travel(travel,turnRate,carrying) && body.isGrounded && footfall)
-                gardenAudio.PlayOneShot(footfall,Mathf.Lerp(.105f,.29f,walkSpeed));
+            {
+                leftFoot=!leftFoot;
+                steps.pitch=.94f+.10f*walkSpeed+(leftFoot?.024f:-.024f);
+                steps.PlayOneShot(footfall,Mathf.Lerp(.052f,.172f,walkSpeed));
+            }
             if(hamza.Pace<.008f && !carrying) hamza.Idle(Time.time,0);
             travel=Vector3.zero;
         }
@@ -461,7 +474,7 @@ namespace GrowingStreet
             if(mode==ScreenMode.Map || mode==ScreenMode.GardenMap)
             {
                 PositionOverview();
-                if(inLobby) UpdateWorldMood();
+                UpdateWorldMood();
                 return;
             }
             if (inLobby)
@@ -508,13 +521,21 @@ namespace GrowingStreet
                 var grip = view.transform.TransformPoint(new Vector3(.33f, -.34f, .62f));
                 if (!busy || timeLapse) hand.position = grip;
             }
-            else if (!busy || timeLapse) hand.localPosition = GripOffset+new Vector3(.012f*walkSpeed,.022f*hamza.Sway,.054f*hamza.Sway);
+            else if (!busy || timeLapse)
+            {
+                // Keep a full can level. Small tools can follow the natural arc
+                // past the hip instead of pinning the wrist in front of the chest.
+                float swing=hamza.Sway;
+                bool can=tool==Tool.Can;
+                hand.localPosition=GripOffset+new Vector3((can?.048f:.014f)*walkSpeed,
+                    .041f*swing*swing-.023f*walkSpeed,(can?.094f:.188f)*swing-(can?.028f:.148f)*hamza.Pace);
+            }
             if (carrying && !first && basket.parent==basketGrip)
             {
                 basket.rotation = hero.rotation;
                 basket.position = basketGrip.position - Vector3.up*.375f;
             }
-            if (!busy || timeLapse) hand.rotation=Quaternion.Euler(first?pitch-5:tool==Tool.Can?0:8,hero.eulerAngles.y,0);
+            if (!busy || timeLapse) hand.rotation=Quaternion.Euler(first?pitch-5:tool==Tool.Can?0:8-14*hamza.Sway,hero.eulerAngles.y,0);
             if (!first && (!busy || timeLapse) && tool != Tool.Hand) FitTool();
         }
 
@@ -621,6 +642,7 @@ namespace GrowingStreet
             view.fieldOfView = 57;
             view.cullingMask = ~0;
             if(breeze) breeze.UnPause();
+            marketTrip=false;
             duel = challenge;
             if (!second) { player = 0; scores = new int[2]; }
             if (first) ToggleCamera();
@@ -761,7 +783,7 @@ namespace GrowingStreet
                 case Act.Harvest:
                     Celebrate();
                     beds[bedIndex] = 0; seeds += 2; harvest++; ShowHarvest(); message = "picked";
-                    if (!duel) finishedStages = 2;
+                    if (!duel) finishedStages = Mathf.Max(finishedStages, 2);
                     if (duel)
                     {
                         scores[player] = Mathf.Max(0, 120 - mistakes * 10 - (Mathf.FloorToInt(Time.time) - timerStart) / 4);
@@ -857,6 +879,7 @@ namespace GrowingStreet
             savedSeeds = PlayerPrefs.GetInt("seeds",3);
             savedHarvest = PlayerPrefs.GetInt("harvest",0);
             savedDay = PlayerPrefs.GetInt("day",1);
+            marketTrip=false;
             mode = ScreenMode.Home;
             EnterLobby();
         }

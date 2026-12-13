@@ -42,11 +42,7 @@ namespace GrowingStreet
                 path=Vector3.Dot(path,heading)<-.45f ? heading :
                     Vector3.Slerp(path,heading,1-Mathf.Exp(-dt*24)).normalized;
             }
-            float cycle=Mathf.Lerp(.425f,.924f,Mathf.Clamp01(rate/1.42f))+.77f*run;
-            // Short steps at light thumb pressure. Scale the distance per
-            // cycle with the visible stride to avoid skating at walking pace.
-            float shortStep=Mathf.Lerp(.36f,1,Mathf.Clamp01(rate/.54f));
-            cycle*=shortStep;
+            float cycle=Stride.Cycle(rate,run);
             float stance=Stride.Stance(run);
             int lastHalf=Mathf.FloorToInt(phase*2);
             float movingPhase=metres/(cycle*Mathf.Max(.62f,effort))+turnStep*Mathf.Abs(turn)*dt/235;
@@ -56,26 +52,36 @@ namespace GrowingStreet
             bool contact=lastHalf!=Mathf.FloorToInt(phase*2) && speed>.24f;
             var left=Stride.At(phase,stance,run);
             var right=Stride.At(Mathf.Repeat(phase+.5f,1),stance,run);
-            float swing=.44f*Mathf.Cos((phase-.048f)*Mathf.PI*2)+.28f*(left.swing-right.swing);
+            // A smooth pendulum anchors the shoulders to the opposite foot.
+            // Let the forearms trail through the change of direction.
+            float beat=(phase-.031f)*Mathf.PI*2;
+            float swing=.63f*Mathf.Cos(beat)+.185f*(left.swing-right.swing);
             Sway=swing*effort;
             float breath=Mathf.Sin(Time.time*1.84f);
             float turning=Mathf.Clamp(turn/265,-1,1);
             lean=Mathf.Lerp(lean,turning,1-Mathf.Exp(-dt*10));
             float upper=effort*(3.4f+9.2f*run)+4*push;
             Chest.localRotation=Quaternion.Euler(-1.2f+.8f*breath+upper,
-                -(8+7*run)*Sway+lean*6,2.25f*Sway-lean*effort*8-1.5f*(1-effort));
+                -(10+6*run)*Sway+lean*6,2.1f*Mathf.Sin(beat)*effort-lean*effort*8-1.5f*(1-effort));
             RelaxArms();
             // Retarget the source T-pose to our relaxed arm bind pose. Basket
             // and tool constraints retain ownership of the occupied wrists.
-            float amplitude=(17+15*run)*effort;
-            float counter=5+run*14;
-            float swingL=amplitude*(.7f*left.swing+.3f*swing);
-            float swingR=amplitude*(.7f*right.swing-.3f*swing);
-            LeftArm.localRotation=Quaternion.Euler(basket?-12:5+(counter-5)*effort+swingL,0,basket?-40:-3-3*run);
-            RightArm.localRotation=Quaternion.Euler(Mathf.Lerp(-3,counter,effort)+swingR,0,3+3*run);
-            float bend=.34f+.49f*run;
-            joints[4].localRotation=Quaternion.Euler(basket?-8:-Mathf.Lerp(13,left.elbow*bend,effort),0,0);
-            joints[7].localRotation=Quaternion.Euler(-Mathf.Lerp(6,right.elbow*bend,effort),0,0);
+            float amplitude=(19+16*run)*effort;
+            float counter=6+run*18;
+            float swingL=amplitude*(.32f*left.swing+.68f*swing);
+            float swingR=amplitude*(.32f*right.swing-.68f*swing);
+            float follow=Mathf.Sin(beat-.58f)*effort;
+            float spread=3+2*effort+3*run;
+            LeftArm.localRotation=Quaternion.Euler(basket?-12:Mathf.Lerp(5,counter,effort)+swingL,
+                basket?0:3*Sway,basket?-40:-spread-1.5f*follow);
+            RightArm.localRotation=Quaternion.Euler(Mathf.Lerp(-3,counter,effort)+swingR,
+                3*Sway,spread-1.5f*follow);
+            float bend=.36f+.46f*run;
+            float lag=(4+4*run)*follow;
+            joints[4].localRotation=Quaternion.Euler(basket?-8:-Mathf.Lerp(13,left.elbow*bend,effort)+lag,0,0);
+            joints[7].localRotation=Quaternion.Euler(-Mathf.Lerp(6,right.elbow*bend,effort)-lag,0,0);
+            LeftHand.localRotation=Quaternion.Euler(basket?0:5*follow,0,0);
+            RightHand.localRotation=Quaternion.Euler(-5*follow,0,0);
 
             // A CharacterController may stop above the visible paving by its skin width.
             float baseOffset=0;
@@ -130,9 +136,9 @@ namespace GrowingStreet
             pelvis=Mathf.Min(pelvis,.0015f-effort*(.013f+.023f*load)+run*.014f*(1-load));
             // Anticipate heel strike to keep
             // the IK reach limit from pulling the torso down in one frame.
-            float dip=Mathf.Max(0,.632f+.012f*run-Mathf.Sqrt(.625f*.625f-halfStride*halfStride));
-            float landing=.5f+.5f*Mathf.Cos(4*Mathf.PI*(phase+.055f*run-.006f));
-            pelvis=Mathf.Min(pelvis,-effort*Mathf.Lerp(.021f+.012f*run,dip,landing));
+            float dip=Mathf.Max(0,.635f+.017f*run-Mathf.Sqrt(.625f*.625f-halfStride*halfStride));
+            float landing=.5f+.5f*Mathf.Cos(4*Mathf.PI*(phase+.105f*run+.028f));
+            pelvis=Mathf.Min(pelvis,-effort*Mathf.Lerp(.031f+.019f*run,dip,landing));
             // Ease recovery from load. Limit extension so a planted foot can
             // still reach the paving when a leg is at full stretch.
             hipHeight=Mathf.SmoothDamp(hipHeight,pelvis,ref hipVelocity,.078f,1.2f,dt);
@@ -142,7 +148,7 @@ namespace GrowingStreet
                 hipVelocity=Mathf.Min(0,hipVelocity);
             }
             joints[0].localPosition=new Vector3(-weight*.014f,.71f+hipHeight+baseOffset,0);
-            joints[0].localRotation=Quaternion.Euler(0,5*Sway-lean*2.2f,1.25f*weight);
+            joints[0].localRotation=Quaternion.Euler(0,6*Sway-lean*2.2f,1.25f*weight);
             for(int i=0;i<2;i++)
             {
                 var foot=contacts[i];

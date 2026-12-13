@@ -24,19 +24,22 @@ namespace GrowingStreet
             }
         }
         readonly List<Walk> walks=new();
+        Transform seller;
         static Vector3 Patio(float x,float z) => new(x,.024f,z);
 
         void BuildWalks()
         {
             walks.Add(new Walk(neighbours[0],residents[0],1.22f,.4f,
-                Patio(1.45f,-1.62f),Patio(.45f,-4.84f),Patio(3.87f,-3.10f),Patio(4.21f,-1.35f)));
+                Patio(1.45f,-1.62f),Patio(1.06f,-4.84f),Patio(3.87f,-3.10f),Patio(4.21f,-1.35f)));
             walks.Add(new Walk(neighbours[1],residents[1],.74f,1.6f,
                 Patio(4.52f,3.76f),Patio(3.51f,2.90f),Patio(3.9f,1.68f),Patio(4.02f,3.06f),Patio(5.88f,3.57f)));
             walks.Add(new Walk(neighbours[2],residents[2],.81f,.9f,
                 Patio(-3.28f,-1.64f),Patio(-1.62f,-2.43f),Patio(-2.22f,-3.98f),Patio(-4.79f,-2.62f),Patio(-4.5f,-1.7f)));
-            // These two belong to the street, outside the family garden and the advice UI.
-            StreetWalker("Vendor",1.17f,.98f, new Vector3(-9.42f,.024f,-5.02f),
-                new Vector3(-9.42f,.024f,3.17f),new Vector3(-9.42f,.024f,-5.02f));
+            // Keep the seller behind the stall and the entire exit lane clear.
+            var stall=StreetDetails.Stand;
+            seller=Resident("Vendor",stall+new Vector3(-.76f,.032f,-1.09f),1.10f,0);
+            walks.Add(new Walk(seller,new FamilyRig(seller,"Vendor"),.55f,.4f,
+                seller.position+Vector3.right*1.52f,seller.position));
             StreetWalker("Walker",1.11f,1.09f,new Vector3(9.14f,.024f,5.85f),
                 new Vector3(8.84f,.024f,-5.12f),new Vector3(9.14f,.024f,5.85f));
         }
@@ -72,7 +75,9 @@ namespace GrowingStreet
                 bool halt=!awake || w.rest>0 || talk || close || timeLapse;
                 Vector3 heading=close || talk?toPlayer:toward;
                 float oldYaw=actor.eulerAngles.y;
-                if(awake && (close || talk || !halt) && heading.sqrMagnitude>.001f)
+                bool atCounter=actor==seller && w.rest>0;
+                if(atCounter && !close) heading=Vector3.forward;
+                if(awake && (close || talk || !halt || atCounter) && heading.sqrMagnitude>.001f)
                     actor.rotation=Quaternion.RotateTowards(actor.rotation,Quaternion.LookRotation(heading),dt*(family?137:165));
                 if(Vector3.Dot(actor.forward,toward.normalized)<.86f) halt=true;
                 Vector3 ahead=actor.position+toward.normalized*.44f;
@@ -90,7 +95,7 @@ namespace GrowingStreet
                 Vector3 delta=toward.normalized*(halt?0:Mathf.Min(d,w.speed*dt));
                 if(delta.sqrMagnitude>.0000001f) actor.position+=delta;
 
-                // All five circuits lie on the same 24 mm terrace. They need no
+                // Each circuit stays on a single level surface. They need no
                 // per-foot raycasts and cannot sample a neighbour as the floor.
                 w.rig.Travel(delta,Mathf.DeltaAngle(oldYaw,actor.eulerAngles.y)/Mathf.Max(.001f,dt),
                     levelPatio:true);

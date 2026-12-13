@@ -10,11 +10,11 @@ def cell(i):
     young=i<2
     skin=['#df9d72','#bf845d','#d69671','#c88d65'][i]
     brow=['#452921','#35221f','#654037','#ebe1cf'][i]
-    iris=['#a86224','#85421c','#955627','#784324'][i]
+    iris=['#935023','#925f2e','#955627','#784324'][i]
     eye_y=155 if young else 143
-    height=[1,.945,.82,.78][i]
-    width=[1,.98,.94,.95][i]
-    smile=[1,.88,.96,.88][i]
+    height=[.84,.73,.82,.78][i]
+    width=[.936,.88,.94,.95][i]
+    smile=[.91,1.035,.96,.88][i]
     # The mirror repeats the eyelid shape, while catchlights stay on the same side.
     face=f'<g transform="translate({512*(i%2)} {512*(i//2)})"><rect width="512" height="512" fill="{skin}"/>'
     face+=f'<ellipse cx="256" cy="177" rx="203" ry="275" fill="url(#warm)" opacity=".33"/>'
@@ -33,13 +33,16 @@ def cell(i):
         <path d="M-71 17 Q-67 -41 -6 -51 Q44 -58 68 -8 Q72 0 82 -2 Q77 6 66 10 Q54 -9 39 -20 Q15 -41 -13 -37 Q-54 -33 -71 17" fill="#3e2626"/>
         <path d="M-54 34 Q14 57 66 10 Q35 53 -17 46 Q-42 43 -54 34" fill="#733a2e" opacity=".69"/>
         <path d="M-43 -53 Q9 -84 56 -38 Q15 -75 -43 -53" fill="#8e452d" opacity=".46"/>'''
-        face+=f'<path d="M-69 -85 C-65 -108 -8 -121 26 -111 Q58 -102 77 -72 Q39 -96 9 -95 Q-21 -96 -55 -78 Q-71 -71 -69 -85" fill="{brow}"/>'
+        if i==1:
+            face+=f'<path d="M-67 -92 Q-24 -129 43 -110 L76 -96 Q27 -103 -45 -80 Q-72 -76 -67 -92" fill="{brow}"/>'
+        else:
+            face+=f'<path d="M-69 -85 C-65 -108 -8 -121 26 -111 Q58 -102 77 -72 Q39 -96 9 -95 Q-21 -96 -55 -78 Q-71 -71 -69 -85" fill="{brow}"/>'
         face+='<path d="M-55 -96 Q3 -122 52 -91 Q11 -115 -55 -96" fill="#fdd9ad" opacity=".34"/>'
         if i==2: face+='<path d="M64 -6 Q80 -16 86 -30 Q85 -10 67 1 M60 -14 Q72 -27 74 -40 Q79 -25 65 -8" fill="#472726"/>'
         face+='</g>'
         if i>1: face+='<path d="M175 35 Q189 35 200 29 M181 44 Q190 44 196 40" stroke="#a35e47" stroke-width="3" fill="none" opacity=".53"/>'
         if i==0:
-            for x,y,r in [(119,90,3),(141,99,4),(162,85,3.3),(96,102,2.6)]:
+            for x,y,r in [(119,90,4.7),(141,99,5),(162,85,4.5),(96,102,4.4)]:
                 face+=f'<circle cx="{x}" cy="{y}" r="{r}" fill="#9f5130" opacity=".54"/>'
         face+='</g>'
     face+='''<ellipse cx="256" cy="296" rx="55" ry="23" fill="url(#socket)" opacity=".58"/>
@@ -50,6 +53,10 @@ def cell(i):
       <path d="M-99 -29 C-57 -4 46 1 99 -29 C67 9 -55 16 -99 -29" fill="#6a302c"/>
       <path d="M-109 -19 Q-107 -38 -86 -35 Q-99 -32 -109 -19 M109 -19 Q107 -38 86 -35 Q99 -32 109 -19" fill="#90412f" opacity=".7"/>
       <path d="M-34 9 Q0 14 30 8 Q3 23 -34 9" fill="#ffb48c" opacity=".68"/>'''
+    if i==0:
+        face+='<path d="M-81 -19 Q-14 12 76 -17 Q33 4 -13 3 Q-58 1 -81 -19" fill="#fff2d4"/>'
+    if i==1:
+        face+='<path d="M76 -36 Q102 -47 108 -14 Q99 -34 76 -36" fill="#98432d" opacity=".68"/>'
     if i==3:
         face+='''<path d="M-136 -11 Q-100 -84 -15 -75 Q-6 -75 0 -68 Q10 -79 39 -74 Q107 -65 135 -11 Q80 -27 32 -25 L10 -33 L15 -26 L0 -34 Q-55 -13 -136 -11" fill="url(#silver)"/>'''
     return face+'</g></g>'

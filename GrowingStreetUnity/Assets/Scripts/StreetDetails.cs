@@ -60,8 +60,9 @@ namespace GrowingStreet
         public const float EdgeX=10.82f, EdgeZ=12.54f, VillaX=6.68f, VillaZ=-9.16f;
         public const float StreetX=13.61f, StreetZ=21.65f, RoadWidth=5.2f;
         // Garden plan viewed from above, north up. The nursery and river
-        // are west of the beds, with the blue tap and market on the east.
-        public static readonly Vector3 Stand=new(6.05f,0,8.92f);
+        // are west of the beds. The tap is east, the market is south.
+        public const float GateZ=-6.85f;
+        public static readonly Vector3 Stand=new(1.45f,0,-16.74f);
         public static readonly Vector3 Nursery=new(-5.15f,0,8.83f);
         public static readonly Vector3 WaterPoint=new(5.10f,0,1.60f);
         public const float Bank=20.4f, RiverEnd=26.2f;
@@ -101,13 +102,13 @@ namespace GrowingStreet
             foreach(int side in new[]{-1,1})
             {
                 for(int i=-1;i<=1;i++)
-                    House(root,canopy,i*7.52f,side*16.35f,i==0?3:2,4+i+side,side>0?180:0);
+                    if(side>0 || i!=0) House(root,canopy,i*7.52f,side*16.35f,i==0?3:2,4+i+side,side>0?180:0);
                 // Leave the west frontage open to the river promenade.
                 if(side>0)
                     for(int i=0;i<5;i++)
                         House(root,canopy,BlockX(i),(i-2)*BlockStep,BlockFloors(i),i+1,-90);
                 Railing(root,side*EdgeX,0,side*90,EdgeZ);
-                Railing(root,0,side*EdgeZ,side>0?0:180,EdgeX);
+                if(side>0) Railing(root,0,EdgeZ,0,EdgeX);
                 // Tiled ground and road have different heights and surfaces. No flush faces.
                 Box(root,"Asphalt",side*StreetX,.004f,0,RoadWidth,.018f,StreetZ*2+RoadWidth,"626665");
                 Box(root,"Cross street",0,.004f,side*StreetZ,StreetX*2-RoadWidth,.018f,RoadWidth,"626665");
@@ -119,7 +120,7 @@ namespace GrowingStreet
                     if(i%2==0) Box(root,"Road marking",side*StreetX,.016f,i*1.50f,.087f,.008f,1.15f,"DECEAC");
                 }
                 for(int i=-3;i<=3;i++)
-                    Box(root,"Road marking",3*i,.016f,side*StreetZ,1.15f,.008f,.087f,"DECEAC");
+                    if(i!=0) Box(root,"Road marking",3*i,.016f,side*StreetZ,1.15f,.008f,.087f,"DECEAC");
                 for(int i=0;i<3;i++)
                 {
                     Vector3 pos=new(side*10.27f,0,-9.8f+i*8.48f);
@@ -133,15 +134,44 @@ namespace GrowingStreet
                         Box(lamp,"Frame",j%2==0?-.16f:.16f,3.45f,j<2?-.16f:.16f,.031f,.54f,.031f,Iron);
                 }
             }
-            // Recessed market bay, outside the through route and facing the pergola.
-            Box(root,"Market terrace",Stand.x,.01f,Stand.z-.42f,4.16f,.02f,3.82f,"BD9D79",false,true);
-            Market(root,Stand,180);
+            // A real opening on the south walk. The play space ends at the curb.
+            const float opening=1.48f, bay=3.32f, kerb=18.73f;
+            float half=(EdgeX-opening)*.5f;
+            foreach(int s in new[]{-1,1})
+            {
+                Railing(root,s*(opening+half),-EdgeZ,0,half);
+                Railing(root,s*bay,-(EdgeZ+kerb)*.5f,90,(kerb-EdgeZ)*.5f);
+                Box(root,"Market pier",s*opening,.59f,-EdgeZ,.32f,1.18f,.38f,"C5A37A",true,true);
+                Box(root,"Cap",s*opening,1.22f,-EdgeZ,.41f,.11f,.46f,"EDD5AB");
+            }
+            Railing(root,0,-kerb,0,bay);
+            Box(root,"Market terrace",0,.016f,-15.64f,6.27f,.032f,5.79f,"C9AE89",true,true);
+            Market(root,Stand,0);
+            // Keep the narrow service aisle for the seller, with room to turn in front.
+            Box(root,"Crate",Stand.x-1.52f,.38f,Stand.z-.89f,.54f,.76f,1.84f,"A87548",true);
+            Box(root,"Crate",Stand.x-1.52f,.91f,Stand.z-.39f,.51f,.30f,.78f,"AC7D51",true);
+            Box(root,"Crate",Stand.x+1.49f,.38f,Stand.z-.97f,.36f,.76f,1.71f,"A87548",true);
+            var seat=Group(root,"Market bench",new Vector3(-2.46f,0,-16.16f));
+            Box(seat,"Seat",0,.458f,0,.61f,.13f,2.06f,"AD7042",true);
+            Box(seat,"Back",-.27f,.758f,0,.075f,.39f,2.06f,"A46238",true);
+            foreach(int end in new[]{-1,1}) Box(seat,"Foot",0,.21f,.78f*end,.51f,.42f,.16f,Iron);
+            for(int lane=-1;lane<=1;lane+=2)
+                for(int i=-7;i<=7;i++)
+                {
+                    Box(root,"Painted curb",i*1.4f,.069f,lane*18.99f,1.389f,.132f,.14f,
+                        i%2==0?"D6C9AE":"484E4D");
+                    if(Mathf.Abs(i)>4) continue;
+                    Box(root,"Crossing",i*.41f,.019f,lane*StreetZ,.245f,.006f,4.06f,"DCD5BF");
+                }
             Glasshouse(root);
             Promenade(root);
             var arch=Group(root,"Garden walk",new Vector3(0,.02f,-8.15f));
-            for(int row=0;row<5;row++)
+            for(int row=-1;row<9;row++)
                 for(int j=-1;j<=1;j++)
-                    Box(arch,"Terracotta paver",j*.73f,0,-row*.81f,.715f,.034f,.789f,"E8B58B");
+                    Box(arch,"Terracotta paver",j*.73f,.009f,-row*.81f,.715f,.031f,.789f,"E8B58B");
+            var floor=arch.gameObject.AddComponent<BoxCollider>();
+            floor.center=new Vector3(0,-.005f,-2.835f);
+            floor.size=new Vector3(2.20f,.057f,8.10f);
             for(int side=-1;side<=1;side+=2)
                 for(int i=0;i<5;i++)
                     Box(arch,"Border trim",side*1.17f,.013f,-i*.81f,.135f,.058f,.79f,"C2B29A",false,true);

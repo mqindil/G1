@@ -146,10 +146,10 @@ namespace GrowingStreet
                 DrawText(Area(column,0,.211f,1,.176f),null,"STREET",.169f*h,Sand,true,TextAnchor.MiddleLeft);
             }
             Fill(Area(column,0,.415f,1,.002f),Edge);
-            DrawText(Area(column,0,.44f,1,.077f),GardenComplete ? "garden_complete" : StageKeys[CurrentStage],
-                GardenComplete ? "Garden complete" : "0"+(CurrentStage+1)+"   /   "+LevelNames[CurrentStage],h*.043f,Ivory,false,TextAnchor.MiddleLeft);
-            Button(Area(column,0,.547f,1,.163f),3,GardenComplete ? "free_garden" : finishedStages==0 ? "begin_adventure" : "resume_adventure",
-                GardenComplete ? "FREE GARDEN" : finishedStages==0 ? "PLAY" : "CONTINUE",StartGarden,true,Glyph.Play);
+            DrawText(Area(column,0,.44f,1,.077f),finishedStages>=3 ? "garden_complete" : StageKeys[CurrentStage],
+                finishedStages>=3 ? "Garden complete" : "0"+(CurrentStage+1)+"   /   "+LevelNames[CurrentStage],h*.043f,Ivory,false,TextAnchor.MiddleLeft);
+            Button(Area(column,0,.547f,1,.163f),3,finishedStages>=3 ? "free_garden" : finishedStages==0 ? "begin_adventure" : "resume_adventure",
+                finishedStages>=3 ? "FREE GARDEN" : finishedStages==0 ? "PLAY" : "CONTINUE",ContinueStory,true,Glyph.Play);
             Button(Area(column,0,.741f,1,.112f),4,"level_map","Street map",OpenMap,false,Glyph.Map);
             Button(Area(column,0,.875f,1,.112f),5,"duel","Two players",StartDuel,false,Glyph.Duo);
 

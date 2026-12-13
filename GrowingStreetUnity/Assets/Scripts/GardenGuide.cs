@@ -25,7 +25,7 @@ namespace GrowingStreet
             if(v.sqrMagnitude>.01f) desiredYaw=Mathf.Atan2(v.x,v.z)*Mathf.Rad2Deg;
             desiredPitch=first?Mathf.Clamp(58f/Mathf.Max(1,v.magnitude),10,51):18;
         }
-        void Locate(int i) { Resume(); FocusSite(i); }
+        void Locate(int i) { marketTrip=false; Resume(); FocusSite(i); }
 
         void AskFamily()
         {
@@ -53,6 +53,7 @@ namespace GrowingStreet
 
         void DrawGarden(Rect r)
         {
+            if(marketTrip && !busy) { DrawTrip(r); return; }
             if(timeLapse)
             {
                 if(cutFade>0) Fill(Full,new Color(.045f,.088f,.107f,cutFade));
@@ -97,6 +98,17 @@ namespace GrowingStreet
                 if(BasketWithinReach())
                     Button(Area(r,0,.177f,.25f,.125f),6,carrying?"basket_put":"basket_pick",
                         carrying?"Put down":"Pick up",MoveBasket,false,Glyph.Basket);
+                if(!duel && !carrying && !BasketWithinReach() && (AtStand || finishedStages==2))
+                {
+                    var trip=Area(r,0,.177f,.235f,.113f);
+                    if(AtStand && !GardenComplete)
+                    {
+                        Plate(trip,Panel,Edge,h*.028f);
+                        MarketText(trip,21,"Harvest first",.035f*h,Ivory);
+                    }
+                    else MarketButton(trip,25,AtStand?2:3,AtStand?"Pack lunch":"03   Fruit market",
+                        AtStand?OpenLunch:GuideMarket,AtStand);
+                }
                 if(helper>=0)
                     Button(Area(r,.765f,.177f,.235f,.125f),7,null,Family[helper],AskFamily,false,Glyph.Duo);
                 DrawDestination(r);
@@ -180,7 +192,7 @@ namespace GrowingStreet
             Plate(box,Panel,Edge,box.height*.15f);
             var plot=Inset(box,box.height*.08f);
             float xRange=StreetDetails.StreetX+1.5f;
-            float zRange=StreetDetails.EdgeZ+1.5f;
+            float zRange=19.5f;
             Vector2 Project(Vector3 v) => new(plot.center.x+v.x*plot.width/(2*xRange),
                 plot.center.y-v.z*plot.height/(2*zRange));
             float unit=box.height;
@@ -194,6 +206,7 @@ namespace GrowingStreet
             }
             Mark(0,0,2*StreetDetails.EdgeX,2*StreetDetails.EdgeZ,new Color(.93f,.74f,.47f,.15f));
             Mark(StreetDetails.Nursery.x,StreetDetails.Nursery.z,3.34f,3.51f,new Color(.39f,.77f,.70f,.88f));
+            Mark(0,-10.5f,2.25f,9.1f,new Color(1,.82f,.57f,.48f));
             Mark(StreetDetails.Stand.x,StreetDetails.Stand.z,2.95f,1.6f,new Color(1,.59f,.25f,.9f));
             for(int s=-1;s<=1;s+=2)
             {
