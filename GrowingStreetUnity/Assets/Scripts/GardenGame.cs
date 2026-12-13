@@ -318,10 +318,15 @@ namespace GrowingStreet
         readonly GardenBean[] shoots=new GardenBean[Beds.Length];
         readonly bool[] growing=new bool[Beds.Length];
 
+        // A stage owns its soil, seed and shoot. Keep other plots intact on tool use.
+        readonly int[] displayedStage=new int[Beds.Length];
+
         void RefreshBeds()
         {
             for (int i = 0; i < beds.Length; i++)
             {
+                // Zero is reserved for a bed that has never been drawn.
+                if(displayedStage[i]==beds[i]+1) continue;
                 var root = bedRoots[i];
                 foreach (Transform item in root) { item.gameObject.SetActive(false); Destroy(item.gameObject); }
                 shoots[i]=null;
@@ -341,6 +346,7 @@ namespace GrowingStreet
                 else Box(root, "Soil", 0, .281f, 0, 1.53f, .075f, 1.09f, soil);
 
                 if(stage>=5) shoots[i]=new GardenBean(root,i,stage==6);
+                displayedStage[i]=stage+1;
             }
         }
 
