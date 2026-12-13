@@ -101,12 +101,14 @@ namespace GrowingStreet
             return group;
         }
 
+        public const float DayIntensity=.94f;
+
         public static void Build(Transform root)
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = ColorOf("CBDEEE") * 1.10f;
             RenderSettings.ambientEquatorColor = ColorOf("C8C9BB") * .90f;
-            RenderSettings.ambientGroundColor = ColorOf("B69576") * .73f;
+            RenderSettings.ambientGroundColor = ColorOf("B59884") * .68f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = ColorOf("D8E7E6");
@@ -114,11 +116,11 @@ namespace GrowingStreet
             RenderSettings.fogEndDistance = 78;
             var light = new GameObject("Afternoon sunlight").AddComponent<Light>();
             light.type = LightType.Directional;
-            light.color = ColorOf("FFE6C5");
-            light.intensity = 1.06f;
+            light.color = ColorOf("FFEAD1");
+            light.intensity = DayIntensity;
             RenderSettings.sun = light;
             light.shadows = LightShadows.Soft;
-            light.shadowStrength = .78f;
+            light.shadowStrength = .72f;
             light.shadowBias = .045f;
             light.shadowNormalBias = .30f;
             light.transform.rotation = Quaternion.Euler(44, -35, 0);
@@ -157,6 +159,7 @@ namespace GrowingStreet
 
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
             BakeBlocks(root);
+            CourtyardPot.Arrange(root);
             new Canopy().Plant(root);
             new MaadiSkyline().Build(root);
         }
@@ -245,16 +248,6 @@ namespace GrowingStreet
                 float radius = Mathf.Lerp(.18f, .44f, t);
                 line.SetPosition(point, new Vector3(radius*Mathf.Cos(angle), .025f, radius*Mathf.Sin(angle)));
             }
-            var pots = Group(root, "Terracotta pots", new Vector3(-6.38f, 0, 4.13f));
-            for (int i = 0; i < 3; i++)
-            {
-                float x = i * .64f;
-                Shape(pots, "Clay planter", PrimitiveType.Cylinder, new Vector3(x, .17f, 0),
-                    new Vector3(.43f, .17f, .43f), "B76D53", true);
-                Shape(pots, "Glazed rim", PrimitiveType.Cylinder, new Vector3(x, .335f, 0),
-                    new Vector3(.48f, .023f, .48f), "D78E70");
-
-            }
         }
 
         public static void House(Transform scene, float x, float z, int floors, int variant, float yaw=0)
@@ -273,6 +266,19 @@ namespace GrowingStreet
             StreetDetails.SideWindows(house,floors,green);
             Box(house, "Door", 0, .99f, 2.04f, 1.02f, 1.98f, .09f, green);
             Box(house, "Step", 0, .09f, 2.3f, 1.42f, .18f, .65f, "D0BB9D", true);
+            // Window awnings share the market canvas palette and are batched
+            // with the fixed facade. Leave the door, footpath and balcony clear.
+            if(variant<2 || variant%3==0)
+            {
+                float awningX=variant%2==0?-1.60f:1.60f;
+                for(int strip=-3;strip<=3;strip++)
+                {
+                    string canvas=strip%2==0?"FFE9BC":variant%2==0?"398C89":"DF863F";
+                    Box(house,"Canvas",awningX+.196f*strip,2.075f,2.48f,.196f,.046f,.72f,canvas)
+                        .localRotation=Quaternion.Euler(16,0,0);
+                    Box(house,"Valance",awningX+.196f*strip,1.924f,2.82f,.196f,.126f,.032f,canvas);
+                }
+            }
             for (int f = 0; f < floors; f++)
             {
                 float y = f * 2.45f;

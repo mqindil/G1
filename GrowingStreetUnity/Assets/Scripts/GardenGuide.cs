@@ -74,7 +74,17 @@ namespace GrowingStreet
                 duel ? "P"+(player+1)+"   /   "+(Mathf.FloorToInt(Time.time)-timerStart)+"s   /   "+mistakes+" misses"
                 : "DAY "+day+"    /    "+(chosen==3?"WATER TAP":"BED "+Numbers[chosen]),
                 h*.038f,Mint,true);
-            DrawText(Area(objective,.032f,.405f,.936f,.53f),goal.key,goal.title,h*.051f,Ivory);
+            DrawText(Area(objective,.032f,.396f,.936f,.49f),goal.key,goal.title,h*.051f,Ivory);
+            if(chosen<Beds.Length)
+            {
+                // Soil, planting, covering, watering and two mornings.
+                // A harvested plot returns to empty for the next crop.
+                for(int step=0;step<6;step++)
+                {
+                    var mark=Area(objective,.104f+step*.134f,.91f,.122f,.035f);
+                    Fill(mark,step<beds[chosen]?Mint:step==beds[chosen]?Sand:Edge,.003f*h);
+                }
+            }
 
             if(!busy)
             {

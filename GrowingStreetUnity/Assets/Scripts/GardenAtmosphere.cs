@@ -51,7 +51,7 @@ namespace GrowingStreet
             if(morning>0)
             {
                 morning=Mathf.MoveTowards(morning,0,Time.deltaTime*.82f);
-                RenderSettings.sun.intensity=1.06f+.28f*Mathf.Sin(morning*Mathf.PI);
+                RenderSettings.sun.intensity=DayIntensity+.12f*Mathf.Sin(morning*Mathf.PI);
             }
             view.backgroundColor=Color.Lerp(ColorOfSky,LateSky,night);
         }

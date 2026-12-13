@@ -46,7 +46,7 @@ namespace GrowingStreet
             Light sun=RenderSettings.sun;
             sun.transform.rotation=Quaternion.Euler(44-32*sunset,-35+Mathf.Sin(t*2*Mathf.PI)*48,0);
             sun.color=Color.Lerp(Color.Lerp(daySun,Amber,sunset),MoonLight,night);
-            sun.intensity=Mathf.Lerp(1.06f-.4f*sunset,.18f,night);
+            sun.intensity=Mathf.Lerp(DayIntensity-.32f*sunset,.18f,night);
             RenderSettings.ambientSkyColor=Color.Lerp(Color.Lerp(daySky,Twilight,sunset*.65f),LateSky,night);
             RenderSettings.ambientEquatorColor=Color.Lerp(dayEquator,LateEquator,night);
             RenderSettings.ambientGroundColor=Color.Lerp(dayGround,LateGround,night);

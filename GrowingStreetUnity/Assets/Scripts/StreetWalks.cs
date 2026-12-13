@@ -90,7 +90,10 @@ namespace GrowingStreet
                 Vector3 delta=toward.normalized*(halt?0:Mathf.Min(d,w.speed*dt));
                 if(delta.sqrMagnitude>.0000001f) actor.position+=delta;
 
-                w.rig.Travel(delta,Mathf.DeltaAngle(oldYaw,actor.eulerAngles.y)/Mathf.Max(.001f,dt));
+                // All five circuits lie on the same 24 mm terrace. They need no
+                // per-foot raycasts and cannot sample a neighbour as the floor.
+                w.rig.Travel(delta,Mathf.DeltaAngle(oldYaw,actor.eulerAngles.y)/Mathf.Max(.001f,dt),
+                    levelPatio:true);
                 if(w.rig.Pace<.03f) w.rig.Idle(now,i*2.4f);
                 Transform head=w.rig.Head;
                 Vector3 local=actor.InverseTransformDirection(toPlayer);

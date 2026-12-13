@@ -1,0 +1,46 @@
+using System;
+
+namespace GrowingStreet
+{
+    // Distances are measured from the bed centre in the XZ plane.
+    // The outer lip is wider than the block that supports the soil.
+    static class GardenReach
+    {
+        public const float HalfWidth=.872f, HalfDepth=.646f;
+        public const float ControllerRadius=.278f;
+
+        static float LipDistanceSquared(float x,float z)
+        {
+            // The diagonal includes a rounded corner, not a second full radius.
+            float ax=Math.Max(0,Math.Abs(x)-HalfWidth);
+            float az=Math.Max(0,Math.Abs(z)-HalfDepth);
+            return ax*ax+az*az;
+        }
+
+        // Project the rotated shoe footprint out of the stone rim. This also
+        // guards the toe when the controller stops in the middle of a stride.
+        public static void ClearSole(ref float x,ref float z,float fx,float fz,float scale)
+        {
+            float cx=x+.0435f*fx*scale, cz=z+.0435f*fz*scale;
+            float dx=HalfWidth+(.108f*Math.Abs(fx)+.055f*Math.Abs(fz)+.008f)*scale-Math.Abs(cx);
+            float dz=HalfDepth+(.108f*Math.Abs(fz)+.055f*Math.Abs(fx)+.008f)*scale-Math.Abs(cz);
+            if(dx<=0 || dz<=0) return;
+            if(dx<dz) x+=cx<0 ? -dx : dx;
+            else z+=cz<0 ? -dz : dz;
+        }
+
+        public static bool InReach(float x,float z,bool fill)
+        {
+            if(fill) return z>=.075f && x*x+z*z<=.72f*.72f;
+            // Check both the distance from the lip and the reach to the centre.
+            const float margin=ControllerRadius+.103f;
+            return LipDistanceSquared(x,z)<=margin*margin && x*x+z*z<=1.42f*1.42f;
+        }
+
+        public static float ApproachSpeed(float distance,bool fill)
+        {
+            float remaining=distance-(fill?.49f:.91f);
+            return Math.Min(2.05f,Math.Max(0,remaining*9));
+        }
+    }
+}

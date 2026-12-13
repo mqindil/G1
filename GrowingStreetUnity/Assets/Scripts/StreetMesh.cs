@@ -20,10 +20,15 @@ namespace GrowingStreet
             colors.Add(tint);
         }
 
-        public void Quad(int a,int b,int c,int d)
+        public void Face(int a,int b,int c)
         {
             triangles.Add(a); triangles.Add(b); triangles.Add(c);
-            triangles.Add(a); triangles.Add(c); triangles.Add(d);
+        }
+
+        public void Quad(int a,int b,int c,int d)
+        {
+            Face(a,b,c);
+            Face(a,c,d);
         }
 
         public void Panel(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color32 tint)

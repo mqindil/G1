@@ -25,7 +25,9 @@ namespace GrowingStreet
         Vector3 previousMouse;
 #endif
         float walkSpeed, turnRate, cameraLead, cameraReach;
-        Vector3 travel;
+        Vector3 travel, viewLead;
+        float manualLookUntil;
+        static float StickRadius => Mathf.Clamp(Screen.height*.105f,26,116);
         float hintUntil;
         string visibleHint;
         CharacterController body;
@@ -119,6 +121,20 @@ namespace GrowingStreet
                 herbPots[i].SetActive(!duel && harvest > i);
         }
 
+        internal static Vector3 ClearPlanters(Vector3 sole,Vector3 forward,float scale)
+        {
+            float pad=.19f*scale;
+            foreach(var bed in Beds)
+            {
+                float x=sole.x-bed.x, z=sole.z-bed.z;
+                if(Mathf.Abs(z)>GardenReach.HalfDepth+pad || Mathf.Abs(x)>GardenReach.HalfWidth+pad) continue;
+                GardenReach.ClearSole(ref x,ref z,forward.x,forward.z,scale);
+                sole.x=x+bed.x;
+                sole.z=z+bed.z;
+            }
+            return sole;
+        }
+
         void BuildTap()
         {
             var root = Group(transform, "Garden tap", Tap);
@@ -149,7 +165,7 @@ namespace GrowingStreet
             pour = Resources.Load<AudioClip>("Sound/pour");
             hero.gameObject.layer = 2;
             body = hero.gameObject.AddComponent<CharacterController>();
-            body.radius = .278f;
+            body.radius = GardenReach.ControllerRadius;
             body.skinWidth = .032f;
             body.height = 1.49f;
             body.center = new Vector3(0, .745f, 0);
@@ -188,7 +204,9 @@ namespace GrowingStreet
             Vector3 place = hero.position + (first ? Quaternion.Euler(0, yaw, 0) * Vector3.forward : hero.forward) * .95f;
             if (carrying)
             {
-                if (!Physics.Raycast(place + Vector3.up * .4f, Vector3.down, out RaycastHit hit,
+                if (Physics.Linecast(hero.position+Vector3.up*.48f,place+Vector3.up*.38f,
+                        1,QueryTriggerInteraction.Ignore) ||
+                    !Physics.Raycast(place + Vector3.up * .4f, Vector3.down, out RaycastHit hit,
                     .85f, 1, QueryTriggerInteraction.Ignore) || hit.point.y > .08f ||
                     Physics.CheckBox(hit.point + Vector3.up * .22f, new Vector3(.34f, .18f, .26f),
                         hero.rotation, 1, QueryTriggerInteraction.Ignore))
@@ -370,9 +388,7 @@ namespace GrowingStreet
             Vector3 motion=Quaternion.Euler(0,yaw,0)*new Vector3(move.x,0,move.y);
             float input=motion.magnitude;
             float angle=hero.eulerAngles.y;
-            // Most of the stick is a controlled walk. The outer ring blends into a run.
-            float speed=input<.68f?1.57f*input/.68f:
-                Mathf.Lerp(1.57f,carrying?2.03f:3.22f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.68f,1,input)));
+            float speed=Stride.Speed(input,carrying);
             Vector3 heading=motion.normalized;
             if(first) hero.rotation=Quaternion.Euler(0,yaw,0);
             else if(input>.015f)
@@ -397,6 +413,11 @@ namespace GrowingStreet
                 velocity=Vector3.ClampMagnitude(travel/dt,speed);
             walkSpeed=Mathf.Lerp(walkSpeed,Mathf.Clamp01(travel.magnitude/Mathf.Max(.001f,dt*3.22f)),1-Mathf.Exp(-12*dt));
             if (Vector3.Distance(hero.position,Site(chosen))<1.44f) focusUntil=0;
+            // Re-centre elevation on a sustained forward run. Do not rotate yaw
+            // from the stick, which would continuously steer a diagonal input.
+            if(!first && lookFinger<0 && Time.unscaledTime>Mathf.Max(manualLookUntil,focusUntil)
+                && move.y>.70f && walkSpeed>.58f)
+                desiredPitch=Mathf.Lerp(desiredPitch,13,1-Mathf.Exp(-dt*1.75f));
             if (Time.unscaledTime >= focusUntil && travel.sqrMagnitude > .00001f)
             {
                 float nearest = 1.65f;
@@ -449,6 +470,9 @@ namespace GrowingStreet
             }
             cameraLead=Mathf.Lerp(cameraLead,busy?0:walkSpeed,1-Mathf.Exp(-Time.deltaTime*5));
             view.fieldOfView=57+cameraLead*(first?1.8f:3.4f);
+            Vector3 lookAhead=!first && !busy && mode==ScreenMode.Play?
+                velocity*(.145f*cameraLead):Vector3.zero;
+            viewLead=Vector3.Lerp(viewLead,lookAhead,1-Mathf.Exp(-Time.deltaTime*6.4f));
             float skyView=timeLapse?Mathf.Clamp01(night+.55f*sunset):0;
             float actionPitch=Mathf.Lerp(pitch,first?(chosen==3?24:44):23,workCamera);
             var rotation=Quaternion.Euler(Mathf.Lerp(actionPitch,first?-27:-9,skyView),yaw,0);
@@ -467,8 +491,10 @@ namespace GrowingStreet
                     Mathf.Lerp(cameraReach,reach,1-Mathf.Exp(-Time.deltaTime*7)));
                 offset=offset.normalized*cameraReach;
             }
+            float shoulder=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.35f,2.3f,cameraReach));
+            Vector3 framing=rotation*Vector3.right*(.43f*shoulder)+viewLead*shoulder;
             view.transform.SetPositionAndRotation(target + offset,
-                first ? rotation : Quaternion.LookRotation(target + rotation * Vector3.right * .43f + Vector3.up*(skyView*.86f) - (target + offset)));
+                first ? rotation : Quaternion.LookRotation(target + framing + Vector3.up*(skyView*.86f) - (target + offset)));
             if (first)
             {
                 var grip = view.transform.TransformPoint(new Vector3(.33f, -.34f, .62f));
@@ -508,9 +534,17 @@ namespace GrowingStreet
                 }
                 if (finger.fingerId == moveFinger)
                 {
-                    float radius = Mathf.Clamp(Screen.height * .105f, 26, 95);
+                    float radius = StickRadius;
                     Vector2 offset = p - anchor;
-                    stick = Vector2.ClampMagnitude(offset, radius);
+                    // A dragged thumb can reverse without travelling all the way
+                    // back to the initial contact point. Keep the base on the left.
+                    if(offset.sqrMagnitude>radius*radius*1.44f)
+                    {
+                        anchor=p-offset.normalized*radius;
+                        anchor.x=Mathf.Clamp(anchor.x,0,Screen.width*.5f);
+                        anchor.y=Mathf.Clamp(anchor.y,0,Screen.height);
+                    }
+                    stick = Vector2.ClampMagnitude(p-anchor, radius);
                     float amount = Mathf.Pow(Mathf.InverseLerp(.105f, 1, stick.magnitude / radius), 1.21f);
                     move = new Vector2(stick.x, -stick.y).normalized * amount;
                 }
@@ -532,6 +566,7 @@ namespace GrowingStreet
 
         void Look(Vector2 delta)
         {
+            manualLookUntil=Time.unscaledTime+1.65f;
             desiredYaw = Mathf.Repeat(desiredYaw + delta.x * 125 / Mathf.Max(480, Screen.height), 360);
             desiredPitch = Mathf.Clamp(desiredPitch - delta.y * 100 / Mathf.Max(480, Screen.height), -25, 59);
         }
@@ -540,7 +575,7 @@ namespace GrowingStreet
         {
             ResetStick();
             lookFinger=-1;
-            velocity=travel=Vector3.zero;
+            velocity=travel=viewLead=Vector3.zero;
             walkSpeed=turnRate=0;
             hamza.ResetSteps();
             hamza.Crouch(0);
@@ -549,7 +584,7 @@ namespace GrowingStreet
 
         void OnApplicationFocus(bool focused)
         {
-            if (!focused) { velocity=Vector3.zero; turnFinger = -1; turnSpeed = 0; ResetStick(); lookFinger = -1; touchButtons.Clear(); }
+            if (!focused) { velocity=viewLead=travel=Vector3.zero; turnFinger = -1; turnSpeed = 0; ResetStick(); lookFinger = -1; touchButtons.Clear(); }
         }
 
         void ToggleCamera()
@@ -607,7 +642,7 @@ namespace GrowingStreet
             basketCollider.enabled = true;
             UpdateHeroVisibility();
             desiredYaw=yaw=180; desiredPitch=pitch=15;
-            velocity=Vector3.zero;
+            velocity=viewLead=Vector3.zero;
             helper=-1;
             cameraReach=cameraLead=walkSpeed=turnRate=0;
             travel=Vector3.zero;
@@ -650,7 +685,7 @@ namespace GrowingStreet
             {
                 if (tool != Tool.Can) { Wrong("pick_can"); return; }
                 if (water >= 3) { message = "full"; return; }
-                if(hero.position.z<Tap.z+.08f)
+                if(hero.position.z<Tap.z+.385f)
                 {
                     message="tap_front";
                     visibleHint=null;
@@ -680,6 +715,18 @@ namespace GrowingStreet
             StopMoving();
             int bedIndex = chosen;
             touchButtons.Clear();
+            bool fill=action==Act.Fill;
+            yield return SettleAt(target,fill);
+            // Never spend a seed, water or a challenge point when a bystander,
+            // basket or planter prevented the short automatic approach.
+            if(!ClearToWork(target,fill))
+            {
+                message=fill?"tap_front":"clear_path";
+                visibleHint=null;
+                hamza.Crouch(0);
+                busy=false;
+                yield break;
+            }
             yield return ActOut(action,target);
             switch (action)
             {
@@ -748,7 +795,7 @@ namespace GrowingStreet
 
         void DrawStick()
         {
-            float radius = Mathf.Clamp(Screen.height * .105f, 26, 95);
+            float radius = StickRadius;
             if (moveFinger < 0) return;
             Vector2 p = anchor;
             GUI.color = new Color(.06f, .20f, .16f, .71f);
@@ -800,6 +847,7 @@ namespace GrowingStreet
             "basket_space" => "Find a clear spot to put down the basket.",
             "basket_held" => "You're carrying the basket.",
             "basket_down" => "The basket is back on the ground.",
+            "clear_path" => "Walk to a clear side of the bed and try again.",
             "closer" => "Walk closer to the selected spot.",
             "tap_front" => "Walk around to the blue tiles in front of the tap.",
             "pick_can" => "Choose the watering can at the tap.",

@@ -44,6 +44,17 @@ namespace GrowingStreet
 
         static float Ease(float t,float a,float b)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
 
+        bool ClearToWork(Vector3 target,bool fill)
+        {
+            Vector3 destination=fill?TapOutlet:target+Vector3.up*.4f;
+            Vector3 d=hero.position-destination;
+            if(!GardenReach.InReach(d.x,d.z,fill)) return false;
+            // Aim just below the tap spout so it does not occlude itself.
+            if(fill) destination.y-=.17f;
+            return !Physics.Linecast(hero.position+Vector3.up*.94f,destination,
+                1,QueryTriggerInteraction.Ignore);
+        }
+
         // A short, collision-resolved approach. Never move the character through a bed.
         IEnumerator SettleAt(Vector3 target,bool fill)
         {
@@ -56,21 +67,23 @@ namespace GrowingStreet
             Quaternion from=hero.rotation;
             float initialYaw=yaw;
             hand.localPosition=GripOffset;
-            float duration=Mathf.Clamp((toward.magnitude-length)/1.88f,.22f,.63f);
+            float pivot=Quaternion.Angle(from,facing)/650;
+            float duration=Mathf.Clamp((toward.magnitude-length)/1.94f+.17f+(.54f*pivot),.26f,.98f);
             for(float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
             {
                 float t=elapsed/duration;
-                hero.rotation=Quaternion.Slerp(from,facing,Ease(t,0,.8f));
+                float lastAngle=hero.eulerAngles.y;
+                hero.rotation=Quaternion.Slerp(from,facing,Ease(elapsed,0,Mathf.Max(.15f,pivot)));
                 Vector3 before=hero.position;
                 var next=aim-before;
                 next.y=0;
-                float step=Mathf.Min(Mathf.Max(0,next.magnitude-length),Time.deltaTime*1.95f*Ease(t,0,.28f));
-                if(fill && before.z<Tap.z+.27f)
-                    next=new Vector3(0,0,1);
+                float speed=GardenReach.ApproachSpeed(next.magnitude,fill);
+                float step=Mathf.Min(Mathf.Max(0,next.magnitude-length),Time.deltaTime*speed*Ease(elapsed,0,.11f));
+                step*=Ease(Vector3.Dot(hero.forward,next.normalized),0,.85f);
                 body.Move(next.normalized*step-Vector3.up*(4*Time.deltaTime));
                 Vector3 shift=hero.position-before;
                 shift.y=0;
-                hamza.Travel(shift,0,carrying);
+                hamza.Travel(shift,Mathf.DeltaAngle(lastAngle,hero.eulerAngles.y)/Mathf.Max(.001f,Time.deltaTime),carrying);
                 if(!first && tool!=Tool.Hand)
                 {
                     hand.localPosition=GripOffset;
@@ -93,12 +106,12 @@ namespace GrowingStreet
             bool liquid=fill||waterBed;
             bool soil=action is Act.Dig or Act.Cover;
             CreateEffects();
-            yield return SettleAt(target,fill);
             var bean=action==Act.Sow?held.GetComponentInChildren<Renderer>():null;
             Vector3 center=target+Vector3.up*.32f;
             var pod=action==Act.Harvest?shoots[chosen].NearestPod(hero.TransformPoint(GripOffset)):null;
             Vector3 pick=pod?pod.position:Vector3.zero;
             Quaternion hanging=pod?pod.rotation:Quaternion.identity;
+            Vector3 podSize=pod?pod.localScale:Vector3.one;
             var spadeTip=new Vector3(0,0,.426f);
             int count=liquid?flecks.Length:soil?10:pod?0:1;
             Material tint=Paint(liquid?"A2DFEC":soil?"A37851":"B97755");
@@ -186,7 +199,7 @@ namespace GrowingStreet
                     Vector3 arc=Vector3.up*(.043f*Mathf.Sin(Mathf.PI*pluck));
                     pod.position=Vector3.Lerp(pick,hand.position+Vector3.up*.047f,pluck)+arc;
                     pod.rotation=Quaternion.Slerp(hanging,rot*Quaternion.Euler(0,0,-32),pluck);
-                    pod.localScale=Vector3.one*(1-Ease(f,.86f,.99f));
+                    pod.localScale=podSize*(1-Ease(f,.86f,.99f));
                 }
                 else
                 {

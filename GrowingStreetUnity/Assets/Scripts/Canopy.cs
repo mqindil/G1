@@ -111,7 +111,11 @@ namespace GrowingStreet
                 }
             }
             for(int i=0;i<7;i++) Fan(1,new Vector3(4.12f+i*.47f,2.42f,5),.96f,4,78);
-            for(int i=0;i<3;i++) Fan(3,new Vector3(-6.38f+i*.64f,.35f,4.13f),.63f,3,17);
+            for(int i=0;i<3;i++)
+            {
+                float size=CourtyardPot.Scale(i);
+                Fan(i==1?1:3,CourtyardPot.Base(i)+Vector3.up*(.319f*size),.54f*size,3,17);
+            }
             for(int i=0;i<26;i++)
             {
                 var p=new Vector3(-9.9f+i*.79f,.025f,11.94f);
