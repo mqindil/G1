@@ -96,9 +96,12 @@ namespace GrowingStreet
             yield return SettleAt(target,fill);
             var bean=action==Act.Sow?held.GetComponentInChildren<Renderer>():null;
             Vector3 center=target+Vector3.up*.32f;
+            var pod=action==Act.Harvest?shoots[chosen].NearestPod(hero.TransformPoint(GripOffset)):null;
+            Vector3 pick=pod?pod.position:Vector3.zero;
+            Quaternion hanging=pod?pod.rotation:Quaternion.identity;
             var spadeTip=new Vector3(0,0,.426f);
-            int count=liquid?flecks.Length:soil?10:1;
-            Material tint=Paint(liquid?"A2DFEC":soil?"A37851":action==Act.Sow?"B97755":"8FB858");
+            int count=liquid?flecks.Length:soil?10:pod?0:1;
+            Material tint=Paint(liquid?"A2DFEC":soil?"A37851":"B97755");
             for(int i=0;i<count;i++) flecks[i].GetComponent<Renderer>().sharedMaterial=tint;
             float duration=liquid?1.73f:soil?1.33f:1.22f;
             bool sounded=false;
@@ -142,7 +145,7 @@ namespace GrowingStreet
                     aim=center-hero.forward*.34f+Vector3.up*.62f+hero.right*(.19f-.33f*sweep);
                 }
                 else if(action==Act.Harvest)
-                    aim=center-hero.forward*.09f+Vector3.up*(.35f+.13f*sweep);
+                    aim=pick+Vector3.down*.047f+(Vector3.up*.22f-hero.forward*.24f)*sweep;
                 else
                     aim=center-hero.forward*.11f+Vector3.up*.24f;
                 var idle=first?view.transform.TransformPoint(new Vector3(.33f,-.34f,.62f)):hero.TransformPoint(GripOffset);
@@ -176,9 +179,17 @@ namespace GrowingStreet
                         dirt.position=Vector3.Lerp(tip,end,t)+Vector3.up*(4*t*(1-t)*(.1f+.032f*(i%4)));
                     }
                 }
+                else if(pod)
+                {
+                    // The selected pod itself bends at the stalk, then moves with the grip.
+                    float pluck=Ease(f,.29f,.47f);
+                    Vector3 arc=Vector3.up*(.043f*Mathf.Sin(Mathf.PI*pluck));
+                    pod.position=Vector3.Lerp(pick,hand.position+Vector3.up*.047f,pluck)+arc;
+                    pod.rotation=Quaternion.Slerp(hanging,rot*Quaternion.Euler(0,0,-32),pluck);
+                    pod.localScale=Vector3.one*(1-Ease(f,.86f,.99f));
+                }
                 else
                 {
-                    bool sow=action==Act.Sow;
                     float t=Mathf.InverseLerp(.35f,.69f,f);
                     if(bean) bean.enabled=f<.35f;
                     Transform particle=flecks[0];
@@ -187,11 +198,10 @@ namespace GrowingStreet
                         release=held.TransformPoint(Vector3.forward*.055f);
                         released=true;
                     }
-                    particle.gameObject.SetActive(sow?f>=.35f:f>=.36f && f<=.93f);
-                    particle.localScale=sow?new Vector3(.105f,.05f,.07f):new Vector3(.056f,.19f,.053f);
-                    particle.position=sow?Vector3.Lerp(release,center-Vector3.up*.05f,t*t):
-                        Vector3.Lerp(center+Vector3.up*.32f,hand.position,Ease(f,.35f,.69f));
-                    particle.rotation=hero.rotation*Quaternion.Euler(sow?t*180:0,0,sow?t*100:14);
+                    particle.gameObject.SetActive(f>=.35f);
+                    particle.localScale=new Vector3(.105f,.05f,.07f);
+                    particle.position=Vector3.Lerp(release,center-Vector3.up*.05f,t*t);
+                    particle.rotation=hero.rotation*Quaternion.Euler(t*180,0,t*100);
                 }
                 yield return null;
             }

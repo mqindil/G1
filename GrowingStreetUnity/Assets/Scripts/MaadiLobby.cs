@@ -122,8 +122,7 @@ namespace GrowingStreet
             float h=r.height;
             float w=Mathf.Min(.346f*r.width,.72f*h);
             Rect column=new(r.xMax-w-.023f*r.width,r.y,w,h);
-            GUI.DrawTexture(Area(Full,.43f,0,.29f,1),shade);
-            Fill(Area(Full,.72f,0,.28f,1),new Color(.01f,.04f,.05f,.92f));
+            GUI.DrawTexture(Area(Full,.43f,0,.57f,1),shade);
             Rect top=Area(r,0,0,.274f,.125f);
             Plate(top,Panel,Edge,h*.032f);
             Icon(Area(top,.026f,.17f,.18f,.67f),Glyph.Leaf,Mint);

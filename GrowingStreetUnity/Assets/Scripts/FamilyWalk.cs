@@ -6,7 +6,7 @@ namespace GrowingStreet
     {
         readonly Vector3[] contacts=new Vector3[2];
         readonly bool[] planted=new bool[2];
-        float phase, effort, lean, rate;
+        float phase, effort, lean, rate, turnStep, push;
         Vector3 path;
         public float Sway { get; private set; }
         public float Pace => effort;
@@ -14,7 +14,7 @@ namespace GrowingStreet
         public void ResetSteps()
         {
             planted[0]=planted[1]=false;
-            phase=rate=lean=effort=Sway=0;
+            phase=rate=lean=turnStep=push=effort=Sway=0;
             path=model.forward;
         }
 
@@ -25,37 +25,59 @@ namespace GrowingStreet
             float scale=model.lossyScale.y;
             float metres=delta.magnitude/scale;
             float speed=metres/dt;
-            rate=Mathf.Lerp(rate,speed,1-Mathf.Exp(-dt*14));
-            float run=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.35f,2.9f,rate));
-            effort=Mathf.MoveTowards(effort,Mathf.InverseLerp(.02f,.7f,rate),dt*8);
-            if(metres>.0001f) path=delta.normalized;
+            float response=1-Mathf.Exp(-dt*15);
+            // Accelerating, coasting and braking lead the torso in different directions.
+            push=Mathf.Lerp(push,Mathf.Clamp((speed-rate)*1.55f,-1,1),response);
+            rate=Mathf.Lerp(rate,speed,response);
+            float run=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.43f,2.94f,rate));
+            float moving=Mathf.InverseLerp(.025f,.76f,rate);
+            effort=Mathf.MoveTowards(effort,moving,dt*(moving>effort?9:6));
+            float pivot=Mathf.InverseLerp(45,275,Mathf.Abs(turn))*(1-effort);
+            turnStep=Mathf.Lerp(turnStep,pivot,response);
             if(path.sqrMagnitude<.5f) path=model.forward;
-            float cycle=Mathf.Lerp(.54f,1.01f,Mathf.Clamp01(rate/1.34f))+.78f*run;
-            float stance=.548f-.242f*run;
+            if(metres>.0001f)
+            {
+                Vector3 heading=delta.normalized;
+                path=Vector3.Dot(path,heading)<-.45f ? heading :
+                    Vector3.Slerp(path,heading,1-Mathf.Exp(-dt*24)).normalized;
+            }
+            float cycle=Mathf.Lerp(.50f,1.06f,Mathf.Clamp01(rate/1.38f))+.76f*run;
+            float stance=.565f-.264f*run;
             int lastHalf=Mathf.FloorToInt(phase*2);
-            phase=Mathf.Repeat(phase+Mathf.Min(.24f,metres/cycle),1);
+            float movingPhase=metres/cycle+turnStep*Mathf.Abs(turn)*dt/235;
+            // Finish the last step instead of holding a bent knee mid-swing.
+            if(speed<.05f && effort>.001f) movingPhase+=dt*.93f;
+            phase=Mathf.Repeat(phase+Mathf.Min(.24f,movingPhase),1);
             bool contact=lastHalf!=Mathf.FloorToInt(phase*2) && speed>.24f;
-            float swing=Mathf.Cos((phase-.033f)*Mathf.PI*2);
+            float swing=Mathf.Cos((phase-.048f)*Mathf.PI*2);
             Sway=swing*effort;
-            float breath=Mathf.Sin(Time.time*1.9f);
-            lean=Mathf.Lerp(lean,Mathf.Clamp(turn/270,-1,1)*effort,1-Mathf.Exp(-dt*9));
-            Chest.localRotation=Quaternion.Euler(.7f*breath+effort*(3+9*run),
-                -(8+6*run)*Sway,1.95f*Sway-lean*8);
+            float breath=Mathf.Sin(Time.time*1.84f);
+            float turning=Mathf.Clamp(turn/265,-1,1);
+            lean=Mathf.Lerp(lean,turning,1-Mathf.Exp(-dt*10));
+            float upper=effort*(3.4f+9.2f*run)+4*push;
+            Chest.localRotation=Quaternion.Euler(-1.2f+.8f*breath+upper,
+                -(11+8*run)*Sway+lean*6,2.25f*Sway-lean*effort*8-1.5f*(1-effort));
             RelaxArms();
-            float arc=(19+15*run)*Sway;
-            // Positive pitch brings a hanging arm backward. The opposite arm leads the step.
-            LeftArm.localRotation=Quaternion.Euler(basket?-12:5+arc,0,basket?-40:-4);
-            RightArm.localRotation=Quaternion.Euler(5-arc,0,4);
-            joints[4].localRotation=Quaternion.Euler(basket?-8:-9-35*run-5*effort,0,0);
-            joints[7].localRotation=Quaternion.Euler(-9-35*run-5*effort,0,0);
+            float arc=(21+18*run)*Sway;
+            float tuck=effort*(6+43*run);
+            float flex=effort*5+7*run;
+            LeftArm.localRotation=Quaternion.Euler(basket?-12:5+arc+tuck*.27f,0,basket?-40:-3-3*run);
+            RightArm.localRotation=Quaternion.Euler(Mathf.Lerp(-3,5,effort)-arc+tuck*.27f,0,3+3*run);
+            joints[4].localRotation=Quaternion.Euler(basket?-8:-13-tuck+flex*swing,0,0);
+            joints[7].localRotation=Quaternion.Euler(-6-6*effort-tuck-flex*swing,0,0);
 
             // A CharacterController may stop above the visible paving by its skin width.
             float baseOffset=0;
             if(Physics.Raycast(model.position+Vector3.up*.14f,Vector3.down,out var ground,.36f,1,QueryTriggerInteraction.Ignore))
                 baseOffset=Mathf.Clamp((ground.point.y-model.position.y)/scale,-.10f,.10f);
-            float pelvis=-.009f;
+            float idle=1-effort;
+            float settle=1-Mathf.Clamp01(effort+turnStep);
+            float pelvis=.0019f-effort*(.006f+.006f*run);
+            float heelLift=.073f+.089f*run;
+            float stepLift=effort*heelLift+turnStep*.043f;
             float halfStride=cycle*stance*.5f;
-            float weight=Mathf.Sin((phase-.04f)*2*Mathf.PI)*effort;
+            float weight=Mathf.Sin((phase-.02f)*2*Mathf.PI)*(effort+.55f*turnStep)
+                +settle*.34f*Mathf.Sin(Time.time*1.26f);
             for(int leg=0;leg<2;leg++)
             {
                 float p=Mathf.Repeat(phase+leg*.5f,1);
@@ -63,8 +85,12 @@ namespace GrowingStreet
                 float swingTime=Mathf.InverseLerp(stance,1,p);
                 float arcHeight=Mathf.Sin(swingTime*Mathf.PI);
                 float along=p<stance ? 1-2*p/stance : 2*Mathf.SmoothStep(0,1,swingTime)-1;
-                var sole=model.position+model.right*(side*scale*(.089f-.024f*effort))
-                    +path*(scale*along*halfStride*effort);
+                float spacing=.094f-.022f*effort;
+                float rest=side*(.026f*idle+.076f*turnStep*turning*along);
+                var sole=model.position+model.right*(side*scale*spacing)
+                    +model.forward*(rest*scale)+path*(scale*along*halfStride*effort);
+                // On recovery the heel trails the knee, especially during a run.
+                sole-=path*(arcHeight*(1-swingTime)*run*.16f*scale);
                 bool locked=p<stance && effort>.72f;
                 if(locked && planted[leg])
                 {
@@ -76,19 +102,21 @@ namespace GrowingStreet
                 planted[leg]=locked;
                 Vector3 hip=model.position+model.right*((.085f*side-.018f*weight)*scale);
                 float distance=(sole-hip).magnitude/scale;
-                float lift=arcHeight*effort*(.072f+.061f*run);
-                pelvis=Mathf.Min(pelvis,lift-.012f-.89f*distance*distance);
+                float lift=arcHeight*stepLift;
+                float heel=effort*(p<stance?.028f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(stance-.12f,stance,p)):0);
+                pelvis=Mathf.Min(pelvis,lift+heel+.002f-.867f*distance*distance);
             }
-            // Keep the body low between successive contacts instead of bouncing on each footfall.
-            pelvis=Mathf.Min(pelvis,-.011f-effort*(.019f+.016f*run));
+            // A small rise through mid-stance and a soft drop as the next heel loads.
+            float load=.5f+.5f*Mathf.Cos(4*Mathf.PI*(phase-.04f));
+            pelvis=Mathf.Min(pelvis,.0015f-effort*(.017f+.027f*load)+run*.026f*(1-load));
             joints[0].localPosition=new Vector3(-weight*.018f,.71f+pelvis+baseOffset,0);
-            joints[0].localRotation=Quaternion.Euler(0,4*Sway,1.8f*weight);
+            joints[0].localRotation=Quaternion.Euler(0,6*Sway-lean*2.2f,1.7f*weight);
             for(int i=0;i<2;i++)
             {
                 var foot=contacts[i];
                 float p=Mathf.Repeat(phase+i*.5f,1);
                 float u=Mathf.InverseLerp(stance,1,p);
-                float lift=Mathf.Sin(u*Mathf.PI)*effort*(.072f+.061f*run);
+                float lift=Mathf.Sin(u*Mathf.PI)*stepLift;
                 float pitch=effort*(p<stance ? -6*(1-Mathf.Clamp01(p*9))+13*Mathf.SmoothStep(0,1,Mathf.InverseLerp(stance-.12f,stance,p)) :
                     13*(1-u)+(12+run*17)*Mathf.Sin(2*u*Mathf.PI)*Mathf.Sin(u*Mathf.PI)-6*u);
                 float floor=model.position.y;
@@ -105,7 +133,7 @@ namespace GrowingStreet
             float offset=0;
             if(Physics.Raycast(model.position+Vector3.up*.14f,Vector3.down,out var floor,.36f,1,QueryTriggerInteraction.Ignore))
                 offset=Mathf.Clamp(floor.point.y-model.position.y,-.10f,.10f);
-            SetHipHeight(offset-.009f-down*.135f);
+            SetHipHeight(offset+.001f-down*.145f);
             joints[0].localRotation=Quaternion.identity;
             joints[0].localPosition-=Vector3.forward*(down*.045f);
             for(int i=0;i<2;i++)

@@ -30,14 +30,14 @@ namespace GrowingStreet
                 // Fronts face inwards. A staggered second row closes the lines of sight down alleys.
                 for (int row=0;row<2;row++)
                 {
-                    int count = row==0 ? 7 : 11;
-                    float spacing = row==0 ? 8.3f : 9.8f;
+                    int count = row==0 ? 7 : 9;
+                    float spacing = row==0 ? 7.75f : 9.8f;
                     for (int j=0;j<count;j++)
                     {
-                        float x=(j-count/2)*spacing+Range(-.62f,.62f);
-                        float z=row==0 ? Range(26,30) : Range(44,49);
+                        float x=(j-count/2)*spacing+Range(-.22f,.22f);
+                        float z=row==0 ? Range(31.6f,33) : Range(49,52);
                         int floors=row==0 ? random.Next(2,6) : random.Next(4,9);
-                        Apartment(x,z,spacing*Range(.74f,.91f),floors,row==0);
+                        Apartment(x,z,spacing*Range(.74f,.86f),floors,row==0);
                     }
                 }
                 var mesh=new Mesh { name="Maadi rooftops" };

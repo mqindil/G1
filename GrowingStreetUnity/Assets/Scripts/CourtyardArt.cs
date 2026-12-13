@@ -127,44 +127,23 @@ namespace GrowingStreet
             QualitySettings.shadowCascades = 2;
             QualitySettings.antiAliasing = 2;
 
-            var baseSoil=Box(root,"Earth foundation",0,-.25f,2,49,.5f,42,"AD9E88",true);
+            var baseSoil=Box(root,"Earth foundation",0,-.25f,0,55,.5f,53,"AD9E88",true);
             baseSoil.GetComponent<Renderer>().sharedMaterial.SetTextureScale("_BaseMap",new Vector2(22,20));
             string[] tiles = { "BCA184", "B59C87", "C7AA8C", "AD9380", "BFA78F" };
             var random = new System.Random(633);
             for (int row = 0; row < 16; row++)
-                for (int col = -12; col <= 12; col++)
+                for (int col = -12; col <= 11; col++)
                 {
-                    float x = col * .88f + (row % 2) * .44f;
+                    float x = (col + .5f) * .88f;
                     var paver = Box(root, "Hand laid courtyard stone", x, .012f, -7.3f + row * .89f,
                         .873f, .024f, .882f, tiles[random.Next(tiles.Length)], masonry: true);
                     paver.localRotation = Quaternion.Euler(0, 180*random.Next(2), 0);
                 }
-            var terrace = Group(root,"Terrace floor",new Vector3(0,.012f,-.63f)).gameObject.AddComponent<BoxCollider>();
-            terrace.size=new Vector3(21.7f,.024f,14.15f);
-            House(root, -5.65f, -8.16f, 2, 0);
-            House(root, 6.05f, -8.9f, 2, 1);
-            for (int i = 0; i < 5; i++)
-                House(root, -14.4f + 7.2f * i, -16.4f - (i % 2), 2 + (i % 3 == 0 ? 1 : 0), i + 2);
+            var terrace = Group(root,"Terrace floor",new Vector3(0,.012f,-.625f)).gameObject.AddComponent<BoxCollider>();
+            terrace.size=new Vector3(21.12f,.024f,14.24f);
+            StreetDetails.Build(root);
             GardenGate(root);
-            // Continue pavement past the walkable perimeter, under the next streets.
             Box(root,"District ground",0,-.38f,0,157,.29f,157,"BBA388");
-            for (int side=-1; side<=1; side+=2)
-            {
-                Box(root,"Cross street",0,-.083f,side*21.7f,59,.12f,5.7f,"807B70");
-                Box(root,"Street extension",side*13.61f,-.083f,0,5.21f,.12f,63,"807B70");
-                for (int i=0;i<9;i++)
-                {
-                    float z=-15+i*3.15f;
-                    Box(root,"Boundary pillar",side*23,.93f,z,.62f,1.86f,.56f,"D4B793",true);
-                    Box(root,"Pillar cap",side*23,1.87f,z,.71f,.12f,.67f,"EFDBBD");
-                }
-            }
-            Box(root, "West boundary", -23, .78f, -2.85f, .45f, 1.56f, 28.75f, "DCBD99", true);
-            Box(root, "East boundary", 23, .78f, -2.85f, .45f, 1.56f, 28.75f, "DCBD99", true);
-            Box(root, "Far boundary", 0, .78f, -17, 46, 1.56f, .40f, "DCBD99", true);
-            Box(root, "Garden wall", 0, .73f, 11.4f, 46, 1.46f, .45f, "DDBF9D", true);
-            for (int i = -11; i <= 11; i++)
-                Box(root, "Wall coping", i * 2f, 1.49f, 11.4f, 1.99f, .14f, .62f, "F0D8B3");
             var pergola = Group(root, "Bougainvillea pergola", new Vector3(5.5f, 0, 5));
             foreach (int side in new[] { -1, 1 })
                 Box(pergola, "Cedar post", side * 1.35f, 1.23f, 0, .16f, 2.46f, .16f, "967053", true);
@@ -175,7 +154,6 @@ namespace GrowingStreet
             }
             Box(pergola,"Cedar beam",0,2.35f,0,3.4f,.15f,.18f,"906D4A");
             AddGardenDetails(root);
-            StreetDetails.Build(root);
 
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
             BakeBlocks(root);
@@ -221,7 +199,7 @@ namespace GrowingStreet
 
         static void GardenGate(Transform root)
         {
-            var gate = Group(root, "Garden entrance", new Vector3(.6f, 0, -6.85f));
+            var gate = Group(root, "Garden entrance", new Vector3(0, 0, -6.85f));
             foreach (int side in new[] { -1, 1 })
             {
                 Box(gate, "Sandstone pier", side * 1.37f, 1.07f, 0, .43f, 2.14f, .65f,

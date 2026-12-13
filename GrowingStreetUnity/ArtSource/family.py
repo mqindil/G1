@@ -14,7 +14,7 @@ ROOT, CHEST, HEAD, LA, LE, LH, RA, RE, RH, LT, LK, LF, RT, RK, RF = range(15)
 TAU = 2*pi
 WHITE = "ffffff"
 GOLD = "e6a942"
-SKINS = ["d38e66", "b47853", "ca8c68", "bd815b", "b97b53", "c48762"]
+SKINS = ["da996d", "bc805a", "cf926d", "c38964", "bc8059", "ca8d68"]
 
 
 def vec(x=0, y=0, z=0):
@@ -52,7 +52,7 @@ class Model:
         self.vertices, self.faces = [], []
         self.skin = SKINS[who]
         self.rng = np.random.default_rng(352+who)
-        self.head_scale = [1.045,1.02,.984,.975,.948,.947][who]
+        self.head_scale = [1.092,1.058,1.008,1.002,.96,.966][who]
         self.chin = [1.221,1.221,1.229,1.226,1.225,1.232][who]
         self.joints = [vec(0,.71),vec(0,.796),vec(0,self.chin+.032,-.009)]
         for s in (-1,1):
@@ -67,7 +67,10 @@ class Model:
 
     def vertex(self, p, bone, color, uv=(0,0,0)):
         if self.is_head:
-            p = vec(0,self.chin,.004) + p*self.head_scale
+            # Cheek width and chin height also deform the headwear and hair.
+            fullness = (1.056,1.045,1.018,1.024,1.01,1.037)[self.id]
+            short = (.948,.956,.975,.98,.992,.966)[self.id]
+            p = vec(0,self.chin,.004) + p*self.head_scale*vec(fullness,short,1)
         else:
             p=p.copy()
             # Taper shoulders toward collar and relax the upper sleeve.
@@ -172,8 +175,8 @@ class Model:
             (.209,.056,-.071,.041),(.221,.032,-.050,.018),
             (.226,.002,-.017,-.014)])
         if child:
-            profile[1:7,1]*=1.025 if self.id==0 else .983
-            profile[:7,2:]-=np.array([.007,.006,.005,.004,.003,.002,.001])[:,None]
+            profile[1:7,1]*=1.012 if self.id==0 else .998
+            profile[:7,2:]-=np.array([.014,.010,.009,.006,.003,.002,.001])[:,None]
             profile[4:10,3]+=.003
         else:
             profile[2:7,1] *= [1.04,1.082,1.075,1.005][self.id-2]
@@ -187,35 +190,50 @@ class Model:
             return x,z
         def face(j,u,a):
             a -= pi
-            y = .226*(j/(54 if self.id<4 else 30))**1.18
+            y = .226*(j/(65 if self.id<4 else 38))**1.18
             x,z = skull(a,y)
             front = max(0,cos(a))
             k = abs(x)
             def bump(cx,cy,sx,sy):
                 return exp(-((k-cx)/sx)**2-((y-cy)/sy)**2)
-            nose = [.011,.013,.015,.017,.017,.014][self.id]
+            nose = [.009,.010,.012,.015,.016,.012][self.id]
             # Cheek pads, orbital rim, upper lid, bridge, nostrils and the lip line.
-            smile=.041+.004*min(1,(k/.029)**2)
+            smile=.042+.007*min(1,(k/.029)**2)
             relief = (.008*bump(0,.087,.010,.028)+nose*bump(0,.070,.011,.010)
                       +.005*bump(.012,.068,.007,.006)-.002*bump(.009,.064,.004,.003)
-                      -.005*bump(.031,.104,.024,.014)+.004*bump(.031,.103,.013,.0075)
+                      -.003*bump(.031,.104,.024,.014)+.0045*bump(.031,.103,.015,.009)
                       +.001*bump(.032,.11,.012,.003)+.003*bump(.035,.122,.028,.009)
-                      +(.010 if child else .007)*bump(.045,.080,.023,.024)
+                      +(.012 if child else .009)*bump(.043,.079,.026,.025)
                       +.0023*bump(.006,smile+.004,.019,.004)+.003*bump(0,smile-.005,.018,.005)
-                      -.0015*bump(0,smile,.024,.002)-.003*bump(.029,.046,.006,.006)
+                      -.0015*bump(0,smile,.024,.002)-.002*bump(.029,.049,.006,.006)
                       +.002*bump(0,.016,.024,.011))
             z += front*(relief+.017*sin(a)**2)
             # Keep all outer edges inside the texture cell. Match portraits by landmarks.
             fade = min(1,max(0,(front-.40)/.30),max(0,(.145-y)/.021),
-                       max(0,(.067-k)/.019),y/.017)
+                       max(0,(.074-k)/.020),y/.017)
             fade=fade*fade*(3-2*fade)
             tile=[0,1,2,3,1,0][self.id]
             scale=[.130,.128,.132,.127,.129,.127][self.id]
-            tu=np.clip(.5-x/scale,.002,.998)
-            tv=np.clip((y-.006)/.14,.002,.998)
+            # Widen the eyes about their own centres, keep the pupils together
+            # with the lids and soften texture detail outside the expression.
+            eye_y=.104 if tile<2 else .107
+            eye=bump(.031,eye_y,.025,.016)
+            brow=bump(.031,.127,.026,.010)
+            mouth=bump(0,.042,.039,.016)
+            child_eye=.345 if child else .21
+            dx=(k-.031)*eye*(.225 if child else .125)
+            corner=bump(.027,.047,.014,.015)
+            tu=np.clip(.5-(x-np.sign(x)*dx)/scale,.002,.998)
+            sy=y-(y-eye_y)*eye*child_eye-.003*brow-.0060*corner
+            tv=np.clip((sy-.006)/.14,.002,.998)
             uv=atlas(4+tile,tu,tv)
-            self.vertex(vec(x,y,z),HEAD,dye(self.skin),(*uv[:2],2+round(250*fade)))
-        self.grid(55 if self.id<4 else 31,80 if self.id<4 else 48,face)
+            detail=(.47 if child else .39)+.69*eye+.49*brow+.69*mouth+.30*bump(0,.07,.021,.012)
+            if self.id==3: detail+=.64*bump(0,.052,.047,.011)
+            blush=bump(.045,.076,.019,.014)
+            tone=dye(self.skin,1+.05*bump(0,.10,.054,.086))
+            tone=tone+(np.array([243,132,100])-tone)*blush*.38
+            self.vertex(vec(x,y,z),HEAD,tone,(*uv[:2],2+round(253*fade*min(1,detail))))
+        self.grid(66 if self.id<4 else 39,96 if self.id<4 else 56,face)
         scarf = self.id in (2,5)
         for s in (-1,1):
             if scarf: continue

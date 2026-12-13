@@ -24,7 +24,7 @@ namespace GrowingStreet
 #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
         Vector3 previousMouse;
 #endif
-        float walkSpeed, turnRate, cameraLead;
+        float walkSpeed, turnRate, cameraLead, cameraReach;
         Vector3 travel;
         float hintUntil;
         string visibleHint;
@@ -71,6 +71,7 @@ namespace GrowingStreet
             if (gardenReady) return;
             scenery = new GameObject("Courtyard geometry").transform;
             CourtyardArt.Build(scenery);
+            BuildTraffic();
             for (int i = 0; i < Beds.Length; i++)
             {
                 var p = Beds[i];
@@ -90,7 +91,7 @@ namespace GrowingStreet
 
         void BuildHerbShelf()
         {
-            var shelf = Group(transform, "Family herb shelf", Tap + new Vector3(1.65f,0,-.8f));
+            var shelf = Group(transform, "Family herb shelf", new Vector3(-4.81f,0,-.2f));
             Box(shelf,"Cedar bench",0,.52f,0,1.34f,.09f,.43f,"95714F",true);
             foreach (int side in new[] {-1,1})
                 Box(shelf,"Bench support",side*.54f,.25f,0,.11f,.50f,.34f,"816349",true);
@@ -314,8 +315,8 @@ namespace GrowingStreet
             }
         }
 
-        readonly Transform[] shoots=new Transform[Beds.Length];
-        readonly float[] growthBase=new float[Beds.Length];
+        readonly GardenBean[] shoots=new GardenBean[Beds.Length];
+        readonly bool[] growing=new bool[Beds.Length];
 
         void RefreshBeds()
         {
@@ -339,22 +340,7 @@ namespace GrowingStreet
                 }
                 else Box(root, "Soil", 0, .281f, 0, 1.53f, .075f, 1.09f, soil);
 
-                if (stage < 5) continue;
-                root=shoots[i]=Group(root,"Bean growth",Vector3.up*.317f);
-                float height = stage == 5 ? .31f : .66f;
-                Shape(root, "Stem", PrimitiveType.Cylinder, Vector3.up * (height / 2),
-                    new Vector3(.035f, height / 2, .035f), "5E8A4E");
-                for (int j = 0; j < (stage == 5 ? 3 : 6); j++)
-                {
-                    var sprig=Group(root,"Petiole",Vector3.up*(height*(.30f+j*.123f)));
-                    sprig.localRotation=Quaternion.Euler(0,137.5f*j,0);
-                    Ball(sprig,"Bean leaf",new Vector3(.108f,.034f,0),
-                        new Vector3(.24f,.035f,.12f),j%2==0?"82AB56":"64934C")
-                        .localRotation=Quaternion.Euler(0,0,18);
-                    if (stage == 6 && j % 2 == 0)
-                        Ball(sprig,"Bean pod",new Vector3(.087f,-.052f,0),
-                            new Vector3(.054f,.19f,.052f),"91B74D").localRotation=Quaternion.Euler(0,0,14);
-                }
+                if(stage>=5) shoots[i]=new GardenBean(root,i,stage==6);
             }
         }
 
@@ -378,22 +364,31 @@ namespace GrowingStreet
             Vector3 motion=Quaternion.Euler(0,yaw,0)*new Vector3(move.x,0,move.y);
             float input=motion.magnitude;
             float angle=hero.eulerAngles.y;
-            float speed=Mathf.Lerp(0,1.52f,Mathf.Clamp01(input/.65f))+
-                Mathf.SmoothStep(0,1,Mathf.InverseLerp(.65f,1,input))*(carrying?.59f:1.7f);
+            // Most of the stick is a controlled walk. The outer ring blends into a run.
+            float speed=input<.68f?1.57f*input/.68f:
+                Mathf.Lerp(1.57f,carrying?2.03f:3.22f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.68f,1,input)));
+            Vector3 heading=motion.normalized;
             if(first) hero.rotation=Quaternion.Euler(0,yaw,0);
             else if(input>.015f)
             {
                 hero.rotation=Quaternion.RotateTowards(hero.rotation,Quaternion.LookRotation(motion),
-                    Mathf.Lerp(550,370,walkSpeed)*dt);
+                    Mathf.Lerp(610,410,walkSpeed)*dt);
                 // Brake before reversing so the planted foot can release.
-                speed*=Mathf.SmoothStep(.05f,1,Mathf.InverseLerp(-.47f,.81f,Vector3.Dot(hero.forward,motion.normalized)));
+                float alignment=Vector3.Dot(hero.forward,heading);
+                speed*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.38f,.84f,alignment));
+                heading=Vector3.Slerp(hero.forward,heading,.36f).normalized;
             }
             turnRate=Mathf.DeltaAngle(angle,hero.eulerAngles.y)/Mathf.Max(.001f,dt);
             Vector3 before=hero.position;
-            velocity=Vector3.MoveTowards(velocity,motion.normalized*speed,dt*(speed>velocity.magnitude?9f:15f));
+            float acceleration=speed>velocity.magnitude?11.2f:17;
+            if(Vector3.Dot(velocity,heading)<0) acceleration=22;
+            velocity=Vector3.MoveTowards(velocity,heading*speed,dt*acceleration);
             body.Move((velocity+Vector3.down*4)*dt);
             travel=hero.position-before;
             travel.y=0;
+            // Drop blocked momentum instead of sliding sideways when clearing a wall.
+            if(dt>.0001f && travel.sqrMagnitude<velocity.sqrMagnitude*dt*dt*.56f)
+                velocity=Vector3.ClampMagnitude(travel/dt,speed);
             walkSpeed=Mathf.Lerp(walkSpeed,Mathf.Clamp01(travel.magnitude/Mathf.Max(.001f,dt*3.22f)),1-Mathf.Exp(-12*dt));
             if (Vector3.Distance(hero.position,Site(chosen))<1.44f) focusUntil=0;
             if (Time.unscaledTime >= focusUntil && travel.sqrMagnitude > .00001f)
@@ -441,6 +436,11 @@ namespace GrowingStreet
             }
             UpdateWorldMood();
             PoseWalk();
+            if(showGrowth)
+            {
+                FrameGrowth();
+                return;
+            }
             cameraLead=Mathf.Lerp(cameraLead,busy?0:walkSpeed,1-Mathf.Exp(-Time.deltaTime*5));
             view.fieldOfView=57+cameraLead*(first?1.8f:3.4f);
             float skyView=timeLapse?Mathf.Clamp01(night+.55f*sunset):0;
@@ -451,9 +451,16 @@ namespace GrowingStreet
             if (first) target += rotation * Vector3.forward * .15f;
             else target+=Vector3.up*(skyView*.45f-.19f*workCamera);
             Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.71f,.26f,-3.06f-.25f*cameraLead+.9f*skyView+.47f*workCamera);
-            if (offset.sqrMagnitude > 0 && Physics.SphereCast(target, .17f, offset.normalized,
-                out RaycastHit hit, offset.magnitude, 1 << 0, QueryTriggerInteraction.Ignore))
-                offset = offset.normalized * Mathf.Max(.22f, hit.distance - .08f);
+            if(!first)
+            {
+                float reach=offset.magnitude;
+                if(Physics.SphereCast(target,.18f,offset.normalized,out RaycastHit hit,reach,1,QueryTriggerInteraction.Ignore))
+                    reach=Mathf.Max(.22f,hit.distance-.08f);
+                // Pull in immediately, ease back out when the obstruction clears.
+                cameraReach=cameraReach<=0?reach:Mathf.Min(reach,
+                    Mathf.Lerp(cameraReach,reach,1-Mathf.Exp(-Time.deltaTime*7)));
+                offset=offset.normalized*cameraReach;
+            }
             view.transform.SetPositionAndRotation(target + offset,
                 first ? rotation : Quaternion.LookRotation(target + rotation * Vector3.right * .43f + Vector3.up*(skyView*.86f) - (target + offset)));
             if (first)
@@ -498,7 +505,7 @@ namespace GrowingStreet
                     float radius = Mathf.Clamp(Screen.height * .105f, 26, 95);
                     Vector2 offset = p - anchor;
                     stick = Vector2.ClampMagnitude(offset, radius);
-                    float amount = Mathf.Pow(Mathf.InverseLerp(.14f, 1, stick.magnitude / radius), 1.4f);
+                    float amount = Mathf.Pow(Mathf.InverseLerp(.105f, 1, stick.magnitude / radius), 1.21f);
                     move = new Vector2(stick.x, -stick.y).normalized * amount;
                 }
                 if (finger.fingerId == lookFinger && finger.phase == TouchPhase.Moved)
@@ -596,7 +603,7 @@ namespace GrowingStreet
             desiredYaw=yaw=180; desiredPitch=pitch=15;
             velocity=Vector3.zero;
             helper=-1;
-            cameraLead=walkSpeed=turnRate=0;
+            cameraReach=cameraLead=walkSpeed=turnRate=0;
             travel=Vector3.zero;
             hintUntil = Time.unscaledTime + 5;
             visibleHint = null;

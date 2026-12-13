@@ -58,6 +58,46 @@ namespace GrowingStreet
             lanterns.SetColor("_EmissionColor",new Color(1,.71f,.32f)*night);
         }
 
+        int bloomBed;
+        float insertTime,cutFade,shotSide;
+        bool showGrowth;
+
+        void SetInsert(bool show)
+        {
+            if(showGrowth==show) return;
+            showGrowth=show;
+            if(first)
+            {
+                held.gameObject.SetActive(!show);
+                if(carrying) basket.gameObject.SetActive(!show);
+            }
+        }
+
+        // Cut under a brief fade rather than flying through walls or the player.
+        void FrameGrowth()
+        {
+            float f=insertTime;
+            Vector3 center=Beds[bloomBed];
+            Vector3 focus=center+Vector3.up*(.54f+.16f*f);
+            Vector3 eye=center+new Vector3(.32f-.21f*f,1.34f+.12f*f,shotSide*(1.35f-.13f*f));
+            view.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(focus-eye));
+            view.fieldOfView=45;
+        }
+
+        float Clearance(float side)
+        {
+            Vector3 bed=Beds[bloomBed];
+            Vector3 eye=bed+new Vector3(.2f,0,side*1.11f);
+            float Space(Vector3 p)
+            {
+                p.y=0;
+                return (p-eye).sqrMagnitude;
+            }
+            float score=Space(hero.position);
+            foreach(var actor in neighbours) score=Mathf.Min(score,Space(actor.position));
+            return score;
+        }
+
         IEnumerator NightToMorning()
         {
             busy=timeLapse=true;
@@ -65,24 +105,30 @@ namespace GrowingStreet
             touchButtons.Clear();
             lookFinger=-1;
             morning=0;
-            const float duration=2.85f;
+            const float duration=3.96f;
+            bloomBed=System.Array.FindIndex(beds,b=>b is 4 or 5);
+            if(chosen<beds.Length && beds[chosen] is 4 or 5) bloomBed=chosen;
             bool advanced=false;
             float start=Time.time;
             for(;;)
             {
                 float f=Mathf.Clamp01((Time.time-start)/duration);
-                SetDaylight(f);
-                if(!advanced && f>=.51f)
+                SetDaylight(Mathf.Clamp01(f/.81f));
+                cutFade=Mathf.Max(1-Mathf.Abs(f-.545f)/.049f,1-Mathf.Abs(f-.947f)/.046f);
+                insertTime=Mathf.InverseLerp(.545f,.947f,f);
+                SetInsert(f>=.545f && f<.947f);
+                if(!advanced && f>=.45f)
                 {
                     advanced=true;
+                    shotSide=Clearance(1)>Clearance(-1)?1:-1;
                     GrowOvernight();
                 }
                 if(advanced)
                     for(int i=0;i<shoots.Length;i++)
-                        if(shoots[i] && growthBase[i]>0)
+                        if(growing[i] && shoots[i]!=null)
                         {
-                            float open=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.61f,.99f,f));
-                            shoots[i].localScale=Vector3.one*Mathf.Lerp(growthBase[i],1,open);
+                            float open=Mathf.InverseLerp(.586f+.014f*i,.854f+.014f*i,f);
+                            shoots[i].Grow(open);
                         }
                 if(f>=1) break;
                 yield return null;
@@ -99,8 +145,8 @@ namespace GrowingStreet
         {
             for(int i=0;i<beds.Length;i++)
             {
-                growthBase[i]=beds[i]==4?.035f:beds[i]==5?.48f:0;
-                if(beds[i] is 4 or 5) beds[i]++;
+                growing[i]=beds[i] is 4 or 5;
+                if(growing[i]) beds[i]++;
             }
             day++;
             message=System.Array.Exists(beds, stage=>stage==6)?"harvest_hint":"wait";

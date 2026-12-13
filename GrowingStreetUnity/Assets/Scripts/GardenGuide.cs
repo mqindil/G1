@@ -55,6 +55,7 @@ namespace GrowingStreet
         {
             if(timeLapse)
             {
+                if(cutFade>0) Fill(Full,new Color(.045f,.088f,.107f,cutFade));
                 var labelBox=Area(r,.395f,.81f,.21f,.106f);
                 Plate(labelBox,Panel,Edge,r.height*.052f);
                 Icon(Area(labelBox,.07f,.19f,.24f,.62f),night>.55f?Glyph.Leaf:Glyph.Sun,Sand);
@@ -168,8 +169,8 @@ namespace GrowingStreet
         {
             Plate(box,Panel,Edge,box.height*.15f);
             var plot=Inset(box,box.height*.08f);
-            float xRange=Mathf.Max(7,Mathf.Abs(hero.position.x)+1);
-            float zRange=Mathf.Max(5,Mathf.Abs(hero.position.z)+1);
+            float xRange=StreetDetails.StreetX+1.5f;
+            float zRange=StreetDetails.EdgeZ+1.5f;
             Vector2 Project(Vector3 v) => new(plot.center.x+v.x*plot.width/(2*xRange),
                 plot.center.y-v.z*plot.height/(2*zRange));
             float unit=box.height;
@@ -181,11 +182,13 @@ namespace GrowingStreet
                 if(patch.Overlaps(plot)) Fill(Rect.MinMaxRect(Mathf.Max(plot.x,patch.x),Mathf.Max(plot.y,patch.y),
                     Mathf.Min(plot.xMax,patch.xMax),Mathf.Min(plot.yMax,patch.yMax)),c,unit*.012f);
             }
-            Mark(0,0,21.7f,14,new Color(.93f,.74f,.47f,.20f));
+            Mark(0,0,2*StreetDetails.EdgeX,2*StreetDetails.EdgeZ,new Color(.93f,.74f,.47f,.15f));
+            Mark(StreetDetails.Stand.x,StreetDetails.Stand.z,2.95f,1.6f,new Color(1,.59f,.25f,.9f));
             for(int s=-1;s<=1;s+=2)
             {
                 Mark(6.55f*s,-1,1.16f,7.4f,new Color(.19f,.52f,.32f,.92f));
-                Mark(5.9f*s,-8.5f,6,4.36f,new Color(.95f,.78f,.54f,.41f));
+                Mark(StreetDetails.StreetX*s,0,StreetDetails.RoadWidth,zRange*2,new Color(.42f,.49f,.50f,.48f));
+                Mark(StreetDetails.VillaX*s,StreetDetails.VillaZ,6,4.36f,new Color(.95f,.78f,.54f,.41f));
             }
             for(int i=0;i<4;i++)
             {

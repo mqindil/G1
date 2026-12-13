@@ -38,7 +38,7 @@ namespace GrowingStreet
             StreetWalker("Vendor",1.17f,.98f, new Vector3(-9.42f,.024f,-5.02f),
                 new Vector3(-9.42f,.024f,3.17f),new Vector3(-9.42f,.024f,-5.02f));
             StreetWalker("Walker",1.11f,1.09f,new Vector3(9.14f,.024f,5.85f),
-                new Vector3(9.14f,.024f,-5.91f),new Vector3(9.14f,.024f,5.85f));
+                new Vector3(8.84f,.024f,-5.12f),new Vector3(9.14f,.024f,5.85f));
         }
 
         void StreetWalker(string name,float scale,float speed,Vector3 from,Vector3 to,Vector3 back)
@@ -69,8 +69,9 @@ namespace GrowingStreet
                     w.rest=family?1.6f+Mathf.Repeat(i*1.24f+w.next*.7f,2.8f):.7f;
                 }
                 bool close=toPlayer.sqrMagnitude<(family?1.68f:1.05f);
-                bool halt=!awake || w.rest>0 || talk || close;
+                bool halt=!awake || w.rest>0 || talk || close || timeLapse;
                 Vector3 heading=close || talk?toPlayer:toward;
+                float oldYaw=actor.eulerAngles.y;
                 if(awake && (close || talk || !halt) && heading.sqrMagnitude>.001f)
                     actor.rotation=Quaternion.RotateTowards(actor.rotation,Quaternion.LookRotation(heading),dt*(family?137:165));
                 if(Vector3.Dot(actor.forward,toward.normalized)<.86f) halt=true;
@@ -78,7 +79,7 @@ namespace GrowingStreet
                 if(!carrying && (basket.position-ahead).sqrMagnitude<.68f) halt=true;
                 for(int j=0;j<walks.Count;j++)
                     if(i!=j && (walks[j].actor.position-ahead).sqrMagnitude<.63f) halt=true;
-                if(halt && !close && !talk && w.rest<=0 && awake && d>.3f &&
+                if(halt && !timeLapse && !close && !talk && w.rest<=0 && awake && d>.3f &&
                     Vector3.Dot(actor.forward,toward.normalized)>.87f)
                 {
                     w.direction=-w.direction;
@@ -89,7 +90,7 @@ namespace GrowingStreet
                 Vector3 delta=toward.normalized*(halt?0:Mathf.Min(d,w.speed*dt));
                 if(delta.sqrMagnitude>.0000001f) actor.position+=delta;
 
-                w.rig.Travel(delta,0);
+                w.rig.Travel(delta,Mathf.DeltaAngle(oldYaw,actor.eulerAngles.y)/Mathf.Max(.001f,dt));
                 if(w.rig.Pace<.03f) w.rig.Idle(now,i*2.4f);
                 Transform head=w.rig.Head;
                 Vector3 local=actor.InverseTransformDirection(toPlayer);

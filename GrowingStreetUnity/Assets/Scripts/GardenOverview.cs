@@ -56,10 +56,13 @@ namespace GrowingStreet
             Rect safe=Layout;
             bool inGame=mode==ScreenMode.GardenMap;
             Vector2 center=Area(safe,0,0,.69f,inGame?1:.85f).center;
-            float radius=Mathf.Max(7.75f,11.2f/view.aspect)*Screen.height/safe.height;
+            // Keep the complete walkable perimeter on the in-game map, including
+            // the two promenades. The campaign preview stays closer to the beds.
+            float span=inGame?StreetDetails.EdgeZ+1.05f:10.6f;
+            float radius=Mathf.Max(span,16.8f*safe.height/safe.width)*Screen.height/safe.height;
             view.orthographicSize=radius;
-            Quaternion q=Quaternion.Euler(65,0,0);
-            Vector3 focus=new Vector3(-.13f,0,-.4f);
+            Quaternion q=Quaternion.Euler(inGame?74:67,0,0);
+            Vector3 focus=new Vector3(0,0,inGame?.27f:-.4f);
             float dx=(.5f-center.x/Screen.width)*2*radius*view.aspect;
             float dy=(center.y/Screen.height-.5f)*2*radius;
             view.transform.SetPositionAndRotation(focus+q*new Vector3(dx,dy,-28),q);

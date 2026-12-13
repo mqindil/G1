@@ -101,12 +101,12 @@ namespace GrowingStreet
                 }
                 for(int i=0;i<6;i++)
                 {
-                    Vector3 p=new(.6f+side*(1.31f+i*.32f),1.31f,-6.54f);
+                    Vector3 p=new(side*(1.31f+i*.32f),1.31f,-6.54f);
                     Fan(i%3==0?0:1,p,Range(.80f,1.37f),3,18);
                 }
                 for(int j=0;j<5;j++)
                 {
-                    Vector3 p=new(.6f+side*1.35f,.16f+j*.61f,-6.49f);
+                    Vector3 p=new(side*1.35f,.16f+j*.61f,-6.49f);
                     Fan(1,p,.76f,3,18);
                 }
             }
@@ -114,7 +114,7 @@ namespace GrowingStreet
             for(int i=0;i<3;i++) Fan(3,new Vector3(-6.38f+i*.64f,.35f,4.13f),.63f,3,17);
             for(int i=0;i<26;i++)
             {
-                var p=new Vector3(-11+i*.86f,.025f,10.79f);
+                var p=new Vector3(-9.9f+i*.79f,.025f,11.94f);
                 Fan(i%3==0?1:3,p,Range(.95f,1.71f),3,21);
             }
         }
@@ -123,23 +123,23 @@ namespace GrowingStreet
         {
             Ficus(root,new Vector3(-4.1f,0,-4.31f),1.13f);
             Ficus(root,new Vector3(5.5f,0,-4.2f),1.20f);
-            Ficus(root,new Vector3(-6.8f,0,2.8f),1.31f);
-            Ficus(root,new Vector3(7.4f,0,-.8f),1.02f);
+            Ficus(root,new Vector3(-7.62f,0,3.18f),1.31f);
+            Ficus(root,new Vector3(7.81f,0,-.8f),1.02f);
             Ficus(root,new Vector3(2.94f,0,8.36f),1.3f);
-            Ficus(root,new Vector3(-12,0,-7),1.42f);
-            Palm(root,new Vector3(-1.25f,0,-11.35f),5.6f);
+            Ficus(root,new Vector3(-8.29f,0,-2.73f),1.15f);
+            Palm(root,new Vector3(-2.42f,0,-10.76f),5.6f);
             Palm(root,new Vector3(-7.9f,0,7.3f),4.9f);
             Palm(root,new Vector3(10.1f,0,-5.25f),6.1f);
             Palm(root,new Vector3(8.45f,0,8.2f),6.65f);
-            Palm(root,new Vector3(-13.9f,0,-2.3f),6.85f);
+            Palm(root,new Vector3(-17.24f,.086f,-3.65f),6.85f);
             Flowers(root);
             // Tall crowns frame the distant intersections, outside the playable walls.
             for (int side=-1;side<=1;side+=2)
                 for (int i=0;i<5;i++)
                 {
                     float along=-20+i*9.6f+Range(-1,1);
-                    Palm(root,new Vector3(side*24.8f,0,along),Range(7.5f,11.5f));
-                    Palm(root,new Vector3(along,0,side*19.5f),Range(6.8f,10.8f));
+                    Palm(root,new Vector3(side*24.1f,0,along),Range(7.5f,11.5f));
+                    Palm(root,new Vector3(along,0,side*25.32f),Range(6.8f,10.8f));
                 }
             var mesh=new Mesh { name="Maadi canopy and flower borders" };
             mesh.SetVertices(positions);

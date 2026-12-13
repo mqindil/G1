@@ -56,21 +56,60 @@ namespace GrowingStreet
             }
         }
 
+        // The playable island, map, and road loop all use the same survey, in metres.
+        public const float EdgeX=10.82f, EdgeZ=12.54f, VillaX=6.68f, VillaZ=-9.16f;
+        public const float StreetX=13.61f, StreetZ=21.65f, RoadWidth=5.2f;
+        public static readonly Vector3 Stand=new(-5.17f,0,8.92f);
+
+        static void Railing(Transform root,float x,float z,float yaw,float half)
+        {
+            var fence=Group(root,"Garden promenade",new Vector3(x,0,z));
+            fence.localRotation=Quaternion.Euler(0,yaw,0);
+            int n=Mathf.RoundToInt(half);
+            float span=half*2/n;
+            Box(fence,"Limestone base",0,.142f,0,half*2,.284f,.31f,"CBAA85");
+            Box(fence,"Coping",0,.299f,0,half*2,.06f,.342f,"EAD5AF");
+            Box(fence,"Handrail",0,.92f,0,half*2,.065f,.072f,Iron);
+            Box(fence,"Lower rail",0,.48f,0,half*2,.041f,.043f,Iron);
+            for(int i=0;i<n;i++)
+            {
+                float start=-half+i*span;
+                Box(fence,"Finial",start,.993f,0,.126f,.09f,.126f,"B3A071");
+                for(int j=0;j<7;j++)
+                {
+                    float width=j==0?.087f:.028f;
+                    Box(fence,"Picket",start+j*span/7,.628f,0,width,.636f,width,Iron);
+                }
+            }
+            var limit=fence.gameObject.AddComponent<BoxCollider>();
+            limit.center=Vector3.up*.48f;
+            limit.size=new Vector3(half*2,.96f,.32f);
+        }
+
         public static void Build(Transform root)
         {
-            for(int i=0;i<5;i++)
-                House(root,-14.8f+i*7.35f,15.6f+i%2,2+i%2,i+9,180);
+            House(root,-VillaX,VillaZ,2,0);
+            House(root, VillaX,VillaZ,2,1);
             foreach(int side in new[]{-1,1})
             {
-                for(int i=0;i<4;i++)
-                    House(root,side*(19.65f+.46f*(i%2)),-10+i*6.5f,2+(i+1)%2,i+1,-side*90);
-                Box(root,"Promenade",side*13.61f,.005f,-2,5.21f,.018f,26,"716C61",false,true);
-                for(int i=0;i<17;i++)
+                for(int i=-1;i<=1;i++)
+                    House(root,i*7.52f,side*16.35f,i==0?3:2,4+i+side,side>0?180:0);
+                for(int i=0;i<5;i++)
+                    House(root,side*(20.42f+.3f*(i%2)),(i-2)*7.64f,2+(i+1)%2,i+1,-side*90);
+                Railing(root,side*EdgeX,0,side*90,EdgeZ);
+                Railing(root,0,side*EdgeZ,side>0?0:180,EdgeX);
+                // Tiled ground and road have different heights and surfaces. No flush faces.
+                Box(root,"Asphalt",side*StreetX,.004f,0,RoadWidth,.018f,StreetZ*2+RoadWidth,"626665");
+                Box(root,"Cross street",0,.004f,side*StreetZ,StreetX*2-RoadWidth,.018f,RoadWidth,"626665");
+                Box(root,"Opposite pavement",side*17.2f,.043f,0,1.94f,.087f,38,"BBAA95");
+                for(int i=-12;i<=12;i++)
                 {
-                    Box(root,"Curb",side*10.94f,.064f,-14+i*1.50f,.19f,.115f,1.48f,
-                        i%2==0?"E6D8B6":"59605A",false,true);
-                    if(i%2==0) Box(root,"Road marking",side*13.61f,.016f,-14+i*1.50f,.087f,.008f,1.15f,"DECEAC");
+                    Box(root,"Curb",side*16.30f,.076f,i*1.5f,.17f,.15f,1.48f,
+                        i%2==0?"E6D8B6":"59605A");
+                    if(i%2==0) Box(root,"Road marking",side*StreetX,.016f,i*1.50f,.087f,.008f,1.15f,"DECEAC");
                 }
+                for(int i=-3;i<=3;i++)
+                    Box(root,"Road marking",3*i,.016f,side*StreetZ,1.15f,.008f,.087f,"DECEAC");
                 for(int i=0;i<3;i++)
                 {
                     Vector3 pos=new(side*10.27f,0,-9.8f+i*8.48f);
@@ -84,15 +123,16 @@ namespace GrowingStreet
                         Box(lamp,"Frame",j%2==0?-.16f:.16f,3.45f,j<2?-.16f:.16f,.031f,.54f,.031f,Iron);
                 }
             }
-            Market(root,new Vector3(-8.86f,0,5.81f),115);
-            Market(root,new Vector3(10.54f,0,-8.35f),-65);
-            var arch=Group(root,"Garden walk",new Vector3(.6f,.02f,-8.75f));
-            for(int row=0;row<6;row++)
+            // Recessed market bay, outside the through route and facing the pergola.
+            Box(root,"Market terrace",Stand.x,.01f,8.5f,4.16f,.02f,3.82f,"BD9D79",false,true);
+            Market(root,Stand,180);
+            var arch=Group(root,"Garden walk",new Vector3(0,.02f,-8.15f));
+            for(int row=0;row<5;row++)
                 for(int j=-1;j<=1;j++)
                     Box(arch,"Terracotta paver",j*.73f,0,-row*.81f,.715f,.034f,.789f,"E8B58B");
             for(int side=-1;side<=1;side+=2)
-                for(int i=0;i<7;i++)
-                    Box(arch,"Border trim",side*1.17f,.013f,1.04f-i*.84f,.135f,.058f,.83f,"C2B29A",false,true);
+                for(int i=0;i<5;i++)
+                    Box(arch,"Border trim",side*1.17f,.013f,-i*.81f,.135f,.058f,.79f,"C2B29A",false,true);
         }
 
         static void Market(Transform root,Vector3 at,float yaw)
@@ -100,6 +140,9 @@ namespace GrowingStreet
             var stall=Group(root,"Produce stand",at);
             stall.localRotation=Quaternion.Euler(0,yaw,0);
             Box(stall,"Counter",0,.51f,0,2.76f,1.02f,.92f,"A36943",true);
+            Box(stall,"Cedar beam",0,2.432f,-.31f,2.76f,.083f,.115f,"855236");
+            for(int row=0;row<5;row++)
+                Box(stall,"Slat",0,.135f+.19f*row,.465f,2.69f,.166f,.034f,row%2==0?"BC8150":"AE7245");
             foreach(int side in new[]{-1,1})
                 Box(stall,"Cedar post",side*1.29f,1.23f,-.31f,.092f,2.46f,.092f,"855236");
             for(int j=0;j<11;j++)
