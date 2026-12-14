@@ -25,3 +25,7 @@ After 345bf11 the console run passed all 720 collection orders, 14 malformed che
 ## Delayed results and placement
 
 After 178bbbd the checks passed 16 malformed states, both orders of later visits, v1 JSON without the new fields, no duplicate benefits, 720 pickup orders and five sampled handoff approach rates. Both external compile passes remained clean. Space.py again found 23 targets. Reviewed three additional static views in Blender of the nursery supplies, sorted items and paired desks. Removed the rear-row 27 mm lift and inspected an additional lower view of the trays. These renders omit runtime materials, motion, lighting and collision response.
+
+## Independent checkout on 14 December 2026
+
+A fresh single-branch clone of [f46a9ad](https://github.com/mqindil/G1/commit/f46a9adf6a1af242f84d1604f590de4299e951df) matched tree 55cc7771951056db1fa11f13eefedb46d237c2cf. Git fsck --full passed. Recovery.py checked 380 tracked files, 14 records, 170 distinct GUIDs and 115 resources. Space.py, StrideTest including StoryTest and both RuntimeCheck configurations passed on the new checkout. Regenerating the Arabic atlas and index left Git clean. This proves independent source recovery without a chat or an original worktree. Cloud permissions and device play are separate.

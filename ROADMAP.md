@@ -4,7 +4,7 @@
 
 | Priority | Work and status | Exit test |
 | --- | --- | --- |
-| Recovery | Core ledger, briefs, dependency inventory and metadata in source. Run Recovery.py. | Fresh clone at the remote SHA, complete metadata, no credentials, reproducible checks |
+| Recovery | Fresh checkout of f46a9ad validated. Repeat Recovery.py after changes. | Fresh clone at the remote SHA, complete metadata, no credentials, reproducible checks |
 | A | Bedroom, door, camera, state and dynamic route in source | Walk out in both views, leave the route, recover around a person and return through the doorway |
 | B | Cleaning and supervised water collection in source | All six pickups in arbitrary order, wrong tray retained, interrupted carry restored, tank sealed |
 | C | Tree actions, animated lessons, dusk, sleep and weeks in source | Require each tool and clean dose. Check first-person framing, body-to-bed contact and continuing care |

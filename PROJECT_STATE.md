@@ -22,3 +22,5 @@ The full briefs, implementation decisions, known gaps and restoration guide are 
 Updated play candidate after 345bf11. The first map pin targets the garden while the door remains interactive. Backpack switches reattach items in transit. The time-lapse uses the character grip solver. Checkpoints retain the previous validated state. A stable survey reuses its route field. See TEST_REPORT for source coverage.
 
 Follow-up after 178bbbd. The recycling results appear as supplies at the nursery after a later harvest. Journal notes show these supplies and the clear drain and collected tank after lunch. Contact heights, walking to handoff, dynamic station guidance and retry cues were adjusted. No phone acceptance yet.
+
+A fresh network clone of f46a9ad passed git fsck, the recovery and gameplay checks, both standalone compile configurations and Arabic regeneration. See TEST_REPORT. Use this exact source for the next eligible build.

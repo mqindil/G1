@@ -21,3 +21,5 @@ Before opening Unity, run python3 GrowingStreetUnity/ArtSource/Checks/Recovery.p
 Regression cases added after 345bf11. Keep one parcel in hand and change tools. Reopen a previously recovered save twice. Verify the route pin from inside the room and the week watering grip. Use ArtSource/RuntimeCheck for repeatable external script checks.
 
 LaterVisit in StoryJourney and ShowResults in RecoveryYard link later harvest and lunch progress to visible results. Do not infer either flag from older completedStages values. Check a legacy profile visiting the lunch stall first.
+
+Last independently restored play source is [f46a9ad](https://github.com/mqindil/G1/commit/f46a9adf6a1af242f84d1604f590de4299e951df). For a precise comparison use git diff f46a9ad HEAD -- GrowingStreetUnity. Check for documentation-only commits after this test.
