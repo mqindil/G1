@@ -93,6 +93,7 @@ namespace GrowingStreet
             BuildFamily();
             bedroomDoor=Bedroom.Furnish(transform);
             BuildYard();
+            BuildOrchard();
             SyncStory();
 
             gardenReady = true;
@@ -346,6 +347,12 @@ namespace GrowingStreet
             equipment[(int)next] = held;
             // All work endpoints and contact probes descend from this same socket.
             held.localScale=Vector3.one*(next==Tool.Can?.84f:next==Tool.Trowel?.88f:next==Tool.Seed?.76f:1);
+            if(tool==Tool.Sapling)
+            {
+                var sapling=Group(held,"Sapling",Vector3.down*.09f);
+                StreetMesh.Place(sapling,youngTree,Vector3.zero).localScale=Vector3.one*.334f;
+                Ball(sapling,"Root ball",Vector3.down*.064f,new(.24f,.15f,.24f),"4F392A");
+            }
             if (tool == Tool.Grabber) grabber=MakeGrabber(held);
             if (tool == Tool.Trowel) Boulevard.Put(held,"Scoop");
             if (tool == Tool.Seed)

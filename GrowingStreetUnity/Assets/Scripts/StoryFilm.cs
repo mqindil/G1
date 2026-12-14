@@ -21,6 +21,13 @@ namespace GrowingStreet
         void DrawFilm(Rect r)
         {
             float h=r.height;
+            if(Step==TaskId.Sleep && cutFade>0) Fill(Full,new Color(.04f,.093f,.14f,cutFade));
+            if(Step==TaskId.Visit && storyCamera && lesson==0)
+            {
+                var weekBox=Area(r,.306f,.797f,.388f,.126f);
+                Plate(weekBox,Panel,Edge,h*.04f);
+                DrawText(weekBox,null,filmTime<.13f?"NEXT DAYS":"WEEK   "+(1+Mathf.FloorToInt(filmTime*4)),.055f*h,Ivory,true);
+            }
             if(lesson==0)
             {
                 if(Step==TaskId.Garden && storyCamera)
@@ -64,6 +71,64 @@ namespace GrowingStreet
                 }
                 DrawText(Area(card,.08f,.725f,.84f,.17f),null,"With an adult  /  Closed tank",h*.046f,Ivory);
             }
+            else if(lesson==3) PlantFilm(card,h);
+            else if(lesson==5 || lesson==6)
+            {
+                Icon(Area(card,.38f,.084f,.24f,.29f),Glyph.Leaf,Mint);
+                DrawText(Area(card,.05f,.394f,.9f,.22f),null,lesson==5?"Mission 01 Completed":"Mission 02 Completed",.075f*h,Ivory,true);
+                DrawText(Area(card,.06f,.616f,.88f,.167f),null,lesson==5?"+50   /   Care for your tree":"Level 2 unlocked",.05f*h,Sand);
+            }
+        }
+
+        static readonly string[] PlantSteps={"Find the spot","Dig","Place the sapling","Cover the roots","Water once","Keep caring"};
+        void PlantFilm(Rect card,float h)
+        {
+            float phase=filmTime*6;
+            int k=(int)phase;
+            float t=phase-k;
+            float f=Ease(t,0,1);
+            float gap=Ease(phase,1.15f,1.85f)*(1-Ease(phase,3.16f,3.8f));
+            float scale=h*.196f;
+            Fill(Area(card,.12f,.576f,.76f,.118f),CourtyardArt.ColorOf("865639"),.012f*h);
+            Fill(Area(card,.5f-gap*.084f,.54f,.168f*gap,.123f),Ink,.014f*h);
+            if(k==0)
+            {
+                float pulse=.071f+Mathf.Sin(t*7)*.019f;
+                Fill(Area(card,.5f-pulse,.552f,2*pulse,.035f),Sand,.01f*h);
+            }
+            if(k>=2)
+            {
+                float y=.421f-.18f*(1-Ease(phase,2,2.88f));
+                Fill(Area(card,.495f,y,.01f,.156f),Mint);
+                Icon(Area(card,.431f,y-.136f,.138f,.189f),Glyph.Leaf,Mint);
+                if(k==2) Fill(Area(card,.462f,y+.124f,.076f,.08f),CourtyardArt.ColorOf("AF774D"),.024f*h);
+            }
+            if(k==1 || k==3)
+            {
+                float swing=Mathf.Sin(f*Mathf.PI);
+                var p=Area(card,.58f+(k==3?.15f*(1-f):.03f*f),.292f+.139f*swing,0,0).center;
+                var old=GUI.matrix;
+                GUIUtility.RotateAroundPivot(-23+34*swing,p);
+                DrawTool(Around(p,scale),Tool.Trowel);
+                GUI.matrix=old;
+                for(int i=0;i<7;i++)
+                    Fill(Around(Area(card,.52f+.14f*(k==3?1-f:f),.564f-swing*(.13f+.061f*Mathf.Sin(i*4)),0,0).center,h*.019f),Sand,h*.011f);
+            }
+            if(k>=4)
+            {
+                var p=Area(card,.717f,.22f,0,0).center;
+                var old=GUI.matrix;
+                GUIUtility.RotateAroundPivot(-27-20*Mathf.Sin(f*3.14f),p);
+                DrawTool(Around(p,scale),Tool.Can);
+                GUI.matrix=old;
+                for(int i=0;i<6;i++)
+                {
+                    float u=Mathf.Repeat(f*2+i/6f,1);
+                    Fill(Around(Area(card,.631f-.09f*u,.302f+.268f*u*u,0,0).center,h*.016f),Mint,h*.009f);
+                }
+                if(k==5) Icon(Area(card,.16f,.16f,.18f,.26f),Glyph.Sun,Sand);
+            }
+            DrawText(Area(card,.08f,.718f,.84f,.17f),null,PlantSteps[k],h*.048f,Ivory);
         }
         Color BinPaintColor(int i)=>CourtyardArt.ColorOf(BinPaint[i]);
         void ItemIcon(Vector2 p,int i,float size)

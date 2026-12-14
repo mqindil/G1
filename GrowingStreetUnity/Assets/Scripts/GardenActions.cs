@@ -121,7 +121,7 @@ namespace GrowingStreet
             bool released=false;
             Transform wet=null;
             if(waterBed)
-                wet=Shape(bedRoots[chosen],"Wet earth",PrimitiveType.Cylinder,
+                wet=Shape(onMission?transform:bedRoots[chosen],"Wet earth",PrimitiveType.Cylinder,
                     Vector3.up*.32f,Vector3.zero,"604731");
             for(float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
             {
@@ -172,11 +172,13 @@ namespace GrowingStreet
                         if(pour) gardenAudio.PlayOneShot(pour,.50f);
                         sounded=true;
                     }
-                    ShowCan(fill?Mathf.Lerp(water/3f,1,sweep):(water-sweep)/3f);
+                    if(onMission) ShowCan(fill?sweep:1-sweep);
+                    else ShowCan(fill?Mathf.Lerp(water/3f,1,sweep):(water-sweep)/3f);
                     Vector3 land=fill?held.TransformPoint(new Vector3(0,-.079f,.055f)):
                         center+hero.right*(.21f-.42f*sweep);
                     Vector3 source=fill?TapOutlet:held.TransformPoint(CanRose);
                     WaterJets(fill,source,land,elapsed,streamTime);
+                    if(wet && onMission) wet.position=RootPoint;
                     if(wet) wet.localScale=new Vector3(1.23f,.002f,.86f)*Ease(f,.30f,.84f);
                 }
                 else if(soil)
@@ -218,6 +220,7 @@ namespace GrowingStreet
                 }
                 yield return null;
             }
+            if(wet && onMission) Destroy(wet.gameObject);
             if(bean) bean.enabled=true;
             valve.localRotation=Quaternion.identity;
             foreach(var line in streams) line.enabled=false;

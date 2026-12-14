@@ -10,6 +10,7 @@ namespace GrowingStreet
         void SyncProps()
         {
             SyncYard();
+            ShowTree();
             if(onMission && tool==Tool.Can) ShowCan(CanLevel);
         }
 
@@ -69,9 +70,32 @@ namespace GrowingStreet
                     yield return PumpView(false);
                     Checkpoint(step);
                     break;
+                case TaskId.PlantKit:
+                    yield return TakeAtDesk();
+                    yield return Lesson(3,8.56f);
+                    Checkpoint(step);
+                    break;
+                case TaskId.Dig:
+                case TaskId.Place:
+                case TaskId.Cover:
+                case TaskId.Fill:
+                case TaskId.Irrigate:
+                    yield return TreeWork(step);
+                    break;
+                case TaskId.Sleep:
+                    yield return SleepInRoom();
+                    break;
+                case TaskId.Visit:
+                    yield return Weeks();
+                    break;
                 case TaskId.Pump:
                     yield return PumpView(true);
                     Checkpoint(step);
+                    for(float t=0;t<1;t+=Time.deltaTime/1.7f)
+                    {
+                        Shot(Plot+new Vector3(2.3f,2.5f,-1.6f+t),RootPoint,51);
+                        yield return null;
+                    }
                     break;
             }
             storyCamera=false;
