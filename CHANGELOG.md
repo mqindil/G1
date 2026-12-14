@@ -39,3 +39,5 @@ Earlier history is preserved in Git. Entries below are chronological, with the r
 - 14 Dec 2026, Two-storey villa and anchored guidance. Moved the original bedroom furniture upstairs and added a hall, stairs, railings, landing, altitude checks, stair foot targets and an indoor route. Added fixed world arrows, radar heading and destination, plant borders and per-deposit leaf clearance.
 
 - 14 Dec 2026, Portrait and room fit. Retained the 15-joint Hamza mesh and material pipeline. Adjusted face, shoulder and wrist fit, shoe and pack trim, planted lobby stance and indoor materials. Corrected the kilim overhang and secured the rail.
+
+- 14 Dec 2026, Guided practice. Four task-bound in-engine demonstrations use the current garden, tools, wrist mesh, supervised pump, young fig, clean tap and neutral sorting samples. Replay and back controls restore the step. Start task returns to the existing practice rules. Added moving grabber hinges shared with play.

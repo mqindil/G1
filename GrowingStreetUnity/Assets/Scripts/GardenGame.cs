@@ -354,7 +354,7 @@ namespace GrowingStreet
                 StreetMesh.Place(sapling,youngTree,Vector3.zero).localScale=Vector3.one*.334f;
                 Ball(sapling,"Root ball",Vector3.down*.064f,new(.24f,.15f,.24f),"4F392A");
             }
-            if (tool == Tool.Grabber) grabber=MakeGrabber(held);
+            if (tool == Tool.Grabber) grabber=MakeGrabber(held,true);
             if (tool == Tool.Trowel) Boulevard.Put(held,"Scoop");
             if (tool == Tool.Seed)
                 Ball(held, "Bean", Vector3.forward * .031f, new Vector3(.091f, .044f, .067f), "A56544");
@@ -413,7 +413,7 @@ namespace GrowingStreet
 
         void Update()
         {
-            if(!busy) ReadButtons();
+            if(!busy || demonstration!=null) ReadButtons();
             if (mode == ScreenMode.Map && district) ReadMapGesture();
             if (mode == ScreenMode.Home) ReadLobbyTurn();
             SlideGate();

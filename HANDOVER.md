@@ -34,4 +34,4 @@ Git and Git LFS, Bash, Python, .NET SDK 8.0.408, Blender 4.3.2 and Chromium were
 
 ## Adventure update
 
-Base 608fa0b. Verify grips, foot plants, curtain and camera clearance on device. Next implement replayable demonstrations and inspection fixtures.
+Base 1ac7888. Next add isolated inspection entry points. Check every lesson angle, results, water shutoff and interrupted demonstrations on a real player.

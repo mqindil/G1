@@ -54,7 +54,15 @@ namespace GrowingStreet
                 .localRotation=Quaternion.FromToRotation(Vector3.up,v);
         }
 
-        static Transform MakeGrabber(Transform grip)
+        Transform jawLeft,jawRight,workGlove;
+        void OpenClaw(float amount)
+        {
+            if(!jawLeft) return;
+            jawLeft.localRotation=Quaternion.Euler(0,-25*amount,0);
+            jawRight.localRotation=Quaternion.Euler(0,25*amount,0);
+        }
+
+        Transform MakeGrabber(Transform grip,bool live=false)
         {
             var tool=Group(grip,"Litter grabber",Vector3.zero);
             Rod(tool,Vector3.back*.075f,Vector3.forward*.127f,.033f,"27957F");
@@ -62,10 +70,13 @@ namespace GrowingStreet
             foreach(int s in new[]{-1,1})
             {
                 Vector3 hinge=new(s*.083f,0,.69f);
-                Rod(tool,new(0,0,.56f),hinge,.013f,"314850");
-                Rod(tool,hinge,new(s*.054f,0,.763f),.019f,"E69A46");
+                var pivot=Group(tool,"Hinge",Vector3.forward*.56f);
+                if(live) { if(s<0) jawLeft=pivot; else jawRight=pivot; }
+                Rod(pivot,Vector3.zero,hinge-pivot.localPosition,.013f,"314850");
+                Rod(pivot,hinge-pivot.localPosition,new(s*.054f,0,.203f),.019f,"E69A46");
             }
-            Ball(tool,"Rubber glove",Vector3.zero,new(.128f,.128f,.154f),"309273");
+            var glove=Ball(tool,"Rubber glove",Vector3.zero,new(.128f,.128f,.154f),"309273");
+            if(live) workGlove=glove;
             return tool;
         }
 

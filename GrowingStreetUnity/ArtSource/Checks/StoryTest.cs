@@ -48,6 +48,34 @@ static class StoryTest
     {
         Check(Orders(0)==720,"all orderings");
         RejectInvalidSaves();
+        int clips=0;
+        foreach(var task in new[]{TaskId.Garden,TaskId.Pool,TaskId.PlantKit,TaskId.Collection})
+        {
+            var sequence=new LessonSequence(task);
+            for(int i=0;i<sequence.Count;i++)
+            {
+                Check(i==sequence.Index && sequence.Phase==0,"step reset");
+                sequence.Tick(sequence.Current.duration*.5f);
+                sequence.Next();
+                Check(sequence.Index==i && !sequence.Finished,"early skip");
+                sequence.Replay();
+                Check(sequence.Phase==0,"replay");
+                if(i>0)
+                {
+                    sequence.Previous();
+                    Check(sequence.Index==i-1,"back");
+                    sequence.Tick(20);
+                    sequence.Next();
+                }
+                Check(sequence.Index==i && sequence.Result==(i==sequence.Count-1),"result position");
+                sequence.Tick(20);
+                sequence.Next();
+                clips++;
+            }
+            Check(sequence.Ready(task) && !sequence.Ready(TaskId.Done),"objective binding");
+        }
+        Check(clips==17,"lesson coverage");
+        Console.WriteLine("4 lesson bindings and 17 clips passed replay, back, early skip and result checks");
         var save=new JsonSerializerOptions{IncludeFields=true};
         var s=new Restoration();
         void Do(TaskId task,int value=-1)

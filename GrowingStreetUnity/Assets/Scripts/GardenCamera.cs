@@ -49,6 +49,13 @@ namespace GrowingStreet
             bool visible=first && !overhead && !showGrowth && !timeLapse &&
                 (tool!=Tool.Hand || workCamera>0);
             if(!visible && !nearHand) return;
+            EnsureWrist();
+            if(nearHand.gameObject.activeSelf!=visible) nearHand.gameObject.SetActive(visible);
+            if(visible) PositionArm(view.transform.TransformPoint(new Vector3(.39f,-.386f,.21f)));
+        }
+
+        void EnsureWrist()
+        {
             if(!nearHand)
             {
                 nearHand=hamza.MakeNearHand(hand);
@@ -58,11 +65,11 @@ namespace GrowingStreet
                 foreach(var r in nearHand.GetComponentsInChildren<Renderer>())
                     r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             }
-            if(nearHand.gameObject.activeSelf!=visible) nearHand.gameObject.SetActive(visible);
-            if(!visible) return;
-            // End the forearm below the camera frustum even at full reach.
+        }
+
+        void PositionArm(Vector3 elbow)
+        {
             Vector3 wrist=nearHand.TransformPoint(FamilyRig.Wrist+Vector3.down*.014f);
-            Vector3 elbow=view.transform.TransformPoint(new Vector3(.39f,-.386f,.21f));
             var axis=elbow-wrist;
             nearArm.SetPositionAndRotation(wrist,Quaternion.FromToRotation(Vector3.up,axis));
             nearArm.localScale=new Vector3(1,axis.magnitude,1);

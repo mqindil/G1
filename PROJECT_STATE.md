@@ -27,4 +27,4 @@ A fresh network clone of f46a9ad passed git fsck, the recovery and gameplay chec
 
 ## Adventure update
 
-Retained the 15-joint Hamza mesh and material pipeline. Adjusted face, shoulder and wrist fit, shoe and pack trim, planted lobby stance and indoor materials. Corrected the kilim overhang and secured the rail. Base 608fa0b. Verify grips, foot plants, curtain and camera clearance on device. Next implement replayable demonstrations and inspection fixtures.
+Four task-bound in-engine demonstrations use the current garden, tools, wrist mesh, supervised pump, young fig, clean tap and neutral sorting samples. Replay and back controls restore the step. Start task returns to the existing practice rules. Added moving grabber hinges shared with play. Base 1ac7888. Next add isolated inspection entry points. Check every lesson angle, results, water shutoff and interrupted demonstrations on a real player.

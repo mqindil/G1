@@ -1,0 +1,280 @@
+using System.Collections;
+using UnityEngine;
+using static GrowingStreet.CourtyardArt;
+
+namespace GrowingStreet
+{
+    public sealed partial class GardenGame
+    {
+        LessonSequence demonstration;
+        Transform samples, pot, cuttingDemo, tin, lid, crumb, binDemo;
+
+        void DrawLesson(Rect r)
+        {
+            var d=demonstration;
+            float h=r.height;
+            var title=Area(r,.244f,.012f,.512f,.15f);
+            Plate(title,Panel,Edge,h*.027f);
+            DrawText(Area(title,.04f,0,.92f,.70f),null,
+                (d.Result?"Result":Numbers[d.Index])+"   "+d.Current.label,.054f*h,Ivory,true);
+            float slot=.88f/d.Count;
+            for(int i=0;i<d.Count;i++)
+            {
+                var bar=Area(title,.06f+i*slot,.76f,slot*.91f,.085f);
+                Fill(bar,i<d.Index?Mint:Edge,.005f*h);
+                if(i==d.Index) Fill(Area(bar,0,0,d.Phase,1),Sand,.005f*h);
+            }
+            if(d.Index>0) Button(Area(r,.106f,.834f,.239f,.15f),820,null,"Previous",()=>LessonInput(-1));
+            Button(Area(r,.37f,.834f,.231f,.15f),821,null,"Replay",()=>LessonInput(0));
+            var next=Area(r,.626f,.834f,.268f,.15f);
+            string label=d.Result?"Start task":"Next";
+            if(d.Phase>=1) Button(next,822,null,label,()=>LessonInput(1),true);
+            else
+            {
+                Plate(next,Panel,Edge,.04f*h);
+                DrawText(next,null,label,h*.059f,new Color(.8f,.86f,.83f,.65f),true);
+            }
+        }
+
+        void LessonInput(int direction)
+        {
+            buttons.Clear();
+            touchButtons.Clear();
+            if(direction<0) demonstration.Previous();
+            else if(direction>0) demonstration.Next();
+            else demonstration.Replay();
+        }
+
+        // While the controller is stopped, borrow the real garden, tool socket and
+        // hand mesh. Always reconstruct props from the unchanged checkpoint on exit.
+        IEnumerator Demonstrate(TaskId task)
+        {
+            if(Step!=task) yield break;
+            Tool before=tool;
+            var shadows=hamza.Skin.shadowCastingMode;
+            var sequence=new LessonSequence(task);
+            buttons.Clear();
+            touchButtons.Clear();
+            demonstration=sequence;
+            int last=-1;
+            try
+            {
+                if(task==TaskId.PlantKit) CreateEffects();
+                if(task==TaskId.Collection) BuildSamples();
+                while(!sequence.Ready(Step) && Step==task)
+                {
+                    var clip=sequence.Current.motion;
+                    if(last!=sequence.Index)
+                    {
+                        last=sequence.Index;
+                        if(task==TaskId.PlantKit) ResetWaterShot();
+                        Equip(clip switch {
+                            Clip.Gloves or Clip.Lift or Clip.Sort=>Tool.Grabber,
+                            Clip.Dig or Clip.Cover=>Tool.Trowel,
+                            Clip.Fill or Clip.Pour=>Tool.Can,
+                            _=>Tool.Hand
+                        });
+                    }
+                    float t=sequence.Phase;
+                    if(task==TaskId.Garden) CollectShot(clip,t);
+                    else if(task==TaskId.Pool) PumpShot(clip,t);
+                    else if(task==TaskId.PlantKit) FigShot(clip,t);
+                    else SampleShot(clip,t);
+                    lens=sequence.Current.fieldOfView;
+                    hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                    yield return null;
+                    sequence.Tick(Time.deltaTime);
+                }
+            }
+            finally
+            {
+                demonstration=null;
+                buttons.Clear();
+                touchButtons.Clear();
+                if(nearHand) nearHand.gameObject.SetActive(false);
+                if(samples) { samples.gameObject.SetActive(false); Destroy(samples.gameObject); }
+                if(task==TaskId.PlantKit)
+                {
+                    ResetWaterShot();
+                    tree.localPosition=Vector3.up*.298f;
+                    rootBall.localPosition=Vector3.up*.226f;
+                    earthCap.localPosition=Vector3.up*.221f;
+                    moisture.localScale=new(1.12f,.003f,1.12f);
+                }
+                if(task==TaskId.Garden && workGlove)
+                {
+                    workGlove.localPosition=Vector3.zero;
+                    OpenClaw(0);
+                }
+                if(task==TaskId.Pool) caretaker.ResetPose();
+                Equip(before);
+                CarryTool();
+                SyncProps();
+                hamza.Skin.shadowCastingMode=shadows;
+                storyCamera=false;
+            }
+        }
+
+        // Frame the tool by its working end. The wrist follows the same grip as play.
+        void DemoGrip(Vector3 grip,Quaternion rotation)
+        {
+            EnsureWrist();
+            hand.SetPositionAndRotation(grip,rotation);
+            nearHand.gameObject.SetActive(true);
+            PositionArm(grip+(eye-subject).normalized*.72f+new Vector3(.28f,-.42f,0));
+        }
+
+        void CollectShot(Clip clip,float t)
+        {
+            const int id=1; // Bottle into its actual blue tray.
+            bool clear=clip==Clip.Clear;
+            for(int i=0;i<litter.Length;i++)
+            {
+                litter[i].gameObject.SetActive(!clear);
+                debris[i].gameObject.SetActive(!clear);
+            }
+            kitRack.gameObject.SetActive(false);
+            OpenClaw(0);
+            workGlove.localPosition=Vector3.zero;
+            var item=litter[id];
+            var a=Pieces[id];
+            item.SetPositionAndRotation(a,Quaternion.Euler(0,id*71+19,0));
+            if(clear)
+            {
+                var spot=(Pieces[0]+Pieces[2])*.5f;
+                Shot(spot+new Vector3(.42f,3.82f,-2.52f+.42f*t),spot);
+                return;
+            }
+            if(clip==Clip.Gloves)
+            {
+                var p=kitRack.position;
+                float lift=Ease(t,.38f,.86f);
+                workGlove.localPosition=Vector3.forward*(.159f*(1-Ease(t,.04f,.37f)));
+                Shot(p+new Vector3(.34f,.68f,-1.03f),p+Vector3.up*.19f);
+                DemoGrip(p+new Vector3(.24f,.061f+.24f*lift,-.106f*lift),
+                    Quaternion.Euler(-7*lift,-90,0));
+                return;
+            }
+            bool sort=clip==Clip.Sort;
+            OpenClaw(sort?Ease(t,.42f,.56f):1-Ease(t,.39f,.5f));
+            var target=sort?SortedSlot(id):a;
+            var rot=Quaternion.Euler(sort?19:35,sort?-18:21,0);
+            float liftOut=Ease(t,.52f,.88f);
+            float approach=Ease(t,.08f,.43f);
+            float height=sort?.24f*(1-approach)+.25f*liftOut:.33f*(1-approach)+.35f*liftOut;
+            var offset=Vector3.up*height+Vector3.back*(sort?.56f*(1-approach):.19f*liftOut);
+            var jaw=target+offset+Vector3.up*.073f;
+            Shot(target+new Vector3(.73f,.85f,-1.25f),target+new Vector3(0,.28f,-.19f));
+            DemoGrip(jaw-rot*Vector3.forward*.749f,rot);
+            item.position=target+(sort && t<.5f || !sort && t>.5f?offset:Vector3.zero);
+            item.rotation=Quaternion.Euler(0,sort?0:90*(1-Ease(t,.44f,.78f)),0);
+        }
+
+        void PumpShot(Clip clip,float t)
+        {
+            bool wait=clip==Clip.StandBack, done=clip==Clip.Sealed;
+            Fluid(wait?0:done?1:Ease(t,.12f,.91f));
+            caretaker.Idle(t*3,1);
+            caretaker.RightArm.localRotation=Quaternion.Euler(-12-47*Mathf.Sin(t*Mathf.PI),0,9);
+            if(done)
+                Shot(TankBase+new Vector3(1.97f,1.25f,-.53f),TankBase+Vector3.up*.65f);
+            else
+                Shot(Pool+new Vector3(3.37f,2.34f,-1.02f+.46f*t),Pool+new Vector3(0,.57f,wait?.32f:-.21f));
+        }
+
+        void ResetWaterShot()
+        {
+            WaterJets(false,Vector3.zero,Vector3.zero,0,0);
+            valve.localRotation=Quaternion.identity;
+        }
+
+        void FigShot(Clip clip,float t)
+        {
+            var p=RootPoint;
+            bool dig=clip==Clip.Dig, set=clip==Clip.Set, cover=clip==Clip.Cover;
+            bool fill=clip==Clip.Fill, result=clip==Clip.Moist;
+            bool work=dig || cover;
+            float stroke=Ease(t,.16f,.43f)*(1-Ease(t,.57f,.86f));
+            float travel=Ease(t,.33f,.74f);
+            float progress=Ease(t,.16f,.83f);
+            float wet=result?1:clip==Clip.Pour?progress:0;
+            float cap=dig?1-travel:cover?travel:set?0:1;
+            plotMarker.gameObject.SetActive(dig);
+            earthCap.gameObject.SetActive(cap>0);
+            earthCap.localPosition=Vector3.up*(.221f-.14f*(1-cap));
+            moisture.gameObject.SetActive(wet>0);
+            moisture.localScale=new(1.12f*wet,.003f,1.12f*wet);
+            tree.gameObject.SetActive(!dig);
+            tree.localScale=Vector3.one*.334f;
+            float above=set?.42f*(1-progress):0;
+            tree.localPosition=Vector3.up*(.298f+above);
+            rootBall.gameObject.SetActive(set || cover && cap<.95f);
+            rootBall.localPosition=Vector3.up*(.226f+above);
+            if(fill)
+                Shot(TapOutlet+new Vector3(-.89f,.43f,.78f),TapOutlet-Vector3.up*.24f);
+            else
+                Shot(p+new Vector3(1.09f-.19f*t,work?.82f:.91f,-1.23f),
+                    p+Vector3.up*(set?.37f:work?.12f:.25f));
+            if(work)
+            {
+                var rot=Quaternion.Euler(24+19*stroke,-16,0);
+                var tip=p+new Vector3(cover?.31f-.225f*travel:.05f,.159f-.20f*stroke,
+                    -.07f-.12f*(dig?travel:1-travel));
+                DemoGrip(tip-rot*(ScoopTip*held.localScale.z),rot);
+            }
+            else if(set)
+            {
+                var grip=tree.position+new Vector3(.018f,.105f,-.018f);
+                DemoGrip(grip+new Vector3(.33f,0,-.30f)*Ease(t,.85f,1),Quaternion.Euler(0,-28,0));
+            }
+            else if(!result)
+            {
+                float flow=Ease(t,.12f,.25f)*(1-Ease(t,.71f,.84f));
+                var grip=fill?TapOutlet+new Vector3(0,-.235f,.055f*held.localScale.z):
+                    p+new Vector3(.23f-.40f*travel,.60f,-.459f);
+                DemoGrip(grip,fill?Quaternion.Euler(0,180,0):Quaternion.Euler(37*flow,0,0));
+                ShowCan(fill?progress:1-progress);
+                if(fill) valve.localRotation=Quaternion.Euler(0,80*flow,0);
+                WaterJets(fill,fill?TapOutlet:held.TransformPoint(CanRose),
+                    fill?held.TransformPoint(new(0,-.08f,.055f)):p+new Vector3(.21f-.4f*travel,0,-.16f),t*3,flow);
+            }
+        }
+
+        // Neutral objects on the nursery counter, separate from the graded choices.
+        void BuildSamples()
+        {
+            samples=Group(transform,"Sorting examples",kitRack.position+Vector3.left*.18f);
+            pot=Group(samples,"Used cup",Vector3.left*.31f);
+            Shape(pot,"Cup",PrimitiveType.Cylinder,new(0,.09f,0),new(.17f,.09f,.17f),"2A8D87");
+            Shape(pot,"Lip",PrimitiveType.Cylinder,new(0,.179f,0),new(.18f,.009f,.18f),"E7B04C");
+            Shape(pot,"Soil",PrimitiveType.Cylinder,new(0,.188f,0),new(.16f,.003f,.16f),"694123");
+            cuttingDemo=StreetMesh.Place(pot,youngTree,Vector3.zero);
+            cuttingDemo.localScale=Vector3.one*.154f;
+            tin=Group(samples,"Tin",Vector3.zero);
+            Shape(tin,"Tin body",PrimitiveType.Cylinder,new(0,.105f,0),new(.147f,.105f,.147f),"ADB6BD");
+            lid=Shape(tin,"New label",PrimitiveType.Cylinder,new(0,.108f,0),new(.15f,.068f,.15f),"D78036");
+            foreach(float y in new[]{.012f,.207f})
+                Shape(tin,"Rolled edge",PrimitiveType.Cylinder,new(0,y,0),new(.156f,.008f,.156f),"E5EEF0");
+            binDemo=Group(samples,"Counter bin",Vector3.right*.306f);
+            Shape(binDemo,"Bin",PrimitiveType.Cylinder,new(0,.111f,0),new(.21f,.111f,.21f),"384D5F");
+            Shape(binDemo,"Opening",PrimitiveType.Cylinder,new(0,.221f,0),new(.194f,.003f,.194f),"16262B");
+            crumb=Ball(binDemo,"Used sponge",Vector3.zero,new(.117f,.065f,.086f),"EDB235");
+        }
+
+        void SampleShot(Clip clip,float t)
+        {
+            bool all=clip==Clip.Separate;
+            pot.gameObject.SetActive(all || clip==Clip.Reuse);
+            binDemo.gameObject.SetActive(all || clip==Clip.Dispose);
+            tin.gameObject.SetActive(all || clip==Clip.Recycle);
+            float f=all?1:Ease(t,.1f,.9f);
+            cuttingDemo.localPosition=Vector3.up*(.19f+.23f*(1-f));
+            float press=Mathf.Sin(f*Mathf.PI);
+            tin.localScale=new(1+.31f*press,1-.92f*press,1+.31f*press);
+            lid.gameObject.SetActive(f>.52f);
+            crumb.localPosition=new(.19f*(1-Ease(f,0,.49f)),.33f+.061f*press-.21f*Ease(f,.49f,1),0);
+            var p=(all?samples:clip==Clip.Reuse?pot:clip==Clip.Recycle?tin:binDemo).position;
+            Shot(p+new Vector3(.13f,.51f,all?-.97f:-.69f),p+Vector3.up*(clip==Clip.Reuse?.33f:.195f));
+        }
+    }
+}

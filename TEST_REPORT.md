@@ -59,3 +59,7 @@ Baseline 6e7e16d. Both external C# builds passed. Space.py passed the upper and 
 ### Portrait and room fit • 14 December 2026
 
 Compared original and candidate bind poses frontally and checked the candidate side and rear in Blender. 18,598 vertices, 33,352 triangles, same 15 joint order, adjusted arm positions, sole minimum 0. Checked three room angles externally and measured all 35 corrected motifs on the rug. Both compile targets clean. Story, stride, space and reach console checks pass. No Unity playback.
+
+### Guided practice • 14 December 2026
+
+Base 1ac7888. 4 bindings and 17 steps passed early skip, replay, back and final result checks. 720 pickup orders, old v1 saves, stride, route, reach and space passed. Android, WebGL and development static compiles clean. The demonstrations still need Unity camera and touch tests.

@@ -76,7 +76,7 @@ namespace GrowingStreet
                     Checkpoint(step);
                     break;
                 case TaskId.Collection:
-                    yield return Lesson(4,5.94f);
+                    yield return Demonstrate(TaskId.Collection);
                     Checkpoint(step);
                     mode=ScreenMode.Decision;
                     break;
@@ -88,7 +88,7 @@ namespace GrowingStreet
                     break;
                 case TaskId.PlantKit:
                     yield return TakeAtDesk();
-                    yield return Lesson(3,8.56f);
+                    yield return Demonstrate(TaskId.PlantKit);
                     Checkpoint(step);
                     break;
                 case TaskId.Dig:
@@ -131,7 +131,7 @@ namespace GrowingStreet
                 filmTime=t;
                 yield return null;
             }
-            yield return Lesson(1,4.8f);
+            yield return Demonstrate(TaskId.Garden);
         }
 
         IEnumerator TakeAtDesk()
@@ -176,6 +176,7 @@ namespace GrowingStreet
             for(float t=0;t<1;t+=Time.deltaTime/1.18f)
             {
                 float reach=Ease(t,0,.46f)*(1-Ease(t,.57f,1));
+                OpenClaw(Ease(t,0,.28f)*(1-Ease(t,.39f,.49f)));
                 hamza.Crouch(reach*.54f);
                 hamza.Chest.localRotation=Quaternion.Euler(27*reach,-10*reach,0);
                 workCamera=reach;
@@ -193,6 +194,7 @@ namespace GrowingStreet
                 }
                 yield return null;
             }
+            OpenClaw(0);
             workCamera=0;
             hamza.Crouch(0);
             hamza.Chest.localRotation=Quaternion.identity;
@@ -245,7 +247,7 @@ namespace GrowingStreet
                 }
                 yield return null;
             }
-            if(!run) yield return Lesson(2,3.72f);
+            if(!run) yield return Demonstrate(TaskId.Pool);
         }
     }
 }
