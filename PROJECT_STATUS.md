@@ -20,3 +20,5 @@
 - للموبايل استخدم Unity Cloud → Growing Street → Build Automation → Build History → Build → Default Android → Build مع الكاش. سجل رقم البناء ومراجعة المصدر.
 - عند الحاجة للتصدير من المحرر، ثبّت دعم المنصة واختر Growing Street → Build Android APK أو Build WebGL Preview. قدّم مجلد الويب كاملًا عبر HTTP، بما فيه `index.html` و`Build/`.
 - من داخل `GrowingStreetUnity` شغّل `python ArtSource/Checks/Space.py` لفحص المسافات. عند تعديل مجسّمات الشارع فقط أعد توليدها بـ `blender -b --python-exit-code 1 -P ArtSource/boulevard.py`.
+
+- تصحيح الحفظ الاحتياطي وحمل المخلفات عند تبديل الأدوات وإمساك أداة الري في مشهد الأسابيع. الخريطة تعرض الحديقة مع بقاء فتح الباب يدويًا. مرّ اختبار جميع ترتيبات الجمع الـ٧٢٠ ورفض ١٤ حالة حفظ غير سليمة في الاختبار الخارجي.

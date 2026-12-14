@@ -45,3 +45,5 @@ Legacy keys include street.completedStages, bed0 through bed2, water, seeds, day
 | Engine and tests | Unity packages via manifest, separate .NET 8 console harness and Python 3 checks | Editor access and platform modules need their own authorized installation. Console tests do not require a Unity license |
 
 No large model download is required to play the existing game. Small generated binaries remain in ordinary Git. For future large, changing binaries use a narrowly scoped LFS pattern before adding files, verify quota, commit .gitattributes and confirm a clean LFS checkout. Avoid retroactive migration or rewriting history.
+
+PatioRoute reuses its reverse path field when the goal cell and expanded obstacle mask match. Only the sliding door is omitted for advance planning inside the room. The physical collision and door interaction stay active. A checkpoint serializes the prior validated in-memory record before advancing. RuntimeCheck under ArtSource is an optional compile-only .NET project outside the player.

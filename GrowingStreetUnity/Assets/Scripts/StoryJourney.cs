@@ -41,6 +41,9 @@ namespace GrowingStreet
             TaskId.Travel=>story.ServiceRoute?Services[story.delivered]:Lookouts[story.delivered],
             _=>Plot+Vector3.back*1.16f
         };
+        // The pin shows the garden from the start. The nearby action and
+        // physical barrier stay on the door until the player opens it.
+        Vector3 MapGoal=>Step==TaskId.Door?Arrival:Goal;
         static float Flat(Vector3 a,Vector3 b)
         {
             a.y=b.y=0;
@@ -49,7 +52,7 @@ namespace GrowingStreet
         bool AtGoal => Flat(hero.position,Goal)<(Step switch
         {
             TaskId.Door=>.81f,TaskId.Sleep=>.63f,TaskId.Pickup=>1.19f,
-            TaskId.Dig or TaskId.Place or TaskId.Cover or TaskId.Irrigate or TaskId.Fill=>.62f,
+            TaskId.Dig or TaskId.Place or TaskId.Cover or TaskId.Irrigate or TaskId.Fill or TaskId.Visit=>.62f,
             TaskId.Garden=>1.56f, _=>.94f
         }) && !Physics.Linecast(hero.position+Vector3.up*.8f,Goal+Vector3.up*.8f,1,QueryTriggerInteraction.Ignore);
 
@@ -70,9 +73,11 @@ namespace GrowingStreet
 
         void Checkpoint(TaskId step,int input=-1)
         {
-            if(!onMission || !story.Advance(step,input)) return;
-            if(PlayerPrefs.HasKey(StoryKey))
-                PlayerPrefs.SetString(StoryKey+".previous",PlayerPrefs.GetString(StoryKey));
+            if(!onMission || Step!=step || !story.Valid()) return;
+            // The disk primary may be the corrupt record we just recovered from.
+            string before=JsonUtility.ToJson(story);
+            if(!story.Advance(step,input)) return;
+            PlayerPrefs.SetString(StoryKey+".previous",before);
             PlayerPrefs.SetString(StoryKey,JsonUtility.ToJson(story));
             if(story.Complete)
             {
@@ -170,7 +175,7 @@ namespace GrowingStreet
                     piece=i; min=d;
                 }
             }
-            Vector3 goal=Goal;
+            Vector3 goal=MapGoal;
             Physics.SyncTransforms();
             route.Reset();
 #if UNITY_6000_0_OR_NEWER
@@ -181,6 +186,7 @@ namespace GrowingStreet
             foreach(var c in fixtures)
             {
                 if(!c || !c.enabled || !c.gameObject.activeInHierarchy || c.isTrigger || c==body ||
+                   (Step==TaskId.Door && c.transform.IsChildOf(bedroomDoor)) ||
                    c.transform.IsChildOf(gateLeft) || c.transform.IsChildOf(gateRight)) continue;
                 Bounds b=c.bounds;
                 if(b.max.y<.119f || b.min.y>1.51f) continue;
@@ -200,6 +206,7 @@ namespace GrowingStreet
 
         Vector3 LeadPoint()
         {
+            if(Step==TaskId.Door) return Bedroom.Door;
             for(int n=startCell;n>=0 && route.Next(n)!=n;n=route.Next(n))
                 if(Flat(hero.position,RoutePoint(n))>1.35f) return RoutePoint(n);
             return Goal;

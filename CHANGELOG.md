@@ -21,3 +21,5 @@ Earlier history is preserved in Git. Entries below are chronological, with the r
 | 14 Dec 2026, recovery | Resumed from a verified GitHub tree after interruption. Added cross-account state, handover and test records. |
 - 14 Dec 2026, documentation. Preserved the two complete briefs and added design, decisions, architecture, build, issues and delivery references.
 - 14 Dec 2026, metadata. Supplied 92 missing metadata files, added a restoration audit and aligned local Android ID with com.mqindil.ourgrowingstreet.
+
+- 14 Dec 2026, play corrections. Preserved a validated fallback, kept the return tote populated on tool changes, showed the garden route before opening the door and linked weekly watering to the wrist. Added route reuse, final reward readout and reproducible compile and regression checks.

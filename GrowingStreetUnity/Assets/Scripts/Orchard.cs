@@ -187,36 +187,51 @@ namespace GrowingStreet
 
         IEnumerator Weeks()
         {
+            bool wasFirst=first;
+            if(first) ToggleCamera();
+            yield return SettleAt(Plot,false);
             CreateEffects();
             Equip(Tool.Can);
-            var carePose=Quaternion.Euler(34,90,0);
-            var spout=RootPoint+new Vector3(-.32f,.67f,.03f);
-            // The insert uses the existing can, detached from the wrist only
-            // while the camera is tight on the roots.
-            held.SetParent(transform,true);
-            held.SetPositionAndRotation(spout-carePose*(CanRose*.84f),carePose);
+            // Keep the grip under the same reach solver as interactive watering.
+            var rest=hero.TransformPoint(GripOffset);
+            int lastPour=-1;
             for(float t=0;t<1;t+=Time.deltaTime/9.4f)
             {
                 filmTime=t;
                 float week=Mathf.Repeat(t*4,1);
                 SetDaylight(Mathf.InverseLerp(.36f,1,week));
-                var orbit=Quaternion.Euler(0,52+t*65,0)*Vector3.forward;
-                Shot(Plot+orbit*(2.19f+t*.61f)+Vector3.up*(1.23f+.53f*t),RootPoint+Vector3.up*(.42f+.44f*t),49);
+                var orbit=hero.rotation*Quaternion.Euler(0,64+t*49,0)*Vector3.forward;
+                Shot(Plot+orbit*(2.64f+t*.46f)+Vector3.up*(1.23f+.53f*t),
+                    RootPoint+Vector3.up*(.42f+.44f*t)-hero.forward*.39f,49);
                 tree.localScale=Vector3.one*Mathf.Lerp(.343f,.79f,Ease(t,.08f,1));
                 tree.localRotation=Quaternion.Euler(0,0,2*Mathf.Sin(27*t));
                 float jet=Ease(week,.06f,.14f)*(1-Ease(week,.28f,.38f));
-                held.gameObject.SetActive(week<.42f);
-                held.position=spout-carePose*(CanRose*.84f)+Vector3.up*(1-jet)*.43f;
-                WaterJets(false,held.TransformPoint(CanRose),RootPoint+Vector3.left*.16f,t*9.4f,jet);
+                float reach=Ease(week,0,.10f)*(1-Ease(week,.34f,.46f));
+                float sweep=Ease(week,.07f,.35f);
+                hamza.Crouch(.28f*reach);
+                hamza.Chest.localRotation=Quaternion.Euler(17*reach,-15*reach,-4*reach);
+                var aim=RootPoint-hero.forward*.34f+Vector3.up*.64f+hero.right*(.18f-.29f*sweep);
+                hand.SetPositionAndRotation(Vector3.Lerp(rest,aim,reach),
+                    hero.rotation*Quaternion.Euler(32*reach+5*jet,0,4*reach));
+                FitTool();
+                ShowCan(1-sweep);
+                if(jet>.2f && lastPour!=(int)(4*t))
+                {
+                    lastPour=(int)(4*t);
+                    if(pour) gardenAudio.PlayOneShot(pour,.29f);
+                }
+                WaterJets(false,held.TransformPoint(CanRose),RootPoint+hero.right*(.21f-.42f*sweep),t*9.4f,jet);
                 yield return null;
             }
-            held.SetParent(hand,false);
-            held.localPosition=Vector3.zero;
-            held.localRotation=Quaternion.identity;
+            hamza.Crouch(0);
+            hamza.ResetPose();
+            hand.localPosition=GripOffset;
+            hand.localRotation=Quaternion.identity;
             Equip(Tool.Hand);
             foreach(var line in streams) line.enabled=false;
             foreach(var particle in flecks) particle.gameObject.SetActive(false);
             tree.localRotation=Quaternion.identity;
+            if(wasFirst) ToggleCamera();
             Checkpoint(TaskId.Visit);
             Celebrate();
             yield return Lesson(5,2.35f);

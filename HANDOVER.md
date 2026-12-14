@@ -17,3 +17,5 @@ The development branch is [feature/maadi-restoration](https://github.com/mqindil
 - Wrong stage → AdventureScreens.StreetProgress, MarketTrip.ContinueStory, DistrictMap.MapAction, MaadiLobby and the legacy stage key. Test with a clean profile and a profile with harvest history. Never clear the user's data.
 
 Before opening Unity, run python3 GrowingStreetUnity/ArtSource/Checks/Recovery.py in a Git checkout. This checks tracked files including legacy metadata, without importing the game.
+
+Regression cases added after 345bf11. Keep one parcel in hand and change tools. Reopen a previously recovered save twice. Verify the route pin from inside the room and the week watering grip. Use ArtSource/RuntimeCheck for repeatable external script checks.

@@ -122,6 +122,7 @@ namespace GrowingStreet
             else if(lesson==5 || lesson==6)
             {
                 Icon(Area(card,.38f,.084f,.24f,.29f),Glyph.Leaf,Mint);
+                if(lesson==6) DrawText(Area(card,.63f,.127f,.31f,.16f),null,"+15   /   "+story.Points,.046f*h,Mint,true);
                 DrawText(Area(card,.05f,.394f,.9f,.22f),null,lesson==5?"Mission 01 Completed":"Mission 02 Completed",.075f*h,Ivory,true);
                 DrawText(Area(card,.06f,.616f,.88f,.167f),null,lesson==5?"+50   /   Care for your tree":"Level 2 unlocked",.05f*h,Sand);
             }

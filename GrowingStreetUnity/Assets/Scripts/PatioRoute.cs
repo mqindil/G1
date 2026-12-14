@@ -7,7 +7,8 @@ namespace GrowingStreet
     sealed class PatioRoute
     {
         const int W=89, H=129, Size=W*H;
-        readonly bool[] blocked=new bool[Size];
+        readonly bool[] blocked=new bool[Size], planned=new bool[Size];
+        int target=-2;
         readonly int[] next=new int[Size], queue=new int[Size];
         public static float X(int cell) => (cell%W-44)*.25f;
         public static float Z(int cell) => (cell/W-76)*.25f;
@@ -44,11 +45,16 @@ namespace GrowingStreet
             return best;
         }
 
-        public void Plan(float x,float z)
+        // Keep the reverse field as the player moves. Rebuild only when the
+        // destination cell or actual expanded obstacle footprint changes.
+        public bool Plan(float x,float z)
         {
-            Array.Fill(next,-1);
             int end=Closest(x,z,false);
-            if(end<0) return;
+            if(end==target && blocked.AsSpan().SequenceEqual(planned)) return false;
+            Array.Copy(blocked,planned,Size);
+            target=end;
+            Array.Fill(next,-1);
+            if(end<0) return true;
             next[end]=end;
             queue[0]=end;
             int n=1;
@@ -65,6 +71,7 @@ namespace GrowingStreet
                         queue[n++]=b;
                     }
             }
+            return true;
         }
         public int Start(float x,float z)=>Closest(x,z,true);
         public int Next(int cell)=>next[cell];

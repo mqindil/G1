@@ -24,12 +24,14 @@ Use Python 3 and .NET SDK 8. From the repo root run the following.
 cd GrowingStreetUnity
 python3 ArtSource/Checks/Recovery.py
 python3 ArtSource/Checks/Space.py
+dotnet build ArtSource/RuntimeCheck/Runtime.csproj
+dotnet build ArtSource/RuntimeCheck/Runtime.csproj --no-restore -p:DefineConstants=UNITY_WEBGL
 dotnet run --project ArtSource/Checks/StrideTest.csproj -- Assets/Resources/Maadi
 cd ..
 git diff --check
 ```
 
-The console project includes StoryTest, Stride, StrideSamples, GardenReach, PatioRoute, Restoration and LunchRound. It checks pure logic and geometry. For the shipped runtime and editor scripts also use the Unity Console and both target builds. The independent checks cannot execute the Unity player.
+The optional RuntimeCheck project needs NuGet access for the first restore of UnityEngine.Modules 2021.3.33. These compile-time references stay outside Assets and cannot replace Unity 6 player verification. The console project includes StoryTest, Stride, StrideSamples, GardenReach, PatioRoute, Restoration and LunchRound. It checks pure logic and geometry. For the shipped runtime and editor scripts also use the Unity Console and both target builds. The independent checks cannot execute the Unity player.
 
 ## Unity
 

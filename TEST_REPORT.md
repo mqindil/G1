@@ -17,3 +17,7 @@ Use the sequence in NEXT_STEPS.md. Record device, build ID, commit, resolution, 
 ## Metadata milestone
 
 Recovery.py on the staged project passed for 378 tracked files, 14 records, 170 distinct GUIDs and 115 resource paths. Checked scene linkage, required packages, resource keys, compressed rig headers, weather size, LFS placeholders, local documentation links and credential file extensions. No existing GUID was regenerated.
+
+## Continuity and gameplay regression checks
+
+After 345bf11 the console run passed all 720 collection orders, 14 malformed checkpoint states, a blocked and reopened route, a changed target and reuse of a matching survey. The earlier motion, branching, lunch, placement and Space.py checks passed again. The tracked RuntimeCheck project compiled both defines with zero warnings and errors. On-device resume, hand animation, planned route through the manually opened door and bag rendering during delivery still need real playback.

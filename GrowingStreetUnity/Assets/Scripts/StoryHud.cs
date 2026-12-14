@@ -60,7 +60,7 @@ namespace GrowingStreet
             for(int n=startCell;n>=0 && route.Next(n)!=n;n=route.Next(n))
                 Fill(Around(Radar(RoutePoint(n)),dot),Sand,dot/2);
             var p=Radar(hero.position);
-            Fill(Around(Radar(Goal),dot*3.65f),Sand,dot*2);
+            Fill(Around(Radar(MapGoal),dot*3.65f),Sand,dot*2);
             Fill(Around(p,dot*3.45f),Ivory,dot*2);
             Fill(Around(p+new Vector2(Mathf.Sin(yaw*Mathf.Deg2Rad),-Mathf.Cos(yaw*Mathf.Deg2Rad))*dot*2.5f,dot*1.64f),Mint,dot);
             if(full)
@@ -72,6 +72,20 @@ namespace GrowingStreet
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
             RoundButton(new Rect(r.xMax-d*2.1f,r.y,d,d),3,Glyph.Bag,OpenInventory);
             Hit(title,5,PointRoute);
+            if(startCell>=0 || AtGoal) DrawRoutePin(r,h);
+            if(Needed!=Tool.Hand && Needed!=tool)
+            {
+                Button(Area(r,.361f,.846f,.278f,.123f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
+            }
+            int metres=Mathf.CeilToInt(Flat(hero.position,Goal));
+            if(metres!=lastMetres) { lastMetres=metres; rangeLabel=metres+" m"; }
+            if(AtGoal) Button(Area(r,.756f,.819f,.232f,.144f),8,null,Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
+            else Button(Area(r,.776f,.84f,.214f,.117f),8,null,rangeLabel,PointRoute,false,Glyph.Map);
+            DrawStick();
+        }
+
+        void DrawRoutePin(Rect r,float h)
+        {
             Vector3 aim=LeadPoint()+Vector3.up*(.62f+.075f*Mathf.Sin(Time.time*3));
             Vector3 screen=view.WorldToScreenPoint(aim);
             Vector2 arrow=new(screen.x,Screen.height-screen.y);
@@ -84,15 +98,6 @@ namespace GrowingStreet
             Rect pin=Around(arrow,h*.074f);
             Plate(pin,Sand,Ivory,pin.width/2);
             DrawText(pin,null,screen.z<=0?(arrow.x>r.center.x?">":"<"):"V",h*.051f,Ink,true);
-            if(Needed!=Tool.Hand && Needed!=tool)
-            {
-                Button(Area(r,.361f,.846f,.278f,.123f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
-            }
-            int metres=Mathf.CeilToInt(Flat(hero.position,Goal));
-            if(metres!=lastMetres) { lastMetres=metres; rangeLabel=metres+" m"; }
-            if(AtGoal) Button(Area(r,.756f,.819f,.232f,.144f),8,null,Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
-            else Button(Area(r,.776f,.84f,.214f,.117f),8,null,rangeLabel,PointRoute,false,Glyph.Map);
-            DrawStick();
         }
 
         void PointRoute()=>RouteToGoal(true);
@@ -134,7 +139,7 @@ namespace GrowingStreet
                 else if(entry==Tool.Grabber) DrawGrabber(icon.center+Vector2.up*(h*.073f),h*.143f,.42f);
                 else DrawTool(icon,entry);
                 DrawText(Area(slot,.04f,.63f,.92f,.315f),null,StoryNames[i],h*.039f,ready?Ivory:Edge);
-                if(ready) Hit(slot,10+i,()=>{bagChoice=entry;EquipFromBag();SyncYard();});
+                if(ready) Hit(slot,10+i,()=>{bagChoice=entry;EquipFromBag();SyncProps();});
             }
             DrawText(Area(r,.15f,.693f,.7f,.098f),null,!story.HasGrabber?"Collect tools at the nursery":
                 Step<=TaskId.Sort?"Gloves on":Step==TaskId.Irrigate?"Clean water   1 / 1":"Clean water   0 / 1",h*.043f,Mint);
