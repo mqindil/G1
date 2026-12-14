@@ -31,3 +31,5 @@ Earlier history is preserved in Git. Entries below are chronological, with the r
 - 14 Dec 2026, packaging. Requested one cached Default Android build for f46a9ad. Unity acknowledged [Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) in the queue. No packaging or device success claimed.
 
 - 14 Dec 2026, cross-account recovery. Fetched the active branch, verified the rollback ref and reran the standalone source, geometry, regression and compile checks. Recorded the Unity sign-in blocker for Android 12 and the remaining device checks. Source assets and gameplay were untouched.
+
+- 14 Dec 2026, Android packaging verified. [Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) succeeded from `f46a9adf6a1af242f84d1604f590de4299e951df` and produced a 38.37 MB Android artifact. Device checks remain pending.

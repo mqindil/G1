@@ -15,7 +15,7 @@ Active source is feature/maadi-restoration. Fetch the live branch head for the l
 
 ## Immediate work
 
-[Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) was submitted once for f46a9ad after the independent clone. Unity acknowledged the queue and confirmed feature/maadi-restoration. It was still resolving the commit ID at first inspection. Do not resubmit. Inspect this run first, then update its exact resolved revision, result and artifact info in TEST_REPORT. Android 11 remains the last verified package at this checkpoint. See NEXT_STEPS.md for phone acceptance.
+[Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) succeeded on Unity 6000.7.0f1 from `f46a9adf6a1af242f84d1604f590de4299e951df` on feature/maadi-restoration. The 38.37 MB artifact is listed in Unity Build Automation. Signing and device acceptance are pending. See NEXT_STEPS.md.
 
 The full briefs, implementation decisions, known gaps and restoration guide are now tracked at repository root. All 92 missing metadata files were added and the local Android package identifier aligned with build 11. Verify save integrity and packaging next.
 

@@ -42,3 +42,8 @@ Before submission, history showed Android 11 as the latest run and no matching r
 - Source inspection found the live lobby with character rotation and equipment preview, movement and both camera views, villa interior and garden, mission UI and maps, the two restoration missions, separate water sources, planting and care, the existing bean harvest and market loop, bag and tool handling, local two-player flow, and current and legacy save paths. The standalone tests cover model and geometry behavior. Actual Unity input, animations, interaction reach, rendering, duel turns, and PlayerPrefs across device restarts still need play verification.
 - Reviewed the two briefs, Level 1 contract and the documented Growing Green Habits curriculum mapping. The original condensed proposal was unavailable for direct review. Stops 4–10 are still locked.
 - Android #12 redirected to Unity sign-in. Its current status, resolved commit and artifact remain unverified. No build was triggered. Android #11 remains the last package with recorded success.
+
+## Android #12 result, 14 December 2026
+
+- Unity Build Automation showed [Success](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) at 5:42 PM Cairo time for Default Android, branch feature/maadi-restoration, resolved revision `f46a9adf6a1af242f84d1604f590de4299e951df`. Cached run on Unity 6000.7.0f1 and Windows Micro. Elapsed 19:59, billable 13:35.
+- Artifacts listed the 38.37 MB Android output and the overview showed bundle ID `com.mqindil.ourgrowingstreet`. The signing certificate, version code, installation and device play were not verified. No build was triggered during this check.
