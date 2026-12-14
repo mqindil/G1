@@ -90,8 +90,13 @@ Shader "GrowingStreet/Family"
                 half3 lighting=fill+sun.color*wrap*lerp(.19h,.69h,sun.shadowAttenuation);
                 half rim=1-saturate(dot(normal,GetWorldSpaceNormalizeViewDir(i.world)));
                 half face=step(1.5h,i.uv.z);
-                half3 bounce=half3(.83,.82,.81)+sun.color*wrap*.32h;
-                lighting=lerp(lighting,bounce,.62h*face);
+                half textile=step(.5h,i.uv.z)-face;
+                half facing=1-rim;
+                // Softer bounced light on cheeks and a fine grazing sheen on woven cloth.
+                half3 bounce=half3(.79,.78,.79)+sun.color*wrap*(.18h+.22h*sun.shadowAttenuation);
+                bounce+=half3(.115,.064,.035)*(1-facing)*saturate(.85h+normal.y);
+                lighting+=textile*rim*rim*half3(.14,.12,.09)*(.42h+.58h*wrap);
+                lighting=lerp(lighting,bounce,.69h*face);
                 #if defined(UNITY_COLORSPACE_GAMMA)
                     lighting=sqrt(max(lighting,.001h));
                 #endif

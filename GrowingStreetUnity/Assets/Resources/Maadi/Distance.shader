@@ -21,14 +21,24 @@ Shader "GrowingStreet/Distance"
             {
                 SkyBlock o;
                 float3 world = TransformObjectToWorld(p);
+                // Hull and sail share a tag and phase, so the lateen rig stays rigid.
+                half boat=step(.19h,color.a)*(1-step(.32h,color.a));
+                if(boat>0)
+                {
+                    float phase=_Time.y*.092+step(-31.0,world.x)*3.1;
+                    world.z+=3.6*sin(phase);
+                    world.y+=.024*sin(phase*13);
+                }
                 o.clip = TransformWorldToHClip(world);
                 float distanceToEye = length(GetWorldSpaceViewDir(world));
                 half haze = smoothstep(14,96,distanceToEye);
                 // Only the Nile ribbons carry zero alpha. Vary their
                 // luminance in the vertex pass, without a second water camera.
-                half water=1-step(.5h,color.a);
+                half water=1-step(.10h,color.a);
                 half glint=sin(world.x*2.81+world.z*.84+_Time.y*1.28);
-                color.rgb*=1+water*glint*.083h;
+                half shimmer=glint*glint;
+                color.rgb*=1+water*(.069h*glint+.095h*shimmer*shimmer);
+                color.rgb+=half3(.095,.052,.016)*water*shimmer*_StreetDusk;
                 haze*=1-water*.68h;
                 half3 paint = lerp(color.rgb,half3(.85,.902,.91),.066h+.90h*haze);
                 paint=lerp(paint,paint*half3(1,.82,.76),_StreetDusk);

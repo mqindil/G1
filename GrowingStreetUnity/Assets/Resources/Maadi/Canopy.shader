@@ -61,7 +61,12 @@ Shader "GrowingStreet/Canopy"
             {
                 half3 albedo = ReadLeaf(i.uv);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.world));
-                half3 tint = half3(.51,.59,.65) + sun.color*sun.shadowAttenuation*.54h;
+                half sky=saturate(i.color.a+.12h*i.world.y);
+                half3 tint=lerp(half3(.41,.49,.56),half3(.57,.63,.69),sky)
+                    +sun.color*sun.shadowAttenuation*(.41h+.24h*sky);
+                // Thin leaves scatter warm sunlight towards the viewer.
+                half through=saturate(dot(sun.direction,-GetWorldSpaceNormalizeViewDir(i.world)));
+                tint+=half3(.31,.23,.035)*through*through*sky*sun.shadowAttenuation;
                 return half4(MixFog(albedo*i.color.rgb*tint*lerp(half3(1,1,1),half3(.16,.22,.36),_StreetNight),i.fog),1);
             }
             ENDHLSL

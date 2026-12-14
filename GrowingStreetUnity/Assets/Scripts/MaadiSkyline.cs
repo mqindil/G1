@@ -60,6 +60,7 @@ namespace GrowingStreet
             }
         }
 
+        bool floating;
         void Nile()
         {
             // Local +Z is west and local +X is north. The water sits below
@@ -111,13 +112,15 @@ namespace GrowingStreet
             Solid(-6.7f,.25f,shore,2.22f,.14f,4.95f,ColorOf("85573C"));
             foreach(int side in new[]{-1,1})
                 for(int i=0;i<3;i++) Solid(-6.7f+side*.99f,y,21+i*2,.16f,.88f,.15f,shade);
+            floating=true;
             Felucca(-9.4f,27.5f,1);
             Felucca(9.4f,35,.79f);
+            floating=false;
         }
 
         void Felucca(float x,float z,float scale)
         {
-            Vector3 Hull(float a,float b,float c)=>new(x+a*scale,-.084f+b*scale,z+c*scale);
+            Vector3 Hull(float a,float b,float c)=>new(x+a*scale,-.157f+b*scale,z+c*scale);
             var wood=ColorOf("784D31");
             var sail=ColorOf("FFF2CE");
             for(int s=-1;s<=1;s+=2)
@@ -208,6 +211,7 @@ namespace GrowingStreet
 
         void Face(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color tint)
         {
+            if(floating) tint.a=.25f;
             int n=vertices.Count;
             vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
             for (int i=0;i<4;i++) colors.Add(tint);

@@ -27,7 +27,7 @@ namespace GrowingStreet
         float walkSpeed, turnRate, cameraLead, cameraReach;
         Vector3 travel, viewLead;
         float manualLookUntil;
-        static float StickRadius => Mathf.Max(45,Screen.height*.174f);
+        static float StickRadius => Mathf.Max(48,Screen.height*.192f);
         float hintUntil;
         string visibleHint;
         CharacterController body;
@@ -94,19 +94,20 @@ namespace GrowingStreet
 
         void BuildHerbShelf()
         {
-            var shelf = Group(transform, "Family herb shelf", Tap+new Vector3(-.29f,0,-1.80f));
+            var shelf = Group(transform, "Family herb shelf", Tap+new Vector3(-.29f,.024f,-1.80f));
             Box(shelf,"Cedar bench",0,.52f,0,1.34f,.09f,.43f,"95714F",true);
             foreach (int side in new[] {-1,1})
                 Box(shelf,"Bench support",side*.54f,.25f,0,.11f,.50f,.34f,"816349",true);
             for (int i = 0; i < herbPots.Length; i++)
             {
-                var pot = Group(shelf,"Harvest keepsake",new Vector3((i-1)*.40f,.57f,0));
+                var pot = Group(shelf,"Harvest keepsake",new Vector3((i-1)*.40f,.565f,0));
                 Shape(pot,"Tin planter",PrimitiveType.Cylinder,Vector3.up*.11f,new Vector3(.28f,.11f,.28f),"A9ABA1");
                 Shape(pot,"Painted stripe",PrimitiveType.Cylinder,Vector3.up*.12f,new Vector3(.284f,.023f,.284f),"398C89");
+                Shape(pot,"Mint stem",PrimitiveType.Cylinder,Vector3.up*.262f,new Vector3(.015f,.052f,.015f),"497B48");
                 for (int leaf = 0; leaf < 8; leaf++)
                 {
                     float angle = leaf * 137.5f;
-                    var pivot = Group(pot,"Sprig",Vector3.up*(.24f + leaf*.012f));
+                    var pivot = Group(pot,"Sprig",Vector3.up*(.226f + leaf*.012f));
                     pivot.localRotation = Quaternion.Euler(0,angle,0);
                     Ball(pivot,"Mint leaf",new Vector3(0,0,.058f),new Vector3(.089f,.041f,.16f),
                         leaf%2 == 0 ? "497B48" : "77A45C").localRotation = Quaternion.Euler(-24,0,0);
@@ -133,13 +134,27 @@ namespace GrowingStreet
                 sole.x=x+bed.x;
                 sole.z=z+bed.z;
             }
-            return sole;
+            sole=ClearFixture(sole,Tap,.416f,.355f,forward,scale);
+            sole=ClearFixture(sole,Tap+new Vector3(0,0,-.235f),.67f,.144f,forward,scale);
+            return ClearFixture(sole,Tap+new Vector3(-.29f,0,-1.80f),.67f,.215f,forward,scale);
+        }
+
+        static Vector3 ClearFixture(Vector3 sole,Vector3 centre,float w,float d,Vector3 forward,float scale)
+        {
+            Vector3 local=sole-centre;
+            GardenReach.ClearSole(ref local.x,ref local.z,forward.x,forward.z,scale,w,d);
+            return centre+local;
         }
 
         void BuildTap()
         {
-            var root = Group(transform, "Garden tap", Tap);
-            Box(root, "Limestone splashback", 0,.81f,-.24f,1.12f,1.62f,.16f,"D9C9A9",true);
+            var root = Group(transform, "Garden tap", Tap+Vector3.up*.024f);
+            Boulevard.Put(root,"Fountain");
+            Box(root,"Basin water",0,.251f,.095f,.685f,.008f,.37f,"66B8B7");
+            Box(root, "Limestone splashback", 0,.81f,-.24f,1.12f,1.62f,.16f,"D9C9A9");
+            var surround=root.gameObject.AddComponent<BoxCollider>();
+            surround.center=new Vector3(0,.868f,-.23f);
+            surround.size=new Vector3(1.335f,1.736f,.288f);
             for (int row = 0; row < 5; row++)
                 for (int col = 0; col < 5; col++)
                     Box(root,"Glazed tile",(col-2)*.204f,.61f+row*.202f,-.148f,
@@ -148,11 +163,15 @@ namespace GrowingStreet
             foreach (int side in new[] {-1,1})
                 Box(root,"Basin side lip",side*.38f,.29f,.10f,.07f,.12f,.48f,"CBBA99");
             Box(root,"Basin front lip",0,.29f,.32f,.81f,.12f,.07f,"CBBA99");
-            Box(root, "Stone base", 0, .13f, 0, .78f, .24f, .68f, "C0B5A0", true);
+            Box(root, "Stone base", 0, .125f, 0, .815f, .25f, .694f, "C0B5A0", true);
             Shape(root, "Pipe", PrimitiveType.Cylinder, Vector3.up * .64f,
                 new Vector3(.11f, .59f, .11f), "8B9D8B", true);
-            Box(root, "Spout", 0, 1.21f, .13f, .12f, .10f, .39f, "B3A071", true);
+            Shape(root,"Brass tube",PrimitiveType.Cylinder,new Vector3(0,1.21f,.143f),
+                new Vector3(.105f,.157f,.105f),"B3A071").localRotation=Quaternion.Euler(90,0,0);
+            Ball(root,"Tap elbow",new Vector3(0,1.21f,.292f),Vector3.one*.136f,"B3A071");
             valve=Box(root, "Valve", 0, 1.31f, 0, .28f, .05f, .075f, "AF674E");
+            Shape(root,"Brass spindle",PrimitiveType.Cylinder,new Vector3(0,1.304f,0),
+                new Vector3(.071f,.045f,.071f),"D7A65B");
         }
 
         AudioSource gardenAudio, steps;
@@ -218,7 +237,14 @@ namespace GrowingStreet
                     message = "basket_space";
                     return;
                 }
-                place = hit.point;
+                // The basket pivot is 24 mm below its woven base.
+                place = hit.point-Vector3.up*.024f;
+            }
+            else if(Physics.Linecast(hero.position+Vector3.up*.64f,basket.position+Vector3.up*.43f,
+                1,QueryTriggerInteraction.Ignore))
+            {
+                message="basket_space";
+                return;
             }
             StartCoroutine(AnimateBasket(place));
         }
@@ -306,14 +332,7 @@ namespace GrowingStreet
             }
             held = Group(hand, next.ToString(), Vector3.zero);
             equipment[(int)next] = held;
-            if (tool == Tool.Trowel)
-            {
-                Box(held, "Handle", 0, 0, .10f, .064f, .064f, .22f, "A98155");
-                Shape(held,"Ferrule",PrimitiveType.Cylinder,Vector3.forward*.19f,new Vector3(.068f,.034f,.068f),"D7A65B").localRotation=Quaternion.Euler(90,0,0);
-                var blade=CourtyardCharacter.Garment(held,"Trowel scoop","398C89",
-                    new(.023f,.19f,.012f),new(.079f,.258f,.021f),new(.072f,.326f,.017f),new(.01f,.432f,.005f));
-                blade.localRotation=Quaternion.Euler(90,0,0);
-            }
+            if (tool == Tool.Trowel) Boulevard.Put(held,"Scoop");
             if (tool == Tool.Seed)
                 Ball(held, "Bean", Vector3.forward * .055f, new Vector3(.091f, .044f, .067f), "A56544");
             if (tool == Tool.Can)
@@ -330,10 +349,7 @@ namespace GrowingStreet
                 for (int side = -1; side <= 1; side += 2)
                     Box(held, "Handle upright", 0, -.05f, .053f + side * .095f, .026f,.114f,.027f,"558981");
                 Box(held, "Carry grip", 0,0,.053f,.032f,.032f,.215f,"B3A071");
-                var spout = Box(held, "Pouring neck", 0,-.159f,.251f,.044f,.045f,.25f,"398C89");
-                spout.localRotation = Quaternion.Euler(-30,0,0);
-                Ball(held, "Brass sprinkler rose", new Vector3(0,-.09f,.368f),
-                    new Vector3(.095f,.075f,.05f),"B3A071");
+                Boulevard.Put(held,"Can");
             }
         }
 
@@ -477,16 +493,19 @@ namespace GrowingStreet
             if(mode==ScreenMode.Map || mode==ScreenMode.GardenMap)
             {
                 PositionOverview();
+                hamza.GroundShade();
                 UpdateWorldMood();
                 return;
             }
             if (inLobby)
             {
                 PoseLobby();
+                hamza.GroundShade();
                 return;
             }
             UpdateWorldMood();
             PoseWalk();
+            hamza.GroundShade();
             if(showGrowth)
             {
                 FrameGrowth();
@@ -846,6 +865,14 @@ namespace GrowingStreet
             GUI.DrawTexture(Around(anchor,radius*2*Stride.WalkRing),stickRing);
             // Centre mark and a contrasting rim remain legible over sunlit stone.
             GUI.DrawTexture(Around(anchor,.085f*radius),Disc);
+            // Direction ticks also give the thumb a visual speed scale.
+            Vector2 pointer=stick.normalized;
+            for(int tick=1;tick<=6;tick++)
+            {
+                float t=tick/7f;
+                if(stick.sqrMagnitude<=t*t*radius*radius) break;
+                GUI.DrawTexture(Around(anchor+pointer*(radius*t),.045f*radius),Disc);
+            }
             GUI.color=Ink;
             GUI.DrawTexture(Around(anchor+stick,.658f*radius),Disc);
             GUI.color=accent;

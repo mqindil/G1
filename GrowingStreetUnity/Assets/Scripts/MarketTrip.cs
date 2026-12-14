@@ -7,7 +7,6 @@ namespace GrowingStreet
     {
         bool marketTrip;
         Transform gateLeft,gateRight;
-        BoxCollider gateStop;
         float gateOpen;
         LunchRound lunch;
         Texture2D fruitArt,marketArabic;
@@ -22,7 +21,7 @@ namespace GrowingStreet
             }
         }
 
-        // Two shared leaves slide into the stone piers. The open passage is
+        // The two leaves swing out towards the market. The open passage is
         // maintained for the whole outside trip, including the return journey.
         void BuildGate()
         {
@@ -50,11 +49,21 @@ namespace GrowingStreet
             Beam(0,.65f,1.15f,.045f,"AA8850");
             var gate=Group(transform,"Market gate",Vector3.forward*StreetDetails.GateZ);
             Mesh leaf=mesh.Finish("Brass tipped grille");
-            gateLeft=StreetMesh.Place(gate,leaf,Vector3.left*.575f);
-            gateRight=StreetMesh.Place(gate,leaf,Vector3.right*.575f);
-            gateStop=gate.gameObject.AddComponent<BoxCollider>();
-            gateStop.center=Vector3.up*.78f;
-            gateStop.size=new Vector3(2.31f,1.56f,.12f);
+            Transform Hinge(int sign)
+            {
+                var pivot=Group(gate,"Gate hinge",Vector3.right*(sign*.964f));
+                var grille=StreetMesh.Place(pivot,leaf,Vector3.left*(sign*.482f));
+                grille.localScale=new Vector3(.964f/1.15f,1,1);
+                var barrier=grille.gameObject.AddComponent<BoxCollider>();
+                barrier.center=Vector3.up*.831f;
+                barrier.size=new Vector3(1.15f,1.574f,.095f);
+                return pivot;
+            }
+            foreach(int side in new[]{-1,1})
+                for(int i=0;i<2;i++)
+                    Box(gate,"Mounting strap",side*1.064f,.225f+.973f*i,0,.249f,.09f,.127f,"AA8850");
+            gateLeft=Hinge(-1);
+            gateRight=Hinge(1);
         }
 
         void SlideGate()
@@ -64,10 +73,9 @@ namespace GrowingStreet
             float target=!inLobby && (outside || near)?1:0;
             if(gateOpen==target) return;
             gateOpen=Mathf.MoveTowards(gateOpen,target,Time.deltaTime*1.85f);
-            float offset=.575f+1.18f*Mathf.SmoothStep(0,1,gateOpen);
-            gateLeft.localPosition=Vector3.left*offset;
-            gateRight.localPosition=Vector3.right*offset;
-            gateStop.enabled=gateOpen<.94f;
+            float degrees=90*Mathf.SmoothStep(0,1,gateOpen);
+            gateLeft.localRotation=Quaternion.Euler(0,degrees,0);
+            gateRight.localRotation=Quaternion.Euler(0,-degrees,0);
         }
 
         void ContinueStory()

@@ -22,19 +22,20 @@ class Verify
             }
             if(!GardenReach.InReach(0,distance,fill)) throw new Exception("Short approach");
         }
+        foreach(var (width,depth) in new[]{(w,d),(.416f,.355f),(.67f,.144f),(.67f,.215f)})
         for(int a=0;a<360;a++)
         for(int b=0;b<360;b+=15)
         foreach(float step in new[]{-.31f,0,.31f})
         {
             float nx=MathF.Cos(a*MathF.PI/180), nz=MathF.Sin(a*MathF.PI/180);
             float fx=MathF.Cos(b*MathF.PI/180), fz=MathF.Sin(b*MathF.PI/180);
-            float lip=Math.Min(w/Math.Abs(nx),d/Math.Abs(nz));
+            float lip=Math.Min(width/Math.Abs(nx),depth/Math.Abs(nz));
             float x=nx*(lip+.246f)+step*fx, z=nz*(lip+.246f)+step*fz;
-            GardenReach.ClearSole(ref x,ref z,fx,fz,1);
+            GardenReach.ClearSole(ref x,ref z,fx,fz,1,width,depth);
             foreach(float toe in new[]{-.063f,.15f})
             foreach(float side in new[]{-.055f,.055f})
-                if(Math.Abs(x+fx*toe-fz*side)<w && Math.Abs(z+fz*toe+fx*side)<d)
-                    throw new Exception("Shoe inside bed");
+                if(Math.Abs(x+fx*toe-fz*side)<width && Math.Abs(z+fz*toe+fx*side)<depth)
+                    throw new Exception("Shoe inside fixture");
             cases++;
         }
         Console.WriteLine($"Reach, approach and {cases} shoe placements passed.");
@@ -66,8 +67,51 @@ class Verify
         Console.WriteLine("9 lunch paths, retry, selection lock and completion passed");
     }
 
+    static void ResponseTests()
+    {
+        foreach(int hz in new[]{24,30,60,90,120})
+        {
+            float dt=1f/hz;
+            float v=0, reach=Stride.FollowLength(0,3.32f,dt);
+            if(reach!=3.32f) throw new Exception("Camera start");
+            float stop=0;
+            foreach(float goal in new[]{1.42f,3.22f,0,-1.42f,1.42f})
+            {
+                for(int i=0;i<hz;i++)
+                {
+                    bool reverse=v*goal<0;
+                    bool slow=Math.Abs(v)>Math.Abs(goal);
+                    float step=Stride.SpeedStep(Math.Abs(goal-v),dt,slow,reverse);
+                    if(step<0 || step>Math.Abs(goal-v) || step>(reverse?22:slow?16:10.8f)*dt+.0001f)
+                        throw new Exception("Acceleration envelope");
+                    v+=Math.Sign(goal-v)*step;
+                    if(goal==0) stop+=Math.Abs(v)*dt;
+                }
+                if(Math.Abs(v-goal)>.001f) throw new Exception("Speed did not settle");
+            }
+            if(stop<.22f || stop>.38f) throw new Exception("Brake distance");
+            reach=Stride.FollowLength(reach,.43f,dt);
+            if(reach>.43f) throw new Exception("Obstructed lens");
+            for(int i=0;i<hz;i++)
+            {
+                float next=Stride.FollowLength(reach,3.32f,dt);
+                if(next<reach || next>3.32f) throw new Exception("Camera overshoot");
+                reach=next;
+            }
+            if(reach<3.31f) throw new Exception("Camera recovery");
+            for(int i=0;i<=hz;i++)
+            {
+                float t=i*dt;
+                if(Math.Abs(Stride.Pendulum(t,.1f,.2f)-Stride.Pendulum(t+1,.1f,.2f))>.00001f)
+                    throw new Exception("Arm loop");
+            }
+        }
+        Console.WriteLine("Walk, run, brake, reverse, shoulder loop and boom passed at 24/30/60/90/120 Hz");
+    }
+
     static void Main()
     {
+        ResponseTests();
         LunchTests();
         foreach(float v in new[]{1.42f,3.22f})
         {

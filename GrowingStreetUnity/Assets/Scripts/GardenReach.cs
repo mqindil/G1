@@ -19,11 +19,12 @@ namespace GrowingStreet
 
         // Project the rotated shoe footprint out of the stone rim. This also
         // guards the toe when the controller stops in the middle of a stride.
-        public static void ClearSole(ref float x,ref float z,float fx,float fz,float scale)
+        public static void ClearSole(ref float x,ref float z,float fx,float fz,float scale,
+            float halfWidth=HalfWidth,float halfDepth=HalfDepth)
         {
             float cx=x+.0435f*fx*scale, cz=z+.0435f*fz*scale;
-            float dx=HalfWidth+(.108f*Math.Abs(fx)+.055f*Math.Abs(fz)+.008f)*scale-Math.Abs(cx);
-            float dz=HalfDepth+(.108f*Math.Abs(fz)+.055f*Math.Abs(fx)+.008f)*scale-Math.Abs(cz);
+            float dx=halfWidth+(.108f*Math.Abs(fx)+.055f*Math.Abs(fz)+.008f)*scale-Math.Abs(cx);
+            float dz=halfDepth+(.108f*Math.Abs(fz)+.055f*Math.Abs(fx)+.008f)*scale-Math.Abs(cz);
             if(dx<=0 || dz<=0) return;
             if(dx<dz) x+=cx<0 ? -dx : dx;
             else z+=cz<0 ? -dz : dz;

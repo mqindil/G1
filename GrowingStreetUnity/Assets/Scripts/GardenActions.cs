@@ -10,7 +10,7 @@ namespace GrowingStreet
         readonly Transform[] flecks=new Transform[18];
         readonly LineRenderer[] streams=new LineRenderer[3];
         float workCamera;
-        static Vector3 TapOutlet=>Tap+new Vector3(0,1.16f,.31f);
+        static Vector3 TapOutlet=>Tap+new Vector3(0,1.175f,.292f);
 
         void CreateEffects()
         {
@@ -26,6 +26,7 @@ namespace GrowingStreet
                 var line=Group(transform,"Water jet",Vector3.zero).gameObject.AddComponent<LineRenderer>();
                 line.sharedMaterial=Paint(i==0?"8EDCEB":"B4E9EE");
                 line.positionCount=10;
+                line.widthCurve=AnimationCurve.EaseInOut(0,1,1,.64f);
                 line.useWorldSpace=true;
                 line.enabled=false;
                 line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -112,7 +113,7 @@ namespace GrowingStreet
             Vector3 pick=pod?pod.position:Vector3.zero;
             Quaternion hanging=pod?pod.rotation:Quaternion.identity;
             Vector3 podSize=pod?pod.localScale:Vector3.one;
-            var spadeTip=new Vector3(0,0,.426f);
+            var spadeTip=new Vector3(0,0,.433f);
             int count=liquid?flecks.Length:soil?10:pod?0:1;
             Material tint=Paint(liquid?"A2DFEC":soil?"A37851":"B97755");
             for(int i=0;i<count;i++) flecks[i].GetComponent<Renderer>().sharedMaterial=tint;
@@ -175,7 +176,7 @@ namespace GrowingStreet
                     ShowCan(fill?Mathf.Lerp(water/3f,1,sweep):(water-sweep)/3f);
                     Vector3 land=fill?held.TransformPoint(new Vector3(0,-.079f,.055f)):
                         center+hero.right*(.21f-.42f*sweep);
-                    Vector3 source=fill?TapOutlet:held.TransformPoint(new Vector3(0,-.09f,.39f));
+                    Vector3 source=fill?TapOutlet:held.TransformPoint(new Vector3(0,-.081f,.40f));
                     WaterJets(fill,source,land,elapsed,streamTime);
                     if(wet) wet.localScale=new Vector3(1.23f,.002f,.86f)*Ease(f,.30f,.84f);
                 }
@@ -245,9 +246,14 @@ namespace GrowingStreet
                 if(!line.enabled) continue;
                 float side=i==0?0:i==1?1:-1;
                 Vector3 offset=hero.right*side;
-                line.widthMultiplier=flow*(fill?.024f:i==0?.012f:.007f);
+                line.widthMultiplier=flow*(fill?.024f:i==0?.012f:.007f)*(1+.066f*Mathf.Sin(seconds*24+i));
                 for(int j=0;j<10;j++)
-                    line.SetPosition(j,Drop(source+offset*.017f,land+offset*.083f,j/9f));
+                {
+                    float u=j/9f;
+                    float curl=4*u*(1-u)*(.003f+.006f*Mathf.Sin(21*seconds-8*u+i));
+                    line.SetPosition(j,Drop(source+offset*.032f,land+offset*.094f,u)
+                        +hero.right*curl+hero.forward*(fill?0:.044f*u*(1-u)));
+                }
             }
             for(int i=0;i<flecks.Length;i++)
             {

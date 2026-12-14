@@ -48,8 +48,18 @@ namespace GrowingStreet
                         float x=j*.96f;
                         Box(facade,"Side frame",x,y,.035f,.97f,1.17f,.09f,Trim);
                         Box(facade,"Glazing",x,y,.092f,.84f,1.04f,.045f,"274856");
-                        Box(facade,"Side sash",x,y,.116f,.042f,1.05f,.03f,Trim);
+                        Box(facade,"Side sash",x,y,.135f,.042f,1.05f,.035f,Trim);
                         Box(facade,"Shutter",x+j*.58f,y,.081f,.26f,1.09f,.095f,shutter);
+                        if(Mathf.Abs(house.localPosition.x)<10)
+                        {
+                            // Recessed upper pane, operable louvres and a drip moulding.
+                            Box(facade,"Skylight",x,y+.323f,.118f,.81f,.351f,.016f,"4B7278");
+                            Box(facade,"Crossbar",x,y+.14f,.137f,.87f,.047f,.042f,Trim);
+                            Box(facade,"Hood",x,y+.631f,.082f,1.116f,.096f,.232f,"EAD5B7");
+                            for(int l=0;l<6;l++)
+                                Box(facade,"Shutter slat",x+j*.58f,y-.44f+.176f*l,.138f,
+                                    .232f,.042f,.029f,"425E53");
+                        }
                         Box(facade,"Sill",x,y-.62f,.087f,1.11f,.085f,.24f,Trim);
                     }
                 }
@@ -65,6 +75,7 @@ namespace GrowingStreet
         public static readonly Vector3 Stand=new(1.45f,0,-16.74f);
         public static readonly Vector3 Nursery=new(-5.15f,0,8.83f);
         public static readonly Vector3 WaterPoint=new(5.10f,0,1.60f);
+        public static Vector3 MarketPlanter(int i)=>new(-2.70f+.61f*i,.423f,-18.105f);
         public const float Bank=20.4f, RiverEnd=26.2f;
         public const float BlockStep=7.64f;
         public static float BlockX(int i)=>20.42f+.30f*(i%2);
@@ -127,7 +138,7 @@ namespace GrowingStreet
                     var lamp=Group(root,"Promenade lantern",pos);
                     Shape(lamp,"Post",PrimitiveType.Cylinder,Vector3.up*1.7f,new Vector3(.106f,1.7f,.106f),Iron,true);
                     Shape(lamp,"Foot",PrimitiveType.Cylinder,Vector3.up*.24f,new Vector3(.24f,.24f,.24f),Iron);
-                    Box(lamp,"Lantern",0,3.45f,0,.33f,.52f,.33f,"FFF3CA");
+                    Box(lamp,"Lantern",0,3.45f,0,.33f,.52f,.33f,"FFE6AD");
                     Box(lamp,"Lantern cap",0,3.74f,0,.43f,.09f,.43f,Iron);
                     Box(lamp,"Lantern base",0,3.19f,0,.38f,.085f,.38f,Iron);
                     for(int j=0;j<4;j++)
@@ -145,16 +156,29 @@ namespace GrowingStreet
                 Box(root,"Cap",s*opening,1.22f,-EdgeZ,.41f,.11f,.46f,"EDD5AB");
             }
             Railing(root,0,-kerb,0,bay);
-            Box(root,"Market terrace",0,.016f,-15.64f,6.27f,.032f,5.79f,"C9AE89",true,true);
-            Market(root,Stand,0);
+            var apron=Group(root,"Market terrace",new Vector3(0,.016f,-15.64f)).gameObject;
+            apron.AddComponent<BoxCollider>().size=new Vector3(6.27f,.032f,5.79f);
+            var fittings=Group(root,"Market furniture",Vector3.up*.032f);
+            Market(fittings,Stand,0);
+            // The seller walks along the back of the counter. Keep the apron open.
+            for(int i=0;i<4;i++)
+            {
+                float x=MarketPlanter(i).x;
+                Box(fittings,"Crate",x,.191f,-18.105f,.556f,.382f,.543f,"B06444",true);
+                Box(fittings,"Border earth",x,.385f,-18.105f,.526f,.021f,.508f,"79553E");
+            }
             // Keep the narrow service aisle for the seller, with room to turn in front.
-            Box(root,"Crate",Stand.x-1.52f,.38f,Stand.z-.89f,.54f,.76f,1.84f,"A87548",true);
-            Box(root,"Crate",Stand.x-1.52f,.91f,Stand.z-.39f,.51f,.30f,.78f,"AC7D51",true);
-            Box(root,"Crate",Stand.x+1.49f,.38f,Stand.z-.97f,.36f,.76f,1.71f,"A87548",true);
-            var seat=Group(root,"Market bench",new Vector3(-2.46f,0,-16.16f));
+            Box(fittings,"Crate",Stand.x-1.68f,.38f,Stand.z-.89f,.54f,.76f,1.84f,"A87548",true);
+            Box(fittings,"Crate",Stand.x-1.68f,.91f,Stand.z-.39f,.51f,.30f,.78f,"AC7D51",true);
+            Box(fittings,"Crate",Stand.x+1.54f,.38f,Stand.z-.94f,.272f,.76f,1.66f,"A87548",true);
+            var seat=Group(fittings,"Market bench",new Vector3(-2.46f,0,-16.16f));
             Box(seat,"Seat",0,.458f,0,.61f,.13f,2.06f,"AD7042",true);
             Box(seat,"Back",-.27f,.758f,0,.075f,.39f,2.06f,"A46238",true);
-            foreach(int end in new[]{-1,1}) Box(seat,"Foot",0,.21f,.78f*end,.51f,.42f,.16f,Iron);
+            foreach(int end in new[]{-1,1})
+            {
+                Box(seat,"Foot",0,.21f,.78f*end,.51f,.42f,.16f,Iron);
+                Box(seat,"Back support",-.27f,.55f,.78f*end,.064f,.39f,.068f,Iron);
+            }
             for(int lane=-1;lane<=1;lane+=2)
                 for(int i=-7;i<=7;i++)
                 {
@@ -165,16 +189,26 @@ namespace GrowingStreet
                 }
             Glasshouse(root);
             Promenade(root);
-            var arch=Group(root,"Garden walk",new Vector3(0,.02f,-8.15f));
-            for(int row=-1;row<9;row++)
+            // Both ends of each rope are embedded in masonry between side windows.
+            Boulevard.Put(root,"Bunting").localPosition=new Vector3(0,0,VillaZ);
+            var marketFlags=Boulevard.Put(root,"Bunting");
+            marketFlags.localPosition=new Vector3(0,0,-16.35f);
+            marketFlags.localScale=new Vector3(1.215f,1,1);
+            const int rows=7;
+            const float depth=5f/rows;
+            var arch=Group(root,"Garden walk",new Vector3(0,0,-7.745f));
+            for(int row=0;row<rows;row++)
+            {
+                float z=-(row+.5f)*depth;
                 for(int j=-1;j<=1;j++)
-                    Box(arch,"Terracotta paver",j*.73f,.009f,-row*.81f,.715f,.031f,.789f,"E8B58B");
+                    Box(arch,"Terracotta paver",j*.73f,.011f,z,.715f,.026f,depth-.012f,
+                        (row+j)%2==0?"E8B58B":"C88661");
+                for(int side=-1;side<=1;side+=2)
+                    Box(arch,"Border trim",side*1.17f,.015f,z,.135f,.03f,depth-.009f,"397675");
+            }
             var floor=arch.gameObject.AddComponent<BoxCollider>();
-            floor.center=new Vector3(0,-.005f,-2.835f);
-            floor.size=new Vector3(2.20f,.057f,8.10f);
-            for(int side=-1;side<=1;side+=2)
-                for(int i=0;i<5;i++)
-                    Box(arch,"Border trim",side*1.17f,.013f,-i*.81f,.135f,.058f,.79f,"C2B29A",false,true);
+            floor.center=new Vector3(0,.012f,-2.5f);
+            floor.size=new Vector3(2.20f,.024f,5f);
         }
 
         // A closed seed nursery facing the plots. The pale upper panes use
@@ -227,7 +261,13 @@ namespace GrowingStreet
             {
                 // Continuous sidewalks under the houses and a shaded green
                 // strip beyond the turning lanes replace the bare earth plane.
-                Box(root,"Pavement",0,.012f,s*15.80f,21.67f,.024f,6.27f,"BBAA95");
+                if(s>0) Box(root,"Pavement",0,.012f,15.80f,21.67f,.024f,6.27f,"BBAA95");
+                else
+                {
+                    for(int side=-1;side<=1;side+=2)
+                        Box(root,"Pavement",side*6.985f,.012f,-15.80f,7.70f,.024f,6.27f,"BBAA95");
+                    Box(root,"Pavement",0,.012f,-18.735f,6.27f,.024f,.40f,"BBAA95");
+                }
                 Box(root,"Outer verge",0,.012f,s*27.62f,39.5f,.024f,6.33f,"688152");
                 Box(root,"Stone kerb",0,.078f,s*24.39f,39.5f,.156f,.22f,"CBAA85");
                 Box(root,"North walk",0,.038f,s*25.08f,37,.055f,1.12f,"BBAA95");
@@ -255,10 +295,8 @@ namespace GrowingStreet
             for(int j=-1;j<=1;j++)
             {
                 Box(stall,"Crate",j*.88f,1.075f,0,.83f,.155f,.80f,"AF804B");
-                for(int i=0;i<8;i++)
-                    Ball(stall,"Produce",new Vector3(j*.88f+(i%4-1.5f)*.165f,1.19f,(i/4-.5f)*.235f),
-                        new Vector3(.158f,.155f,.16f),j<0?"F6AD45":j==0?"9FBE56":"C04A31");
             }
+            Boulevard.Put(stall,"Market");
         }
     }
 }

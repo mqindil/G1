@@ -11,6 +11,11 @@ namespace GrowingStreet
         Vector3 path;
         public float Sway { get; private set; }
         public float Pace => effort;
+        public void GroundShade()
+        {
+            var offset=model.forward*.042f;
+            Limestone.Footprints(joints[11].position+offset,joints[14].position+offset);
+        }
 
         public void ResetSteps()
         {

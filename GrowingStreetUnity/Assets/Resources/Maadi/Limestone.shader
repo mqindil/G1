@@ -1,0 +1,69 @@
+Shader "GrowingStreet/Limestone"
+{
+    Properties { _Stone ("Limestone", 2D) = "white" {} }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
+        Pass
+        {
+            Tags { "LightMode"="UniversalForward" }
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+            TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
+            float4 _StreetSteps;
+            float _StreetNight;
+            struct Paving
+            {
+                float4 clip : SV_POSITION;
+                float3 world : TEXCOORD0;
+                float2 uv : TEXCOORD1;
+                half4 color : COLOR;
+                half fog : TEXCOORD2;
+            };
+            Paving Vert(float3 vertex:POSITION, float2 uv:TEXCOORD0, half4 color:COLOR)
+            {
+                Paving o;
+                o.world=TransformObjectToWorld(vertex);
+                o.clip=TransformWorldToHClip(o.world);
+                o.uv=uv;
+                o.color=color;
+                #if !defined(UNITY_COLORSPACE_GAMMA)
+                    o.color.rgb=SRGBToLinear(o.color.rgb);
+                #endif
+                o.fog=ComputeFogFactor(o.clip.z);
+                return o;
+            }
+            half4 Frag(Paving i):SV_Target
+            {
+                half3 stone=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,i.uv).rgb*i.color.rgb;
+                // Brass and blue-green diamonds at the entrance and on the market edge.
+                half2 q=abs(i.uv-.5);
+                half diamond=q.x+q.y;
+                half aa=max(.005h,fwidth(diamond));
+                half inset=(1-smoothstep(.204h-aa,.204h+aa,diamond))*i.color.a;
+                half3 motif=lerp(half3(.12,.50,.57),half3(1,.76,.31),
+                    1-smoothstep(.084h-aa,.084h+aa,diamond));
+                stone*=lerp(half3(1,1,1),motif,inset);
+                Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
+                half3 light=half3(.46,.53,.61)+sun.color*(.12h+.64h*sun.shadowAttenuation)*saturate(sun.direction.y);
+                half2 l=(i.world.xz-_StreetSteps.xy)*3.3;
+                half2 r=(i.world.xz-_StreetSteps.zw)*3.3;
+                half weight=saturate(1-min(dot(l,l),dot(r,r)));
+                light*=1-.48h*weight*weight;
+                #if defined(UNITY_COLORSPACE_GAMMA)
+                    light=sqrt(max(.001h,light));
+                #endif
+                stone*=light*lerp(half3(1,1,1),half3(.21,.30,.51),_StreetNight);
+                return half4(MixFog(stone,i.fog),1);
+            }
+            ENDHLSL
+        }
+    }
+}

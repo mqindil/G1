@@ -30,7 +30,9 @@ namespace GrowingStreet
                     float left=kind==3 ? .51f:kind==2 ? .003f:(kind%2)*.50f+.004f;
                     float span=kind==2 ? .423f:kind==3 ? .481f:.49f;
                     uvs.Add(new Vector2(left+span*u,(kind<2 ? .504f:.004f)+t*.49f));
-                    colors.Add(new Color(brightness*(.76f+.24f*t),brightness,.95f*brightness,t*t));
+                    float crown=Mathf.Lerp(.73f,1,Mathf.Sqrt(t));
+                    colors.Add(new Color(brightness*(.74f+.26f*t)*crown,brightness*crown,
+                        brightness*(.96f-.12f*t)*crown,t*t));
                     if(j==0 || k==0) continue;
                     int b=start+j*3+k;
                     triangles.Add(b-4);triangles.Add(b-1);triangles.Add(b);
@@ -161,16 +163,15 @@ namespace GrowingStreet
                     Box(root,"Border stone",x-side*.58f,.10f,z,.17f,.19f,.50f,"AE896A",true,true);
                     Fan(i%4==0?1:3,new Vector3(x+Range(-.16f,.16f),.10f,z),Range(.52f,.92f),3,15);
                 }
-                for(int i=0;i<6;i++)
-                {
-                    Vector3 p=new(side*(1.31f+i*.32f),1.31f,-6.54f);
-                    Fan(i%3==0?0:1,p,Range(.80f,1.37f),3,18);
-                }
-                for(int j=0;j<5;j++)
-                {
-                    Vector3 p=new(side*1.35f,.16f+j*.61f,-6.49f);
-                    Fan(1,p,.76f,3,18);
-                }
+                // Plant behind the stone return. Leave the lantern, the tiled pier
+                // and the whole moving gate clear, even during wind animation.
+                var vine=new Vector3(side*2.80f,0,StreetDetails.GateZ+.32f);
+                Limb(root,vine,vine+Vector3.up*1.39f,.068f);
+                for(int j=0;j<4;j++)
+                    Fan(j%3==0?0:1,vine+Vector3.up*(.12f+j*.34f),.67f,3,23);
+                for(int i=0;i<4;i++)
+                    Fan(i==0?0:1,new Vector3(side*(2.45f+i*.18f),1.32f,StreetDetails.GateZ+.19f),
+                        Range(.56f,.81f),3,28);
             }
             for(int i=0;i<7;i++) Fan(1,new Vector3(4.12f+i*.47f,2.42f,5),.96f,4,78);
             for(int i=0;i<3;i++)
@@ -188,20 +189,54 @@ namespace GrowingStreet
             }
         }
 
+        public static readonly Vector3[] PatioTrees={
+            new(-4.1f,0,-4.31f), new(5.5f,0,-4.2f), new(-7.62f,0,3.18f),
+            new(7.81f,0,-.8f), new(-8.29f,0,-2.73f)
+        };
+        static readonly float[] TrunkScale={1.13f,1.20f,1.31f,1.02f,1.15f};
+
         public void Plant(Transform root)
         {
-            Ficus(root,new Vector3(-4.1f,0,-4.31f),1.13f);
-            Ficus(root,new Vector3(5.5f,0,-4.2f),1.20f);
-            Ficus(root,new Vector3(-7.62f,0,3.18f),1.31f);
-            Ficus(root,new Vector3(7.81f,0,-.8f),1.02f);
+            for(int i=0;i<4;i++) Ficus(root,PatioTrees[i],TrunkScale[i]);
             Ficus(root,new Vector3(2.36f,0,9.42f),1.07f);
-            Ficus(root,new Vector3(-8.29f,0,-2.73f),1.15f);
-            Palm(root,new Vector3(-2.42f,0,-10.76f),5.6f);
+            Ficus(root,PatioTrees[4],TrunkScale[4]);
+            Palm(root,new Vector3(-2.36f,0,-11.10f),5.6f);
             Palm(root,new Vector3(-7.9f,0,7.3f),4.9f);
             Palm(root,new Vector3(10.1f,0,-5.25f),6.1f);
             Palm(root,new Vector3(8.45f,0,8.2f),6.65f);
 
             Flowers(root);
+            foreach(var tree in PatioTrees)
+            {
+                // Planting wells leave the paved walking lanes open.
+                Shape(root,"Tree well",PrimitiveType.Cylinder,tree+Vector3.up*.015f,
+                    new Vector3(1.04f,.016f,1.04f),"725540",false);
+                for(int i=0;i<6;i++)
+                {
+                    float a=i*Mathf.PI/3;
+                    var p=tree+new Vector3(.34f*Mathf.Sin(a),.026f,.34f*Mathf.Cos(a));
+                    Frond(3,p,Quaternion.Euler(38,i*60,0),.34f,.27f,.04f);
+                }
+            }
+            for(int i=0;i<4;i++)
+                Fan(i%2==0?1:3,StreetDetails.MarketPlanter(i),.68f,4,21);
+            for(int side=-1;side<=1;side+=2)
+            {
+                // Planter under the paired windows on the approach to the market.
+                float x=side*3.27f;
+                Box(root,"Front stone",x,.16f,StreetDetails.VillaZ,.59f,.32f,3.31f,"BC966C",true);
+                Box(root,"Border earth",x,.323f,StreetDetails.VillaZ,.51f,.022f,3.2f,"79553E");
+                for(int i=-3;i<=3;i++)
+                    Fan(i%3==0?1:3,new Vector3(x,.33f,StreetDetails.VillaZ+i*.416f),
+                        Range(.42f,.61f),3,15);
+                // A climbing vine follows the outer stone moulding, not the lanterns.
+                for(int j=0;j<5;j++)
+                {
+                    float a=.16f+j*.199f;
+                    var p=new Vector3(side*1.565f*Mathf.Cos(a),2.09f+1.57f*Mathf.Sin(a),StreetDetails.GateZ+.295f);
+                    Fan(j%2==0?1:0,p,.38f+j*.03f,3,35);
+                }
+            }
             // Garden foliage and distant crowns use one atlas. Split the far
             // cards off to avoid rendering them again in the sun shadow map.
             var mat=new Material(Resources.Load<Shader>("Maadi/Canopy"));

@@ -40,7 +40,7 @@ namespace GrowingStreet
             {
                 mat.SetTexture("_BaseMap",Surface(texture));
                 if (texture=="Loam") color=hex=="5D4939"?ColorOf("988D89"):Color.white;
-                else color=Color.Lerp(color,Color.white,hex=="859564" ? .10f:texture=="Cedar" ? .72f:.62f);
+                else color=Color.Lerp(color,Color.white,hex=="859564" ? .08f:texture=="Cedar" ? .70f:texture=="Plaster" ? .43f:.56f);
                 if(texture=="Plaster") mat.SetTextureScale("_BaseMap",new Vector2(3,3));
             }
             mat.color=color;
@@ -131,16 +131,7 @@ namespace GrowingStreet
 
             var baseSoil=Box(root,"Earth foundation",3.55f,-.25f,0,47.9f,.5f,53,"859564",true);
             baseSoil.GetComponent<Renderer>().sharedMaterial.SetTextureScale("_BaseMap",new Vector2(22,20));
-            string[] tiles = { "BCA184", "B59C87", "C7AA8C", "AD9380", "BFA78F" };
-            var random = new System.Random(633);
-            for (int row = 0; row < 16; row++)
-                for (int col = -12; col <= 11; col++)
-                {
-                    float x = (col + .5f) * .88f;
-                    var paver = Box(root, "Hand laid courtyard stone", x, .012f, -7.3f + row * .89f,
-                        .873f, .024f, .882f, tiles[random.Next(tiles.Length)], masonry: true);
-                    paver.localRotation = Quaternion.Euler(0, 180*random.Next(2), 0);
-                }
+            Limestone.Build(root,Surface("Stone"));
             var terrace = Group(root,"Terrace floor",new Vector3(0,.012f,-.625f)).gameObject.AddComponent<BoxCollider>();
             terrace.size=new Vector3(21.12f,.024f,14.24f);
             var canopy=new Canopy();
@@ -212,31 +203,42 @@ namespace GrowingStreet
                     "BF9976", true, true);
                 Box(gate, "Stone coping", side * 2.39f, 1.28f, 0, 1.59f, .12f, .57f, "CFAA87");
             }
-            for (int i = 0; i <= 12; i++)
+            Boulevard.Put(gate,"Gate");
+            foreach(int side in new[]{-1,1})
+                Box(gate,"Frosted lantern",side*1.89f,1.794f,0,.189f,.314f,.189f,"FFE6AD");
+            // Short header segments let the boom pass through the actual arch
+            // without letting it clip the masonry when looking up from below.
+            for(int i=-3;i<=3;i++)
             {
-                float angle = Mathf.PI * i / 12;
-                var stone = Box(gate, "Arch stone", Mathf.Cos(angle) * 1.37f, 2.02f + Mathf.Sin(angle) * 1.37f,
-                    0, .46f, .34f, .65f, i % 2 == 0 ? "BB916F" : "C8A17B", masonry: true);
-                stone.localRotation = Quaternion.Euler(0, 0, angle * Mathf.Rad2Deg);
+                float a=i*Mathf.PI/7;
+                var header=Group(gate,"Arch clearance",
+                    new Vector3(1.364f*Mathf.Sin(a),2.09f+1.354f*Mathf.Cos(a),0));
+                header.localRotation=Quaternion.Euler(0,0,-a*Mathf.Rad2Deg);
+                header.gameObject.AddComponent<BoxCollider>().size=new Vector3(.62f,.487f,.71f);
             }
         }
 
         static void AddGardenDetails(Transform root)
         {
-            var path = Group(root, "Clay path to the garden", new Vector3(0, 0, 6.4f));
+            var path = Group(root, "Clay path to the garden", new Vector3(0, 0, 6.825f));
             string[] clay = { "D2936E", "C78763", "DCA17D" };
             for (int row = 0; row < 4; row++)
                 for (int col = -3; col <= 3; col++)
-                    Box(path, "Terracotta paver", col * .46f, .043f, row * .66f, .435f, .031f, .63f,
+                    Box(path, "Terracotta paver", col * .46f, .011f, row * .66f, .435f, .026f, .63f,
                         clay[(row + col + 3) % clay.Length]);
 
-            var bench = Group(root, "Garden bench", new Vector3(5.55f, 0, 5.66f));
+            var footing=path.gameObject.AddComponent<BoxCollider>();
+            footing.center=new Vector3(0,.012f,.99f);
+            footing.size=new Vector3(3.22f,.024f,2.64f);
+            var bench = Group(root, "Garden bench", new Vector3(5.55f, .024f, 5.66f));
             Box(bench, "Seat", 0, .51f, 0, 2.0f, .15f, .60f, "AB7950", true);
             Box(bench, "Backrest", 0, .85f, .29f, 2.0f, .31f, .085f, "B5845B", true);
             foreach (int side in new[] { -1, 1 })
                 Box(bench, "Stone bench support", side * .75f, .25f, .015f, .25f, .5f, .51f, "D4B49C", true);
 
-            var hose = Group(root, "Coiled irrigation hose", StreetDetails.WaterPoint+new Vector3(.10f,.052f,-.92f));
+            foreach(int side in new[]{-1,1})
+                Box(bench,"Back support",.76f*side,.655f,.29f,.069f,.345f,.065f,"906D4A");
+            var hose = Group(root, "Coiled irrigation hose", StreetDetails.WaterPoint+new Vector3(.10f,.022f,-.92f));
             var line = hose.gameObject.AddComponent<LineRenderer>();
             line.useWorldSpace = false;
             line.sharedMaterial = Paint("476956");
@@ -253,7 +255,7 @@ namespace GrowingStreet
 
         internal static void House(Transform scene,Canopy canopy,float x,float z,int floors,int variant,float yaw=0)
         {
-            string[] palette = { "C9A27F", "CDAE8C", "BDA686", "CFB397" };
+            string[] palette = { "D3986E", "E6CDA1", "B89B81", "E0B2A0" };
             string[] shutters = { "52857B", "5D8A83", "66816F", "819A8C" };
             var house = Group(scene, "Maadi villa " + (variant + 1), new Vector3(x, 0, z));
             house.localRotation=Quaternion.Euler(0,yaw,0);
@@ -269,13 +271,7 @@ namespace GrowingStreet
             {
                 // Horseshoe fanlight and a pair of limestone collars give the
                 // family villas the same arched entry as the garden gate.
-                for(int i=0;i<=12;i++)
-                {
-                    float angle=i*Mathf.PI/12;
-                    Box(house,"Carved arch",.592f*Mathf.Cos(angle),2.06f+.30f*Mathf.Sin(angle),
-                        2.155f,.112f,.17f,.16f,"EFDFC3").localRotation=Quaternion.Euler(0,0,
-                        Mathf.Atan2(.592f*Mathf.Sin(angle),.30f*Mathf.Cos(angle))*Mathf.Rad2Deg);
-                }
+                Boulevard.Put(house,"Fanlight");
                 foreach(int sign in new[]{-1,1})
                 {
                     Box(house,"Capital",sign*.58f,2.024f,2.186f,.24f,.12f,.24f,"EAD5B7");
@@ -308,6 +304,11 @@ namespace GrowingStreet
                     float wx = j * 1.60f;
                     Box(house, "Window frame", wx, y + 1.38f, 2.06f, 1.03f, 1.20f, .11f, "F3E6CF");
                     Box(house, "Glazing", wx, y + 1.38f, 2.13f, .87f, 1.04f, .035f, "274856");
+                    if(Mathf.Abs(x)<10)
+                    {
+                        Box(house,"Skylight",wx,y+1.722f,2.15f,.854f,.342f,.014f,"4B7278");
+                        Box(house,"Crossbar",wx,y+1.545f,2.174f,.89f,.052f,.039f,"EAD9BF");
+                    }
                     Box(house, "Mullion", wx, y + 1.38f, 2.16f, .036f, 1.0f, .035f, "EAD9BF");
                     foreach (int side in new[] { -1, 1 })
                     {
@@ -321,7 +322,14 @@ namespace GrowingStreet
                 Box(house, "Balcony rail", 0, y + .91f, 2.84f, 2.1f, .07f, .07f, green);
                 for (int i = -4; i <= 4; i++)
                     Box(house, "Baluster", i * .25f, y + .57f, 2.84f, .042f, .66f, .042f, green);
-                Box(house,"Flower box",.52f,y+.36f,2.63f,.83f,.23f,.28f,"B06444");
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Box(house,"Rail return",side*1.025f,y+.91f,2.43f,.064f,.07f,.82f,green);
+                    for(int n=0;n<3;n++)
+                        Box(house,"Baluster",side*1.025f,y+.57f,2.28f+n*.187f,.04f,.66f,.04f,green);
+                }
+                Box(house,"Flower box",.52f,y+.37f,2.63f,.83f,.23f,.28f,"B06444");
+                Box(house,"Box rim",.52f,y+.483f,2.63f,.89f,.041f,.32f,"CA8051");
                 Box(house,"Sill",0,y+.81f,2.18f,1.17f,.095f,.30f,"F8EAD3");
             }
         }

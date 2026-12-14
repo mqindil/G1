@@ -71,7 +71,7 @@ namespace GrowingStreet
                     w.next=(w.next+w.direction+w.path.Length)%w.path.Length;
                     w.rest=family?1.6f+Mathf.Repeat(i*1.24f+w.next*.7f,2.8f):.7f;
                 }
-                bool close=toPlayer.sqrMagnitude<(family?1.68f:1.05f);
+                bool close=toPlayer.sqrMagnitude<(family?1.7161f:1.0816f);
                 bool halt=!awake || w.rest>0 || talk || close || timeLapse;
                 Vector3 heading=close || talk?toPlayer:toward;
                 float oldYaw=actor.eulerAngles.y;
@@ -91,7 +91,11 @@ namespace GrowingStreet
                     w.next=(w.next+w.path.Length+w.direction)%w.path.Length;
                     w.rest=1;
                 }
-                w.speed=Mathf.MoveTowards(w.speed,halt?0:Mathf.Min(w.pace,Mathf.Sqrt(2*2.1f*d)),dt*3.1f);
+                // Brake continuously on the approach to a visitor or a bend.
+                // The hard stop remains available when a collision is imminent.
+                float remaining=Mathf.Max(0,Mathf.Min(d-.04f,toPlayer.magnitude-(family?1.30f:1.03f)));
+                float desired=halt?0:Mathf.Min(w.pace,Mathf.Sqrt(3.2f*remaining));
+                w.speed=Mathf.MoveTowards(w.speed,desired,dt*(desired>w.speed?2.16f:3.1f));
                 Vector3 delta=toward.normalized*(halt?0:Mathf.Min(d,w.speed*dt));
                 if(delta.sqrMagnitude>.0000001f) actor.position+=delta;
 
@@ -99,7 +103,8 @@ namespace GrowingStreet
                 // per-foot raycasts and cannot sample a neighbour as the floor.
                 w.rig.Travel(delta,Mathf.DeltaAngle(oldYaw,actor.eulerAngles.y)/Mathf.Max(.001f,dt),
                     levelPatio:true);
-                if(w.rig.Pace<.03f) w.rig.Idle(now,i*2.4f);
+                // Travel already blends the arms into the idle pose. Preserve the
+                // wrist phase through the final step instead of snapping to Idle.
                 Transform head=w.rig.Head;
                 Vector3 local=actor.InverseTransformDirection(toPlayer);
                 float look=local.sqrMagnitude<12 && local.z>0?
