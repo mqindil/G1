@@ -66,12 +66,14 @@ namespace GrowingStreet
             Limb(root,at,fork,.28f*size);
             for(int j=0;j<4;j++)
             {
-                float a=j*1.571f+Range(0,.38f);
-                var tip=fork+new Vector3(Mathf.Sin(a),Range(.58f,1.19f),Mathf.Cos(a))*size;
+                float a=j*1.571f+Range(0,.56f);
+                var tip=fork+new Vector3(Mathf.Sin(a),Range(.57f,1.47f),Mathf.Cos(a))*size;
                 Limb(root,fork-Vector3.up*.13f,tip,.14f*size);
-                Fan(0,tip,1.82f*size,3,40);
+                // Seat foliage around the branch ends, including an underside layer.
+                Fan(0,tip-Vector3.up*.39f*size,Range(1.6f,2.09f)*size,4,Range(32,61));
+                Fan(0,tip-Vector3.up*.15f*size,1.32f*size,3,86);
             }
-            Fan(0,fork+Vector3.up*size,2.04f*size,3,19);
+            Fan(0,fork+Vector3.up*size,2.23f*size,5,28);
         }
 
         void Streets(Transform root)
@@ -131,24 +133,107 @@ namespace GrowingStreet
                 Vector3 tip=joint+(dir*.58f+Vector3.up*Range(.05f,.68f))*s;
                 Limb(root,fork-Vector3.up*.16f,joint,.16f*s);
                 Limb(root,joint,tip,.088f*s);
-                Fan(0,tip,1.63f*s,5,51);
+                Fan(0,tip-Vector3.up*.26f*s,1.73f*s,5,54);
                 Fan(0,joint,1.75f*s,3,26);
                 Limb(root,at+Vector3.up*.26f*s,at+dir*.51f*s,.105f*s);
             }
             Fan(0,fork+Vector3.up*s,2.25f*s,5,19);
         }
 
+        // Date palm leaflets and trunk share the canopy batch. Negative U
+        // identifies opaque geometry rather than a cutout from the leaf atlas.
+        void PalmPoint(Vector3 p,Color tone,float wind)
+        {
+            positions.Add(p);
+            uvs.Add(new Vector2(-1,0));
+            colors.Add(new Color(tone.r,tone.g,tone.b,wind));
+        }
+
+        void Strip(int b,int step)
+        {
+            triangles.Add(b-step-1); triangles.Add(b-1); triangles.Add(b);
+            triangles.Add(b-step-1); triangles.Add(b); triangles.Add(b-step);
+        }
+
         void Palm(Transform root,Vector3 at,float height,bool inside=true)
         {
-            var crown=at+new Vector3(.32f,height,.25f);
-            Limb(root,at,crown,.34f);
+            float spin=Range(0,6.28f);
+            Vector3 lean=new Vector3(Mathf.Sin(spin),0,Mathf.Cos(spin))*(inside?.19f:.36f);
+            var crown=at+lean+Vector3.up*height;
+            int rows=inside?27:9, sides=inside?10:7;
+            for(int row=0;row<=rows;row++)
+            {
+                float t=row/(float)rows;
+                float r=.165f-.047f*t+.065f*t*t*t*t*t+(row==0?.054f:row%2==0?.009f:0);
+                var mid=at+lean*(t*t)+Vector3.up*(height*t);
+                for(int j=0;j<=sides;j++)
+                {
+                    float a=j*2*Mathf.PI/sides+.21f*row;
+                    var point=mid+new Vector3(Mathf.Sin(a),0,Mathf.Cos(a))*r;
+                    float v=(row%2==0?.87f:1.06f)*(.97f+.07f*Mathf.Sin(3*a));
+                    PalmPoint(point,new Color(.51f*v,.342f*v,.205f*v),0);
+                    if(row>0 && j>0) Strip(positions.Count-1,sides+1);
+                }
+            }
             if(inside)
             {
                 var collider=Group(root,"Date palm",at).gameObject.AddComponent<CapsuleCollider>();
                 collider.height=height; collider.center=Vector3.up*(height*.5f); collider.radius=.23f;
             }
-            for(int i=0;i<(inside?15:10);i++) Frond(2,crown,Quaternion.Euler(22+(inside?4:6)*i,i*137.5f,9),
-                1.66f,Range(2.4f,3.2f),1.16f);
+            int fronds=inside?18:13;
+            for(int i=0;i<fronds;i++)
+            {
+                float age=(i+.5f)/fronds;
+                float a=spin+i*2.39996f+Range(-.134f,.134f);
+                Vector3 ray=new(Mathf.Sin(a),0,Mathf.Cos(a));
+                Vector3 cross=new(ray.z,0,-ray.x);
+                float reach=Range(2.04f,2.61f)*(.40f+.65f*Mathf.Sin(age*2.35f));
+                if(!inside) reach*=1.22f;
+                // Shorten only the fronds turned towards the west villa.
+                if(inside && at.z< -10 && ray.x<-.28f)
+                    reach=Mathf.Min(reach,(crown.x+3.22f)/-ray.x);
+                float lift=Range(1.67f,2.28f)*(1.19f-.69f*age);
+                float fall=Range(.87f,1.12f)*(.67f+1.81f*age);
+                float curl=Range(-.29f,.29f);
+                float green=Range(.89f,1.12f);
+                Color tone=new(.352f-.099f*age,.592f-.155f*age,.20f-.047f*age);
+                var start=crown+ray*.055f-Vector3.up*(age*.31f);
+                int count=inside?13:9;
+                for(int j=0;j<=count;j++)
+                {
+                    float u=j/(float)count;
+                    var rib=start+ray*(reach*u)+cross*(curl*u*u)+Vector3.up*(u*(lift-fall*u));
+                    float wind=u*u*.78f;
+                    float width=.029f-.022f*u;
+                    var stem=new Color(.54f,.49f,.225f)*green;
+                    PalmPoint(rib-cross*width,stem,wind);
+                    PalmPoint(rib+cross*width,stem,wind);
+                    if(j>0) Strip(positions.Count-1,2);
+                }
+                for(int j=1;j<count;j++)
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float u=(j+side*.15f+Range(-.081f,.081f))/count;
+                    var basePoint=start+ray*(reach*u)+cross*(curl*u*u)+Vector3.up*(u*(lift-fall*u));
+                    float angle=lift-2*fall*u;
+                    Vector3 axis=(ray*reach+Vector3.up*angle+cross*(2*curl*u))/(2*count);
+                    float span=(.145f+.47f*Mathf.Sin(Mathf.PI*u))*Range(.8f,1.09f);
+                    Vector3 outwards=cross*(side*span)+ray*(.18f+.23f*u)+Vector3.up*(.14f*angle);
+                    Vector3 tip=basePoint+outwards-Vector3.up*(span*(.29f+.49f*age));
+                    Vector3 ridge=basePoint+.48f*outwards+Vector3.up*Range(-.042f,.083f);
+                    var shade=tone*(green*Range(.8f,1.18f)*(.83f+.26f*u));
+                    float wind=u*u*.78f;
+                    int b=positions.Count;
+                    PalmPoint(basePoint-axis*.84f,shade*.71f,wind);
+                    PalmPoint(basePoint+axis*.84f,shade*.78f,wind);
+                    PalmPoint(ridge+axis*.50f,shade*1.14f,wind+.07f);
+                    PalmPoint(tip,shade*.91f,wind+.19f);
+                    PalmPoint(ridge-axis*.50f,shade,wind+.07f);
+                    triangles.Add(b); triangles.Add(b+1); triangles.Add(b+2);
+                    triangles.Add(b); triangles.Add(b+2); triangles.Add(b+4);
+                    triangles.Add(b+4); triangles.Add(b+2); triangles.Add(b+3);
+                }
+            }
         }
 
         void Flowers(Transform root)
@@ -266,6 +351,7 @@ namespace GrowingStreet
             mesh.SetColors(colors);
             mesh.SetUVs(0,uvs);
             mesh.SetTriangles(triangles,0);
+            mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             mesh.UploadMeshData(true);
             positions.Clear(); colors.Clear(); uvs.Clear(); triangles.Clear();

@@ -10,12 +10,14 @@ Shader "GrowingStreet/Canopy"
         Cull Off
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
         struct InputDataLeaf
         {
             float4 vertex : POSITION;
+            half3 normalOS : NORMAL;
             float2 uv : TEXCOORD0;
             half4 color : COLOR;
         };
@@ -38,10 +40,20 @@ Shader "GrowingStreet/Canopy"
             o.fog = ComputeFogFactor(o.positionCS.z);
             o.uv = v.uv;
             o.color = v.color;
+            if(v.uv.x < 0)
+            {
+                half3 n = TransformObjectToWorldNormal(v.normalOS);
+                half sunlit = abs(dot(n,GetMainLight().direction));
+                o.color.rgb *= .72h + .39h*sunlit;
+                #ifndef UNITY_COLORSPACE_GAMMA
+                o.color.rgb = SRGBToLinear(o.color.rgb);
+                #endif
+            }
             return o;
         }
         half3 ReadLeaf(float2 uv)
         {
+            if (uv.x < 0) return half3(1,1,1);
             half4 c = SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,uv);
             clip(c.a - .43h);
             return c.rgb;

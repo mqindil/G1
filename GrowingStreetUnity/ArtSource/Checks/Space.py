@@ -77,9 +77,13 @@ for line in [s for s in walk.splitlines() if 'Patio(' in s and 'static' not in s
  print('patio route',nearest)
 walker=min(gap(8.84+.3*(z/100+5.12)/10.97,z/100) for z in range(-512,586))
 assert walker[0]>.34,walker
-seller=min(gap(sx-.76+1.52*i/100,sz-1.09) for i in range(101))
+routes=Path('Assets/Scripts/StreetWalks.cs').read_text()
+dx,dz,span=row(routes,r'seller=Resident.*?Vector3\(([-.0-9]+)f,.032f,([-.0-9]+)f\).*?Vector3.right\*([.0-9]+)f'.replace('.*?',r'[\s\S]*?'))
+seller=min(gap(sx+dx+span*i/100,sz+dz) for i in range(101))
+assert 'Shop return' in s and abs(sz-1.99+var('kerb'))<.001
+assert abs(dx+span*.5)<.001 and abs(dx)+.42<1.29
 print('seller minimum clearance',seller)
-assert seller[0]>.30
+assert seller[0]>.42
 route=[(0,-3.32),(0,-7.4),(0,-12.54),(sx,sz+1.25)]
 print('Gate-to-counter clearances')
 for (x,z),(xx,zz) in zip(route,route[1:]):

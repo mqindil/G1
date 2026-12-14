@@ -37,9 +37,9 @@ namespace GrowingStreet
                 Patio(-3.28f,-1.64f),Patio(-1.62f,-2.43f),Patio(-2.22f,-3.98f),Patio(-4.79f,-2.62f),Patio(-4.5f,-1.7f)));
             // Keep the seller behind the stall and the entire exit lane clear.
             var stall=StreetDetails.Stand;
-            seller=Resident("Vendor",stall+new Vector3(-.76f,.032f,-1.09f),1.10f,0);
+            seller=Resident("Vendor",stall+new Vector3(-.54f,.032f,-1.09f),1.10f,0);
             walks.Add(new Walk(seller,new FamilyRig(seller,"Vendor"),.55f,.4f,
-                seller.position+Vector3.right*1.52f,seller.position));
+                seller.position+Vector3.right*1.08f,seller.position));
             StreetWalker("Walker",1.11f,1.09f,new Vector3(9.14f,.024f,5.85f),
                 new Vector3(8.84f,.024f,-5.12f),new Vector3(9.14f,.024f,5.85f));
         }
@@ -60,7 +60,11 @@ namespace GrowingStreet
                 Vector3 toPlayer=hero.position-actor.position;
                 toPlayer.y=0;
                 bool family=i<neighbours.Count;
-                bool talk=family && !inLobby && helper==i && Time.unscaledTime<hintUntil && message=="talk"+i;
+                // The counter keeps the visitor outside a normal conversation
+                // radius. Pause stock work and face them before they reach it.
+                bool serving=actor==seller && !inLobby && toPlayer.z>1.03f &&
+                    toPlayer.z<4.94f && Mathf.Abs(hero.position.x-StreetDetails.Stand.x)<2.64f;
+                bool talk=serving || family && !inLobby && helper==i && Time.unscaledTime<hintUntil && message=="talk"+i;
                 Vector3 toward=w.path[w.next]-actor.position;
                 toward.y=0;
                 float d=toward.magnitude;
@@ -77,7 +81,7 @@ namespace GrowingStreet
                 Vector3 heading=close || talk?toPlayer:toward;
                 float oldYaw=actor.eulerAngles.y;
                 bool atCounter=actor==seller && w.rest>0;
-                if(atCounter && !close) heading=Vector3.forward;
+                if(atCounter && !close && !serving) heading=Vector3.forward;
                 if((close || talk || !halt || atCounter) && heading.sqrMagnitude>.001f)
                     actor.rotation=Quaternion.RotateTowards(actor.rotation,Quaternion.LookRotation(heading),dt*(family?137:165));
                 if(Vector3.Dot(actor.forward,toward.normalized)<.86f) halt=true;
@@ -110,7 +114,7 @@ namespace GrowingStreet
                 Vector3 local=actor.InverseTransformDirection(toPlayer);
                 float look=local.sqrMagnitude<12 && local.z>0?
                     Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-32,32):Mathf.Sin(now*.72f+i)*8;
-                float nod=talk?Mathf.Sin(now*6)*3:Mathf.Sin(now*1.8f+i)*1.3f;
+                float nod=serving?2+Mathf.Sin(now*3.1f)*1.8f:talk?Mathf.Sin(now*6)*3:Mathf.Sin(now*1.8f+i)*1.3f;
                 head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler(2+nod,look,0),1-Mathf.Exp(-dt*5));
             }
         }

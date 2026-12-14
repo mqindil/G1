@@ -155,7 +155,14 @@ namespace GrowingStreet
                 Box(root,"Market pier",s*opening,.59f,-EdgeZ,.32f,1.18f,.38f,"C5A37A",true,true);
                 Box(root,"Cap",s*opening,1.22f,-EdgeZ,.41f,.11f,.46f,"EDD5AB");
             }
-            Railing(root,0,-kerb,0,bay);
+            // A street-facing shutter behind the grocer replaces this length
+            // of rail. Keep the same continuous boundary with the road.
+            float start=Stand.x-1.49f;
+            Railing(root,(start-bay)*.5f,-kerb,0,(start+bay)*.5f);
+            float shopEnd=Stand.x+1.49f;
+            Box(root,"Corner pier",(shopEnd+bay)*.5f,.71f,-kerb,bay-shopEnd,1.42f,.31f,"D1B28B",true,true);
+            Box(root,"Stone cap",(shopEnd+bay)*.5f,1.46f,-kerb,bay-shopEnd+.042f,.08f,.34f,"F8E5BE");
+            Box(root,"Shop return",Stand.x,1.319f,-kerb,2.98f,2.638f,.218f,"BC9063",true,true);
             var apron=Group(root,"Market terrace",new Vector3(0,.016f,-15.64f)).gameObject;
             apron.AddComponent<BoxCollider>().size=new Vector3(6.27f,.032f,5.79f);
             var fittings=Group(root,"Market furniture",Vector3.up*.032f);
@@ -280,10 +287,10 @@ namespace GrowingStreet
         {
             var stall=Group(root,"Produce stand",at);
             stall.localRotation=Quaternion.Euler(0,yaw,0);
-            Box(stall,"Counter",0,.51f,0,2.76f,1.02f,.92f,"A36943",true);
+            Box(stall,"Counter",0,.408f,0,2.76f,.816f,.92f,"A36943",true);
             Box(stall,"Cedar beam",0,2.432f,-.31f,2.76f,.083f,.115f,"855236");
             for(int row=0;row<5;row++)
-                Box(stall,"Slat",0,.135f+.19f*row,.465f,2.69f,.166f,.034f,row%2==0?"BC8150":"AE7245");
+                Box(stall,"Slat",0,.106f+.15f*row,.465f,2.69f,.128f,.034f,row%2==0?"BC8150":"AE7245");
             foreach(int side in new[]{-1,1})
                 Box(stall,"Cedar post",side*1.29f,1.23f,-.31f,.092f,2.46f,.092f,"855236");
             for(int j=0;j<11;j++)
@@ -294,8 +301,15 @@ namespace GrowingStreet
             }
             for(int j=-1;j<=1;j++)
             {
-                Box(stall,"Crate",j*.88f,1.075f,0,.83f,.155f,.80f,"AF804B");
+                Box(stall,"Crate",j*.88f,.871f,0,.83f,.155f,.80f,"AF804B");
             }
+            // The roof over the merchant joins the sloped canvas to the
+            // back shutter. Block the boom without closing the customer aisle.
+            var shade=Group(stall,"Shade clearance",new Vector3(0,2.523f,-1.228f));
+            shade.gameObject.AddComponent<BoxCollider>().size=new Vector3(2.91f,.109f,1.39f);
+            var awning=Group(stall,"Canvas clearance",new Vector3(0,2.34f,.27f));
+            awning.localRotation=Quaternion.Euler(12,0,0);
+            awning.gameObject.AddComponent<BoxCollider>().size=new Vector3(2.92f,.068f,1.78f);
             Boulevard.Put(stall,"Market");
         }
     }

@@ -72,8 +72,8 @@ namespace GrowingStreet
         {
             float span=halfStride*effort;
             float dip=.628f-MathF.Sqrt(.625f*.625f-span*span);
-            float contact=.5f+.5f*MathF.Cos(4*MathF.PI*(phase+.012f+.074f*run));
-            float mid=.006f+.55f*dip-.010f*run;
+            float contact=.5f+.5f*MathF.Cos(4*MathF.PI*(phase+.038f+.105f*run));
+            float mid=.006f+.55f*dip+.003f*run;
             return .001f-effort*(mid+(dip+.005f-mid)*contact+.003f*(1-rise));
         }
 
@@ -107,7 +107,15 @@ namespace GrowingStreet
             if(phase<stance) return 1-2*phase/stance;
             float t=(phase-stance)/(1-stance);
             float tangent=-2*(1-stance)/stance;
-            return -1+t*(tangent+(2-tangent)*t*(3-2*t));
+            // A plain Hermite overshoots by 34% during a sprint and forces the
+            // pelvis down to make the leg reach. Ease its tangent term only
+            // in flight, retaining the exact ground velocity at both ends.
+            float edge=1-2*t;
+            float trim=Math.Clamp((.52f-stance)/.24f,0,1);
+            float edge4=edge*edge*edge*edge;
+            float blend=1-edge4*edge4;
+            float gain=1-trim*blend*blend;
+            return -1+2*t*t*(3-2*t)+tangent*t*(1-t)*edge*gain;
         }
 
         // Support points measured from the packed shoe soles (family.py), in

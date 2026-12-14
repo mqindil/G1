@@ -114,6 +114,43 @@ for y,r in [(.38,.082),(1.116,.078),(1.261,.071)]:
 pole((0,1.216,.292),(0,1.154,.292),.069,gold,.046,12)
 pole((0,1.154,.292),(0,1.151,.292),.034,'184840',n=12)
 start('Market')
+# Back-to-back shutters, a limestone surround, a covered work aisle and
+# enamel fruit medallion. The street is local -Z, the customer is at +Z.
+for s in [-1,1]:
+    x=s*1.381
+    box(x,1.241,-1.99,.214,2.482,.304,'DDC29B')
+    for y in [.113,2.351]:
+        box(x,y,-1.99,.238,.208,.332,lime)
+    box(s*1.285,2.401,-1.071,.096,.108,1.64,cedar)
+    pole((s*1.285,1.847,-1.829),(s*1.285,2.407,-1.345),.047,cedar)
+    for k in [-1,1]:
+        z=-1.99+k*.124
+        box(s*.627,1.194,z,1.247,2.36,.038,ink)
+        box(s*.627,.384,z+k*.022,1.057,.49,.032,teal)
+        for j in range(13):
+            box(s*.627,.777+j*.114,z+k*.026,1.07,.083,.034,'408881' if j%2 else '387873')
+        box(s*.054,1.069,z+k*.042,.027,.192,.035,gold)
+box(0,2.471,-1.99,2.977,.17,.311,lime)
+box(0,2.576,-1.264,3.002,.108,1.79,'EBD1AB')
+for x in range(-4,5):
+    box(x*.294,2.474,-1.176,.054,.107,1.34,'905E41')
+box(0,2.636,-1.946,3.073,.088,.358,'C49366')
+# Fruit motif above the awning. Curved shoulders and a rolled dark rim.
+box(0,2.682,-.562,2.617,.264,.139,ink)
+box(0,2.824,-.562,2.678,.041,.182,gold)
+for s in [-1,1]:
+    for i in range(3):
+        rosette(s*(.64+.245*i),2.687,-.487,.081)
+pole((0,2.759,-.666),(0,2.759,-.458),.349,gold,n=24)
+pole((0,2.759,-.459),(0,2.759,-.432),.316,ink,n=24)
+for x,y,r,c in [(-.093,2.745,.129,'FFB13F'),(.11,2.719,.114,'F57540')]:
+    pole((x,y,-.436),(x,y,-.402),r,c,n=15)
+    pole((x,y+r-.018,-.407),(x+.018,y+r+.057,-.407),.011,'9C6331',n=5)
+    for sign in [-1,1]:
+        a=V((x+.016,y+r+.025,-.395))
+        b=V((.097*sign,.054,0))
+        e=V((-.016*sign,.022,0))
+        face([a,a+b*.48-e,a+b,a+b*.48+e],'9CC549',sign<0)
 # Ridged crates, turned fruit, small twigs, folded awning edging.
 for i in range(-5,6):
     c='DF863F' if i%2==0 else 'FFE9BC'
@@ -126,18 +163,18 @@ for s in (-1,1):
     x=s*1.29
     pole((x,1.728,-.26),(x,2.15,1.119),.035,cedar)
     pole((x,1.407,-.26),(x,1.932,.382),.033,cedar)
-    for j in range(3):box(s*1.339,.21+.302*j,.483,.074,.275,.054,'965537')
+    for j in range(3):box(s*1.339,.15+.247*j,.483,.074,.233,.054,'965537')
 for k in (-1,0,1):
     center=k*.88
-    box(center,1.145,.392,.825,.080,.057,'DBA266')
-    box(center,.979,.49,.226,.144,.026,ink)
+    box(center,.941,.392,.825,.080,.057,'DBA266')
+    box(center,.775,.49,.226,.144,.026,ink)
     for i in range(4):
         x=center+(i-1.5)*.197
         for j in range(3):
             z=(j-1)*.193+(.015 if not i%2 else -.008)
             r=rng.uniform(.081,.095)
             h=r*(1.10 if k==1 else 1)
-            y=1.149+h*.89
+            y=.945+h*.89
             base=colour(['F39822','A0C43E','CD3F24'][k+1],rng.uniform(.87,1.13))
             def fruit(t,u):
                 a=pi*2*u/9
@@ -151,7 +188,7 @@ for k in (-1,0,1):
                 v=V((x+.009,y+h+.012,z)); d=V((.062,.026,-.03)); e=V((.01,0,.018))
                 for side in [-1,1]:face([v,v+d*.55+e*side,v+d,v+d*.55-e*side],'528235')
 # Centred brass motif on the stall.
-for k in (-1,0,1):rosette(k*.88,.975,.507,.061)
+for k in (-1,0,1):rosette(k*.88,.771,.507,.061)
 start('Bunting')
 # Four metres of sagging cord on either side of the centre. End bolts
 # land on the inner corners of the two villas and above the market street.
