@@ -1,13 +1,14 @@
-# Our Growing Street · 13 ديسمبر 2026
+# Our Growing Street · 14 ديسمبر 2026
 
-- [Android #9](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/9) بدأ تجهيز بيئة البناء من `main`. رقم المراجعة لم يظهر في Unity بعد. آخر تعديل للعبة [674365c](https://github.com/mqindil/G1/commit/674365caf8dcee665e80dabab4713a7cca67aa7a). راجع حالة Unity قبل اعتبار الـAPK جاهزًا.
-- آخر بناء ناجح مؤكد [Android #8](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/8). نقطة الرجوع [snapshot/android-8-f3fb8b0](https://github.com/mqindil/G1/tree/snapshot/android-8-f3fb8b0).
-- المصدر يتيح الزرع والري والحصاد ثم سوق الفاكهة. `MarketTrip` يدير البوابة والواجهة، و`LunchRound` يفصل منطق تقليل هدر الطعام والبلاستيك عن Unity. يحفظ `street.completedStages` التقدم المحلي حتى ٣ من ١٠. المراحل ٤–١٠ تصوّر مبدئي.
-- `GardenOverview` يعرض المشهد بكاميرته مع جزء من رسم `DistrictMap`. `StreetDetails` يحدد المواقع و`NeighbourhoodTraffic` يحرك السيارات. `FamilyWalk` يستخدم عينات KayKit المخبوزة وحل حركة القدمين حسب المسافة. أصول الوجوه والوجبات جاهزة في `Assets/Resources/Maadi`.
-- نجحت فحوص C# خارج المحرر برموز Android وWebGL، و٩ مسارات للوجبات و٢١ ألف عينة حركة. لم يُختبر هذا التعديل في Play Mode أو على هاتف.
+- آخر APK ناجح ومؤكد [Android #9](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/9) من `674365c`. [نقطة الرجوع](https://github.com/mqindil/G1/tree/snapshot/android-9-674365c).
+- النسخة التالية على `main` تجمع تحسينات المشي واللمس والكاميرا وإمساك الأدوات مع بوابة بمفصلات وسوق وحنفية وأرضية حجرية وإضاءة للنباتات والشخصيات والنيل. يقرأ `Boulevard.cs` سبعة مجسّمات من `Boulevard.bytes`، ومصدرها `ArtSource/boulevard.py`.
+- الزراعة والحصاد ثم الوجبة متاحة حتى ٣/١٠. الحفظ المحلي `street.completedStages` دون ترحيل. `MarketTrip` و`LunchRound` للسوق. `GardenOverview` و`DistrictMap` للخريطة. المراحل ٤–١٠ مبدئية.
+- نجح تجميع C# خارج Unity بتعريفي Android وWebGL، وفحوص الحركة والأحذية والوجبة و٧٦ مساحة. روجعت ست زوايا برندر هندسي خارجي. اعتماد الإضاءة والتفاعل والأداء على أندرويد ما زال معلّقًا.
 
 ## التشغيل والتصدير
 
-- افتح `GrowingStreetUnity` في Unity 6 URP بإصدار `6000.0.58f2`. اختر Growing Street → Open Courtyard ثم Play. للفحص السريع من جذر المستودع شغّل `dotnet run --project GrowingStreetUnity/ArtSource/Checks/StrideTest.csproj` باستخدام .NET 8.
+- افتح `GrowingStreetUnity` في Unity 6 URP بإصدار `6000.0.58f2`. اختر Growing Street → Open Courtyard ثم Play. للفحص السريع من جذر المستودع شغّل `dotnet run --project GrowingStreetUnity/ArtSource/Checks/StrideTest.csproj -- GrowingStreetUnity/Assets/Resources/Maadi` باستخدام .NET 8.
 - للموبايل استخدم Unity Cloud → Growing Street → Build Automation → Build History → Build → Default Android → Build مع الكاش. سجل رقم البناء ومراجعة المصدر.
 - عند الحاجة للتصدير من المحرر، ثبّت دعم المنصة واختر Growing Street → Build Android APK أو Build WebGL Preview. قدّم مجلد الويب كاملًا عبر HTTP، بما فيه `index.html` و`Build/`.
+
+- من داخل `GrowingStreetUnity` شغّل `python ArtSource/Checks/Space.py` لفحص المسافات. عند تغيير المجسّمات فقط أعد توليدها بـ `blender -b --python-exit-code 1 -P ArtSource/boulevard.py`.

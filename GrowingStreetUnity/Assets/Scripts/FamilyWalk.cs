@@ -62,7 +62,7 @@ namespace GrowingStreet
             float beat=(phase-.031f)*Mathf.PI*2;
             float swing=Stride.Pendulum(phase,left.swing,right.swing);
             Sway=swing*effort;
-            float breath=Mathf.Sin(Time.time*1.84f);
+            float breath=Mathf.Sin(Time.time*1.84f+(scale-1)*23);
             float turning=Mathf.Clamp(turn/265,-1,1);
             lean=Mathf.Lerp(lean,turning,1-Mathf.Exp(-dt*10));
             float upper=effort*(3.2f+8.4f*run)+3.1f*push;
@@ -135,7 +135,7 @@ namespace GrowingStreet
                     Mathf.SmoothStep(10,-6,swingTime)+arcHeight*arcHeight*Mathf.Clamp(clip.pitch*.39f,-9,24));
                 lifts[leg]=lift;
                 pitches[leg]=pitch;
-                float heel=(pitch>0?.142f:-.063f)*Mathf.Sin(pitch*Mathf.Deg2Rad);
+                float heel=Stride.AnkleHeight(pitch,child)-.091f;
                 // Solve available leg reach for this foot before bending the knees.
                 float reach=Mathf.Sqrt(Mathf.Max(.18f,.625f*.625f-distance*distance));
                 pelvis=Mathf.Min(pelvis,lift+heel+reach-.622f);

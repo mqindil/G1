@@ -28,7 +28,7 @@ namespace GrowingStreet
             float length=arm.magnitude;
             if(!Physics.SphereCast(origin,.163f,arm/length,out RaycastHit hit,length,1,
                 QueryTriggerInteraction.Ignore)) return length;
-            return Mathf.Max(.153f,hit.distance-.05f);
+            return Mathf.Max(.036f,hit.distance-.035f);
         }
 
         Vector3 ClearBoom(Vector3 target,Vector3 arm)
@@ -40,7 +40,8 @@ namespace GrowingStreet
                 // Move the lens upwards around the pivot, without moving the
                 // camera's target to the far side of a wall.
                 var higher=arm+Vector3.up*1.64f;
-                if(FreeDistance(target,higher)>free+.38f) lift=1.64f;
+                float highReach=FreeDistance(target,higher);
+                if(highReach/higher.magnitude>free/desired+.082f) lift=1.64f;
             }
             boomLift=Mathf.Lerp(boomLift,lift,1-Mathf.Exp(-Time.deltaTime*(lift>0?14:5)));
             if(boomLift>.009f)

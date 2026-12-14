@@ -43,9 +43,11 @@ for dx,dz,w,d in re.findall(r'"Crate",Stand.x([-+.\d]+)f,.38f,Stand.z([-+.\d]+)f
 assert sum(r[0]=='crate' for r in b)==2
 px,ds,pz=row(s,r'MarketPlanter.*?new\(([-.\d]+)f\+([.\d]+)f\*i,.*?,([-.\d]+)f')
 for i in range(4):rect('market herbs',px+i*ds,pz,.556,.543)
+gate=Path('Assets/Scripts/MarketTrip.cs').read_text()
+span=float(re.search(r'GateSpan=([.\d]+)f',gate)[1])
 for sign in [-1,1]:
     rect('side bed',sign*3.27,z,.59,3.31)
-    rect('open gate',sign*.964,var('GateZ')-.482,.095,.964)
+    rect('open gate',sign*span,var('GateZ')-span/2,.095,span)
 tx,tz=pt('WaterPoint')
 rect('tap',tx,tz-.017,1.39,.75)
 rect('herbs',tx-.29,tz-1.8,1.34,.43)
@@ -95,3 +97,16 @@ for rad in (4.42,2.18):
  clearance=min(gap(s*(u+cos(a)*l-sin(a)*h),k*(v+sin(a)*l+cos(a)*h)) for u,v,a in q for s in [-1,1] for k in [-1,1] for l in [-.924,.924] for h in [-1.84,1.84])
  assert clearance[0]>.10,clearance
  print('traffic',rad,clearance)
+
+# Simulate a straight sprint from the automatic opening threshold. Check the
+# moving leaves against the player's capsule, including one frame of latency.
+for hz in (24,30,60,90,120):
+    for frame in range(hz*2):
+        t=frame/hz
+        p=3.05-3.22*t
+        unit=min(1,max(0,t-1/hz)*1.85)
+        angle=pi*.5*unit*unit*(3-2*unit)
+        along=max(0,min(span,span*cos(angle)-p*sin(angle)))
+        dist=hypot(span-along*cos(angle),-along*sin(angle)-p)
+        assert dist>.278+.0475,(hz,frame,dist)
+print("Gate sprint passed at 5 update rates")

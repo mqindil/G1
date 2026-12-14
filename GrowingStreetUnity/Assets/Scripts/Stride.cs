@@ -96,6 +96,15 @@ namespace GrowingStreet
             return -1+t*(tangent+(2-tangent)*t*(3-2*t));
         }
 
+        // Support points measured from the packed shoe soles (family.py), in
+        // ankle space. Match the contact height to both the shoe and pitch.
+        public static float AnkleHeight(float pitch,bool child)
+        {
+            float angle=pitch*(MathF.PI/180);
+            float end=pitch>=0?(child?.12944f:.13994f):(child?-.05875f:-.0635f);
+            return .091f*MathF.Cos(angle)+end*MathF.Sin(angle);
+        }
+
         public static float Lift(float swing,float clip,float run)
         {
             if(swing<=0 || swing>=1) return 0;

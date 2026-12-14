@@ -163,9 +163,9 @@ namespace GrowingStreet
             // The seller walks along the back of the counter. Keep the apron open.
             for(int i=0;i<4;i++)
             {
-                float x=MarketPlanter(i).x;
-                Box(fittings,"Crate",x,.191f,-18.105f,.556f,.382f,.543f,"B06444",true);
-                Box(fittings,"Border earth",x,.385f,-18.105f,.526f,.021f,.508f,"79553E");
+                Vector3 planter=MarketPlanter(i);
+                Box(fittings,"Crate",planter.x,.191f,planter.z,.556f,.382f,.543f,"B06444",true);
+                Box(fittings,"Border earth",planter.x,.385f,planter.z,.526f,.021f,.508f,"79553E");
             }
             // Keep the narrow service aisle for the seller, with room to turn in front.
             Box(fittings,"Crate",Stand.x-1.68f,.38f,Stand.z-.89f,.54f,.76f,1.84f,"A87548",true);

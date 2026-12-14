@@ -7,6 +7,7 @@ namespace GrowingStreet
     {
         bool marketTrip;
         Transform gateLeft,gateRight;
+        const float GateSpan=.964f;
         float gateOpen;
         LunchRound lunch;
         Texture2D fruitArt,marketArabic;
@@ -51,9 +52,9 @@ namespace GrowingStreet
             Mesh leaf=mesh.Finish("Brass tipped grille");
             Transform Hinge(int sign)
             {
-                var pivot=Group(gate,"Gate hinge",Vector3.right*(sign*.964f));
-                var grille=StreetMesh.Place(pivot,leaf,Vector3.left*(sign*.482f));
-                grille.localScale=new Vector3(.964f/1.15f,1,1);
+                var pivot=Group(gate,"Gate hinge",Vector3.right*(sign*GateSpan));
+                var grille=StreetMesh.Place(pivot,leaf,Vector3.left*(sign*GateSpan*.5f));
+                grille.localScale=new Vector3(GateSpan/1.15f,1,1);
                 var barrier=grille.gameObject.AddComponent<BoxCollider>();
                 barrier.center=Vector3.up*.831f;
                 barrier.size=new Vector3(1.15f,1.574f,.095f);
@@ -64,6 +65,12 @@ namespace GrowingStreet
                     Box(gate,"Mounting strap",side*1.064f,.225f+.973f*i,0,.249f,.09f,.127f,"AA8850");
             gateLeft=Hinge(-1);
             gateRight=Hinge(1);
+        }
+
+        static bool BlocksGate(Vector3 point)
+        {
+            float z=point.z-StreetDetails.GateZ;
+            return Mathf.Abs(point.x)<GateSpan+.43f && z> -GateSpan-.43f && z<.43f;
         }
 
         void SlideGate()

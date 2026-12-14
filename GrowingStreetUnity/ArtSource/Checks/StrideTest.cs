@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.IO.Compression;
 using GrowingStreet;
 class Verify
 {
@@ -109,8 +111,58 @@ class Verify
         Console.WriteLine("Walk, run, brake, reverse, shoulder loop and boom passed at 24/30/60/90/120 Hz");
     }
 
-    static void Main()
+    // Read the installed family meshes, independent of any Blender dependencies.
+    // Find the lowest sole vertex around its actual ankle at each test angle.
+    static void FootwearTests(string directory)
     {
+        int cases=0;
+        foreach(string name in new[]{"Hamza","Omar","Grandma","Grandpa","Vendor","Walker"})
+        {
+            using var raw=File.OpenRead(Path.Combine(directory,name+".bytes"));
+            using var zip=new GZipStream(raw,CompressionMode.Decompress);
+            using var reader=new BinaryReader(new BufferedStream(zip,32768));
+            if(reader.ReadUInt32()!=0x3153474f || reader.ReadUInt16()!=15)
+                throw new Exception("Unexpected rig for "+name);
+            int size=reader.ReadUInt16();
+            reader.ReadInt32();
+            float[] ankleY=new float[15], ankleZ=new float[15];
+            for(int j=0;j<15;j++)
+            {
+                reader.ReadSingle();
+                ankleY[j]=reader.ReadSingle();
+                ankleZ[j]=reader.ReadSingle();
+            }
+            var soles=new System.Collections.Generic.List<(int bone,float y,float z)>();
+            for(int j=0;j<size;j++)
+            {
+                reader.ReadInt16();
+                float y=reader.ReadInt16()/16000f, z=reader.ReadInt16()/16000f;
+                for(int k=0;k<11;k++) reader.ReadByte();
+                int bone=reader.ReadByte();
+                reader.ReadUInt16();
+                if(bone==11 || bone==14)
+                    soles.Add((bone,y-ankleY[bone],z-ankleZ[bone]));
+            }
+            foreach(int foot in new[]{11,14})
+            for(int i=-60;i<=136;i++)
+            {
+                float degrees=i*.25f;
+                float radians=degrees*MathF.PI/180;
+                float low=float.MaxValue;
+                foreach(var v in soles)
+                    if(v.bone==foot)
+                        low=Math.Min(low,v.y*MathF.Cos(radians)-v.z*MathF.Sin(radians));
+                float h=Stride.AnkleHeight(degrees,name=="Hamza" || name=="Omar");
+                if(Math.Abs(low+h)>.00005f) throw new Exception("Sole mismatch "+name);
+                cases++;
+            }
+        }
+        Console.WriteLine($"{cases} packed shoe angle checks passed");
+    }
+
+    static void Main(string[] args)
+    {
+        if(args.Length>0) FootwearTests(args[0]);
         ResponseTests();
         LunchTests();
         foreach(float v in new[]{1.42f,3.22f})

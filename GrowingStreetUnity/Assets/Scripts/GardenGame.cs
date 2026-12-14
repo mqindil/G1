@@ -227,7 +227,7 @@ namespace GrowingStreet
             Vector3 place = hero.position + (first ? Quaternion.Euler(0, yaw, 0) * Vector3.forward : hero.forward) * .95f;
             if (carrying)
             {
-                if (Physics.Linecast(hero.position+Vector3.up*.48f,place+Vector3.up*.38f,
+                if (BlocksGate(place) || Physics.Linecast(hero.position+Vector3.up*.48f,place+Vector3.up*.38f,
                         1,QueryTriggerInteraction.Ignore) ||
                     !Physics.Raycast(place + Vector3.up * .4f, Vector3.down, out RaycastHit hit,
                     .85f, 1, QueryTriggerInteraction.Ignore) || hit.point.y > .08f ||
@@ -321,6 +321,7 @@ namespace GrowingStreet
         void Equip(Tool next)
         {
             tool = next;
+            wristFold=0;
             if(next==Tool.Can) ShowCan(water/3f);
             if (held) held.gameObject.SetActive(false);
             held = equipment[(int)next];
@@ -481,6 +482,33 @@ namespace GrowingStreet
             travel=Vector3.zero;
         }
 
+        float wristFold;
+
+        // Sweep to the tip, not just to the palm. Lift a scoop beside masonry
+        // and pull a watering can in towards the shoulder. During a task the
+        // stroke owns the wrist and the tool is allowed to enter the soil.
+        void GuardTool()
+        {
+            bool can=tool==Tool.Can;
+            var from=hero.position+Vector3.up*(first?1.16f:.92f);
+            Vector3 tip=hand.TransformPoint(can?new Vector3(0,-.1f,.40f):Vector3.forward*.433f);
+            Vector3 ray=tip-from;
+            float length=ray.magnitude;
+            float fold=0;
+            if(length>.001f && Physics.SphereCast(from,can?.124f:.08f,ray/length,out var hit,
+                length,1,QueryTriggerInteraction.Ignore))
+                fold=Mathf.Clamp01((length-hit.distance+.055f)*2.1f);
+            wristFold=Mathf.Max(fold,Mathf.MoveTowards(wristFold,0,Time.deltaTime*4.6f));
+            if(wristFold<=0) return;
+            if(first)
+                hand.position=Vector3.Lerp(hand.position,view.transform.TransformPoint(
+                    new Vector3(.145f,-.21f,.15f)),wristFold);
+            else
+                hand.localPosition=Vector3.Lerp(hand.localPosition,new Vector3(.224f,1.006f,.128f),wristFold);
+            hand.rotation=Quaternion.Slerp(hand.rotation,hero.rotation*Quaternion.Euler(
+                can?-29:-68,-22,0),wristFold);
+        }
+
         void FitTool()
         {
             hamza.Grip(hand.position,hand.rotation);
@@ -492,6 +520,7 @@ namespace GrowingStreet
             if (!gardenReady || view.cullingMask == 0) return;
             if(mode==ScreenMode.Map || mode==ScreenMode.GardenMap)
             {
+                hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
                 PositionOverview();
                 hamza.GroundShade();
                 UpdateWorldMood();
@@ -508,6 +537,7 @@ namespace GrowingStreet
             hamza.GroundShade();
             if(showGrowth)
             {
+                hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
                 FrameGrowth();
                 return;
             }
@@ -534,6 +564,12 @@ namespace GrowingStreet
             if(!first)
             {
                 offset=ClearBoom(target,offset);
+                // Preserve the shadow while the lens is inside the actor. The
+                // second threshold prevents rapid switching along a wall.
+                bool hidden=hamza.Skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                if(hidden ? cameraReach>.55f : cameraReach<.38f)
+                    hamza.Skin.shadowCastingMode=hidden ? UnityEngine.Rendering.ShadowCastingMode.On
+                        : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             }
             float shoulder=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.35f,2.3f,cameraReach));
             Vector3 framing=rotation*Vector3.right*(.28f*shoulder*(1-shot))+viewLead*shoulder;
@@ -559,6 +595,7 @@ namespace GrowingStreet
                 basket.position = basketGrip.position - Vector3.up*.375f;
             }
             if (!busy || timeLapse) hand.rotation=Quaternion.Euler(first?pitch-5:tool==Tool.Can?0:8-14*hamza.Sway,hero.eulerAngles.y,0);
+            if(!busy && mode==ScreenMode.Play && (tool==Tool.Can || tool==Tool.Trowel)) GuardTool();
             if (!first && (!busy || timeLapse) && tool != Tool.Hand) FitTool();
         }
 
@@ -650,6 +687,7 @@ namespace GrowingStreet
 
         void UpdateHeroVisibility()
         {
+            hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
             foreach (Renderer r in hero.GetComponentsInChildren<Renderer>())
                 r.enabled = !first || r.transform.IsChildOf(hand);
             foreach (Renderer r in basket.GetComponentsInChildren<Renderer>())

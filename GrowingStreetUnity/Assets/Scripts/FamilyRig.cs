@@ -19,6 +19,8 @@ namespace GrowingStreet
         static Material fabric;
         readonly Transform[] joints = new Transform[Names.Length];
         readonly Transform model;
+        readonly bool child;
+        public SkinnedMeshRenderer Skin { get; }
         public Transform Chest => joints[1];
         public Transform Head => joints[2];
         public Transform LeftArm => joints[3];
@@ -29,6 +31,7 @@ namespace GrowingStreet
         public FamilyRig(Transform parent, string name)
         {
             model = parent;
+            child=name is "Hamza" or "Omar";
             var data = Resources.Load<TextAsset>("Maadi/" + name);
             using var input = new MemoryStream(data.bytes);
             using var gzip = new GZipStream(input, CompressionMode.Decompress);
@@ -83,6 +86,7 @@ namespace GrowingStreet
                 fabric.SetTexture("_Faces", Resources.Load<Texture2D>("Maadi/Faces"));
             }
             var skin = parent.gameObject.AddComponent<SkinnedMeshRenderer>();
+            Skin=skin;
             skin.quality = SkinQuality.Bone2;
             skin.sharedMesh = mesh;
             skin.sharedMaterial = fabric;
@@ -142,8 +146,7 @@ namespace GrowingStreet
 
         public void Step(int leg, Vector3 sole, float pitch)
         {
-            float toe = pitch>0 ? .142f : -.063f;
-            float h=.091f+toe*Mathf.Sin(pitch*Mathf.Deg2Rad);
+            float h=Stride.AnkleHeight(pitch,child);
             Reach(9+leg*3,sole+Vector3.up*(h*model.lossyScale.y),model.forward,
                 model.rotation*Quaternion.Euler(pitch,0,0));
         }
