@@ -10,7 +10,7 @@ namespace GrowingStreet
         static readonly string[] Materials={"Paper","Bottles","Wrappers","Collected water"};
         static readonly Vector3 TankBase=new(-2.72f,0,6.92f);
         static readonly Vector3 PumpSide=new(-2.62f,0,9.98f);
-        Transform tank,gauge,puddle,attendant,pipe,grabber,leftGlove,rightGlove,kitRack;
+        Transform tank,gauge,puddle,attendant,pipe,grabber,leftGlove,rightGlove,kitRack,trowelRack;
         FamilyRig caretaker;
         BoxCollider poolEdge;
         static Vector3 Bay(int i)=>Station+new Vector3((i%3-1)*.71f,0,.86f);
@@ -117,6 +117,61 @@ namespace GrowingStreet
             StreetMesh.Place(yard,foliage.Finish("Flowering edges"),Vector3.zero);
         }
 
+        // A worn, unplanted strip between the paving and the nursery path.
+        // Reuse the loam and terrace collision. The thin rim sinks into the
+        // paving while the contact patches stay flat under the actual litter.
+        void SoilStrip(Transform yard)
+        {
+            const int sides=64, rings=7;
+            var vertices=new Vector3[1+sides*rings];
+            var uv=new Vector2[vertices.Length];
+            var faces=new int[3*sides*(2*rings-1)];
+            Vector3 middle=new(-.17f,.027f,3.67f);
+            vertices[0]=middle;
+            var grass=new StreetMesh();
+            int n=0;
+            for(int i=0;i<sides;i++)
+            {
+                float a=i*(2*Mathf.PI/sides);
+                float edge=1+.054f*Mathf.Sin(5*a)+.035f*Mathf.Sin(11*a);
+                var radius=new Vector3(3.68f*Mathf.Sin(a),0,1.114f*Mathf.Cos(a))*edge;
+                for(int ring=1;ring<=rings;ring++)
+                {
+                    int k=1+(ring-1)*sides+i;
+                    int next=i==sides-1?k-sides+1:k+1;
+                    float u=ring==rings?1:ring*.153f;
+                    var point=middle+radius*u;
+                    float away=1;
+                    foreach(var piecePosition in Pieces)
+                        away=Mathf.Min(away,Mathf.InverseLerp(.21f,.45f,Flat(point,piecePosition)));
+                    point.y=ring==rings?.016f:.026f+away*(.0035f+.003f*Mathf.Sin(7*a+ring*3));
+                    vertices[k]=point;
+                    uv[k]=new Vector2(point.x-middle.x,point.z-middle.z)*.83f;
+                    if(ring==1) { faces[n++]=0; faces[n++]=k; faces[n++]=next; }
+                    else
+                    {
+                        faces[n++]=k-sides; faces[n++]=k; faces[n++]=next;
+                        faces[n++]=k-sides; faces[n++]=next; faces[n++]=next-sides;
+                    }
+                    if(ring!=rings-1 || i%5==0) continue;
+                    for(int j=0;j<9;j++)
+                    {
+                        var offset=Quaternion.Euler(0,47*j+79*i,0)*Vector3.forward;
+                        var basePoint=point+offset*(.016f*j)-Vector3.up*.006f;
+                        var blade=offset*.044f+Vector3.up*(.081f+.041f*Mathf.Sin(j*3+i));
+                        Leaf(grass,basePoint,blade,.009f,ColorOf(j%3==0?"ACB863":"708849"));
+                    }
+                }
+            }
+            var mesh=new Mesh {name="Bare loam",vertices=vertices,uv=uv,triangles=faces};
+            mesh.RecalculateNormals();
+            mesh.UploadMeshData(true);
+            var soil=Group(yard,"Unplanted soil",Vector3.zero).gameObject;
+            soil.AddComponent<MeshFilter>().sharedMesh=mesh;
+            soil.AddComponent<MeshRenderer>().sharedMaterial=Finish("825E42","Loam");
+            StreetMesh.Place(yard,grass.Finish("Wild grass"),Vector3.zero);
+        }
+
         void BuildDebris(int id)
         {
             var patch=new StreetMesh();
@@ -139,6 +194,7 @@ namespace GrowingStreet
         {
             var fixedParts=Group(transform,"Recovery yard",Vector3.zero);
             PlantMargins(fixedParts);
+            SoilStrip(fixedParts);
             var desk=Group(fixedParts,"Nursery tool desk",Kiosk+Vector3.forward*.68f);
             Box(desk,"Counter",0,.41f,0,1.73f,.82f,.55f,"27645D",true);
             Box(desk,"Countertop",0,.845f,0,1.82f,.052f,.60f,"E4B273");
@@ -159,6 +215,14 @@ namespace GrowingStreet
                     Ball(seedPot,"Sprout",new(.028f*j,.157f,.01f),new(.076f,.142f,.083f),"619849")
                         .localRotation=Quaternion.Euler(0,0,-37*j);
             }
+            // Two supports and clips keep the shared trowel above the counter.
+            Box(desk,"Cedar beam",0,1.51f,.182f,1.66f,.129f,.052f,"976F4D");
+            foreach(int side in new[]{-1,1})
+                Box(desk,"Tool peg",-.545f+side*.033f,1.51f,.102f,.022f,.023f,.104f,"D9A259");
+            trowelRack=Boulevard.Put(desk,"Scoop");
+            trowelRack.localPosition=new Vector3(-.545f,1.506f,.093f);
+            trowelRack.localRotation=Quaternion.Euler(90,0,0);
+            trowelRack.localScale=Vector3.one*.88f;
             kitRack=Group(transform,"Checked out at nursery",desk.position+Vector3.up*.875f);
             BuildResults(desk.position+Vector3.up*.871f);
             var sample=MakeGrabber(kitRack);
@@ -257,6 +321,7 @@ namespace GrowingStreet
             leftGlove.gameObject.SetActive(gloves);
             rightGlove.gameObject.SetActive(gloves && tool!=Tool.Grabber);
             kitRack.gameObject.SetActive(!story.HasGrabber);
+            trowelRack.gameObject.SetActive(!story.HasKit);
             for(int i=0;i<litter.Length;i++)
             {
                 var item=litter[i];

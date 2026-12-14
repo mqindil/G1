@@ -43,3 +43,5 @@ Earlier history is preserved in Git. Entries below are chronological, with the r
 - 14 Dec 2026, Guided practice. Four task-bound in-engine demonstrations use the current garden, tools, wrist mesh, supervised pump, young fig, clean tap and neutral sorting samples. Replay and back controls restore the step. Start task returns to the existing practice rules. Added moving grabber hinges shared with play.
 
 - 14 Dec 2026, Player inspection and guidance checks. Added 19 development scenarios, temporary save isolation, frame capture and diagnostics. Pinned the free garden objective independently of proximity, zoomed the villa radar, added a map preview pin and progress labels, aligned the desk with the window and expanded gesture and target checks.
+
+- 14 Dec 2026, Garden soil and tool storage. Reused the loam texture for a thin irregular soil strip under the litter with a grassy edge. Added an anchored rack for the existing nursery scoop. Removing debris still requires the corresponding deposit. The rack follows the actual planting kit checkpoint.

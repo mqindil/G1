@@ -34,4 +34,4 @@ Git and Git LFS, Bash, Python, .NET SDK 8.0.408, Blender 4.3.2 and Chromium were
 
 ## Adventure update
 
-Base 24f753e. Open Growing Street → Inspect Courtyard in Unity 6000.0.58f2 and run LobbyPlay, then all entries in BUILD_GUIDE.md. Android 12 is historical. No new build requested.
+Base 6b0c46f. Inspect LobbyPlay and CleaningDemo in Unity. Check edge contact and rack visibility against the garden brief. Build 12 is the older baseline.

@@ -67,3 +67,7 @@ Base 1ac7888. 4 bindings and 17 steps passed early skip, replay, back and final 
 ### Player inspection and guidance checks • 14 December 2026
 
 Base 24f753e. RuntimeCheck Android, WebGL and DEVELOPMENT_BUILD compiled with zero warnings or errors. Passed 55 gesture decisions, 16 selected and nearby pairs, 4 lesson sequences, 720 pickup orders, 16 malformed states, 9 lunch paths, 129600 shoe placements, 17 treads and 23 routes. External assemblies exclude the UnityEditor API. No Unity capture, Play Mode, APK or device result for the new code.
+
+### Garden soil and tool storage • 14 December 2026
+
+Base 6b0c46f. All 64 boundary samples clear fixed fixtures. Four intended litter centres inside the soil strip. Space.py retained 23 destinations and the upstairs path. Three external compiles were clean. All console regressions passed. No Unity or device execution.

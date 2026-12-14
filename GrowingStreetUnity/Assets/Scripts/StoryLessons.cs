@@ -148,7 +148,7 @@ namespace GrowingStreet
             if(clear)
             {
                 var spot=(Pieces[0]+Pieces[2])*.5f;
-                Shot(spot+new Vector3(.42f,3.82f,-2.52f+.42f*t),spot);
+                Shot(spot+new Vector3(.42f,4.23f,-3.03f+.42f*t),spot);
                 return;
             }
             if(clip==Clip.Gloves)

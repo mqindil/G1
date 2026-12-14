@@ -24,7 +24,7 @@ namespace GrowingStreet
 
         public static Material Paint(string hex) => Finish(hex, null);
 
-        static Material Finish(string hex, string texture)
+        internal static Material Finish(string hex, string texture)
         {
             string key=texture==null?hex:hex+"/"+texture;
             if(Materials.TryGetValue(key,out var mat) && mat) return mat;

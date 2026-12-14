@@ -27,4 +27,4 @@ A fresh network clone of f46a9ad passed git fsck, the recovery and gameplay chec
 
 ## Adventure update
 
-Added 19 development scenarios, temporary save isolation, frame capture and diagnostics. Pinned the free garden objective independently of proximity, zoomed the villa radar, added a map preview pin and progress labels, aligned the desk with the window and expanded gesture and target checks. Base 24f753e. Open Growing Street → Inspect Courtyard in Unity 6000.0.58f2 and run LobbyPlay, then all entries in BUILD_GUIDE.md. Android 12 is historical. No new build requested.
+Reused the loam texture for a thin irregular soil strip under the litter with a grassy edge. Added an anchored rack for the existing nursery scoop. Removing debris still requires the corresponding deposit. The rack follows the actual planting kit checkpoint. Base 6b0c46f. Inspect LobbyPlay and CleaningDemo in Unity. Check edge contact and rack visibility against the garden brief. Build 12 is the older baseline.

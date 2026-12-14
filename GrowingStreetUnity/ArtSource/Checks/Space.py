@@ -168,6 +168,24 @@ services=locations('Services')
 for i,(a,c) in enumerate(services):
     rect('service '+str(i),a+[0,0,.72,-.83][i],c-(.86 if i<2 else 0),[.854,.854,.654,.48][i],[.654,.654,.854,.65][i])
 rect('basket',2.25,2.05,.64,.49)
+# Check the uneven planting margin against the route to the tap, trays and basket.
+yard=Path('Assets/Scripts/RecoveryYard.cs').read_text()
+cx,cz=row(yard,r'middle=new\(([-.0-9]+)f,.027f,([.0-9]+)f')
+rx,rz=row(yard,r'radius=new Vector3\(([.0-9]+)f\*Mathf.Sin\(a\),0,([.0-9]+)f')
+soil=[]
+for i in range(64):
+    angle=i*pi/32
+    extent=1+.054*sin(5*angle)+.035*sin(11*angle)
+    point=(cx+rx*sin(angle)*extent,cz+rz*cos(angle)*extent)
+    assert gap(*point)[0]>.15,(point,gap(*point))
+    soil.append(point)
+for i in (0,1,2,5):
+    x,z=locations('Pieces')[i]
+    inside=False
+    for (a,c),(u,v) in zip(soil,soil[1:]+soil[:1]):
+        if (c>z)!=(v>z) and x<a+(z-c)*(u-a)/(v-c): inside=not inside
+    assert inside,('off planting strip',i)
+print('64 soil boundary points clear of fixtures, four litter centres in the soil strip')
 spots=[(hx-2.27,hz-.06),(hx,hz+1.32),(hx,hz+2.98),(hx-2.27,hz+flight),loc('Arrival'),(kx,kz),(sx,sz),
        (px+1.21,pz-.56),(ox,oz-1.16),(tx,tz+.89),loc('RiverView')]+locations('Pieces')+services+locations('Lookouts')
 assert len(spots)==23

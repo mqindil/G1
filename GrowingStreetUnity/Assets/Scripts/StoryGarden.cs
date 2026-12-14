@@ -145,6 +145,7 @@ namespace GrowingStreet
                 float f=Mathf.Sin(Ease(t,.25f,1)*Mathf.PI);
                 hamza.Chest.localRotation=Quaternion.Euler(18*f,0,0);
                 hamza.RightArm.localRotation=Quaternion.Euler(-69*f,0,4);
+                if(t>.67f && Step==TaskId.PlantKit) trowelRack.gameObject.SetActive(false);
                 if(t>.67f && Step==TaskId.CleanKit) kitRack.gameObject.SetActive(false);
                 yield return null;
             }
