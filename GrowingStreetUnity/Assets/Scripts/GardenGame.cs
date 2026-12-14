@@ -141,7 +141,10 @@ namespace GrowingStreet
             }
             sole=ClearFixture(sole,Tap,.416f,.355f,forward,scale);
             sole=ClearFixture(sole,Tap+new Vector3(0,0,-.235f),.67f,.144f,forward,scale);
-            return ClearFixture(sole,Tap+new Vector3(-.29f,0,-1.80f),.67f,.215f,forward,scale);
+            sole=ClearFixture(sole,Tap+new Vector3(-.29f,0,-1.80f),.67f,.215f,forward,scale);
+            if(sole.z<StreetDetails.Stand.z+1)
+                sole=ClearFixture(sole,StreetDetails.Stand,1.38f,.49f,forward,scale);
+            return sole;
         }
 
         static Vector3 ClearFixture(Vector3 sole,Vector3 centre,float w,float d,Vector3 forward,float scale)
@@ -342,7 +345,7 @@ namespace GrowingStreet
             held.localScale=Vector3.one*(next==Tool.Can?.84f:next==Tool.Trowel?.88f:next==Tool.Seed?.76f:1);
             if (tool == Tool.Trowel) Boulevard.Put(held,"Scoop");
             if (tool == Tool.Seed)
-                Ball(held, "Bean", Vector3.forward * .055f, new Vector3(.091f, .044f, .067f), "A56544");
+                Ball(held, "Bean", Vector3.forward * .031f, new Vector3(.091f, .044f, .067f), "A56544");
             if (tool == Tool.Can)
             {
                 var shell = CourtyardCharacter.Garment(held, "Enamel watering can", "398C89",
@@ -593,6 +596,7 @@ namespace GrowingStreet
             }
             if(!busy && mode==ScreenMode.Play && (tool==Tool.Can || tool==Tool.Trowel)) GuardTool();
             if (!first && (!busy || timeLapse) && tool != Tool.Hand) FitTool();
+            FrameWrist();
         }
 
         void ReadInput()
@@ -683,6 +687,7 @@ namespace GrowingStreet
 
         void UpdateHeroVisibility()
         {
+            if(nearHand) nearHand.gameObject.SetActive(false);
             hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
             foreach (Renderer r in hero.GetComponentsInChildren<Renderer>())
                 r.enabled = !first || r.transform.IsChildOf(hand);

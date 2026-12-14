@@ -32,6 +32,7 @@ namespace GrowingStreet
         {
             if(!overhead) return;
             overhead=false;
+            if(first) hand.gameObject.SetActive(true);
             if(first && carrying) basket.gameObject.SetActive(true);
             view.orthographic=false;
             RenderSettings.fogStartDistance=oldFogStart;
@@ -45,6 +46,7 @@ namespace GrowingStreet
             if(!overhead)
             {
                 overhead=true;
+                if(first) hand.gameObject.SetActive(false);
                 if(first && carrying) basket.gameObject.SetActive(false);
                 oldFogStart=RenderSettings.fogStartDistance;
                 oldFogEnd=RenderSettings.fogEndDistance;

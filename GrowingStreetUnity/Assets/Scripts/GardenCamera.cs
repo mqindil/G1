@@ -15,12 +15,13 @@ namespace GrowingStreet
             float depth=Mathf.Lerp(can?.804f:.61f,can?.551f:.344f,fold);
             float half=depth*Mathf.Tan(view.fieldOfView*.5f*Mathf.Deg2Rad);
             float x=Mathf.Min(.92f,view.aspect*.43f)-.15f*fold;
-            float y=can?.103f+.136f*fold:-.278f+.10f*fold;
+            float y=can?.131f+.168f*fold:-.278f+.10f*fold;
             return view.transform.TransformPoint(new Vector3(x*half,y*half,depth));
         }
 
         Quaternion FirstAngle(float fold=0) => view.transform.rotation*Quaternion.Euler(
-            (tool==Tool.Can?0:-12)-fold*23,-29-17*fold,tool==Tool.Trowel?-16:0);
+            tool==Tool.Can?-23*fold:tool==Tool.Trowel?9-25*fold:-12-23*fold,
+            -29-17*fold,tool==Tool.Trowel?-57:0);
 
         void CarryTool()
         {
@@ -38,6 +39,31 @@ namespace GrowingStreet
                 (can?.091f:.139f)*swing-(can?.038f:.075f)*hamza.Pace);
             hand.localRotation=Quaternion.Euler(can?2-3*swing:tool==Tool.Seed?-6:27-13*swing,
                 can?6:11,can?0:-9);
+        }
+
+        Transform nearHand,nearArm;
+        void FrameWrist()
+        {
+            bool visible=first && !overhead && !showGrowth && !timeLapse &&
+                (tool!=Tool.Hand || workCamera>0);
+            if(!visible && !nearHand) return;
+            if(!nearHand)
+            {
+                nearHand=hamza.MakeNearHand(hand);
+                nearArm=CourtyardCharacter.Garment(nearHand,"Forearm","DA996D",
+                    new(.021f,0,.023f),new(.027f,.10f,.029f),
+                    new(.034f,.35f,.035f),new(.045f,.73f,.044f),new(.041f,1,.041f));
+                foreach(var r in nearHand.GetComponentsInChildren<Renderer>())
+                    r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            if(nearHand.gameObject.activeSelf!=visible) nearHand.gameObject.SetActive(visible);
+            if(!visible) return;
+            // End the forearm below the camera frustum even at full reach.
+            Vector3 wrist=nearHand.TransformPoint(FamilyRig.Wrist+Vector3.down*.014f);
+            Vector3 elbow=view.transform.TransformPoint(new Vector3(.39f,-.386f,.21f));
+            var axis=elbow-wrist;
+            nearArm.SetPositionAndRotation(wrist,Quaternion.FromToRotation(Vector3.up,axis));
+            nearArm.localScale=new Vector3(1,axis.magnitude,1);
         }
 
         void ResetBoom()

@@ -24,7 +24,7 @@ class Verify
             }
             if(!GardenReach.InReach(0,distance,fill)) throw new Exception("Short approach");
         }
-        foreach(var (width,depth) in new[]{(w,d),(.416f,.355f),(.67f,.144f),(.67f,.215f)})
+        foreach(var (width,depth) in new[]{(w,d),(.416f,.355f),(.67f,.144f),(.67f,.215f),(1.38f,.49f)})
         for(int a=0;a<360;a++)
         for(int b=0;b<360;b+=15)
         foreach(float step in new[]{-.31f,0,.31f})

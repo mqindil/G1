@@ -208,7 +208,7 @@ namespace GrowingStreet
                     Transform particle=flecks[0];
                     if(!released && t>0)
                     {
-                        release=held.TransformPoint(Vector3.forward*.055f);
+                        release=held.TransformPoint(Vector3.forward*.031f);
                         released=true;
                     }
                     particle.gameObject.SetActive(f>=.35f);

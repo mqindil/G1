@@ -119,6 +119,49 @@ namespace GrowingStreet
             LeftHand.localRotation = RightHand.localRotation = Quaternion.identity;
         }
 
+        // Use the same closed fingers in the near view. Extract the rigid
+        // wrist island once on first use, excluding the weighted sleeve.
+        public Transform MakeNearHand(Transform socket)
+        {
+            var src=Skin.sharedMesh;
+            var weights=src.boneWeights;
+            var vertices=src.vertices;
+            var normals=src.normals;
+            var colors=src.colors32;
+            var indices=src.triangles;
+            var bind=src.bindposes[8];
+            var remap=new Dictionary<int,int>();
+            var points=new List<Vector3>(384);
+            var shades=new List<Color32>(384);
+            var ns=new List<Vector3>(384);
+            var faces=new List<int>(1900);
+            bool Rigid(int id) => weights[id].boneIndex0==8 && weights[id].weight0>.999f;
+            int Copy(int id)
+            {
+                if(remap.TryGetValue(id,out int existing)) return existing;
+                remap.Add(id,points.Count);
+                points.Add(bind.MultiplyPoint3x4(vertices[id])-HandleSocket);
+                ns.Add(normals[id]);
+                shades.Add(colors[id]);
+                return points.Count-1;
+            }
+            for(int i=0;i<indices.Length;i+=3)
+            {
+                int a=indices[i],b=indices[i+1],c=indices[i+2];
+                if(!Rigid(a) || !Rigid(b) || !Rigid(c)) continue;
+                faces.Add(Copy(a)); faces.Add(Copy(b)); faces.Add(Copy(c));
+            }
+            var grip=new Mesh {name="Hamza near grip"};
+            grip.SetVertices(points);
+            grip.SetNormals(ns);
+            grip.SetColors(shades);
+            grip.SetTriangles(faces,0);
+            grip.UploadMeshData(true);
+            return StreetMesh.Place(socket,grip,Vector3.zero);
+        }
+
+        public static Vector3 Wrist => -HandleSocket;
+
         // Solve a two-link chain in world space and leave the hand/sole orientation independent.
         void Reach(int start, Vector3 goal, Vector3 pole, Quaternion endRotation)
         {
