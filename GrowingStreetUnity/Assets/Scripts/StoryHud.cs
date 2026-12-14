@@ -73,6 +73,10 @@ namespace GrowingStreet
             Rect pin=Around(arrow,h*.074f);
             Plate(pin,Sand,Ivory,pin.width/2);
             DrawText(pin,null,screen.z<=0?(arrow.x>r.center.x?">":"<"):"V",h*.051f,Ink,true);
+            if(Needed!=Tool.Hand && Needed!=tool)
+            {
+                Button(Area(r,.361f,.846f,.278f,.123f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
+            }
             if(AtGoal) Button(Area(r,.756f,.819f,.232f,.144f),8,null,Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
             else Button(Area(r,.776f,.84f,.214f,.117f),8,null,Mathf.CeilToInt(Flat(hero.position,Goal))+" m",PointRoute,false,Glyph.Map);
             DrawStick();
@@ -110,7 +114,7 @@ namespace GrowingStreet
                 bool ready=i==0 || i==1 && story.HasGrabber || i>1 && story.HasKit && (i!=3 || Step<=TaskId.Place);
                 if(Step==TaskId.Sort && entry!=Tool.Grabber) ready=false;
                 var slot=Area(r,.125f+i*.152f,.366f,.143f,.296f);
-                Plate(slot,Ink,entry==tool?Sand:Edge,h*.02f);
+                Plate(slot,Ink,entry==tool?Sand:entry==Needed?Mint:Edge,h*.02f);
                 var icon=Area(slot,.13f,.05f,.74f,.58f);
                 if(!ready) Icon(icon,Glyph.Lock,Edge);
                 else if(entry==Tool.Sapling) Icon(icon,Glyph.Leaf,Mint);

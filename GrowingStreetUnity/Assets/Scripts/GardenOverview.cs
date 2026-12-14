@@ -138,7 +138,7 @@ namespace GrowingStreet
                 if(selectedStage<=StreetProgress)
                     Button(play,5,"play_stage",selectedStage==2?"TO MARKET":"PLAY",MapAction,true,Glyph.Play);
                 else if(selectedStage==2) MarketText(play,21,"Harvest first",.043f*h,Sand);
-                else DrawText(play,"stage_locked","Plant first",.044f*h,Sand);
+                else DrawText(play,"story","Complete both missions",.044f*h,Sand);
                 Rect route=Area(r,0,.853f,1,.147f);
                 Plate(route,Panel,Edge,.026f*h);
                 for(int i=0;i<10;i++)

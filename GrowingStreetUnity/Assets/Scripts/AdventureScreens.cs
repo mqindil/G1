@@ -30,6 +30,7 @@ namespace GrowingStreet
             for (int i = 0; i < Beds.Length; i++)
                 if (PlayerPrefs.GetInt("bed" + i) >= 3) legacy = Mathf.Max(1, legacy);
             finishedStages = Mathf.Clamp(PlayerPrefs.GetInt(CompletedKey, legacy), 0, 3);
+            if(story.Complete) finishedStages=Mathf.Max(1,finishedStages);
             // One new English launch for returning players. Respect later language choices.
             if (!PlayerPrefs.HasKey("street.maadiLanguage"))
             {

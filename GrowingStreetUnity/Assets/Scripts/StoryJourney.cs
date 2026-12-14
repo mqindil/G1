@@ -172,7 +172,7 @@ namespace GrowingStreet
             Vector3 goal=Goal;
             Physics.SyncTransforms();
             route.Reset();
-            #if UNITY_6000_0_OR_NEW
+            #if UNITY_6000_0_OR_NEWER
             fixtures??=Object.FindObjectsByType<Collider>(FindObjectsInactive.Include,FindObjectsSortMode.None);
 #else
             fixtures??=Object.FindObjectsOfType<Collider>(true);

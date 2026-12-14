@@ -64,9 +64,27 @@ namespace GrowingStreet
         void Icon(Rect r, Glyph g, Color tint) => Sprite(r, symbols, (int)g, 4, tint);
         void DrawTool(Rect r, Tool item) => Sprite(r,tools,(int)item,2,Color.white);
 
+        Texture2D storyArabic;
+        bool StoryLabel(Rect box,string key,string caption,float size,Color tint)
+        {
+            if(key=="stage1") caption=LevelNames[0];
+            if(key=="stage2") caption=LevelNames[1];
+            if(caption==null || !ArabicIndex.TryGetValue(caption,out int id)) return false;
+            if(!storyArabic) storyArabic=Resources.Load<Texture2D>("Maadi/StoryAR");
+            if(!storyArabic) return false;
+            float width=ArabicWidth[id], ratio=width/64;
+            float h=Mathf.Min(Mathf.Min(size*1.78f,box.height),box.width/ratio);
+            var uv=new Rect((512*(id%4)+256-width*.5f)/2048,1-(id/4+1)/32f,width/2048,1/32f);
+            GUI.color=tint;
+            GUI.DrawTextureWithTexCoords(new Rect(box.center.x-h*ratio*.5f,box.center.y-h*.5f,h*ratio,h),storyArabic,uv);
+            GUI.color=Color.white;
+            return true;
+        }
+
         void DrawText(Rect box, string key, string english, float size, Color color,
             bool display = false, TextAnchor align = TextAnchor.MiddleCenter)
         {
+            if(arabic && (onMission || key=="stage1" || key=="stage2" || key=="story") && StoryLabel(box,key,english,size,color)) return;
             if ((arabic || key == "arabic") && !string.IsNullOrEmpty(key))
             {
                 if (!labels.TryGetValue(key, out var texture))

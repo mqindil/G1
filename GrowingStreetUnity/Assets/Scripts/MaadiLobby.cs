@@ -146,10 +146,12 @@ namespace GrowingStreet
                 DrawText(Area(column,0,.211f,1,.176f),null,"STREET",.169f*h,Sand,true,TextAnchor.MiddleLeft);
             }
             Fill(Area(column,0,.415f,1,.002f),Edge);
-            DrawText(Area(column,0,.44f,1,.077f),StreetProgress>=3 ? "garden_complete" : StageKeys[CurrentStage],
+            if(story.Restored && !story.Complete)
+                DrawText(Area(column,0,.44f,1,.077f),"story","Sort your waste",h*.043f,Ivory,false,TextAnchor.MiddleLeft);
+            else DrawText(Area(column,0,.44f,1,.077f),StreetProgress>=3 ? "garden_complete" : StageKeys[CurrentStage],
                 StreetProgress>=3 ? "Garden complete" : "0"+(CurrentStage+1)+"   /   "+LevelNames[CurrentStage],h*.043f,Ivory,false,TextAnchor.MiddleLeft);
-            Button(Area(column,0,.547f,1,.163f),3,StreetProgress>=3 ? "free_garden" : StreetProgress==0 ? "begin_adventure" : "resume_adventure",
-                StreetProgress>=3 ? "FREE GARDEN" : StreetProgress==0 ? "PLAY" : "CONTINUE",ContinueStory,true,Glyph.Play);
+            Button(Area(column,0,.547f,1,.163f),3,StreetProgress>=3 ? "free_garden" : Step==TaskId.Door ? "begin_adventure" : "resume_adventure",
+                StreetProgress>=3 ? "FREE GARDEN" : Step==TaskId.Door ? "PLAY" : "CONTINUE",ContinueStory,true,Glyph.Play);
             Button(Area(column,0,.741f,1,.112f),4,"level_map","Street map",OpenMap,false,Glyph.Map);
             Button(Area(column,0,.875f,1,.112f),5,"duel","Two players",StartDuel,false,Glyph.Duo);
 
@@ -172,7 +174,7 @@ namespace GrowingStreet
             Hit(inventory,6,Journal);
             Icon(Area(inventory,.044f,.14f,.25f,.72f),Glyph.Basket,Sand);
             DrawText(Area(inventory,.31f,.05f,.65f,.48f),"collection","My garden",.034f*h,Ivory);
-            DrawText(Area(inventory,.31f,.5f,.65f,.42f),null,savedHarvest+" picked",.032f*h,Mint);
+            DrawText(Area(inventory,.31f,.5f,.65f,.42f),null,story.Points+" pts",.032f*h,Mint);
             Rect spin=Area(r,.261f,.927f,.248f,.073f);
             Fill(spin,Panel,h*.036f);
             DrawText(spin,null,turnFinger==-1 ? "<   Swipe to turn   >" : "HAMZA",h*.032f,Ivory);
@@ -221,7 +223,7 @@ namespace GrowingStreet
                 if(logged) Icon(Area(mark,.47f,.28f,.47f,.44f),Glyph.Check,Ink);
                 Hit(mark,81+i,()=>ToggleObservation(index));
             }
-            Button(Area(box,.22f,.799f,.56f,.147f),2,"play_stage","TO THE GARDEN",StartGarden,true,Glyph.Play);
+            Button(Area(box,.22f,.799f,.56f,.147f),2,"play_stage","TO THE GARDEN",ContinueStory,true,Glyph.Play);
         }
 
         void DrawInventory(Rect r)

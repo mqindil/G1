@@ -162,7 +162,7 @@ namespace GrowingStreet
             else
             {
                 Icon(Area(enter,.04f,.21f,.24f,.58f),Glyph.Lock,Sand);
-                DrawText(Area(enter,.26f,0,.74f,1),"stage_locked",selectedStage==1?"Plant first":selectedStage==2?"Harvest first":"Coming soon",h*.04f,Ivory);
+                DrawText(Area(enter,.26f,0,.74f,1),selectedStage==1?"story":"stage_locked",selectedStage==1?"Complete both missions":selectedStage==2?"Harvest first":"Coming soon",h*.04f,Ivory);
             }
         }
     }
