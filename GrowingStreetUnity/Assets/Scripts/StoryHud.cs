@@ -18,6 +18,7 @@ namespace GrowingStreet
         {
             float h=r.height,d=h*.128f;
             if(mode==ScreenMode.Inventory) { StoryBag(r); return; }
+            if(mode==ScreenMode.Sorting) { DrawSort(r); return; }
             bool full=mode==ScreenMode.GardenMap;
             if(busy) { DrawFilm(r); return; }
             RoundButton(new Rect(r.x,r.y,d,d),1,full?Glyph.Back:Glyph.Menu,full?Resume:Pause);
@@ -78,12 +79,47 @@ namespace GrowingStreet
 
         void PointRoute()=>RouteToGoal(true);
 
+        void DrawSort(Rect r)
+        {
+            float h=r.height;
+            Plate(Area(r,.14f,.18f,.72f,.64f),Panel,Edge,.044f*h);
+            DrawText(Area(r,.22f,.23f,.56f,.12f),null,Materials[story.carried%3],.066f*h,Ivory,true);
+            for(int i=0;i<3;i++)
+            {
+                int bin=i;
+                var slot=Area(r,.19f+i*.214f,.37f,.193f,.292f);
+                Plate(slot,Ink,Edge,h*.032f);
+                ItemIcon(Area(slot,.5f,.36f,0,0).center,i,.145f*h);
+                DrawText(Area(slot,.045f,.655f,.91f,.29f),null,Materials[i],.041f*h,Ivory);
+                Hit(slot,20+i,()=>SortInto(bin));
+            }
+            DrawText(Area(r,.21f,.68f,.58f,.092f),null,feedback?"Try another tray":"Pick a tray",.044f*h,Sand);
+        }
+        static readonly Tool[] StoryTools={Tool.Hand,Tool.Grabber,Tool.Trowel,Tool.Sapling,Tool.Can};
+        static readonly string[] StoryNames={"Hand","Grabber","Trowel","Sapling","Can"};
         void StoryBag(Rect r)
         {
-            Plate(Area(r,.19f,.19f,.62f,.62f),Panel,Edge,r.height*.045f);
-            DrawText(Area(r,.26f,.3f,.48f,.16f),"inventory","BACKPACK",r.height*.08f,Ivory,true);
-            Button(Area(r,.33f,.55f,.34f,.13f),1,"resume_adventure","Resume",CloseInventory,true);
+            float h=r.height;
+            Plate(Area(r,.09f,.16f,.82f,.68f),Panel,Edge,h*.045f);
+            RoundButton(new Rect(r.x,r.y,h*.13f,h*.13f),1,Glyph.Back,CloseInventory);
+            DrawText(Area(r,.22f,.198f,.56f,.13f),"inventory","BACKPACK",h*.066f,Ivory,true);
+            for(int i=0;i<StoryTools.Length;i++)
+            {
+                Tool entry=StoryTools[i];
+                bool ready=i==0 || i==1 && story.HasGrabber || i>1 && story.HasKit && (i!=3 || Step<=TaskId.Place);
+                if(Step==TaskId.Sort && entry!=Tool.Grabber) ready=false;
+                var slot=Area(r,.125f+i*.152f,.366f,.143f,.296f);
+                Plate(slot,Ink,entry==tool?Sand:Edge,h*.02f);
+                var icon=Area(slot,.13f,.05f,.74f,.58f);
+                if(!ready) Icon(icon,Glyph.Lock,Edge);
+                else if(entry==Tool.Sapling) Icon(icon,Glyph.Leaf,Mint);
+                else if(entry==Tool.Grabber) Icon(icon,Glyph.Basket,Mint);
+                else DrawTool(icon,entry);
+                DrawText(Area(slot,.04f,.63f,.92f,.315f),null,StoryNames[i],h*.039f,ready?Ivory:Edge);
+                if(ready) Hit(slot,10+i,()=>{bagChoice=entry;EquipFromBag();SyncYard();});
+            }
+            DrawText(Area(r,.15f,.693f,.7f,.098f),null,!story.HasGrabber?"Collect tools at the nursery":
+                Step<=TaskId.Sort?"Gloves on":Step==TaskId.Irrigate?"Clean water   1 / 1":"Clean water   0 / 1",h*.043f,Mint);
         }
-        void DrawFilm(Rect r) {}
     }
 }

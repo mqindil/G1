@@ -171,6 +171,8 @@ namespace GrowingStreet
             switch(mode)
             {
                 case ScreenMode.Play: Pause(); break;
+                case ScreenMode.Sorting:
+                case ScreenMode.Decision:
                 case ScreenMode.Pause:
                 case ScreenMode.GardenMap:
                 case ScreenMode.Lunch:
@@ -204,7 +206,7 @@ namespace GrowingStreet
             buttons.Clear();
             if (lastMode != mode) { entered=Time.unscaledTime; lastMode=mode; }
             Rect r = Layout;
-            if(onMission && mode is ScreenMode.Play or ScreenMode.GardenMap or ScreenMode.Inventory) DrawStory(r);
+            if(onMission && mode is ScreenMode.Play or ScreenMode.GardenMap or ScreenMode.Inventory or ScreenMode.Sorting or ScreenMode.Decision) DrawStory(r);
             else switch(mode)
             {
                 case ScreenMode.Home: DrawLobby(r); break;

@@ -15,7 +15,7 @@ namespace GrowingStreet
         static readonly Vector3 Kiosk=new(-5.15f,.024f,5.92f);
         static readonly Vector3 Plot=new(4.49f,0,8.38f);
         static readonly Vector3 Station=new(-2.84f,.024f,5.34f);
-        static readonly Vector3 Pool=new(-8.69f,.024f,.90f);
+        static readonly Vector3 Pool=new(-2.62f,0,8.55f);
         static readonly Vector3[] Pieces={
             new(-2.36f,.024f,3.19f),new(.29f,.024f,3.89f),new(2.49f,.024f,3.57f),
             new(-4.48f,.024f,1.33f),new(-.67f,.024f,1.57f),new(2.93f,.024f,1.32f)
@@ -34,7 +34,7 @@ namespace GrowingStreet
             TaskId.CleanKit or TaskId.PlantKit=>Kiosk,
             TaskId.Pickup=>Pieces[piece],
             TaskId.Sort or TaskId.Collection or TaskId.Choose=>Station,
-            TaskId.Pool or TaskId.Pump=>Pool+Vector3.right*.98f,
+            TaskId.Pool or TaskId.Pump=>Pool+new Vector3(1.21f,.024f,-.56f),
             TaskId.Fill=>Tap+Vector3.forward*.89f,
             TaskId.Home=>Bedroom.Origin+Vector3.forward*2.98f,
             TaskId.Sleep=>Bedroom.Bedside,
@@ -113,7 +113,7 @@ namespace GrowingStreet
             body.enabled=true;
             yaw=desiredYaw=0;
             hero.rotation=Quaternion.identity;
-            Equip(Tool.Hand);
+            Equip(Step is TaskId.Pickup or TaskId.Sort?Tool.Grabber:Tool.Hand);
             SyncStory();
             RouteToGoal(true);
         }

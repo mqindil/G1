@@ -7,8 +7,8 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame : MonoBehaviour
     {
-        enum ScreenMode { Language, Home, Map, Play, Inventory, Pass, Results, Journal, GardenMap, Pause, Lunch }
-        enum Tool { Trowel, Seed, Can, Hand }
+        enum ScreenMode { Language, Home, Map, Play, Inventory, Pass, Results, Journal, GardenMap, Pause, Lunch, Sorting, Decision }
+        enum Tool { Trowel, Seed, Can, Hand, Grabber, Sapling }
         enum Act { Dig, Sow, Cover, Fill, Water, Harvest }
         static readonly Vector3[] Beds = { new(-2.7f, 0, 0), Vector3.zero, new(2.7f, 0, 0) };
         static Vector3 Tap => StreetDetails.WaterPoint;
@@ -92,6 +92,7 @@ namespace GrowingStreet
             BuildBasket();
             BuildFamily();
             bedroomDoor=Bedroom.Furnish(transform);
+            BuildYard();
             SyncStory();
 
             gardenReady = true;
@@ -326,13 +327,13 @@ namespace GrowingStreet
             return model;
         }
 
-        readonly Transform[] equipment = new Transform[4];
+        readonly Transform[] equipment = new Transform[6];
 
         void Equip(Tool next)
         {
             tool = next;
             wristFold=0;
-            if(next==Tool.Can) ShowCan(water/3f);
+            if(next==Tool.Can) ShowCan(CanLevel);
             if (held) held.gameObject.SetActive(false);
             held = equipment[(int)next];
             if (held)
@@ -345,6 +346,7 @@ namespace GrowingStreet
             equipment[(int)next] = held;
             // All work endpoints and contact probes descend from this same socket.
             held.localScale=Vector3.one*(next==Tool.Can?.84f:next==Tool.Trowel?.88f:next==Tool.Seed?.76f:1);
+            if (tool == Tool.Grabber) grabber=MakeGrabber(held);
             if (tool == Tool.Trowel) Boulevard.Put(held,"Scoop");
             if (tool == Tool.Seed)
                 Ball(held, "Bean", Vector3.forward * .031f, new Vector3(.091f, .044f, .067f), "A56544");
@@ -358,7 +360,7 @@ namespace GrowingStreet
                 Shape(held,"Can lip",PrimitiveType.Cylinder,new Vector3(0,-.097f,.055f),new Vector3(.251f,.008f,.251f),"7EC2AD");
                 Shape(held,"Can opening",PrimitiveType.Cylinder,new Vector3(0,-.088f,.055f),new Vector3(.214f,.004f,.214f),"183C3F");
                 waterSurface=Shape(held,"Water level",PrimitiveType.Cylinder,Vector3.zero,Vector3.one,"8DD5E3");
-                ShowCan(water/3f);
+                ShowCan(CanLevel);
                 for (int side = -1; side <= 1; side += 2)
                     Box(held, "Handle upright", 0, -.05f, .053f + side * .095f, .026f,.114f,.027f,"558981");
                 Box(held, "Carry grip", 0,0,.053f,.032f,.032f,.215f,"B3A071");
@@ -513,7 +515,7 @@ namespace GrowingStreet
         {
             bool can=tool==Tool.Can;
             var from=hero.position+Vector3.up*(first?1.16f:.92f);
-            Vector3 tip=held.TransformPoint(can?CanRose:ScoopTip);
+            Vector3 tip=held.TransformPoint(can?CanRose:tool==Tool.Grabber?Vector3.forward*.79f:ScoopTip);
             Vector3 ray=tip-from;
             float length=ray.magnitude;
             float fold=0;
@@ -558,6 +560,7 @@ namespace GrowingStreet
             UpdateWorldMood();
             PoseWalk();
             hamza.GroundShade();
+            if(storyCamera) { FrameStory(); return; }
             if(showGrowth)
             {
                 hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
@@ -606,7 +609,7 @@ namespace GrowingStreet
                 basket.rotation = hero.rotation;
                 basket.position = basketGrip.position - Vector3.up*.375f;
             }
-            if(!busy && mode==ScreenMode.Play && (tool==Tool.Can || tool==Tool.Trowel)) GuardTool();
+            if(!busy && mode==ScreenMode.Play && (tool==Tool.Can || tool==Tool.Trowel || tool==Tool.Grabber)) GuardTool();
             if (!first && (!busy || timeLapse) && tool != Tool.Hand) FitTool();
             FrameWrist();
         }
@@ -875,7 +878,7 @@ namespace GrowingStreet
                     }
                     break;
             }
-            ShowCan(water/3f);
+            ShowCan(CanLevel);
             RefreshBeds();
             Save();
             busy = false;

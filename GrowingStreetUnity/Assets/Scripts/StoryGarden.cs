@@ -1,14 +1,211 @@
 using UnityEngine;
 using System.Collections;
+using static GrowingStreet.CourtyardArt;
+
 namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
-        void SyncProps() {}
+        float CanLevel=>onMission?(Step==TaskId.Irrigate?1:0):water/3f;
+        void SyncProps()
+        {
+            SyncYard();
+            if(onMission && tool==Tool.Can) ShowCan(CanLevel);
+        }
+
+        Tool Needed => Step switch
+        {
+            TaskId.Pickup or TaskId.Sort=>Tool.Grabber,
+            TaskId.Dig or TaskId.Cover=>Tool.Trowel,
+            TaskId.Place=>Tool.Sapling,
+            TaskId.Fill or TaskId.Irrigate=>Tool.Can,
+            _=>Tool.Hand
+        };
+
+        bool storyCamera;
+        Vector3 eye,subject;
+        float lens;
+        void FrameStory()
+        {
+            view.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(subject-eye));
+            view.fieldOfView=lens;
+        }
+        void Shot(Vector3 camera,Vector3 target,float fov=47)
+        {
+            storyCamera=true;
+            if(nearHand) nearHand.gameObject.SetActive(false);
+            eye=camera;
+            subject=target;
+            lens=fov;
+        }
+
         IEnumerator GardenStory(TaskId step)
         {
-            if(step==TaskId.Garden) Checkpoint(step);
-            yield break;
+            if(Needed!=Tool.Hand && Needed!=tool)
+            {
+                busy=false;
+                OpenInventory();
+                yield break;
+            }
+            switch(step)
+            {
+                case TaskId.Garden:
+                    yield return SurveyGarden();
+                    Checkpoint(step);
+                    break;
+                case TaskId.CleanKit:
+                    yield return TakeAtDesk();
+                    Equip(Tool.Grabber);
+                    Checkpoint(step);
+                    break;
+                case TaskId.Pickup:
+                    yield return LiftScrap(piece);
+                    break;
+                case TaskId.Sort:
+                    feedback=false;
+                    mode=ScreenMode.Sorting;
+                    break;
+                case TaskId.Pool:
+                    yield return PumpView(false);
+                    Checkpoint(step);
+                    break;
+                case TaskId.Pump:
+                    yield return PumpView(true);
+                    Checkpoint(step);
+                    break;
+            }
+            storyCamera=false;
+        }
+
+        IEnumerator SurveyGarden()
+        {
+            Vector3 from=view.transform.position;
+            Quaternion rot=view.transform.rotation;
+            float fov=view.fieldOfView;
+            for(float t=0;t<1;t+=Time.deltaTime/3.8f)
+            {
+                var target=Vector3.Lerp(Pieces[0],Pieces[2],Ease(t,.21f,.89f));
+                float blend=Ease(t,0,.27f);
+                var end=target+new Vector3(.25f,3.58f,-2.28f);
+                Shot(Vector3.Lerp(from,end,blend),Vector3.Lerp(from+rot*Vector3.forward*3,target,blend),Mathf.Lerp(fov,50,blend));
+                filmTime=t;
+                yield return null;
+            }
+            yield return Lesson(1,4.8f);
+        }
+
+        IEnumerator TakeAtDesk()
+        {
+            var before=hero.rotation;
+            for(float t=0;t<1;t+=Time.deltaTime/1.04f)
+            {
+                Vector3 dir=Kiosk+Vector3.forward*.68f-hero.position;
+                dir.y=0;
+                if(dir.sqrMagnitude>.0001f) hero.rotation=Quaternion.Slerp(before,Quaternion.LookRotation(dir),Ease(t,0,.42f));
+                float f=Mathf.Sin(Ease(t,.25f,1)*Mathf.PI);
+                hamza.Chest.localRotation=Quaternion.Euler(18*f,0,0);
+                hamza.RightArm.localRotation=Quaternion.Euler(-69*f,0,4);
+                if(t>.67f && Step==TaskId.CleanKit) kitRack.gameObject.SetActive(false);
+                yield return null;
+            }
+            hamza.ResetPose();
+            Celebrate();
+        }
+
+        IEnumerator LiftScrap(int id)
+        {
+            Vector3 target=Pieces[id];
+            Vector3 delta=target-hero.position;
+            delta.y=0;
+            // Reach from outside the litter. Move only through the controller.
+            if(delta.magnitude<.56f)
+            {
+                var back=delta.sqrMagnitude>.001f?-delta.normalized:-hero.forward;
+                for(float t=0;t<.45f && Flat(hero.position,target)<.69f;t+=Time.deltaTime)
+                {
+                    Vector3 before=hero.position;
+                    body.Move((back*1.72f-Vector3.up*4)*Time.deltaTime);
+                    hamza.Travel(hero.position-before,0,false);
+                    yield return null;
+                }
+            }
+            yield return SettleAt(target,false);
+            if(Flat(hero.position,target)>1.08f || Flat(hero.position,target)<.41f) yield break;
+            var item=litter[id];
+            var initial=item.rotation;
+            for(float t=0;t<1;t+=Time.deltaTime/1.18f)
+            {
+                float reach=Ease(t,0,.46f)*(1-Ease(t,.57f,1));
+                hamza.Crouch(reach*.54f);
+                hamza.Chest.localRotation=Quaternion.Euler(27*reach,-10*reach,0);
+                workCamera=reach;
+                Vector3 idle=first?FirstGrip():hero.TransformPoint(GripOffset);
+                var point=Vector3.Lerp(idle,hero.TransformPoint(new Vector3(.152f,.58f,.365f)),reach);
+                var aim=Quaternion.LookRotation(target+Vector3.up*.054f-point);
+                var angle=Quaternion.Slerp(first?FirstAngle():hero.rotation*Quaternion.Euler(24,8,0),aim,reach);
+                hand.SetPositionAndRotation(Vector3.Lerp(idle,target+Vector3.up*.054f-aim*Vector3.forward*.749f,reach),angle);
+                if(!first) FitTool();
+                if(t>=.42f)
+                {
+                    float close=Ease(t,.42f,.53f);
+                    item.position=Vector3.Lerp(target,grabber.TransformPoint(new(0,-.045f,.749f)),close);
+                    item.rotation=Quaternion.Slerp(initial,grabber.rotation,close);
+                }
+                yield return null;
+            }
+            workCamera=0;
+            hamza.Crouch(0);
+            hamza.Chest.localRotation=Quaternion.identity;
+            Checkpoint(TaskId.Pickup,id);
+        }
+
+        bool feedback;
+        void SortInto(int bin)
+        {
+            if(mode!=ScreenMode.Sorting || busy) return;
+            if(bin!=story.carried%3) { feedback=true; return; }
+            Resume();
+            StartCoroutine(Deposit(bin));
+        }
+
+        IEnumerator Deposit(int bin)
+        {
+            busy=true;
+            StopMoving();
+            touchButtons.Clear();
+            int id=story.carried;
+            var item=litter[id];
+            item.SetParent(transform,true);
+            Vector3 p=item.position;
+            Quaternion q=item.rotation;
+            Vector3 to=SortedSlot(id);
+            for(float t=0;t<1;t+=Time.deltaTime/.92f)
+            {
+                float f=Ease(t,0,1);
+                item.SetPositionAndRotation(Vector3.Lerp(p,to,f)+Vector3.up*(.48f*Mathf.Sin(Mathf.PI*f)),Quaternion.Slerp(q,Quaternion.identity,f));
+                yield return null;
+            }
+            if(story.Deposits==5) Equip(Tool.Hand);
+            Checkpoint(TaskId.Sort,bin);
+            Celebrate();
+            busy=false;
+        }
+
+        IEnumerator PumpView(bool run)
+        {
+            if(run && pour) gardenAudio.PlayOneShot(pour,.36f);
+            for(float t=0;t<1;t+=Time.deltaTime/(run?3.88f:1.37f))
+            {
+                Shot(Pool+new Vector3(2.13f,2.48f,-2.47f+t*.69f),Pool+new Vector3(0,.41f,-.32f),58);
+                caretaker.Idle(Time.time,1);
+                if(run)
+                {
+                    Fluid(Ease(t,.05f,.96f));
+                    caretaker.RightArm.localRotation=Quaternion.Euler(-42-11*Mathf.Sin(5*t),0,8);
+                }
+                yield return null;
+            }
+            if(!run) yield return Lesson(2,3.72f);
         }
     }
 }

@@ -1,0 +1,170 @@
+using UnityEngine;
+using static GrowingStreet.CourtyardArt;
+
+namespace GrowingStreet
+{
+    public sealed partial class GardenGame
+    {
+        readonly Transform[] litter=new Transform[Restoration.Count];
+        static readonly string[] BinPaint={"E2A54B","4196AF","AB5A48"};
+        static readonly string[] Materials={"Paper","Bottles","Wrappers","Collected water"};
+        static readonly Vector3 TankBase=new(-2.72f,0,6.92f);
+        static readonly Vector3 PumpSide=new(-2.62f,0,9.98f);
+        Transform tank,gauge,puddle,attendant,pipe,grabber,leftGlove,rightGlove,kitRack;
+        FamilyRig caretaker;
+        BoxCollider poolEdge;
+        static Vector3 Bay(int i)=>Station+new Vector3((i%3-1)*.71f,0,.86f);
+        static Vector3 SortedSlot(int i)=>Bay(i)+new Vector3(0,.56f+.027f*(i/3),i<3?-.106f:.106f);
+
+        static Transform Scrap(Transform parent,int kind)
+        {
+            var t=Group(parent,Materials[kind],Vector3.zero);
+            if(kind==0)
+            {
+                Box(t,"Paper",0,.012f,0,.29f,.015f,.185f,"FFF4DB");
+                for(int i=0;i<3;i++) Box(t,"Print",0,.021f,i*.035f-.04f,.194f,.003f,.009f,"69848B");
+                Box(t,"Fold",.15f,.032f,0,.061f,.012f,.183f,"F1E7D0").localRotation=Quaternion.Euler(0,0,36);
+            }
+            else if(kind==1)
+            {
+                void Band(float x,float length,float width,string color)
+                {
+                    Shape(t,"Bottle",PrimitiveType.Cylinder,new(x,.069f,0),new(width,length/2,width),color)
+                        .localRotation=Quaternion.Euler(0,0,90);
+                }
+                Band(-.034f,.243f,.136f,"A4DBDF");
+                Band(-.04f,.097f,.14f,"2D91BC");
+                Ball(t,"Bottle shoulder",new(.083f,.069f,0),new(.107f,.134f,.134f),"A4DBDF");
+                Band(.147f,.077f,.048f,"B7E5E7");
+                Band(.181f,.049f,.059f,"20608B");
+            }
+            else
+            {
+                Ball(t,"Foil bag",new(0,.04f,0),new(.255f,.08f,.165f),"E34428");
+                foreach(int side in new[]{-1,1}) Box(t,"Crimp",side*.128f,.035f,0,.038f,.015f,.16f,"FFB934");
+                Ball(t,"Snack label",new(0,.074f,0),new(.119f,.015f,.094f),"FFDB6D");
+            }
+            return t;
+        }
+
+        static void Rod(Transform parent,Vector3 a,Vector3 b,float radius,string color)
+        {
+            var v=b-a;
+            Shape(parent,"Shaft",PrimitiveType.Cylinder,(a+b)/2,new(radius*2,v.magnitude/2,radius*2),color)
+                .localRotation=Quaternion.FromToRotation(Vector3.up,v);
+        }
+
+        static Transform MakeGrabber(Transform grip)
+        {
+            var tool=Group(grip,"Litter grabber",Vector3.zero);
+            Rod(tool,Vector3.back*.075f,Vector3.forward*.127f,.033f,"27957F");
+            Rod(tool,Vector3.forward*.12f,Vector3.forward*.588f,.016f,"C1CBC7");
+            foreach(int s in new[]{-1,1})
+            {
+                Vector3 hinge=new(s*.083f,0,.69f);
+                Rod(tool,new(0,0,.56f),hinge,.013f,"314850");
+                Rod(tool,hinge,new(s*.054f,0,.763f),.019f,"E69A46");
+            }
+            Ball(tool,"Rubber glove",Vector3.zero,new(.128f,.128f,.154f),"309273");
+            return tool;
+        }
+
+        void BuildYard()
+        {
+            var fixedParts=Group(transform,"Recovery yard",Vector3.zero);
+            var desk=Group(fixedParts,"Nursery tool desk",Kiosk+Vector3.forward*.68f);
+            Box(desk,"Counter",0,.41f,0,1.73f,.82f,.55f,"27645D",true);
+            Box(desk,"Countertop",0,.845f,0,1.82f,.052f,.60f,"E4B273");
+            for(int i=-4;i<=4;i++)
+            {
+                string c=(i&1)==0?"D57643":"FDE1AD";
+                Box(desk,"Canvas",i*.224f,2.15f,0,.224f,.053f,.84f,c).localRotation=Quaternion.Euler(-14,0,0);
+                Box(desk,"Valance",i*.224f,1.988f,-.412f,.224f,.145f,.036f,c);
+            }
+            foreach(int s in new[]{-1,1}) Box(desk,"Awning post",s*.83f,1.53f,.18f,.055f,1.34f,.055f,"86604A");
+            kitRack=Group(transform,"Checked out at nursery",desk.position+Vector3.up*.875f);
+            var sample=MakeGrabber(kitRack);
+            sample.localPosition=new(.24f,.061f,0);
+            sample.localRotation=Quaternion.Euler(0,-90,0);
+            for(int i=0;i<3;i++)
+            {
+                var bin=Group(fixedParts,Materials[i]+" tray",Bay(i));
+                Box(bin,"Bin",0,.28f,0,.642f,.56f,.55f,BinPaint[i],true);
+                Box(bin,"Bin lip",0,.547f,-.265f,.65f,.061f,.049f,"F1DDB9");
+                foreach(int side in new[]{-1,1}) Box(bin,"Tray side",.302f*side,.6f,0,.042f,.16f,.55f,BinPaint[i]);
+                Box(bin,"Sample card",0,.32f,-.282f,.42f,.254f,.018f,"143843");
+                var example=Scrap(bin,i);
+                example.localRotation=Quaternion.Euler(-90,0,0);
+                example.localPosition=new(0,.318f,-.296f);
+                example.localScale=Vector3.one*.85f;
+            }
+            for(int i=0;i<litter.Length;i++) litter[i]=Scrap(transform,i%3);
+            leftGlove=Ball(hamza.LeftHand,"Work glove",new(0,-.043f,.014f),new(.119f,.153f,.117f),"309273");
+            rightGlove=Ball(hamza.RightHand,"Work glove",new(0,-.043f,.014f),new(.119f,.153f,.117f),"309273");
+
+            puddle=Group(transform,"Standing water",Pool);
+            Ball(puddle,"Pool",new(0,.032f,0),new(1.42f,.085f,1.49f),"668B87");
+            Ball(puddle,"Puddle edge",new(.27f,.017f,.22f),new(.99f,.052f,.963f),"84A19B");
+            for(int i=0;i<5;i++)
+                Ball(puddle,"Reflection",new(-.22f+.082f*i,.074f,.15f-.058f*i),new(.15f,.006f,.018f),"BBC8A7");
+            poolEdge=puddle.gameObject.AddComponent<BoxCollider>();
+            poolEdge.size=new(1.46f,.72f,1.48f);
+            poolEdge.center=Vector3.up*.36f;
+            pipe=Group(transform,"Intake",Pool);
+            Rod(pipe,new(0,.071f,0),new(0,.10f,-.85f),.035f,"283E4B");
+            Rod(pipe,new(0,.10f,-.85f),TankBase-Pool+Vector3.up*.56f,.035f,"283E4B");
+            Box(pipe,"Pump",0,.205f,-.912f,.42f,.41f,.37f,"236966",true);
+            Box(pipe,"Sealed switch",.19f,.368f,-.91f,.09f,.163f,.23f,"FFB63F");
+            tank=Group(transform,"Sealed service trolley",TankBase);
+            Box(tank,"Trolley",0,.167f,0,.76f,.095f,.75f,"294247",true);
+            foreach(int s in new[]{-1,1}) foreach(int v in new[]{-1,1})
+                Ball(tank,"Wheel",new(s*.31f,.079f,v*.26f),new(.074f,.158f,.158f),"1C3537");
+            Shape(tank,"Closed tank",PrimitiveType.Cylinder,new(0,.685f,0),new(.688f,.469f,.688f),"325A71",true);
+            Shape(tank,"Locking cap",PrimitiveType.Cylinder,new(0,1.17f,0),new(.719f,.048f,.719f),"E1A642");
+            Box(tank,"Scale",.339f,.67f,0,.033f,.752f,.125f,"162C39");
+            gauge=Box(tank,"Level",.361f,.67f,0,.018f,.01f,.089f,"9DE7E0");
+            attendant=Resident("Walker",PumpSide,1.14f,169);
+            caretaker=new FamilyRig(attendant,"Walker");
+            BakeBlocks(fixedParts);
+        }
+
+        void Fluid(float amount)
+        {
+            puddle.localScale=new Vector3(1,.97f,1)*(1-amount*.98f);
+            gauge.localScale=new(.018f,.71f*amount+.01f,.089f);
+            gauge.localPosition=new(.361f,.32f+.355f*amount,0);
+        }
+
+        void SyncYard()
+        {
+            bool gloves=onMission && Step is TaskId.Pickup or TaskId.Sort;
+            leftGlove.gameObject.SetActive(gloves);
+            rightGlove.gameObject.SetActive(gloves && tool!=Tool.Grabber);
+            kitRack.gameObject.SetActive(!story.HasGrabber);
+            for(int i=0;i<litter.Length;i++)
+            {
+                var item=litter[i];
+                bool moving=story.carried==i;
+                bool sorted=story.InBin(i);
+                item.gameObject.SetActive(!duel && (story.Available(i) || sorted || moving && onMission));
+                if(moving && grabber)
+                {
+                    item.SetParent(grabber,false);
+                    item.localPosition=new(0,-.045f,.749f);
+                    item.localRotation=Quaternion.identity;
+                }
+                else
+                {
+                    item.SetParent(transform,false);
+                    item.SetPositionAndRotation(sorted?SortedSlot(i):Pieces[i],Quaternion.Euler(0,sorted?0:i*71+19,0));
+                }
+            }
+            bool wet=Step<=TaskId.Pump;
+            pipe.gameObject.SetActive(wet);
+            puddle.gameObject.SetActive(wet);
+            tank.gameObject.SetActive(!story.Complete);
+            attendant.gameObject.SetActive(onMission && (Step is TaskId.Pool or TaskId.Pump || story.delivered==3));
+            Fluid(wet?0:1);
+        }
+    }
+}
