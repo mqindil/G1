@@ -9,3 +9,11 @@
 - افحص من أكثر من زاوية وفي الحركة. اضبط المقاييس ونقاط الارتكاز وملامسة الأقدام والأدوات والأسطح. اسمح بتداخل مقصود مثل الجذور في التربة، وافصل بين رندر الفحص ولقطات تشغيل Unity.
 - استكمل من فرع العمل المذكور في PROJECT_STATUS. راجع [تصميم المستوى الأول](docs/level-01.md). احفظ كل مجموعة متماسكة منفصلة وتحقق من الفرع قبل أي بناء مجاني. لا تخلط أرقام المهمات بأرقام المستويات.
 - اختبر StoryTest مع StrideTest وSpace.py بعد تغيير المسافات أو الحالات. عدّل ترجمات القصة في ArtSource/story_labels.py ثم ولّد الملفين StoryArabic.cs وStoryAR.png معًا.
+
+## Cross-account recovery
+
+Start on feature/maadi-restoration. Read HANDOVER.md and PROJECT_STATE.md alongside PROJECT_STATUS.md. MASTER_PROMPT.md holds the full requirements. Preserve direct user instructions and amend the record when the owner changes direction. Keep the separate checkpoint for Android 11. Confirm branch and remote before writing. Never force-push, rewrite shared history or silently merge into main.
+
+For each milestone update PROJECT_STATE, PROJECT_STATUS, NEXT_STEPS, HANDOVER, CHANGELOG and TEST_REPORT as relevant. Track risk and blocked work in KNOWN_ISSUES and ROADMAP. Keep GAME_DESIGN, DECISIONS, ARCHITECTURE and BUILD_GUIDE accurate when mechanics or tooling change. Commit related source, generated data and .meta files together. Fetch the remote revision and compare the exact tree. Verify recovery from a clean authorized account without relying on any local path or private session. Distinguish tested source, editor play, packaging, device play and final acceptance.
+
+Read docs/unity-development-standards.md. Keep rules testable outside Unity where practical. Reuse the existing partials, controller and tools. Check task safety, repeated input, lost focus, both languages and inherited saves. Audit visual properties in motion from both perspectives. No deceptive screenshots, paid services, repeated build polling by resubmission, automatic upgrades, credentials or secrets. Verify free minutes and the actual selected branch before each owner-requested build.

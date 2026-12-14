@@ -1,0 +1,18 @@
+# Project state • 14 December 2026
+
+Active source is feature/maadi-restoration. Fetch the live branch head for the latest commit. main remained at ae2c2c2. Work recovered from adff148, tree 322363e1c08016e2264c9ad591ef901fd464411a. GitHub and local contents matched after the first interruption. This is the first full two-mission source candidate. Prior verified Android packaging is build 11 from ccf75b0, Unity 6000.7.0f1, 38.39 MB. No device acceptance is recorded.
+
+| Area | Present at recovery | What still needs proof |
+| --- | --- | --- |
+| Home and navigation | Furnished villa with opening door, live controller, one adaptive route, mini and large maps | First-person clearance, free movement, NPC blocking, camera transitions |
+| Cleaning | Six pickup IDs, three trays, shape-matched sorting, retained waste, gloves and grabber | Contact, reach at every angle, tool visibility, tutorial legibility |
+| Water | Separate pump, adult, sealed trolley, sliding fill gauge, independent irrigation dose | Tank transfer, sound and intake animation on device |
+| Tree | Dig, place, cover, fill, water, dusk, sleep, visit, four-week montage | Visual continuity, scale, movement, night visibility and player comprehension |
+| Waste | Four decisions and eight route outcomes with simulations and handoffs | Real interactions, carrying and retry clarity, route cancellation and touch input |
+| Progress | Checkpoints, previous-save fallback, unique rewards, six sorted items retained, legacy garden and local challenge | Force-close on device, upgrade from previous release, deferred benefits in later stories |
+| Quality | External C# checks, geometry review, new Arabic atlas | Unity Play Mode, APK launch, frame times, allocations, temperature, mobile readability |
+| Curriculum | Condensed Growing Green Habits proposal reviewed. New story is an adaptation. | Teacher validation and later levels. Stops 4–10 are locked. |
+
+## Immediate work
+
+At interruption the Android dialog was prepared, with no submission confirmed. Recheck the run history and free allowance. Finish reproducible source recovery, fix functional regressions, validate the final revision and submit only one eligible cached Android build. See NEXT_STEPS.md for acceptance. Do not infer gameplay quality from a build result.

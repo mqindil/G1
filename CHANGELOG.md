@@ -1,0 +1,21 @@
+# Change history
+
+Earlier history is preserved in Git. Entries below are chronological, with the revision shipped or committed at that point.
+
+| Revision | Milestone |
+| --- | --- |
+| f557910 | Family garden separated from traffic, bean growth and picking, Android 6 snapshot |
+| 74c84e5 | Motion curves, touch and action guards, Android 7 snapshot |
+| f3fb8b0 | Contact tuning, walk range and Nile frontage, Android 8 snapshot |
+| 674365c | Fruit market and lunchbox challenge, Android 9 snapshot |
+| 9e34dbc | Courtyard, tool clearance and market passage, Android 10 snapshot |
+| ccf75b0 | Isolated motion, market and learning refinements packaged successfully as Android 11 |
+| aed1544 | Original build-tracking handoff before restoration |
+| aed06f9 | Android 11 recovery point and two-mission design contract |
+| 65588c8 | Bedroom, sliding door, route survey, mission state and tests |
+| 2b55826 | Cleanup, sorting, inventory and closed collection |
+| 55341a8 | Fig planting, dusk, bedroom sleep, weeks of care |
+| 22e2b9e | Four decisions with physical destinations and simulations |
+| 48539f6 | Arabic labels, gate for old saves and journal access |
+| adff148 | 23 story destinations checked, revised bedroom, tool counter and approach |
+| 14 Dec 2026, recovery | Resumed from a verified GitHub tree after interruption. Added cross-account state, handover and test records. |

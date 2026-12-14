@@ -1,0 +1,15 @@
+# Verification ledger
+
+## Recovery baseline, 14 December 2026
+
+- Android 11 in Unity Build Automation showed Success, Windows Micro, source ccf75b0be82be9f091975a8764dd5b9fab250b6e, 38.39 MB, 19:12 billable. This is the pre-restoration build. The user tests manually on Android.
+- adff148 was read back from GitHub with tree 322363e1c08016e2264c9ad591ef901fd464411a. Seven incremental checkpoints from the previous branch are present.
+- Standalone runtime script compilation passed with .NET SDK 8.0.408, netstandard2.1, C# 9 and UnityEngine.Modules 2021.3.33 for separate UNITY_ANDROID and UNITY_WEBGL defines. This excludes UnityEditor, platform toolchains, shaders and Unity 6 specific branches.
+- StrideTest and StoryTest used a .NET console harness. Results included six deposits, three failed choices per material, four successful handoffs, 110 points, repeated-save serialization via System.Text.Json, a routing detour, nine lunch paths, 2,364 shoe angle checks, 10,500 paired motion samples and 129,600 shoe placements. Sampling rates 24, 30, 60, 90 and 120 Hz are simulated inputs.
+- Space.py checked 76 original footprints, NPC and traffic paths and the opening gate, plus 23 story targets with 4,990 reachable survey cells. It found a tree waypoint within the rim clearance. The approach moved from 0.93 to 1.16 m and the check passed. This broad-phase model cannot reproduce CharacterController physics or moving crowds.
+- External geometry review in Blender used the C# builders via a temporary geometry adapter. Five angles covered the room, bed, nursery, pump and tree. Room and nursery were reviewed again after improving the door surround, windows, counter and serving hatch. No Unity screenshots were taken. That disposable adapter is not a runtime or build dependency.
+- Play Mode, actual PlayerPrefs/JsonUtility recovery, controller contacts, URP lighting, Android performance, heat and touch feel have not been measured. No FPS or timing acceptance is inferred. The current target is stable 30 fps on a representative mid-range phone.
+
+## Live acceptance procedure
+
+Use the sequence in NEXT_STEPS.md. Record device, build ID, commit, resolution, cold start, median and p95 frame time, peak memory and temperature after sustained play. Include shots of the bedroom, full route, grabber and tap in both views, sunset, week changes and each consequence. Preserve a clean and an upgraded profile. For each failure write task ID, position, camera, prior checkpoint, expected result, observed result, repair and retest. Never store a child's identity or screenshots containing private data.

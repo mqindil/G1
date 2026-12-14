@@ -1,0 +1,17 @@
+# Resume Our Growing Street
+
+The development branch is [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration). Open it explicitly. The default branch still describes Android 10. This project is a Unity game. No separate web game or external chat is required.
+
+1. Read [project state](PROJECT_STATE.md), [agent instructions](AGENTS.md) and [next steps](NEXT_STEPS.md). Inspect the last commits, including any made after this file. Read [the complete brief](MASTER_PROMPT.md) before changing scope.
+2. Use the branch checkout in [build guide](BUILD_GUIDE.md). Run the recovery checks and verify the checked-out tree against the remote before editing. Never reset another developer's work. A read-only clone works across accounts. Pushing needs an authorized GitHub writer. Unity Dashboard access is an independent organization grant. Use your own session, no handoff of credentials.
+3. First state after interruption was adff148 with the two missions in source. Unity's build dialog had the branch selected. Submission had not been observed. Check the live run list and PROJECT_STATE before starting anything. Earlier Android 11 was built from ccf75b0 and predates the new story. Return to it with a fresh checkout of snapshot/android-11-ccf75b0, preserving the development branch.
+4. Follow [issues](KNOWN_ISSUES.md), [tests](TEST_REPORT.md), [roadmap](ROADMAP.md), [design](GAME_DESIGN.md), [architecture](ARCHITECTURE.md), [decisions](DECISIONS.md) and [changes](CHANGELOG.md). Prefer closing the first reproducible blocker. Record source SHA and verification type for any claim.
+5. For each milestone, change the relevant systems and records together. Run tests, push a fast-forward, fetch, compare trees and inspect the remote files. Only then report a saved milestone. No paid usage or automatic merge. Keep user reports in concise Egyptian Arabic.
+
+## Where to start debugging
+
+- No lobby or launch failure → scene name Courtyard, GardenGame.Launch, resources, Editor/StreetRenderSetup.
+- Stuck task → StoryJourney.Goal, AtGoal, StoryUpdate, StoryAction, StoryGarden.GardenStory then Restoration.Advance. Compare controls and post-animation checkpoint. Preserve current v1 saves.
+- Wrong pin → PatioRoute, StoryHud, actual collider bounds. Compare the 25 cm survey in ArtSource/Checks/Space.py.
+- Missing text → source dictionary in ArtSource/story_labels.py, StoryArabic.cs, StoryAR.png, StreetInterface.StoryLabel. Regenerate both outputs together.
+- Wrong stage → AdventureScreens.StreetProgress, MarketTrip.ContinueStory, DistrictMap.MapAction, MaadiLobby and the legacy stage key. Test with a clean profile and a profile with harvest history. Never clear the user's data.
