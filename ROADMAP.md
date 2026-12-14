@@ -10,7 +10,7 @@
 | C | Tree actions, animated lessons, dusk, sleep and weeks in source | Require each tool and clean dose. Check first-person framing, body-to-bed contact and continuing care |
 | D | Four decisions, destinations and simulations in source | Try both routes for every material, check no remote reward, no forced replay or accidental second delivery |
 | E | Stateful world, scoring, legacy profiles and progression in source | Restart at each transition, restore previous good state after corrupt input, verify later effects and isolated duel |
-| F | External geometry, compile and model tests passed at baseline. Unity player and release validation pending | One cached free branch build. Record revision, size, dashboard result, phone performance and corrections |
+| F | External geometry, compile and model tests passed at baseline. Unity player and release validation pending | Inspect Android 12 already submitted. Record resolved revision, size, dashboard result, phone performance and corrections |
 | Classroom | Pending teacher review | Check comprehension without adult hints, accessibility for younger readers, local disposal assumptions, and the optional seven-day observation |
 
 ## Following the first level

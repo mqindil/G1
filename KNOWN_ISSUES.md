@@ -4,7 +4,7 @@
 
 - The restored checkout has no licensed Unity Editor or connected Android test device. A clean compile against external module references only covers C# types. Obtain real build evidence, run both languages on a mid-range phone and record frame times, memory, terrain contact and camera motion. Use NEXT_STEPS.md for the route.
 - Unity Cloud and the local editor have historically used different Unity versions. Local export now uses the Android 11 app ID. Signing and version code still need device verification. Preserve install continuity by checking identity and signing before distributing an update. Never uninstall a user's saved profile to resolve a signing issue.
-- At interruption, the build dialog had the feature branch selected. Inspect history for an existing request before starting a build. Latest free allowance is account-specific. If insufficient, use local licensed infrastructure or wait for included minutes. Never buy credits automatically.
+- [Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) was queued for the feature branch. Check that run for checkout, completion and build errors before considering other requests. Latest free allowance is account-specific. If insufficient, use local licensed infrastructure or wait for included minutes. Never buy credits automatically.
 - Packaging rights for some inherited art and sound lack an independent source ledger. See ARCHITECTURE.md. Resolve before wider release.
 
 ## Candidate-specific risks found during recovery

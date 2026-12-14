@@ -15,7 +15,7 @@ Active source is feature/maadi-restoration. Fetch the live branch head for the l
 
 ## Immediate work
 
-At interruption the Android dialog was prepared, with no submission confirmed. Recheck the run history and free allowance. Finish reproducible source recovery, fix functional regressions, validate the final revision and submit only one eligible cached Android build. See NEXT_STEPS.md for acceptance. Do not infer gameplay quality from a build result.
+[Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) was submitted once for f46a9ad after the independent clone. Unity acknowledged the queue and confirmed feature/maadi-restoration. It was still resolving the commit ID at first inspection. Do not resubmit. Inspect this run first, then update its exact resolved revision, result and artifact info in TEST_REPORT. Android 11 remains the last verified package at this checkpoint. See NEXT_STEPS.md for phone acceptance.
 
 The full briefs, implementation decisions, known gaps and restoration guide are now tracked at repository root. All 92 missing metadata files were added and the local Android package identifier aligned with build 11. Verify save integrity and packaging next.
 
@@ -23,4 +23,4 @@ Updated play candidate after 345bf11. The first map pin targets the garden while
 
 Follow-up after 178bbbd. The recycling results appear as supplies at the nursery after a later harvest. Journal notes show these supplies and the clear drain and collected tank after lunch. Contact heights, walking to handoff, dynamic station guidance and retry cues were adjusted. No phone acceptance yet.
 
-A fresh network clone of f46a9ad passed git fsck, the recovery and gameplay checks, both standalone compile configurations and Arabic regeneration. See TEST_REPORT. Use this exact source for the next eligible build.
+A fresh network clone of f46a9ad passed git fsck, the recovery and gameplay checks, both standalone compile configurations and Arabic regeneration. See TEST_REPORT. This is the source requested for build 12.

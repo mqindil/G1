@@ -27,3 +27,5 @@ Earlier history is preserved in Git. Entries below are chronological, with the r
 - 14 Dec 2026, later visits. Linked recycled nursery supplies and bilingual journal results to new harvest and lunch actions. Adjusted deposits to rest on their tray, capped service distance and added a retry cue.
 
 - 14 Dec 2026, recovery rehearsal. Independent checkout and tests passed on f46a9ad, including a byte-identical Arabic regeneration.
+
+- 14 Dec 2026, packaging. Requested one cached Default Android build for f46a9ad. Unity acknowledged [Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) in the queue. No packaging or device success claimed.
