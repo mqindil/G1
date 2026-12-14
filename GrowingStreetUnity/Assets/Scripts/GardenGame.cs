@@ -94,6 +94,7 @@ namespace GrowingStreet
             bedroomDoor=Bedroom.Furnish(transform);
             BuildYard();
             BuildOrchard();
+            BuildDestinations();
             SyncStory();
 
             gardenReady = true;
@@ -503,7 +504,7 @@ namespace GrowingStreet
         {
             if(busy) return;
             if(mode!=ScreenMode.Play) { travel=Vector3.zero; turnRate=0; }
-            if(hamza.Travel(travel,turnRate,carrying) && body.isGrounded && footfall)
+            if(hamza.Travel(travel,turnRate,carrying || InTransit) && body.isGrounded && footfall)
             {
                 leftFoot=!leftFoot;
                 steps.pitch=.94f+.10f*walkSpeed+(leftFoot?.024f:-.024f);

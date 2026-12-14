@@ -21,12 +21,20 @@ namespace GrowingStreet
         void DrawFilm(Rect r)
         {
             float h=r.height;
-            if(Step==TaskId.Sleep && cutFade>0) Fill(Full,new Color(.04f,.093f,.14f,cutFade));
+            if(cutFade>0) Fill(Full,new Color(.04f,.093f,.14f,cutFade));
             if(Step==TaskId.Visit && storyCamera && lesson==0)
             {
                 var weekBox=Area(r,.306f,.797f,.388f,.126f);
                 Plate(weekBox,Panel,Edge,h*.04f);
                 DrawText(weekBox,null,filmTime<.13f?"NEXT DAYS":"WEEK   "+(1+Mathf.FloorToInt(filmTime*4)),.055f*h,Ivory,true);
+            }
+            if(negative || lesson==7)
+            {
+                var note=Area(r,.19f,.804f,.62f,.134f);
+                Plate(note,Panel,Edge,h*.031f);
+                DrawText(Area(note,.035f,.01f,.93f,.375f),null,negative?"WHAT IF?":"DELIVERED",h*.036f,Mint,true);
+                DrawText(Area(note,.035f,.38f,.93f,.57f),null,negative?Consequences[story.delivered]:"+15",h*.043f,Ivory);
+                return;
             }
             if(lesson==0)
             {
@@ -70,6 +78,29 @@ namespace GrowingStreet
                     Fill(Around(Area(card,.3f+t*.32f,.599f-.18f*Mathf.Sin(t*3.14f),0,0).center,h*.022f),Mint,h*.012f);
                 }
                 DrawText(Area(card,.08f,.725f,.84f,.17f),null,"With an adult  /  Closed tank",h*.046f,Ivory);
+            }
+            else if(lesson==4)
+            {
+                float f=filmTime*3;
+                int i=(int)f;
+                f=Ease(f-i,.04f,.95f);
+                var point=Area(card,.20f+.58f*f,.38f-.132f*Mathf.Sin(f*3.14159f),0,0).center;
+                Texture2D lunchArt=fruitArt?fruitArt:fruitArt=Resources.Load<Texture2D>("Maadi/Lunch");
+                if(i==0) Sprite(Around(point,.179f*h),lunchArt,0,2,Ivory);
+                else if(i==1)
+                {
+                    for(int j=0;j<6;j++)
+                    {
+                        var xy=new Vector2(Mathf.Sin(j*1.047f+f*5),Mathf.Cos(j*1.047f+f*5));
+                        Fill(Around(point+xy*h*.082f,.039f*h),Mint,.014f*h);
+                    }
+                }
+                else
+                {
+                    Fill(Area(card,.71f,.47f,.152f,.20f),Mint,.016f*h);
+                    Fill(Around(point+Vector2.up*(h*.095f*Ease(f,.78f,1)),.066f*h),Ivory,h*.033f);
+                }
+                DrawText(Area(card,.06f,.7f,.88f,.17f),null,i==0?"Reuse":i==1?"Recycle":"Dispose safely",.053f*h,Ivory);
             }
             else if(lesson==3) PlantFilm(card,h);
             else if(lesson==5 || lesson==6)

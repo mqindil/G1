@@ -11,6 +11,7 @@ namespace GrowingStreet
         {
             SyncYard();
             ShowTree();
+            Pack();
             if(onMission && tool==Tool.Can) ShowCan(CanLevel);
         }
 
@@ -69,6 +70,17 @@ namespace GrowingStreet
                 case TaskId.Pool:
                     yield return PumpView(false);
                     Checkpoint(step);
+                    break;
+                case TaskId.Collection:
+                    yield return Lesson(4,5.94f);
+                    Checkpoint(step);
+                    mode=ScreenMode.Decision;
+                    break;
+                case TaskId.Choose:
+                    mode=ScreenMode.Decision;
+                    break;
+                case TaskId.Travel:
+                    yield return VisitDestination();
                     break;
                 case TaskId.PlantKit:
                     yield return TakeAtDesk();

@@ -21,8 +21,8 @@ namespace GrowingStreet
             new(-4.48f,.024f,1.33f),new(-.67f,.024f,1.57f),new(2.93f,.024f,1.32f)
         };
         static readonly Vector3[] Services={
-            new(-1.63f,.032f,-14.29f),new(-.58f,.032f,-14.29f),
-            new(2.31f,.024f,-10.23f),new(-8.21f,.024f,4.92f)
+            new(-1.52f,.032f,-14.29f),new(-.57f,.032f,-14.29f),
+            new(1.77f,0,-10.23f),new(-8.21f,.024f,4.92f)
         };
         static readonly Vector3 RiverView=new(-9.66f,.024f,-.40f);
         static readonly Vector3[] Lookouts={new(8.28f,.024f,3.25f),RiverView,

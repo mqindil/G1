@@ -19,6 +19,7 @@ namespace GrowingStreet
             float h=r.height,d=h*.128f;
             if(mode==ScreenMode.Inventory) { StoryBag(r); return; }
             if(mode==ScreenMode.Sorting) { DrawSort(r); return; }
+            if(mode==ScreenMode.Decision) { DrawDecision(r); return; }
             bool full=mode==ScreenMode.GardenMap;
             if(busy) { DrawFilm(r); return; }
             RoundButton(new Rect(r.x,r.y,d,d),1,full?Glyph.Back:Glyph.Menu,full?Resume:Pause);
@@ -28,7 +29,7 @@ namespace GrowingStreet
             if(Step is TaskId.Pickup or TaskId.Sort) head+="    /    "+story.Deposits+" / 6";
             if(story.Restored) head+="    /    "+story.delivered+" / 4";
             DrawText(Area(title,.04f,0,.92f,.425f),null,head,h*.041f,Mint,true);
-            DrawText(Area(title,.03f,.395f,.94f,.53f),null,Goals[(int)Step],h*.046f,Ivory);
+            DrawText(Area(title,.03f,.395f,.94f,.53f),null,Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)Step],h*.046f,Ivory);
             Rect map=new(r.x+d*1.08f,r.y,h*.27f,h*.232f);
             float scale=h*.00645f;
             Vector2 Radar(Vector3 p)=>full?ProjectMap(p):map.center+new Vector2(p.x,-p.z-3.3f)*scale;
@@ -72,7 +73,7 @@ namespace GrowingStreet
             Rect pin=Around(arrow,h*.074f);
             Plate(pin,Sand,Ivory,pin.width/2);
             DrawText(pin,null,screen.z<=0?(arrow.x>r.center.x?">":"<"):"V",h*.051f,Ink,true);
-            if(AtGoal) Button(Area(r,.756f,.819f,.232f,.144f),8,null,Actions[(int)Step],UseStory,true);
+            if(AtGoal) Button(Area(r,.756f,.819f,.232f,.144f),8,null,Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
             else Button(Area(r,.776f,.84f,.214f,.117f),8,null,Mathf.CeilToInt(Flat(hero.position,Goal))+" m",PointRoute,false,Glyph.Map);
             DrawStick();
         }
