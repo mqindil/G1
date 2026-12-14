@@ -1,5 +1,6 @@
 # Our Growing Street · 14 ديسمبر 2026
 
+- [Android #11](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/11) طُلب مرة واحدة بالكاش من الفرع المنفصل عبر Overrides. آخر حالة `Queued` بانتظار عامل بناء ورقم المراجعة. رأس الفرع وقت الطلب `ccf75b0`. لم يُدمج في `main`.
 - آخر APK ناجح [Android #10](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/10) بالكاش على Unity 6000.7.0f1 من [نقطة الرجوع 9e34dbc](https://github.com/mqindil/G1/tree/snapshot/android-10-9e34dbc).
 - التحديث محفوظ في [wip/maadi-motion-11](https://github.com/mqindil/G1/tree/wip/maadi-motion-11) حتى [c60f9a9](https://github.com/mqindil/G1/commit/c60f9a9f2133d78e2b1f5fc3941e203437fbe52c). جرى ضبط الخطوة وأوزان مفاصل الولدين، والقبضة ونقطة خروج الماء والرؤية في المنظورين. صار للسوق واجهة وبائع خلف الكاونتر وموضع على الخريطة، وللنخيل سعف مجسّم.
 - المتاح ١–٣. جدو يسأل عن التربة الرطبة وتيتة تربط العناية بالمحصول باختيار كمية تكفي في علبة قابلة لإعادة الاستخدام. سجل متابعة النبتة الحقيقية ٧ أيام اختياري في My Garden بمفتاح محلي `street.plantObservations` مستقل عن أيام اللعبة و`street.completedStages`.
