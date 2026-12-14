@@ -108,6 +108,17 @@ namespace GrowingStreet
             RightHand.localRotation = LeftHand.localRotation = Quaternion.identity;
         }
 
+        // A small weight transfer over stationary shoes. Keep tool IK last.
+        public void Present(float t)
+        {
+            Idle(t,0);
+            float sway=Mathf.Sin(.93f*t);
+            joints[0].localPosition=new(.018f*sway,.704f-.003f*sway*sway,0);
+            joints[0].localRotation=Quaternion.Euler(0,-2.4f*sway,-1.3f*sway);
+            Step(0,model.TransformPoint(new Vector3(-.108f,0,.054f)),0);
+            Step(1,model.TransformPoint(new Vector3(.108f,0,-.054f)),0);
+        }
+
         public void Idle(float t, float phase)
         {
             float breath = Mathf.Sin(t*1.84f + phase);
@@ -195,7 +206,7 @@ namespace GrowingStreet
         }
 
         // Centre of Hamza's curled fingers in the packed right-wrist bind space.
-        static readonly Vector3 HandleSocket=new(-.027f,-.056f,.009f);
+        static readonly Vector3 HandleSocket=new(-.031f,-.056f,.009f);
 
         public Vector3 Grip(Vector3 point, Quaternion rotation)
         {

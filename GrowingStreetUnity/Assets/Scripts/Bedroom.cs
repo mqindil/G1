@@ -72,6 +72,9 @@ namespace GrowingStreet
                 Box(guard,"Spindle",-2.27f+i*4.54f/24,0,0,.035f,.96f,.035f,blue);
             Box(hall,"Handrail",0,Rise/2+.91f,FlightZ-.556f,floor.size.x,.065f,.06f,oak)
                 .localRotation=ramp.localRotation;
+            for(int i=-1;i<=1;i++)
+                Box(hall,"Rail bracket",i*1.46f,Rise*(.5f+i*1.46f/run)+.884f,
+                    FlightZ-.612f,.046f,.058f,.131f,blue);
             Box(hall,"Family settee",2.32f,.221f,.53f,.79f,.442f,1.86f,blue,true);
             Box(hall,"Settee back",2.66f,.666f,.53f,.15f,.51f,1.86f,blue,true);
             for(int i=0;i<3;i++)
@@ -108,7 +111,7 @@ namespace GrowingStreet
             {
                 Box(room,"Woven stripe",.12f,.007f,.32f+i*.265f,2.4f,.002f,.038f,cream);
                 for(int j=-2;j<=2;j++)
-                    Box(room,"Diamond",.12f+j*.43f,.008f,.1f+i*.31f,.135f,.003f,.135f,teal)
+                    Box(room,"Diamond",.12f+j*.43f,.009f,.32f+i*.257f,.135f,.003f,.135f,teal)
                         .localRotation=Quaternion.Euler(0,45,0);
             }
             var bed=Group(room,"Bed",Bed-Upstairs);

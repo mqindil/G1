@@ -50,8 +50,11 @@ namespace GrowingStreet
 
         static string Detail(string label,bool stone) => label switch
         {
+            "Room wall" or "Entry wall" or "Upper rear wall" or "Upper facade" or "Header" or
+            "Rear wall" or "Stair wall" or "Stair riser" or
             "Plaster volume" or "Garden wall" or "West boundary" or "East boundary" or "Far boundary" => "Plaster",
             "Soil" or "Soil shoulder" or "Soil rim" or "Recess base" or "Border earth" => "Loam",
+            "Oak plank" or "Oak tread" or "Oak rail" or "Handrail" or "Family shelf" or
             "Cedar beam" or "Cedar post" or "Overhead trellis" or "Door" or "Cedar bench" or "Bark" or
             "Backrest" or "Seat" or "Handle" or "Counter" or "Woven side" or "Woven base" or "Crate" => "Cedar",
             "Stone base" or "Limestone splashback" or "Left stone" or "Right stone" or "Front stone" or

@@ -52,7 +52,7 @@ class Model:
         self.vertices, self.faces = [], []
         self.skin = SKINS[who]
         self.rng = np.random.default_rng(352+who)
-        self.head_scale = [1.092,1.058,1.008,1.002,.96,.966][who]
+        self.head_scale = [.993,1.058,1.008,1.002,.96,.966][who]
         self.chin = [1.221,1.221,1.229,1.226,1.225,1.232][who]
         self.joints = [vec(0,.71),vec(0,.796),vec(0,self.chin+.032,-.009)]
         for s in (-1,1):
@@ -60,7 +60,7 @@ class Model:
         for s in (-1,1):
             self.joints.extend([vec(s*.085,.713),vec(s*.087,.413,.035),vec(s*.091,.091)])
         # Narrow the boys' shoulders and taper the adult silhouettes separately.
-        self.width = [.903,.90,.961,.985,.936,.905][who]
+        self.width = [.974,.90,.961,.985,.936,.905][who]
         for joint in self.joints[3:9]:
             joint[0]*=self.width
         self.is_head = False
@@ -68,8 +68,8 @@ class Model:
     def vertex(self, p, bone, color, uv=(0,0,0)):
         if self.is_head:
             # Cheek width and chin height also deform the headwear and hair.
-            fullness = (1.056,.993,1.018,1.024,1.01,1.037)[self.id]
-            short = (.948,.993,.975,.98,.992,.966)[self.id]
+            fullness = (1.008,.993,1.018,1.024,1.01,1.037)[self.id]
+            short = (.992,.993,.975,.98,.992,.966)[self.id]
             p = vec(0,self.chin,.004) + p*self.head_scale*vec(fullness,short,1)
         else:
             p=p.copy()
@@ -177,7 +177,11 @@ class Model:
             (.209,.056,-.071,.041),(.221,.032,-.050,.018),
             (.226,.002,-.017,-.014)])
         if child:
-            profile[1:7,1]*=1.012 if self.id==0 else .998
+            if self.id==0:
+                # Stronger jaw and less cheek volume, keeping the portrait UV landmarks.
+                profile[1:7,1]*=np.array([1.05,1.06,1.04,1.01,.994,.985])
+            else:
+                profile[1:7,1]*=.998
             profile[:7,2:]-=np.array([.014,.010,.009,.006,.003,.002,.001])[:,None]
             profile[4:10,3]+=.003
         else:
@@ -205,7 +209,7 @@ class Model:
                       +.005*bump(.012,.068,.007,.006)-.002*bump(.009,.064,.004,.003)
                       -.003*bump(.031,.104,.024,.014)+.0045*bump(.031,.103,.015,.009)
                       +.001*bump(.032,.11,.012,.003)+.003*bump(.035,.122,.028,.009)
-                      +(.012 if child else .009)*bump(.043,.079,.026,.025)
+                      +(.012 if self.id==1 else .009)*bump(.043,.079,.026,.025)
                       +.0023*bump(.006,smile+.004,.019,.004)+.003*bump(0,smile-.005,.018,.005)
                       -.0015*bump(0,smile,.024,.002)-.002*bump(.029,.049,.006,.006)
                       +.002*bump(0,.016,.024,.011))
@@ -222,8 +226,8 @@ class Model:
             eye=bump(.031,eye_y,.025,.016)
             brow=bump(.031,.127,.026,.010)
             mouth=bump(0,.042,.039,.016)
-            child_eye=.345 if child else .21
-            dx=(k-.031)*eye*(.225 if child else .125)
+            child_eye=.345 if self.id==1 else .21
+            dx=(k-.031)*eye*(.225 if self.id==1 else .125)
             corner=bump(.027,.047,.014,.015)
             tu=np.clip(.5-(x-np.sign(x)*dx)/scale,.002,.998)
             sy=y-(y-eye_y)*eye*child_eye-.003*brow-.0060*corner
@@ -487,6 +491,15 @@ class Model:
                 (1.175,.004,.009,0,.149)]],16,textile,.035)
             self.loft(shoulder,thread,[(.955,.058,.059,-.018,side*.202),
                 (.962,.061,.063,-.017,side*.202),(.97,.06,.061,-.016,side*.201)])
+            if self.id==0:
+                # Twin cuff binding follows the same upper-arm weights as the hem.
+                self.loft(shoulder,"eeddb9",[(.977,.060,.061,-.016,side*.199),
+                    (.984,.060,.061,-.016,side*.199)],16)
+                for sign in (-1,1):
+                    self.cord(foot,"c89c67",[(x+sign*.043,.052,.015),
+                        (x+sign*.041,.061,.066),(x+sign*.03,.055,.111)],.0028,5)
+                self.cord(foot,"e9d9b5",[(x-.033,.050,.116),(x,.047,.139),
+                    (x+.033,.050,.116)],.0025,6)
             if self.id==0 and side==-1:
                 self.loft(elbow,"254847",[(.745,.032,.035,.031,-.215),(.768,.034,.038,.023,-.214)])
                 self.oval(elbow,"e2b269",vec(-.244,.757,.027),(.007,.019,.019))
@@ -543,13 +556,24 @@ class Model:
             self.oval(CHEST,"d9ab5e",vec(s*.076,.967,-.264),(.017,.019,.007))
         self.cord(CHEST,"523523",[(-.048,1.125,-.161),(-.032,1.159,-.16),
             (0,1.164,-.16),(.032,1.159,-.16),(.048,1.125,-.161)],.009)
+        # Piped outer pocket and a short cloth zipper pull.
+        self.cord(CHEST,"ddb36c",[(-.095,.876,-.247),(-.088,.925,-.254),
+            (-.068,.944,-.255),(.068,.944,-.255),(.088,.925,-.254),(.095,.876,-.247)],.0035)
+        self.cord(CHEST,"3c716a",[(.038,.944,-.255),(.042,.915,-.266),(.052,.909,-.267)],.006)
         self.oval(CHEST,"e9bc68",vec(0,1.048,-.252),(.031,.031,.004))
         self.oval(CHEST,"285549",vec(0,1.048,-.256),(.026,.026,.004))
         self.oval(CHEST,"c3dd92",vec(0,1.048,-.26),(.009,.019,.004),tilt=-.6)
 
 
 if __name__ == "__main__":
-    for who,name in enumerate(["Hamza","Omar","Grandma","Grandpa","Vendor","Walker"]):
+    import argparse
+    names=["Hamza","Omar","Grandma","Grandpa","Vendor","Walker"]
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--only",choices=names)
+    args=parser.parse_args()
+    for who,name in enumerate(names):
+        if args.only and name!=args.only:
+            continue
         model=Model(who)
         model.portrait()
         model.clothes()

@@ -27,4 +27,4 @@ A fresh network clone of f46a9ad passed git fsck, the recovery and gameplay chec
 
 ## Adventure update
 
-Moved the original bedroom furniture upstairs and added a hall, stairs, railings, landing, altitude checks, stair foot targets and an indoor route. Added fixed world arrows, radar heading and destination, plant borders and per-deposit leaf clearance. Walk from the bedroom to the entrance, return to sleep and check fixed destinations from both camera views before phone acceptance.
+Retained the 15-joint Hamza mesh and material pipeline. Adjusted face, shoulder and wrist fit, shoe and pack trim, planted lobby stance and indoor materials. Corrected the kilim overhang and secured the rail. Base 608fa0b. Verify grips, foot plants, curtain and camera clearance on device. Next implement replayable demonstrations and inspection fixtures.

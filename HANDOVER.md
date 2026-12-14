@@ -34,4 +34,4 @@ Git and Git LFS, Bash, Python, .NET SDK 8.0.408, Blender 4.3.2 and Chromium were
 
 ## Adventure update
 
-Walk from the bedroom to the entrance, return to sleep and check fixed destinations from both camera views before phone acceptance.
+Base 608fa0b. Verify grips, foot plants, curtain and camera clearance on device. Next implement replayable demonstrations and inspection fixtures.
