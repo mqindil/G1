@@ -92,10 +92,26 @@ namespace GrowingStreet
             int kind=story.delivered;
             bool accepted=story.ServiceRoute;
             if(!accepted) yield return Simulation(kind);
-            else if(kind==3) yield return CallService();
-            else yield return ReturnItems(kind);
+            else
+            {
+                bool wasFirst=first;
+                if(first) ToggleCamera();
+                var desk=Desk(kind);
+                yield return SettleAt(desk,false,.65f);
+                // Don't perform the handoff through a pedestrian or a counter.
+                if(Flat(hero.position,desk)>.815f)
+                {
+                    if(wasFirst) ToggleCamera();
+                    RouteToGoal(true);
+                    yield break;
+                }
+                if(kind==3) yield return CallService();
+                else yield return ReturnItems(kind);
+                if(wasFirst) ToggleCamera();
+            }
             Checkpoint(TaskId.Travel);
-            if(accepted)
+            if(!accepted) yield return Lesson(8,1.52f);
+            else
             {
                 Celebrate();
                 yield return Lesson(story.Complete?6:7,story.Complete?2.45f:1.35f);

@@ -880,7 +880,11 @@ namespace GrowingStreet
                 case Act.Harvest:
                     Celebrate();
                     beds[bedIndex] = 0; seeds += 2; harvest++; ShowHarvest(); message = "picked";
-                    if (!duel) finishedStages = Mathf.Max(finishedStages, 2);
+                    if (!duel)
+                    {
+                        finishedStages = Mathf.Max(finishedStages, 2);
+                        LaterVisit(false);
+                    }
                     if (duel)
                     {
                         scores[player] = Mathf.Max(0, 120 - mistakes * 10 - (Mathf.FloorToInt(Time.time) - timerStart) / 4);

@@ -40,3 +40,7 @@ Use the earlier garden and waste decisions as history in later dialogue-free sce
 ## Presentation and acceptance
 
 Use legible safe-area text, a clear primary action, unobstructed hands and short demonstrations. The map distinguishes the active route from locked stops. Keep cutscenes short, show learning through movement, and avoid a camera flight through walls. Compare the same locations at day, dusk, night and morning. Verify feet at curbs and rims, grips and tool tips at full reach, traffic separation and realistic planting. Document actual user tests separately from model checks.
+
+## Continuity in stops 2 and 3
+
+After a later bean harvest, return to the nursery counter for a notebook and two planters made from recycled materials. My Garden records the change. After finishing a later lunch, the journal also recalls the drain kept clear of wrappers and the sealed tank picked up by a specialist. The same story survives re-entry and either activity order on older profiles.

@@ -11,6 +11,7 @@ namespace GrowingStreet
         {
             SyncYard();
             ShowTree();
+            ShowResults();
             Pack();
             if(onMission && tool==Tool.Can) ShowCan(CanLevel);
         }

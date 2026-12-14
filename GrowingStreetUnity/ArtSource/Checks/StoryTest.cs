@@ -30,7 +30,7 @@ static class StoryTest
     static void RejectInvalidSaves()
     {
         var invalid=new Restoration[]{
-            new(){version=2}, new(){task=(TaskId)99}, new(){task=(TaskId)(-1)},
+            new(){harvestedLater=true}, new(){packedLater=true}, new(){version=2}, new(){task=(TaskId)99}, new(){task=(TaskId)(-1)},
             new(){task=TaskId.Sort,carried=2,sorted=4}, new(){task=TaskId.Sort,carried=6},
             new(){task=TaskId.Pickup,sorted=63}, new(){task=TaskId.Pickup,sorted=-1},
             new(){task=TaskId.Door,sorted=4}, new(){task=TaskId.Home,sorted=62},
@@ -67,6 +67,7 @@ static class StoryTest
         }
         for(TaskId t=TaskId.Pool;t<=TaskId.Collection;t++)
         {
+            Check(!s.MarkLaterVisit(true) && !s.MarkLaterVisit(false),"premature result");
             Check(!s.TankFull || t>=TaskId.PlantKit,"water");
             Check(s.Points==(t==TaskId.Collection?50:0),"early points");
             Do(t);
@@ -86,6 +87,24 @@ static class StoryTest
             Check(!s.Advance(TaskId.Travel),"duplicate reward");
         }
         Check(s.Complete && s.Effects==15 && !s.TankFull && s.Points==110,"completion");
+        Check(!s.NurseryResults && !s.StreetResults,"delayed results");
+        Check(s.MarkLaterVisit(false) && s.NurseryResults && !s.StreetResults,"after harvest");
+        Check(!s.MarkLaterVisit(false) && s.MarkLaterVisit(true),"after lunch");
+        s=JsonSerializer.Deserialize<Restoration>(JsonSerializer.Serialize(s,save),save);
+        Check(s.Valid() && s.NurseryResults && s.StreetResults && s.Points==110,"retained results");
+        Check(!s.MarkLaterVisit(true),"duplicate lunch");
+        var old=JsonSerializer.Deserialize<Restoration>(
+            "{\"version\":1,\"task\":19,\"carried\":-1,\"choice\":-1,\"sorted\":63,\"delivered\":4}",save);
+        Check(old.Valid() && old.Complete && !old.NurseryResults && !old.StreetResults,"v1 upgrade");
+        Check(old.MarkLaterVisit(true) && !old.NurseryResults && old.StreetResults,"old profile visits lunch first");
+        Console.WriteLine("Delayed nursery and street results pass both orders and old v1 load");
+        foreach(int fps in new[]{24,30,60,90,120})
+        {
+            float distance=1.31f;
+            for(int frame=0;frame<(int)(.38f*fps);frame++)
+                distance-=GardenReach.ApproachSpeed(distance,false,.65f)/fps;
+            Check(distance>=.65f && distance<=.815f,"desk approach "+fps);
+        }
         var route=new PatioRoute();
         route.Block(0,0,2,.3f);
         Check(route.Plan(0,3),"initial route");

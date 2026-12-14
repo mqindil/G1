@@ -19,3 +19,5 @@
 2. Detail the remaining story pairs with the project owner and classroom material. Current ten-stop sequencing is in GAME_DESIGN.md. Share world state and delayed feedback. Extend task IDs without renumbering saves. Give each new stop an outcome, a safe retry and an observable change.
 3. Keep levels 4–10 locked until their activities exist and are tested. Extend the same map and tool architecture. Revisit intelligent resource use, mobile draw calls and gesture conflicts before increasing density.
 4. Before wider distribution resolve licensing gaps, package identity and signing continuity. Preserve offline play. No paid deployment or purchases were authorized.
+
+The first delayed results are implemented at stops 2 and 3. Verify them in the nursery and journal in both languages and after restart. Further water activities should build on the specialist pickup.

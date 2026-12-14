@@ -20,3 +20,5 @@ At interruption the Android dialog was prepared, with no submission confirmed. R
 The full briefs, implementation decisions, known gaps and restoration guide are now tracked at repository root. All 92 missing metadata files were added and the local Android package identifier aligned with build 11. Verify save integrity and packaging next.
 
 Updated play candidate after 345bf11. The first map pin targets the garden while the door remains interactive. Backpack switches reattach items in transit. The time-lapse uses the character grip solver. Checkpoints retain the previous validated state. A stable survey reuses its route field. See TEST_REPORT for source coverage.
+
+Follow-up after 178bbbd. The recycling results appear as supplies at the nursery after a later harvest. Journal notes show these supplies and the clear drain and collected tank after lunch. Contact heights, walking to handoff, dynamic station guidance and retry cues were adjusted. No phone acceptance yet.

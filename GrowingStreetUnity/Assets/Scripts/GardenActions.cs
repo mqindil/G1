@@ -58,14 +58,14 @@ namespace GrowingStreet
         }
 
         // A short, collision-resolved approach. Never move the character through a bed.
-        IEnumerator SettleAt(Vector3 target,bool fill)
+        IEnumerator SettleAt(Vector3 target,bool fill,float workDistance=.91f)
         {
             Vector3 start=hero.position;
             Vector3 aim=fill?TapOutlet:target;
             aim.y=start.y;
             var toward=aim-start;
             var facing=toward.sqrMagnitude>.001f?Quaternion.LookRotation(toward):hero.rotation;
-            float length=fill?.49f:.91f;
+            float length=fill?.49f:workDistance;
             Quaternion from=hero.rotation;
             float initialYaw=yaw;
             hand.localPosition=GripOffset;
@@ -79,7 +79,7 @@ namespace GrowingStreet
                 Vector3 before=hero.position;
                 var next=aim-before;
                 next.y=0;
-                float speed=GardenReach.ApproachSpeed(next.magnitude,fill);
+                float speed=GardenReach.ApproachSpeed(next.magnitude,fill,workDistance);
                 float step=Mathf.Min(Mathf.Max(0,next.magnitude-length),Time.deltaTime*speed*Ease(elapsed,0,.11f));
                 step*=Ease(Vector3.Dot(hero.forward,next.normalized),0,.85f);
                 body.Move(next.normalized*step-Vector3.up*(4*Time.deltaTime));

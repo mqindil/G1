@@ -28,6 +28,13 @@ namespace GrowingStreet
                 Plate(weekBox,Panel,Edge,h*.04f);
                 DrawText(weekBox,null,filmTime<.13f?"NEXT DAYS":"WEEK   "+(1+Mathf.FloorToInt(filmTime*4)),.055f*h,Ivory,true);
             }
+            if(lesson==8)
+            {
+                var returnHint=Area(r,.20f,.81f,.60f,.12f);
+                Plate(returnHint,Panel,Edge,h*.028f);
+                DrawText(returnHint,null,"Try again at the station",h*.045f,Ivory,true);
+                return;
+            }
             if(negative || lesson==7)
             {
                 var note=Area(r,.19f,.804f,.62f,.134f);

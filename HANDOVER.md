@@ -19,3 +19,5 @@ The development branch is [feature/maadi-restoration](https://github.com/mqindil
 Before opening Unity, run python3 GrowingStreetUnity/ArtSource/Checks/Recovery.py in a Git checkout. This checks tracked files including legacy metadata, without importing the game.
 
 Regression cases added after 345bf11. Keep one parcel in hand and change tools. Reopen a previously recovered save twice. Verify the route pin from inside the room and the week watering grip. Use ArtSource/RuntimeCheck for repeatable external script checks.
+
+LaterVisit in StoryJourney and ShowResults in RecoveryYard link later harvest and lunch progress to visible results. Do not infer either flag from older completedStages values. Check a legacy profile visiting the lunch stall first.

@@ -211,9 +211,10 @@ namespace GrowingStreet
             if(lunch.AtBreak || lunch.Selection<0) return;
             lunch.Open();
             breakTime=Time.unscaledTime;
-            if(lunch.Complete && finishedStages<3)
+            if(lunch.Complete)
             {
-                finishedStages=3;
+                finishedStages=Mathf.Max(3,finishedStages);
+                LaterVisit(true);
                 Save();
             }
         }

@@ -13,6 +13,6 @@
 - A saved delivery route and a failed choice need testing after restart. Verify recovery if the primary JSON is damaged. Do not replace the good fallback with invalid JSON.
 - Verify the large route view, physical delivery distance, repeated touch, active tool hand overlap, first-person grip and NPC interference. The grid can temporarily fail when a moving resident blocks the nearest target. A rendered line is insufficient evidence of a walkable passage.
 - Review the demonstration of plant care, clock timing, sleep and hand-to-object contact in actual playback. The procedural visual treatment is still subject to art review.
-- Later benefits of decisions require visible callbacks. Full levels 4–10, teacher validation and performance acceptance remain outstanding. Level names or icons do not imply playable content.
+- Check the new nursery supplies and both journal callbacks after a later harvest and lunch. Confirm readability with both messages present. Full levels 4–10, teacher validation and performance acceptance remain outstanding. Level names or icons do not imply playable content.
 
 Append dated fixes or move resolved issues to CHANGELOG and TEST_REPORT. Record the affected revision and distinguish a static risk from an observed runtime failure.

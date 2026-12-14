@@ -107,6 +107,8 @@ Complete both missions|كمّل المهمتين
 Watch the marked items|بص على المخلفات
 Next stop|المحطة الجاية
 Check the ground|افحص التربة
+Recycled notebooks and pots at the nursery|كراسات وأصص مُعاد تدويرها في المشتل
+Clear drain. Tank collected safely.|المصرف سالك والخزّان اتنقل بأمان
 A specialist takes the tank|المختص بينقل الخزّان""".splitlines()
 pairs=[s.split('|') for s in rows]
 assert len(pairs)<=128 and len(set(x[0] for x in pairs))==len(pairs)

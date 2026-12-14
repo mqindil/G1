@@ -16,6 +16,18 @@ namespace GrowingStreet
         public const int Count = 6;
         public int version = 1, sorted, carried = -1, delivered, choice = -1;
         public TaskId task;
+        // Missing fields in older v1 saves default to false. Old harvest
+        // counters alone never reveal the end of the new story.
+        public bool harvestedLater, packedLater;
+        public bool NurseryResults=>harvestedLater && (Effects&3)==3;
+        public bool StreetResults=>packedLater && (Effects&12)==12;
+        public bool MarkLaterVisit(bool lunch)
+        {
+            if(!Complete || (lunch?packedLater:harvestedLater)) return false;
+            if(lunch) packedLater=true;
+            else harvestedLater=true;
+            return true;
+        }
         public bool HasGrabber => task >= TaskId.Pickup;
         public bool HasKit => task >= TaskId.Dig;
         public bool TankFull => task >= TaskId.PlantKit && delivered < 4;
@@ -37,6 +49,7 @@ namespace GrowingStreet
         {
             if(version!=1 || task<TaskId.Door || task>TaskId.Done || sorted<0 || sorted>=1<<Count ||
                 delivered<0 || delivered>4 || Complete!=(delivered==4)) return false;
+            if(!Complete && (harvestedLater || packedLater)) return false;
             if(task<TaskId.Pickup && sorted!=0 || (task>TaskId.Sort)!=(Deposits==Count)) return false;
             if(task==TaskId.Sort ? carried<0 || carried>=Count || (sorted & (1<<carried))!=0 : carried!=-1) return false;
             if(task<TaskId.Choose && delivered!=0) return false;

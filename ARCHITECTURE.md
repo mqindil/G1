@@ -47,3 +47,5 @@ Legacy keys include street.completedStages, bed0 through bed2, water, seeds, day
 No large model download is required to play the existing game. Small generated binaries remain in ordinary Git. For future large, changing binaries use a narrowly scoped LFS pattern before adding files, verify quota, commit .gitattributes and confirm a clean LFS checkout. Avoid retroactive migration or rewriting history.
 
 PatioRoute reuses its reverse path field when the goal cell and expanded obstacle mask match. Only the sliding door is omitted for advance planning inside the room. The physical collision and door interaction stay active. A checkpoint serializes the prior validated in-memory record before advancing. RuntimeCheck under ArtSource is an optional compile-only .NET project outside the player.
+
+The optional v1 harvestedLater and packedLater flags start false. MarkLaterVisit requires both missions and is idempotent. The subsequent normal Save call flushes these flags with the corresponding legacy harvest or lunch keys. They never change points. The local duel cannot set them.

@@ -35,7 +35,7 @@ namespace GrowingStreet
                 if(story.Restored) storyHeading+="    /    "+story.delivered+" / 4";
             }
             DrawText(Area(title,.04f,0,.92f,.425f),null,storyHeading,h*.041f,Mint,true);
-            DrawText(Area(title,.03f,.395f,.94f,.53f),null,Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)Step],h*.046f,Ivory);
+            DrawText(Area(title,.03f,.395f,.94f,.53f),null,Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.046f,Ivory);
             Rect map=new(r.x+d*1.08f,r.y,h*.27f,h*.232f);
             float scale=h*.00645f;
             Vector2 Radar(Vector3 p)=>full?ProjectMap(p):map.center+new Vector2(p.x,-p.z-3.3f)*scale;

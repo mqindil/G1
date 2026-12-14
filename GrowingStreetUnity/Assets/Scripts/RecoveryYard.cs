@@ -14,7 +14,7 @@ namespace GrowingStreet
         FamilyRig caretaker;
         BoxCollider poolEdge;
         static Vector3 Bay(int i)=>Station+new Vector3((i%3-1)*.71f,0,.86f);
-        static Vector3 SortedSlot(int i)=>Bay(i)+new Vector3(0,.56f+.027f*(i/3),i<3?-.106f:.106f);
+        static Vector3 SortedSlot(int i)=>Bay(i)+new Vector3(0,i%3==0?.5555f:.56f,i<3?-.106f:.106f);
 
         static Transform Scrap(Transform parent,int kind)
         {
@@ -93,6 +93,7 @@ namespace GrowingStreet
                         .localRotation=Quaternion.Euler(0,0,-37*j);
             }
             kitRack=Group(transform,"Checked out at nursery",desk.position+Vector3.up*.875f);
+            BuildResults(desk.position+Vector3.up*.871f);
             var sample=MakeGrabber(kitRack);
             sample.localPosition=new(.24f,.061f,0);
             sample.localRotation=Quaternion.Euler(0,-90,0);
@@ -141,12 +142,43 @@ namespace GrowingStreet
             BakeBlocks(fixedParts);
         }
 
+        Transform nurseryResults;
+        void BuildResults(Vector3 counter)
+        {
+            nurseryResults=Group(transform,"Recycled supplies",counter);
+            var pad=Group(nurseryResults,"Recycled notebook",new(-.484f,0,-.04f));
+            pad.localRotation=Quaternion.Euler(0,-9,0);
+            Box(pad,"Backing",0,.006f,0,.308f,.012f,.395f,"2A6E68");
+            Box(pad,"Paper",0,.025f,0,.298f,.026f,.387f,"F3E8CE");
+            Box(pad,"Cover",0,.043f,0,.308f,.01f,.395f,"EDA947");
+            Box(pad,"Label",.021f,.05f,.055f,.19f,.004f,.115f,"FFEFBD");
+            for(int i=0;i<8;i++)
+                Box(pad,"Binding",-.144f,.047f,-.157f+.045f*i,.047f,.019f,.013f,"214653");
+            for(int i=0;i<2;i++)
+            {
+                var pot=Group(nurseryResults,"Recycled planter",new(-.147f+.226f*i,0,.039f-.119f*i));
+                Shape(pot,"Planter",PrimitiveType.Cylinder,new(0,.085f,0),new(.183f,.085f,.183f),"4196AF");
+                Shape(pot,"Rim",PrimitiveType.Cylinder,new(0,.166f,0),new(.199f,.013f,.199f),"8DD4D9");
+                Shape(pot,"Soil",PrimitiveType.Cylinder,new(0,.176f,0),new(.164f,.005f,.164f),"573829");
+                Rod(pot,new(0,.18f,0),new(0,.338f,0),.009f,"45863D");
+                for(int j=0;j<6;j++)
+                {
+                    var rot=Quaternion.Euler(0,137*j+i*36,0);
+                    Ball(pot,"Basil",rot*new Vector3(.059f,.237f+.022f*j,0),new(.153f,.034f,.068f),
+                        j%2==0?"79AF3E":"499347").localRotation=rot*Quaternion.Euler(0,0,23);
+                }
+            }
+            BakeBlocks(nurseryResults);
+        }
+
         void Fluid(float amount)
         {
             puddle.localScale=new Vector3(1,.97f,1)*(1-amount*.98f);
             gauge.localScale=new(.018f,.71f*amount+.01f,.089f);
             gauge.localPosition=new(.361f,.32f+.355f*amount,0);
         }
+
+        void ShowResults()=>nurseryResults.gameObject.SetActive(!duel && story.NurseryResults);
 
         void SyncYard()
         {

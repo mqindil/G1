@@ -38,9 +38,9 @@ namespace GrowingStreet
             return LipDistanceSquared(x,z)<=margin*margin && x*x+z*z<=1.42f*1.42f;
         }
 
-        public static float ApproachSpeed(float distance,bool fill)
+        public static float ApproachSpeed(float distance,bool fill,float workDistance=.91f)
         {
-            float remaining=distance-(fill?.49f:.91f);
+            float remaining=distance-(fill?.49f:workDistance);
             return Math.Min(2.05f,Math.Max(0,remaining*9));
         }
     }

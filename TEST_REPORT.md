@@ -21,3 +21,7 @@ Recovery.py on the staged project passed for 378 tracked files, 14 records, 170 
 ## Continuity and gameplay regression checks
 
 After 345bf11 the console run passed all 720 collection orders, 14 malformed checkpoint states, a blocked and reopened route, a changed target and reuse of a matching survey. The earlier motion, branching, lunch, placement and Space.py checks passed again. The tracked RuntimeCheck project compiled both defines with zero warnings and errors. On-device resume, hand animation, planned route through the manually opened door and bag rendering during delivery still need real playback.
+
+## Delayed results and placement
+
+After 178bbbd the checks passed 16 malformed states, both orders of later visits, v1 JSON without the new fields, no duplicate benefits, 720 pickup orders and five sampled handoff approach rates. Both external compile passes remained clean. Space.py again found 23 targets. Reviewed three additional static views in Blender of the nursery supplies, sorted items and paired desks. Removed the rear-row 27 mm lift and inspected an additional lower view of the trays. These renders omit runtime materials, motion, lighting and collision response.

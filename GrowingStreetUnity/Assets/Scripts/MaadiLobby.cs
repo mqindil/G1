@@ -210,7 +210,16 @@ namespace GrowingStreet
                 string value = i==0 ? savedSeeds+" seeds" : i==1 ? savedHarvest+" picked" : Mathf.Min(3,savedHarvest)+"/3 herbs";
                 DrawText(Area(cell,.06f,.61f,.88f,.32f),null,value,.044f*r.height,Ivory);
             }
-            DrawText(Area(box,.04f,.438f,.92f,.072f),null,savedHarvest<3 ? "Every harvest adds a pot to the herb shelf." : "Your herb shelf is full!",.038f*r.height,Ivory);
+            var result=Area(box,.04f,.438f,.92f,.072f);
+            if(story.NurseryResults || story.StreetResults)
+            {
+                bool both=story.NurseryResults && story.StreetResults;
+                if(story.NurseryResults)
+                    DrawText(both?Area(result,0,0,.49f,1):result,"story","Recycled notebooks and pots at the nursery",.036f*r.height,Ivory);
+                if(story.StreetResults)
+                    DrawText(both?Area(result,.51f,0,.49f,1):result,"story","Clear drain. Tank collected safely.",.036f*r.height,Ivory);
+            }
+            else DrawText(result,null,savedHarvest<3 ? "Every harvest adds a pot to the herb shelf." : "Your herb shelf is full!",.038f*r.height,Ivory);
             MarketText(Area(box,.04f,.511f,.92f,.104f),29,
                 "Check a real plant daily for a week. Tap each day you looked.",.038f*r.height,Mint);
             for(int i=0;i<7;i++)

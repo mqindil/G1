@@ -53,6 +53,7 @@ namespace GrowingStreet
         {
             TaskId.Door=>.81f,TaskId.Sleep=>.63f,TaskId.Pickup=>1.19f,
             TaskId.Dig or TaskId.Place or TaskId.Cover or TaskId.Irrigate or TaskId.Fill or TaskId.Visit=>.62f,
+            TaskId.Travel when story.ServiceRoute=>.45f,
             TaskId.Garden=>1.56f, _=>.94f
         }) && !Physics.Linecast(hero.position+Vector3.up*.8f,Goal+Vector3.up*.8f,1,QueryTriggerInteraction.Ignore);
 
@@ -77,6 +78,25 @@ namespace GrowingStreet
             // The disk primary may be the corrupt record we just recovered from.
             string before=JsonUtility.ToJson(story);
             if(!story.Advance(step,input)) return;
+            PersistStory(before);
+            PlayerPrefs.Save();
+            SyncStory();
+            if(!story.Complete) RouteToGoal(true);
+        }
+
+        void LaterVisit(bool lunch)
+        {
+            if(duel || onMission || !story.Complete) return;
+            string before=JsonUtility.ToJson(story);
+            if(!story.MarkLaterVisit(lunch)) return;
+            // Save() flushes story and the legacy harvest/lunch keys together.
+            PersistStory(before);
+            ShowTree();
+            ShowResults();
+        }
+
+        void PersistStory(string before)
+        {
             PlayerPrefs.SetString(StoryKey+".previous",before);
             PlayerPrefs.SetString(StoryKey,JsonUtility.ToJson(story));
             if(story.Complete)
@@ -84,9 +104,6 @@ namespace GrowingStreet
                 finishedStages=Mathf.Max(1,finishedStages);
                 PlayerPrefs.SetInt(CompletedKey,finishedStages);
             }
-            PlayerPrefs.Save();
-            SyncStory();
-            if(!story.Complete) RouteToGoal(true);
         }
 
         void SlideDoor(float amount)
