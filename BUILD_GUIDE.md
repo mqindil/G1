@@ -22,6 +22,7 @@ Use Python 3 and .NET SDK 8. From the repo root run the following.
 
 ```sh
 cd GrowingStreetUnity
+python3 ArtSource/Checks/Recovery.py
 python3 ArtSource/Checks/Space.py
 dotnet run --project ArtSource/Checks/StrideTest.csproj -- Assets/Resources/Maadi
 cd ..

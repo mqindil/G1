@@ -13,3 +13,7 @@
 ## Live acceptance procedure
 
 Use the sequence in NEXT_STEPS.md. Record device, build ID, commit, resolution, cold start, median and p95 frame time, peak memory and temperature after sustained play. Include shots of the bedroom, full route, grabber and tap in both views, sunset, week changes and each consequence. Preserve a clean and an upgraded profile. For each failure write task ID, position, camera, prior checkpoint, expected result, observed result, repair and retest. Never store a child's identity or screenshots containing private data.
+
+## Metadata milestone
+
+Recovery.py on the staged project passed for 378 tracked files, 14 records, 170 distinct GUIDs and 115 resource paths. Checked scene linkage, required packages, resource keys, compressed rig headers, weather size, LFS placeholders, local documentation links and credential file extensions. No existing GUID was regenerated.

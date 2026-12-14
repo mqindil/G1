@@ -1,0 +1,26 @@
+# Unity local state and exports
+GrowingStreetUnity/[Ll]ibrary/
+GrowingStreetUnity/[Tt]emp/
+GrowingStreetUnity/[Oo]bj/
+GrowingStreetUnity/[Ll]ogs/
+GrowingStreetUnity/[Uu]ser[Ss]ettings/
+GrowingStreetUnity/[Bb]uild/
+GrowingStreetUnity/[Bb]uilds/
+GrowingStreetUnity/MemoryCaptures/
+GrowingStreetUnity/Recordings/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+*.user
+*.suo
+.vs/
+.idea/
+__pycache__/
+*.pyc

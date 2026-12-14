@@ -17,4 +17,4 @@ Active source is feature/maadi-restoration. Fetch the live branch head for the l
 
 At interruption the Android dialog was prepared, with no submission confirmed. Recheck the run history and free allowance. Finish reproducible source recovery, fix functional regressions, validate the final revision and submit only one eligible cached Android build. See NEXT_STEPS.md for acceptance. Do not infer gameplay quality from a build result.
 
-The full briefs, implementation decisions, known gaps and restoration guide are now tracked at repository root. Next verify metadata and save integrity before packaging.
+The full briefs, implementation decisions, known gaps and restoration guide are now tracked at repository root. All 92 missing metadata files were added and the local Android package identifier aligned with build 11. Verify save integrity and packaging next.

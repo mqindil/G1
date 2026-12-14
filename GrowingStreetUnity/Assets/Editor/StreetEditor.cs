@@ -23,7 +23,7 @@ static class StreetEditor
         string path = EditorUtility.SaveFilePanel("Build Growing Street", "", "GrowingStreet", "apk");
         if (string.IsNullOrEmpty(path)) return;
         ConfigurePlayer();
-        PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "org.greenhabits.growingstreet");
+        PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.mqindil.ourgrowingstreet");
         EditorUserBuildSettings.buildAppBundle = false;
         BuildPlayer(path, BuildTarget.Android);
     }

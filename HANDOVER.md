@@ -15,3 +15,5 @@ The development branch is [feature/maadi-restoration](https://github.com/mqindil
 - Wrong pin → PatioRoute, StoryHud, actual collider bounds. Compare the 25 cm survey in ArtSource/Checks/Space.py.
 - Missing text → source dictionary in ArtSource/story_labels.py, StoryArabic.cs, StoryAR.png, StreetInterface.StoryLabel. Regenerate both outputs together.
 - Wrong stage → AdventureScreens.StreetProgress, MarketTrip.ContinueStory, DistrictMap.MapAction, MaadiLobby and the legacy stage key. Test with a clean profile and a profile with harvest history. Never clear the user's data.
+
+Before opening Unity, run python3 GrowingStreetUnity/ArtSource/Checks/Recovery.py in a Git checkout. This checks tracked files including legacy metadata, without importing the game.
