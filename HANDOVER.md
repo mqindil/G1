@@ -23,3 +23,11 @@ Regression cases added after 345bf11. Keep one parcel in hand and change tools. 
 LaterVisit in StoryJourney and ShowResults in RecoveryYard link later harvest and lunch progress to visible results. Do not infer either flag from older completedStages values. Check a legacy profile visiting the lunch stall first.
 
 Last independently restored play source is [f46a9ad](https://github.com/mqindil/G1/commit/f46a9adf6a1af242f84d1604f590de4299e951df). For a precise comparison use git diff f46a9ad HEAD -- GrowingStreetUnity. Check for documentation-only commits after this test.
+
+## Cross-account recovery checkpoint, 14 December 2026
+
+The tested branch revision was `da6ea7312d29dc5dcff86d68a16428a4dd00ee84`. This checkpoint records documentation only. The [verification ledger](TEST_REPORT.md) has the exact results, source coverage and pending player checks.
+
+Git and Git LFS, Bash, Python, .NET SDK 8.0.408, Blender 4.3.2 and Chromium were available for this recovery. Image and texture generation was available and unused. GitHub confirmed push permission. No Unity Editor or batch mode, Android test device or WebGL export was available. The project still specifies Unity 6000.0.58f2 and URP 17.0.4. The only committed scene is Courtyard, with runtime-generated geometry and assets already in Git. No prefab pack or external asset download is required by the source.
+
+Next action is to open the existing Android #12 run in an authorized Unity organization session. Record its actual status and resolved source in TEST_REPORT.md. On success verify the artifact and run the phone sequence in NEXT_STEPS.md. On failure capture the first actionable log error. Preserve the queued-run history and the Android #11 rollback while resolving access.
