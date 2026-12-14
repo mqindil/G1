@@ -36,6 +36,12 @@ namespace GrowingStreet
                 DrawText(Area(note,.035f,.38f,.93f,.57f),null,negative?Consequences[story.delivered]:"+15",h*.043f,Ivory);
                 return;
             }
+            if(Step==TaskId.Travel && story.ServiceRoute && story.delivered==3 && storyCamera)
+            {
+                var stamp=Area(r,.255f,.81f,.49f,.104f);
+                Plate(stamp,Panel,Edge,h*.028f);
+                DrawText(stamp,null,"A specialist takes the tank",h*.041f,Ivory);
+            }
             if(lesson==0)
             {
                 if(Step==TaskId.Garden && storyCamera)
@@ -59,10 +65,15 @@ namespace GrowingStreet
                 float t=filmTime*3;
                 int i=Mathf.Min(2,(int)t);
                 t-=i;
-                var p=Area(card,.16f+.68f*Ease(t,.22f,.82f),.5f-.28f*Mathf.Sin(Mathf.PI*t),.001f,.001f).center;
-                ItemIcon(p,i,h*.103f);
-                Icon(Around(p+new Vector2(0,-.102f*h),.12f*h),Glyph.Bag,Mint);
-                Fill(Area(card,.75f,.57f,.18f,.17f),BinPaintColor(i),.012f*h);
+                float lift=Ease(t,.17f,.39f)*(1-Ease(t,.63f,.84f));
+                float reach=Ease(t,.28f,.73f);
+                float open=1-Ease(t,.07f,.19f)+Ease(t,.78f,.88f);
+                var p=Area(card,.19f+.626f*reach,.59f-.218f*lift-.15f*reach,0,0).center;
+                ItemIcon(p+Vector2.up*(h*.13f*Ease(t,.82f,.97f)),i,h*.102f);
+                DrawGrabber(p-Vector2.up*(h*.068f*open),h*.237f,open);
+                Fill(Area(card,.722f,.54f,.188f,.165f),BinPaintColor(i),.015f*h);
+                Fill(Area(card,.709f,.515f,.214f,.04f),Ivory,.008f*h);
+                ItemIcon(Area(card,.816f,.63f,0,0).center,i,h*.064f);
                 DrawText(Area(card,.08f,.725f,.84f,.17f),null,"Gloves on  /  Pick up  /  Sort",h*.046f,Ivory);
             }
             else if(lesson==2)
@@ -85,10 +96,15 @@ namespace GrowingStreet
                 int i=(int)f;
                 f=Ease(f-i,.04f,.95f);
                 var point=Area(card,.20f+.58f*f,.38f-.132f*Mathf.Sin(f*3.14159f),0,0).center;
-                Texture2D lunchArt=fruitArt?fruitArt:fruitArt=Resources.Load<Texture2D>("Maadi/Lunch");
-                if(i==0) Sprite(Around(point,.179f*h),lunchArt,0,2,Ivory);
+                if(!fruitArt) fruitArt=Resources.Load<Texture2D>("Maadi/Lunch");
+                if(i==0) Sprite(Around(point,.179f*h),fruitArt,0,2,Ivory);
                 else if(i==1)
                 {
+                    // A disused metal tin becomes a new sheet and then a fresh can.
+                    float press=Mathf.Sin(f*Mathf.PI);
+                    var tin=Around(point,h*.118f);
+                    Fill(Area(tin,.14f,.42f*press,.72f,1-.84f*press),Ivory,h*.012f);
+                    Fill(Area(tin,.14f,.4f,.72f,.2f),f<.5f?Mint:Sand,.006f*h);
                     for(int j=0;j<6;j++)
                     {
                         var xy=new Vector2(Mathf.Sin(j*1.047f+f*5),Mathf.Cos(j*1.047f+f*5));
@@ -161,6 +177,29 @@ namespace GrowingStreet
             }
             DrawText(Area(card,.08f,.718f,.84f,.17f),null,PlantSteps[k],h*.048f,Ivory);
         }
+        static void DrawGrabber(Vector2 end,float length,float open)
+        {
+            // The finger pads close before the lift and spread over the tray.
+            var origin=end-Vector2.up*length;
+            Rect At(float x,float y,float w,float h)=>new(origin.x+length*x,origin.y+length*y,length*w,length*h);
+            Fill(At(-.033f,.19f,.066f,.58f),Ivory,.02f*length);
+            Fill(At(-.061f,.71f,.122f,.078f),Sand,.024f*length);
+            for(int side=-1;side<=1;side+=2)
+            {
+                var old=GUI.matrix;
+                GUIUtility.RotateAroundPivot(-side*(24+open*25),origin+Vector2.up*(.736f*length));
+                Fill(At(-.026f,.736f,.052f,.285f),Mint,.015f*length);
+                Fill(At(-.047f,.971f,.094f,.083f),Sand,.02f*length);
+                GUI.matrix=old;
+            }
+            Fill(At(-.091f,0,.176f,.273f),Sand,length*.036f);
+            Fill(At(-.251f,.032f,.281f,.274f),Mint,length*.074f);
+            Fill(At(-.338f,.061f,.121f,.212f),Ivory,length*.025f);
+            for(int j=0;j<4;j++)
+                Fill(At(-.102f,.038f+.069f*j,.212f-.013f*j,.061f),Mint,length*.029f);
+            Fill(At(-.195f,-.021f,.223f,.092f),Mint,length*.043f);
+        }
+
         Color BinPaintColor(int i)=>CourtyardArt.ColorOf(BinPaint[i]);
         void ItemIcon(Vector2 p,int i,float size)
         {

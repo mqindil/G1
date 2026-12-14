@@ -114,3 +114,56 @@ for hz in (24,30,60,90,120):
         dist=hypot(span-along*cos(angle),-along*sin(angle)-p)
         assert dist>.278+.0475,(hz,frame,dist)
 print("Gate sprint passed at 5 update rates")
+
+# Expand the home to its actual ground floor, then add the new story fixtures.
+home=(-var('VillaX'),var('VillaZ'))
+hx,hz=home
+b[:]=[a for a in b if a[0]!='house '+str(home)]
+assert not any(a[0].startswith('house') and abs(a[1]-hx)<.01 and abs(a[2]-hz)<1 for a in b)
+rect('rear wall',hx,hz-1.91*1.09,5.3*1.13,.18*1.09)
+for side in (-1,1):
+    rect('side',hx+side*2.56*1.13,hz,.18*1.13,3.64*1.09)
+    rect('front',hx+side*1.595*1.13,hz+1.91*1.09,2.11*1.13,.18*1.09)
+rect('bed frame',hx-1.88,hz-.50,1.16,2.14)
+rect('desk',hx+1.62,hz-1.51,1.79,.72)
+rect('pocket door',hx+1.32,hz+1.918,1.259,.086)
+s=Path('Assets/Scripts/StoryJourney.cs').read_text()
+def loc(n):
+    return tuple(float(v.rstrip('f')) for v in re.search(r'\b'+n+r'=new\(([-.0-9f]+),[^,]+,([-.0-9f]+)\)',s).groups())
+def locations(n):
+    section=s.split(n+'={')[1].split('};')[0]
+    return [tuple(float(v.rstrip('f')) for v in pair) for pair in re.findall(r'new\(([-.0-9f]+),[^,]+,([-.0-9f]+)\)',section)]
+kx,kz=loc('Kiosk')
+rect('tool desk',kx,kz+.68,1.82,.6)
+sx,sz=loc('Station')
+for i in range(3):rect('tray',sx+(i-1)*.71,sz+.86,.642,.55)
+px,pz=loc('Pool')
+rect('pool',px,pz,1.46,1.48)
+rect('pump',px,pz-.912,.42,.37)
+rect('tank',-2.72,6.92,.76,.75)
+ox,oz=loc('Plot')
+rect('orchard',ox,oz,1.49,1.49)
+services=locations('Services')
+for i,(a,c) in enumerate(services):
+    rect('service '+str(i),a+[0,0,.72,-.83][i],c-(.86 if i<2 else 0),[.854,.854,.654,.48][i],[.654,.654,.854,.65][i])
+rect('basket',2.25,2.05,.64,.49)
+spots=[(hx-.29,hz-.46),(hx,hz+1.32),(hx,hz+2.98),(hx-.82,hz-.5),loc('Arrival'),(kx,kz),(sx,sz),
+       (px+1.21,pz-.56),(ox,oz-1.16),(tx,tz+.89),loc('RiverView')]+locations('Pieces')+services+locations('Lookouts')
+assert len(spots)==23
+for target in spots:assert gap(*target)[0]>.30,(target,gap(*target))
+# Walking radius test on the same 25 cm pitch as the runtime survey.
+from collections import deque
+def cell(x,z):return round(x*4),round(z*4)
+open_cells={(u,v) for u in range(-42,43) for v in range(-73,50)
+            if (v>=-50 or abs(u)<13) and gap(u/4,v/4)[0]>.34}
+todo=deque([cell(*spots[0])])
+walked=set(todo)
+while todo:
+    a,c=todo.popleft()
+    for point in [(a+1,c),(a-1,c),(a,c+1),(a,c-1)]:
+        if point in open_cells and point not in walked:
+            walked.add(point)
+            todo.append(point)
+for x,z in spots:
+    assert min(hypot(a/4-x,c/4-z) for a,c in walked)<.31,(x,z)
+print('Story destinations',len(spots),'reachable cells',len(walked),'including door, tank, both recycling desks and river lookout')

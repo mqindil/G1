@@ -34,6 +34,8 @@ namespace GrowingStreet
         }
         void Shot(Vector3 camera,Vector3 target,float fov=47)
         {
+            if(!storyCamera && !first)
+                hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
             storyCamera=true;
             if(nearHand) nearHand.gameObject.SetActive(false);
             eye=camera;
@@ -49,6 +51,7 @@ namespace GrowingStreet
                 OpenInventory();
                 yield break;
             }
+            if(Needed==Tool.Hand && tool!=Tool.Hand) Equip(Tool.Hand);
             switch(step)
             {
                 case TaskId.Garden:

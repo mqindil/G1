@@ -68,6 +68,38 @@ namespace GrowingStreet
             Ball(room,"Setting sun",new(.31f,1.78f,-1.85f),new(.38f,.38f,.04f),"FFB348");
             Box(room,"Sail",-.22f,1.66f,-1.84f,.21f,.35f,.03f,cream).localRotation=Quaternion.Euler(0,0,-21);
             Box(room,"Felucca",-.21f,1.46f,-1.82f,.49f,.071f,.03f,wood);
+            foreach(int side in new[]{-1,1})
+            {
+                float x=side*1.808f;
+                Box(room,"Window lining",x,1.61f,1.796f,1.32f,1.56f,.045f,cream);
+                Box(room,"Sunlit glass",x,1.61f,1.761f,1.20f,1.45f,.021f,"A4CCCD");
+                Box(room,"Window bar",x,1.61f,1.742f,.046f,1.47f,.024f,cream);
+                Box(room,"Window bar",x,1.90f,1.741f,1.21f,.047f,.025f,cream);
+                Box(room,"Sill",x,.804f,1.679f,1.41f,.095f,.246f,wood);
+                Box(room,"Curtain rail",x,2.453f,1.686f,1.607f,.042f,.044f,wood);
+                for(int j=0;j<6;j++)
+                    Box(room,"Pleat",x+side*(.33f+j*.062f),1.69f,1.657f-.025f*(j%2),.081f,1.51f,.06f,j%2==0?"D69253":"F4BF77");
+                Box(room,"Door frame",side*.692f,1.19f,1.754f,.113f,2.38f,.098f,cream);
+                Box(room,"Skirting",1.72f*side,.093f,1.771f,1.947f,.183f,.068f,wood);
+            }
+            Box(room,"Door crown",0,2.396f,1.79f,1.53f,.147f,.137f,cream);
+            // The panel slides behind the window lining, clear of both sills.
+            for(int i=0;i<3;i++)
+            {
+                float x=-2.12f+.31f*i;
+                Shape(room,"Terracotta pot",PrimitiveType.Cylinder,new(x,.939f,1.659f),new(.214f,.087f,.185f),"BB714C");
+                for(int j=-2;j<=2;j++) Ball(room,"Basil",new(x+.033f*j,1.09f-.017f*Mathf.Abs(j),1.656f),
+                    new(.071f,.172f,.081f),j%2==0?"629A49":"43764C").localRotation=Quaternion.Euler(0,0,-j*22);
+            }
+            Box(room,"Ceiling plate",0,2.71f,0,.215f,.09f,.215f,wood);
+            Shape(room,"Lamp",PrimitiveType.Cylinder,new(0,2.59f,0),new(.496f,.102f,.496f),"FFE6AD");
+            var lamp=Group(room,"Warm reading light",new(0,2.41f,0)).gameObject.AddComponent<Light>();
+            lamp.type=LightType.Point;
+            lamp.range=4.1f;
+            lamp.intensity=1.75f;
+            lamp.color=ColorOf("FFE1BA");
+            lamp.shadows=LightShadows.None;
+            BakeBlocks(room);
             // A pocket door avoids a swing through a waiting player. It slides
             // on the inside face of the front wall, clear of the arch.
             var door=Group(world,"Sliding cedar door",Origin+Vector3.forward*1.918f);
@@ -76,7 +108,7 @@ namespace GrowingStreet
                 foreach(int s in new[]{-1,1})
                     Box(door,"Raised panel",i*.395f,1.12f,s*.047f,.335f,1.95f,.022f,teal);
             foreach(int s in new[]{-1,1})
-                Box(door,"Brass pull",-.444f,1,s*.082f,.042f,.35f,.051f,"E4BA74");
+                Box(door,"Brass pull",-.444f,1,s*.068f,.042f,.35f,.031f,"E4BA74");
             return door;
         }
     }

@@ -14,6 +14,8 @@ namespace GrowingStreet
             "Open door","Explore","Take kit","Pick up","Sort","Inspect","Start pump","Take kit","Dig","Plant","Cover",
             "Fill","Water","Return","Sleep","Look","Inspect","Choose","Interact","Continue"
         };
+        int lastTask=-1,lastCount=-1,lastPoints=-1,lastMetres=-1;
+        string storyHeading,rangeLabel;
         void DrawStory(Rect r)
         {
             float h=r.height,d=h*.128f;
@@ -25,10 +27,14 @@ namespace GrowingStreet
             RoundButton(new Rect(r.x,r.y,d,d),1,full?Glyph.Back:Glyph.Menu,full?Resume:Pause);
             var title=Area(r,full?.67f:.295f,0,full?.33f:.41f,.139f);
             Plate(title,Panel,Edge,.035f*h);
-            string head=(story.Restored?"02":"01")+"    /    "+story.Points+" pts";
-            if(Step is TaskId.Pickup or TaskId.Sort) head+="    /    "+story.Deposits+" / 6";
-            if(story.Restored) head+="    /    "+story.delivered+" / 4";
-            DrawText(Area(title,.04f,0,.92f,.425f),null,head,h*.041f,Mint,true);
+            if(lastTask!=(int)Step || lastCount!=story.Deposits || lastPoints!=story.Points)
+            {
+                lastTask=(int)Step; lastCount=story.Deposits; lastPoints=story.Points;
+                storyHeading=(story.Restored?"02":"01")+"    /    "+story.Points+" pts";
+                if(Step is TaskId.Pickup or TaskId.Sort) storyHeading+="    /    "+story.Deposits+" / 6";
+                if(story.Restored) storyHeading+="    /    "+story.delivered+" / 4";
+            }
+            DrawText(Area(title,.04f,0,.92f,.425f),null,storyHeading,h*.041f,Mint,true);
             DrawText(Area(title,.03f,.395f,.94f,.53f),null,Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)Step],h*.046f,Ivory);
             Rect map=new(r.x+d*1.08f,r.y,h*.27f,h*.232f);
             float scale=h*.00645f;
@@ -57,7 +63,12 @@ namespace GrowingStreet
             Fill(Around(Radar(Goal),dot*3.65f),Sand,dot*2);
             Fill(Around(p,dot*3.45f),Ivory,dot*2);
             Fill(Around(p+new Vector2(Mathf.Sin(yaw*Mathf.Deg2Rad),-Mathf.Cos(yaw*Mathf.Deg2Rad))*dot*2.5f,dot*1.64f),Mint,dot);
-            if(full) return;
+            if(full)
+            {
+                var hint=Area(r,.70f,.77f,.28f,.124f);
+                Button(hint,6,"resume_adventure","Resume",Resume,true,Glyph.Play);
+                return;
+            }
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
             RoundButton(new Rect(r.xMax-d*2.1f,r.y,d,d),3,Glyph.Bag,OpenInventory);
             Hit(title,5,PointRoute);
@@ -77,8 +88,10 @@ namespace GrowingStreet
             {
                 Button(Area(r,.361f,.846f,.278f,.123f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
             }
+            int metres=Mathf.CeilToInt(Flat(hero.position,Goal));
+            if(metres!=lastMetres) { lastMetres=metres; rangeLabel=metres+" m"; }
             if(AtGoal) Button(Area(r,.756f,.819f,.232f,.144f),8,null,Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
-            else Button(Area(r,.776f,.84f,.214f,.117f),8,null,Mathf.CeilToInt(Flat(hero.position,Goal))+" m",PointRoute,false,Glyph.Map);
+            else Button(Area(r,.776f,.84f,.214f,.117f),8,null,rangeLabel,PointRoute,false,Glyph.Map);
             DrawStick();
         }
 
@@ -118,7 +131,7 @@ namespace GrowingStreet
                 var icon=Area(slot,.13f,.05f,.74f,.58f);
                 if(!ready) Icon(icon,Glyph.Lock,Edge);
                 else if(entry==Tool.Sapling) Icon(icon,Glyph.Leaf,Mint);
-                else if(entry==Tool.Grabber) Icon(icon,Glyph.Basket,Mint);
+                else if(entry==Tool.Grabber) DrawGrabber(icon.center+Vector2.up*(h*.073f),h*.143f,.42f);
                 else DrawTool(icon,entry);
                 DrawText(Area(slot,.04f,.63f,.92f,.315f),null,StoryNames[i],h*.039f,ready?Ivory:Edge);
                 if(ready) Hit(slot,10+i,()=>{bagChoice=entry;EquipFromBag();SyncYard();});

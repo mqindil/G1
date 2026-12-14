@@ -269,7 +269,7 @@ namespace GrowingStreet
             else if(mode==ScreenMode.Pause)
             {
                 DrawText(title,"menu",duel?"CHALLENGE":"GARDEN",.089f*h,Ivory,true);
-                DrawText(detail,null,duel ? "The clock is running. Leaving ends this round." : "Day "+day+"   /   "+harvest+" harvested",h*.04f,Mint);
+                DrawText(detail,null,onMission?Goals[(int)Step]:duel ? "The clock is running. Leaving ends this round." : "Day "+day+"   /   "+harvest+" harvested",h*.04f,Mint);
                 Button(a,1,"resume_adventure","RESUME",Resume,true,Glyph.Play);
                 Button(b,2,"menu",duel?"Leave round":"Home",Home,false,Glyph.Home);
             }

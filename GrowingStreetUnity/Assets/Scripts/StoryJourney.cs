@@ -39,7 +39,7 @@ namespace GrowingStreet
             TaskId.Home=>Bedroom.Origin+Vector3.forward*2.98f,
             TaskId.Sleep=>Bedroom.Bedside,
             TaskId.Travel=>story.ServiceRoute?Services[story.delivered]:Lookouts[story.delivered],
-            _=>Plot+Vector3.back*.93f
+            _=>Plot+Vector3.back*1.16f
         };
         static float Flat(Vector3 a,Vector3 b)
         {
@@ -105,7 +105,7 @@ namespace GrowingStreet
             hero.position=Step switch
             {
                 TaskId.Door or TaskId.Garden or TaskId.Visit=>Bedroom.Wake,
-                TaskId.Home=>Plot+new Vector3(0,.045f,-1.05f),
+                TaskId.Home=>Plot+new Vector3(0,.045f,-1.16f),
                 TaskId.Sleep=>Bedroom.Origin+new Vector3(0,.04f,1.34f),
                 TaskId.Travel or TaskId.Choose=>Station+Vector3.up*.035f,
                 _=>new Vector3(0,.05f,2.08f)
@@ -120,7 +120,8 @@ namespace GrowingStreet
 
         void StoryUpdate()
         {
-            if(!busy && Time.time>=surveyAt) RouteToGoal(false);
+            if(Time.time>=surveyAt) RouteToGoal(false);
+            else startCell=route.Start(hero.position.x,hero.position.z);
             if(!AtGoal) return;
             if(Step is TaskId.Garden or TaskId.Home or TaskId.Visit or TaskId.Collection)
                 UseStory();
@@ -172,7 +173,7 @@ namespace GrowingStreet
             Vector3 goal=Goal;
             Physics.SyncTransforms();
             route.Reset();
-            #if UNITY_6000_0_OR_NEWER
+#if UNITY_6000_0_OR_NEWER
             fixtures??=Object.FindObjectsByType<Collider>(FindObjectsInactive.Include,FindObjectsSortMode.None);
 #else
             fixtures??=Object.FindObjectsOfType<Collider>(true);
@@ -186,7 +187,8 @@ namespace GrowingStreet
                 route.Block(b.center.x,b.center.z,b.extents.x,b.extents.z);
             }
             // Gate opens on approach. Reserve the full swing on both sides.
-            foreach(int side in new[]{-1,1}) route.Block(side*GateSpan,StreetDetails.GateZ-.48f,.056f,.49f);
+            route.Block(-GateSpan,StreetDetails.GateZ-.48f,.056f,.49f);
+            route.Block(GateSpan,StreetDetails.GateZ-.48f,.056f,.49f);
             route.Plan(goal.x,goal.z);
             startCell=route.Start(hero.position.x,hero.position.z);
             if(!focus) return;

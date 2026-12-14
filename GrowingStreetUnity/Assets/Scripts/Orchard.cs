@@ -68,8 +68,8 @@ namespace GrowingStreet
                 Box(soil,"Soil",b.x,.151f,b.z,.249f,.271f,.426f,"825E42").localRotation=rot;
             }
             BakeBlocks(soil);
-            // A slightly smaller collision radius lets the tool reach the centre.
-            Shape(bed,"Recess base",PrimitiveType.Cylinder,new(0,.076f,0),new(1.33f,.076f,1.33f),"664630",true);
+            // Include the stone rim in the reach sweep.
+            Shape(bed,"Recess base",PrimitiveType.Cylinder,new(0,.076f,0),new(1.49f,.076f,1.49f),"664630",true);
             earthCap=Shape(bed,"Soil",PrimitiveType.Cylinder,new(0,.221f,0),new(.49f,.066f,.49f),"855C42");
             moisture=Shape(bed,"Wet earth",PrimitiveType.Cylinder,new(0,.289f,0),new(1.12f,.003f,1.12f),"563A2A");
             rootBall=Ball(bed,"Root ball",new(0,.226f,0),new(.32f,.171f,.32f),"4F392A");

@@ -16,6 +16,8 @@ namespace GrowingStreet
             float half=depth*Mathf.Tan(view.fieldOfView*.5f*Mathf.Deg2Rad);
             float x=Mathf.Min(.92f,view.aspect*.43f)-.15f*fold;
             float y=can?.131f+.168f*fold:-.278f+.10f*fold;
+            if(tool==Tool.Grabber) y+=.09f;
+            if(tool==Tool.Sapling) y-=.084f;
             return view.transform.TransformPoint(new Vector3(x*half,y*half,depth));
         }
 
@@ -37,7 +39,7 @@ namespace GrowingStreet
             hand.localPosition=GripOffset+new Vector3((can?.034f:.014f)*walkSpeed,
                 (can?.015f:.039f)*swing*swing-.014f*walkSpeed,
                 (can?.091f:.139f)*swing-(can?.038f:.075f)*hamza.Pace);
-            hand.localRotation=Quaternion.Euler(can?2-3*swing:tool==Tool.Seed?-6:27-13*swing,
+            hand.localRotation=Quaternion.Euler(can?2-3*swing:tool==Tool.Seed?-6:tool==Tool.Sapling?0:tool==Tool.Grabber?21-6*swing:27-13*swing,
                 can?6:11,can?0:-9);
         }
 

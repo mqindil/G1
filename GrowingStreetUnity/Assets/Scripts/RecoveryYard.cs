@@ -82,6 +82,16 @@ namespace GrowingStreet
                 Box(desk,"Valance",i*.224f,1.988f,-.412f,.224f,.145f,.036f,c);
             }
             foreach(int s in new[]{-1,1}) Box(desk,"Awning post",s*.83f,1.53f,.18f,.055f,1.34f,.055f,"86604A");
+            for(int i=-3;i<=3;i++)
+                Box(desk,"Cedar slat",i*.223f,.397f,-.289f,.195f,.722f,.026f,i%2==0?"33796D":"357166");
+            for(int i=0;i<3;i++)
+            {
+                var seedPot=Group(desk,"Nursery stock",new(.327f+.167f*i,.872f,.11f));
+                Shape(seedPot,"Seed pot",PrimitiveType.Cylinder,new(0,.062f,0),new(.142f,.062f,.142f),"B96E46");
+                for(int j=-1;j<=1;j++)
+                    Ball(seedPot,"Sprout",new(.028f*j,.157f,.01f),new(.076f,.142f,.083f),"619849")
+                        .localRotation=Quaternion.Euler(0,0,-37*j);
+            }
             kitRack=Group(transform,"Checked out at nursery",desk.position+Vector3.up*.875f);
             var sample=MakeGrabber(kitRack);
             sample.localPosition=new(.24f,.061f,0);
@@ -117,6 +127,9 @@ namespace GrowingStreet
             Box(pipe,"Sealed switch",.19f,.368f,-.91f,.09f,.163f,.23f,"FFB63F");
             tank=Group(transform,"Sealed service trolley",TankBase);
             Box(tank,"Trolley",0,.167f,0,.76f,.095f,.75f,"294247",true);
+            foreach(int side in new[]{-1,1})
+                Rod(tank,new(side*.264f,.18f,.306f),new(side*.264f,.94f,.421f),.024f,"284048");
+            Rod(tank,new(-.277f,.94f,.421f),new(.277f,.94f,.421f),.028f,"284048");
             foreach(int s in new[]{-1,1}) foreach(int v in new[]{-1,1})
                 Ball(tank,"Wheel",new(s*.31f,.079f,v*.26f),new(.074f,.158f,.158f),"1C3537");
             Shape(tank,"Closed tank",PrimitiveType.Cylinder,new(0,.685f,0),new(.688f,.469f,.688f),"325A71",true);

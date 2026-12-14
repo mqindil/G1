@@ -240,9 +240,11 @@ namespace GrowingStreet
                 }
                 Box(house,"Transom",0,2.20f,sign*1.7f,3.28f,.1f,.08f,frame);
                 Box(house,"Sill",0,1.12f,sign*1.7f,3.28f,.068f,.08f,frame);
-                Box(house,"Door",sign*.40f,.98f,-1.76f,.77f,1.96f,.093f,frame);
-                Box(house,"Glazing",sign*.40f,1.22f,-1.816f,.62f,1.19f,.034f,"427575");
-                Ball(house,"Pull",new Vector3(sign*.105f,1,-1.87f),Vector3.one*.092f,"D7A65B");
+                Box(house,"Serving hatch",sign*.406f,1.346f,-1.765f,.79f,.912f,.064f,"26504C");
+                Box(house,"Wooden shutter",sign*1.184f,1.346f,-1.784f,.688f,.935f,.063f,"367564");
+                for(int y=0;y<7;y++)
+                    Box(house,"Louvre",sign*1.184f,1.013f+y*.108f,-1.826f,.595f,.062f,.054f,"518C74");
+                Box(house,"Tool rack",sign*.406f,1.053f,-1.819f,.815f,.077f,.148f,"AF794D");
                 // Fanlights are triangular to meet the roof without gaps.
                 var fan=new StreetMesh();
                 Vector3 a=new(-1.6f,2.21f,0), b=new(0,3.045f,0), c=new(1.6f,2.21f,0);

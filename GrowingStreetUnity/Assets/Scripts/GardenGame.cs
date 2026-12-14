@@ -431,15 +431,15 @@ namespace GrowingStreet
             }
             else
             {
-            Nearby();
-            if (!marketTrip && Input.GetKeyDown(KeyCode.I)) { OpenInventory(); return; }
-            if (!marketTrip && Input.GetKeyDown(KeyCode.Tab)) SelectNextTarget();
-            if (Input.GetKeyDown(KeyCode.E))
-            {
-                if(AtStand && MarketReady) { OpenLunch(); return; }
-                if(!marketTrip) Interact();
-            }
-            if (!marketTrip && Input.GetKeyDown(KeyCode.F)) MoveBasket();
+                Nearby();
+                if (!marketTrip && Input.GetKeyDown(KeyCode.I)) { OpenInventory(); return; }
+                if (!marketTrip && Input.GetKeyDown(KeyCode.Tab)) SelectNextTarget();
+                if (Input.GetKeyDown(KeyCode.E))
+                {
+                    if(AtStand && MarketReady) { OpenLunch(); return; }
+                    if(!marketTrip) Interact();
+                }
+                if (!marketTrip && Input.GetKeyDown(KeyCode.F)) MoveBasket();
             }
             if (busy) return;
             float dt=Time.deltaTime;
@@ -716,6 +716,8 @@ namespace GrowingStreet
                 r.enabled = !first || r.transform.IsChildOf(hand);
             foreach (Renderer r in basket.GetComponentsInChildren<Renderer>())
                 r.enabled = true;
+            if(parcel && InTransit)
+                foreach(var r in parcel.GetComponentsInChildren<Renderer>()) r.enabled=true;
             if (!carrying) return;
             basket.SetParent(first ? view.transform : basketGrip, false);
             basket.localPosition = first ? new Vector3(-.49f, -.48f, .92f) : Vector3.down * .375f;
