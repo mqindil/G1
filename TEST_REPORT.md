@@ -47,3 +47,7 @@ Before submission, history showed Android 11 as the latest run and no matching r
 
 - Unity Build Automation showed [Success](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) at 5:42 PM Cairo time for Default Android, branch feature/maadi-restoration, resolved revision `f46a9adf6a1af242f84d1604f590de4299e951df`. Cached run on Unity 6000.7.0f1 and Windows Micro. Elapsed 19:59, billable 13:35.
 - Artifacts listed the 38.37 MB Android output and the overview showed bundle ID `com.mqindil.ourgrowingstreet`. The signing certificate, version code, installation and device play were not verified. No build was triggered during this check.
+
+### Five-card lobby • 14 December 2026
+
+Baseline 1920671. Android and WebGL standalone compilation passed. Story, stride and spatial checks passed including all 720 pickup orders. Unity rendering and touch acceptance remain pending.

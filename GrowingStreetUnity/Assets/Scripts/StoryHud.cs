@@ -129,8 +129,7 @@ namespace GrowingStreet
             for(int i=0;i<StoryTools.Length;i++)
             {
                 Tool entry=StoryTools[i];
-                bool ready=i==0 || i==1 && story.HasGrabber || i>1 && story.HasKit && (i!=3 || Step<=TaskId.Place);
-                if(Step==TaskId.Sort && entry!=Tool.Grabber) ready=false;
+                bool ready=CanEquip(entry);
                 var slot=Area(r,.125f+i*.152f,.366f,.143f,.296f);
                 Plate(slot,Ink,entry==tool?Sand:entry==Needed?Mint:Edge,h*.02f);
                 var icon=Area(slot,.13f,.05f,.74f,.58f);

@@ -121,6 +121,7 @@ namespace GrowingStreet
 
         void StartStory()
         {
+            Tool? selected=lobbyChoice;
             StartGarden();
             onMission=true;
             body.enabled=false;
@@ -135,7 +136,8 @@ namespace GrowingStreet
             body.enabled=true;
             yaw=desiredYaw=0;
             hero.rotation=Quaternion.identity;
-            Equip(Step is TaskId.Pickup or TaskId.Sort?Tool.Grabber:Tool.Hand);
+            Equip(selected.HasValue && CanEquip(selected.Value) ? selected.Value :
+                Step is TaskId.Pickup or TaskId.Sort ? Tool.Grabber : Tool.Hand);
             SyncStory();
             RouteToGoal(true);
         }

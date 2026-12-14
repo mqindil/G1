@@ -24,3 +24,7 @@ Updated play candidate after 345bf11. The first map pin targets the garden while
 Follow-up after 178bbbd. The recycling results appear as supplies at the nursery after a later harvest. Journal notes show these supplies and the clear drain and collected tank after lunch. Contact heights, walking to handoff, dynamic station guidance and retry cues were adjusted. No phone acceptance yet.
 
 A fresh network clone of f46a9ad passed git fsck, the recovery and gameplay checks, both standalone compile configurations and Arabic regeneration. See TEST_REPORT. This is the source requested for build 12.
+
+## Adventure update
+
+Extended the live garden lobby with a centred orbit, five aligned touch previews, explicit actions and kit inspection. Existing story and garden loadouts use a shared availability check. Check swipe cancellation, tool selection, return from maps and journal, and the full silhouette on landscape devices. Android 12 predates this update.

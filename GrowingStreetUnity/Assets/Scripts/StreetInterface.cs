@@ -9,7 +9,7 @@ namespace GrowingStreet
         static readonly Color Ink = ColorOf("0D2123"), Sand = ColorOf("FFBE4D"), Ivory = ColorOf("FFF9E8"),
             Mint = ColorOf("A4E1C2"), Panel = new(.028f,.104f,.115f,.93f), Edge = new(1,.96f,.81f,.28f);
         static readonly string[] Numbers = { "1","2","3","4","5","6","7","8","9","10" };
-        Texture2D symbols, tools, shade;
+        Texture2D symbols, tools;
         Font headline, bodyFont;
         GUIContent textBuffer = new GUIContent();
         ScreenMode lastMode;
@@ -25,14 +25,6 @@ namespace GrowingStreet
             bodyFont = Resources.Load<Font>("Maadi/Manrope_700Bold");
             symbols = Resources.Load<Texture2D>("Maadi/Navigation");
             tools = Resources.Load<Texture2D>("Maadi/Tools");
-            shade = new Texture2D(256, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            for (int i = 0; i < 256; i++)
-            {
-                Color tint=new(.01f,.04f,.05f,Mathf.SmoothStep(0,.94f,i/148f));
-                shade.SetPixel(i,0,tint);
-                shade.SetPixel(i,1,tint);
-            }
-            shade.Apply(false,true);
             uiAudio = gameObject.AddComponent<AudioSource>();
             uiAudio.playOnAwake = false;
             tick = Resources.Load<AudioClip>("Maadi/Click");
@@ -119,6 +111,7 @@ namespace GrowingStreet
         void Pointer(int id, Vector2 point, TouchPhase phase)
         {
             if(busy) return;
+            if(mode==ScreenMode.Home && CarouselInput(id,point,phase)) return;
             if (phase == TouchPhase.Began)
             {
                 for (int i=buttons.Count-1;i>=0;i--)
@@ -151,6 +144,7 @@ namespace GrowingStreet
             if (Input.touchCount > 0) return;
             Vector2 mouse = new(Input.mousePosition.x,Screen.height-Input.mousePosition.y);
             if (Input.GetMouseButtonDown(0)) Pointer(MousePointer,mouse,TouchPhase.Began);
+            else if (Input.GetMouseButton(0) && mode==ScreenMode.Home) Pointer(MousePointer,mouse,TouchPhase.Moved);
             if (Input.GetMouseButtonUp(0)) Pointer(MousePointer,mouse,TouchPhase.Ended);
         }
 

@@ -31,3 +31,7 @@ The tested branch revision was `da6ea7312d29dc5dcff86d68a16428a4dd00ee84`. This 
 Git and Git LFS, Bash, Python, .NET SDK 8.0.408, Blender 4.3.2 and Chromium were available for this recovery. Image and texture generation was available and unused. GitHub confirmed push permission. No Unity Editor or batch mode, Android test device or WebGL export was available. The project still specifies Unity 6000.0.58f2 and URP 17.0.4. The only committed scene is Courtyard, with runtime-generated geometry and assets already in Git. No prefab pack or external asset download is required by the source.
 
 [Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) succeeded from `f46a9adf6a1af242f84d1604f590de4299e951df`. The next action is to verify the artifact signing and run the phone acceptance sequence in NEXT_STEPS.md. Keep the Android #11 rollback available.
+
+## Adventure update
+
+Check swipe cancellation, tool selection, return from maps and journal, and the full silhouette on landscape devices. Android 12 predates this update.
