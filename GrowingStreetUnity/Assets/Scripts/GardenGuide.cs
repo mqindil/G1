@@ -19,7 +19,7 @@ namespace GrowingStreet
         static Vector3 Site(int i) => i==3 ? Tap : Beds[i];
         void FocusSite(int i)
         {
-            chosen=i;
+            gardenFocus.Select(i);
             focusUntil=Time.unscaledTime+7;
             Vector3 v=Site(i)-hero.position;
             if(v.sqrMagnitude>.01f) desiredYaw=Mathf.Atan2(v.x,v.z)*Mathf.Rad2Deg;
@@ -180,11 +180,15 @@ namespace GrowingStreet
             DrawStick();
         }
 
-        int GardenTarget=>chosen<3 && beds[chosen]==3 && water==0 && tool==Tool.Can?3:chosen;
+        // Proximity chooses the interaction, never the world marker.
+        int GardenTarget=>gardenFocus.Destination(beds,water,tool==Tool.Can);
+        bool AtGardenPin=>Flat(hero.position,Site(GardenTarget))<1.32f &&
+            (GardenTarget!=3 || hero.position.z>Tap.z+.385f);
         Vector3 GardenPin=>Site(GardenTarget)+Vector3.up*(GardenTarget==3?1.85f:beds[GardenTarget]==6?1.25f:.82f);
 
         void DrawDestination(Rect r)
         {
+            if(AtGardenPin) return;
             int site=GardenTarget;
             Vector3 world=GardenPin+Vector3.up*.59f;
             Vector3 location=view.WorldToScreenPoint(world);
@@ -234,7 +238,7 @@ namespace GrowingStreet
             {
                 Vector3 p=Site(i);
                 float mark=unit*.113f;
-                Color tint=i==chosen?Sand:i==3?ColorOf("75DDEB"):Mint;
+                Color tint=i==GardenTarget?Sand:i==3?ColorOf("75DDEB"):Mint;
                 if(i<3) Mark(p.x,p.z,1.67f,1.22f,tint);
                 else Fill(Around(Project(p),mark),tint,mark*.5f);
             }
@@ -248,8 +252,7 @@ namespace GrowingStreet
             }
             float arrow=unit*.138f;
             Fill(Around(me,arrow),Ivory,arrow*.5f);
-            float rad=yaw*Mathf.Deg2Rad;
-            Fill(Around(me+new Vector2(Mathf.Sin(rad),-Mathf.Cos(rad))*arrow*.64f,arrow*.44f),Sand,arrow*.24f);
+            Fill(Around(me+new Vector2(hero.forward.x,-hero.forward.z)*arrow*.64f,arrow*.44f),Sand,arrow*.24f);
         }
     }
 }

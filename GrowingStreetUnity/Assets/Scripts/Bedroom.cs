@@ -8,7 +8,7 @@ namespace GrowingStreet
         public static readonly Vector3 Origin=new(-StreetDetails.VillaX,.024f,StreetDetails.VillaZ);
         public static readonly Vector3 Door=Origin+Vector3.forward*1.32f;
         public const float Rise=2.891f, HalfRun=1.80f, FlightZ=-1.34f;
-        const int Treads=17;
+        public const int Treads=17;
         public static readonly Vector3 Upstairs=Origin+Vector3.up*Rise;
         public static readonly Vector3 Bed=Upstairs+new Vector3(-1.88f,0,.56f);
         public static readonly Vector3 Bedside=Bed+Vector3.right*1.06f;
@@ -121,10 +121,10 @@ namespace GrowingStreet
             Box(bed,"Quilt",0,.54f,.28f,1.15f,.103f,1.506f,teal);
             Ball(bed,"Cotton pillow",new(0,.573f,-.736f),new(.84f,.185f,.42f),"FFEDDB");
             for(int i=0;i<3;i++) Box(bed,"Linen band",0,.594f,.57f+.13f*i,1.152f,.008f,.054f,cream);
-            Box(room,"Desk",1.02f,.75f,1.305f,1.79f,.084f,.72f,wood,true);
+            Box(room,"Desk",1.02f,.75f,1.244f,1.79f,.084f,.598f,wood,true);
             foreach(int s in new[]{-1,1})
             {
-                Box(room,"Desk trestle",1.02f+s*.76f,.353f,1.305f,.08f,.706f,.64f,wood,true);
+                Box(room,"Desk trestle",1.02f+s*.76f,.353f,1.244f,.08f,.706f,.538f,wood,true);
                 Box(room,"Curtain",s*2.718f,1.45f,0,.078f,1.99f,2.86f,teal);
                 for(int j=-1;j<=1;j+=2)
                 {
@@ -134,7 +134,7 @@ namespace GrowingStreet
                 }
             }
             for(int i=0;i<6;i++)
-                Box(room,"School book",.42f+i*.076f,.93f,1.49f,.07f,.276f,.206f,i%2==0?teal:"E49A4D");
+                Box(room,"School book",.42f+i*.076f,.93f,1.409f,.07f,.276f,.206f,i%2==0?teal:"E49A4D");
             Box(room,"Open sketchbook",1.25f,.81f,1.132f,.49f,.034f,.32f,cream);
             Box(room,"Picture frame",0,1.65f,-1.94f,1.53f,1.04f,.07f,wood);
             Box(room,"Nile sky",0,1.65f,-1.895f,1.39f,.90f,.026f,"89CBD9");
@@ -156,8 +156,8 @@ namespace GrowingStreet
                 for(int j=0;j<6;j++)
                     Box(floor,"Pleat",x+side*(.33f+j*.062f),1.69f,1.657f-.025f*(j%2),.081f,1.51f,.06f,j%2==0?"D69253":"F4BF77");
             }
-            Box(room,"Landing window",0,1.67f,1.92f,1.13f,1.41f,.048f,"A4CCCD");
-            Box(room,"Sash",0,1.67f,1.881f,.054f,1.41f,.039f,cream);
+            Box(room,"Landing window",0,1.67f,1.944f,1.13f,1.41f,.048f,"A4CCCD");
+            Box(room,"Sash",0,1.67f,1.901f,.054f,1.41f,.039f,cream);
             for(int i=0;i<3;i++)
             {
                 float x=-2.12f+.31f*i;

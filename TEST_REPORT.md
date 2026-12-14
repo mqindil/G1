@@ -63,3 +63,7 @@ Compared original and candidate bind poses frontally and checked the candidate s
 ### Guided practice • 14 December 2026
 
 Base 1ac7888. 4 bindings and 17 steps passed early skip, replay, back and final result checks. 720 pickup orders, old v1 saves, stride, route, reach and space passed. Android, WebGL and development static compiles clean. The demonstrations still need Unity camera and touch tests.
+
+### Player inspection and guidance checks • 14 December 2026
+
+Base 24f753e. RuntimeCheck Android, WebGL and DEVELOPMENT_BUILD compiled with zero warnings or errors. Passed 55 gesture decisions, 16 selected and nearby pairs, 4 lesson sequences, 720 pickup orders, 16 malformed states, 9 lunch paths, 129600 shoe placements, 17 treads and 23 routes. External assemblies exclude the UnityEditor API. No Unity capture, Play Mode, APK or device result for the new code.

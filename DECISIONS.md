@@ -19,3 +19,7 @@ These choices are adjustable, subject to save compatibility and the owner brief.
 - Ten stops group five curriculum strands. The arrangement and immediate feedback are design interpretations. Teacher sign-off and measured learning outcomes have not been obtained. The reference reviewed was Growing_Green_Habits_Proposal_Condensed.docx. It is not a public dependency and should not be uploaded without authorization.
 
 A later harvest displays a notebook and two planters at the nursery as an illustration of recycled products. A later lunch acknowledges an unobstructed drain and the collected tank in My Garden. Older profiles reveal these results only on subsequent activities. No reward or real-world treatment claim is attached.
+
+## 14 December 2026 • Adventure update
+
+Keep the original player, villa, courtyard and v1 checkpoints. The two floors use one continuous controller path and separate indoor route points. Model work stays on the original 15-joint skeleton with the existing texture atlases. Previewing equipment and watching a demonstration never grants it. New labels are English first. The original ten locations stay provisional. Reference images were unavailable in this work session, so no visual match is claimed.

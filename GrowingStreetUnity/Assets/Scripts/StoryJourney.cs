@@ -158,7 +158,7 @@ namespace GrowingStreet
         void UpdateDestination()
         {
             bool visible=!busy && mode==ScreenMode.Play &&
-                (onMission ? !story.Complete && !AtGoal : marketTrip ? !AtStand : !AtStand || !MarketReady);
+                (onMission ? !story.Complete && !AtGoal : marketTrip ? !AtStand : !AtGardenPin && (!AtStand || !MarketReady));
             if(visible && !destination)
             {
                 var arrow=new StreetMesh();

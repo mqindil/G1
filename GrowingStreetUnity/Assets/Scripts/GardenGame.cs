@@ -41,7 +41,9 @@ namespace GrowingStreet
         ScreenMode mode;
         Tool tool;
         bool arabic, first, busy, duel;
-        int chosen = 1, water, seeds = 3, day = 1, harvest, mistakes, player, timerStart;
+        readonly GardenFocus gardenFocus=new();
+        int chosen { get=>gardenFocus.Nearby; set=>gardenFocus.Nearby=value; }
+        int water, seeds = 3, day = 1, harvest, mistakes, player, timerStart;
         int[] beds = new int[3], scores = new int[2];
         string message = "start_hint";
         float yaw = 180, pitch = 16, desiredYaw=180, desiredPitch=16;
@@ -70,7 +72,13 @@ namespace GrowingStreet
             view.allowMSAA = true;
             view.nearClipPlane = .065f;
             view.farClipPlane = 125;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            PrepareInspection();
+#endif
             LoadAdventure();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if(capturePending) StartCoroutine(RunInspection());
+#endif
         }
 
         void EnsureGarden()
@@ -413,6 +421,14 @@ namespace GrowingStreet
 
         void Update()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if(inspect!=Inspection.Off && Input.GetKeyDown(KeyCode.F8))
+            {
+                ReportInspection();
+                StartCoroutine(SaveFrame());
+            }
+            if(capturePending) return;
+#endif
             if(!busy || demonstration!=null) ReadButtons();
             if (mode == ScreenMode.Map && district) ReadMapGesture();
             if (mode == ScreenMode.Home) ReadLobbyTurn();
@@ -778,6 +794,7 @@ namespace GrowingStreet
             hero.rotation = Quaternion.Euler(0, yaw, 0);
             timerStart = Mathf.FloorToInt(Time.time);
             RefreshBeds();
+            gardenFocus.Select(chosen);
             Tool suggested = beds[chosen] switch { 1 => Tool.Seed, 3 => Tool.Can, 6 => Tool.Hand, _ => Tool.Trowel };
             Equip(!challenge && lobbyChoice.HasValue ? lobbyChoice.Value : suggested);
             lobbyChoice = null;
@@ -843,7 +860,8 @@ namespace GrowingStreet
         {
             busy = true;
             StopMoving();
-            int bedIndex = chosen;
+            int bedIndex=chosen;
+            gardenFocus.Select(bedIndex);
             touchButtons.Clear();
             bool fill=action==Act.Fill;
             yield return SettleAt(target,fill);

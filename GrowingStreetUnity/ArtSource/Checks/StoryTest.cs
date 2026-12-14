@@ -48,6 +48,30 @@ static class StoryTest
     {
         Check(Orders(0)==720,"all orderings");
         RejectInvalidSaves();
+        for(int i=0;i<5;i++)
+        {
+            for(int tap=0;tap<5;tap++)
+                Check(StreetNavigation.Preview(i,tap,tap,1,1,24,false,false)==tap,"tap");
+            Check(StreetNavigation.Preview(i,1,0,-90,5,24,true,false)==(i+1)%5,"swipe left");
+            Check(StreetNavigation.Preview(i,0,1,90,-8,24,true,false)==(i+4)%5,"swipe right");
+            Check(StreetNavigation.Preview(i,1,2,80,95,24,true,false)==i,"diagonal");
+            Check(StreetNavigation.Preview(i,1,1,1,1,24,true,false)==i,"drag back");
+            Check(StreetNavigation.Preview(i,1,2,80,1,24,true,true)==i,"cancel");
+            Check(StreetNavigation.Preview(i,-1,-1,2,2,24,false,false)==i,"gap");
+        }
+        var focus=new GardenFocus();
+        var beds=new[]{1,3,2};
+        for(int site=0;site<4;site++)
+        {
+            focus.Select(site);
+            for(int other=0;other<4;other++)
+            {
+                focus.Nearby=other;
+                Check(focus.Destination(beds,1,true)==site,"walking changed destination");
+                Check(focus.Destination(beds,0,true)==(site==1?3:site),"clean water diversion");
+            }
+        }
+        Console.WriteLine("55 carousel gesture cases, 16 pinned/nearby pairs and water diversion passed");
         int clips=0;
         foreach(var task in new[]{TaskId.Garden,TaskId.Pool,TaskId.PlantKit,TaskId.Collection})
         {

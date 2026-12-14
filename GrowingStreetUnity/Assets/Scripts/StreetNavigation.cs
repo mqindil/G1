@@ -1,0 +1,31 @@
+using System;
+
+namespace GrowingStreet
+{
+    // Only a complete gesture can change the preview. Opening a screen is
+    // handled by an independent button outside the strip.
+    static class StreetNavigation
+    {
+        public const int Cards=5;
+        public static int Preview(int current,int start,int end,float dx,float dy,float threshold,
+            bool dragged,bool cancelled)
+        {
+            if(cancelled) return current;
+            if(Math.Abs(dx)>threshold && Math.Abs(dx)>Math.Abs(dy)*1.3f)
+                return (current+(dx<0?1:Cards-1))%Cards;
+            if(dragged || start!=end || start<0 || start>=Cards) return current;
+            return start;
+        }
+    }
+
+    // Walking past another planter can make it usable. Only a deliberate
+    // selection, a tool action or a change in water requirements retargets the pin.
+    sealed class GardenFocus
+    {
+        public int Nearby { get; set; }=1;
+        public int Selected { get; private set; }=1;
+        public void Select(int index)=>Nearby=Selected=index;
+        public int Destination(int[] beds,int water,bool hasCan)=>
+            Selected<3 && beds[Selected]==3 && water==0 && hasCan?3:Selected;
+    }
+}

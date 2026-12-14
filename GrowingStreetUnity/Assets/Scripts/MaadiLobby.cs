@@ -35,6 +35,7 @@ namespace GrowingStreet
             selectionTime=Time.unscaledTime;
             touchButtons.Clear();
             buttons.Clear();
+            if(page==LobbyPage.Inventory && story.Complete && inspected>Tool.Hand) inspected=Tool.Trowel;
             if(page==LobbyPage.Inventory && story.HasGrabber && !story.Complete && !CanEquip(inspected)) inspected=Tool.Grabber;
             if(page==LobbyPage.Map && !mapArt) mapArt=Resources.Load<Texture2D>("Maadi/District");
             Equip(page==LobbyPage.Inventory ? inspected : lobbyChoice ?? Tool.Hand);
@@ -60,16 +61,14 @@ namespace GrowingStreet
             cardDragged |= drag.magnitude>threshold*.55f;
             if(phase!=TouchPhase.Ended && phase!=TouchPhase.Canceled) return true;
             cardFinger=-1;
-            if(phase==TouchPhase.Canceled) return true;
-            int index=(int)page;
-            if(Mathf.Abs(drag.x)>threshold && Mathf.Abs(drag.x)>Mathf.Abs(drag.y)*1.3f)
-                index=(index+(drag.x<0?1:4))%5;
-            else if(!cardDragged)
-                for(int i=0;i<5;i++)
-                {
-                    var card=LobbyCard(strip,i);
-                    if(card.Contains(cardDown) && card.Contains(p)) index=i;
-                }
+            int CardAt(Vector2 point)
+            {
+                for(int i=0;i<StreetNavigation.Cards;i++)
+                    if(LobbyCard(strip,i).Contains(point)) return i;
+                return -1;
+            }
+            int index=StreetNavigation.Preview((int)page,CardAt(cardDown),CardAt(p),
+                drag.x,drag.y,threshold,cardDragged,phase==TouchPhase.Canceled);
             if(index!=(int)page)
             {
                 SelectPage((LobbyPage)index);
@@ -243,7 +242,17 @@ namespace GrowingStreet
                     break;
                 case LobbyPage.Map:
                     title="Maadi";
-                    if(mapArt) GUI.DrawTexture(bodyBox,mapArt,ScaleMode.ScaleToFit);
+                    if(mapArt)
+                    {
+                        float ratio=mapArt.width/(float)mapArt.height;
+                        float width=Mathf.Min(bodyBox.width,bodyBox.height*ratio);
+                        var board=new Rect(bodyBox.center.x-width*.5f,bodyBox.center.y-width*.5f/ratio,width,width/ratio);
+                        GUI.DrawTexture(board,mapArt);
+                        var site=board.position+Vector2.Scale(Sites[CurrentStage],board.size);
+                        Fill(Around(site,h*.041f),Ivory,h*.021f);
+                        Fill(Around(site,h*.032f),Pine,h*.016f);
+                        Fill(Around(site,h*.017f),Sand,h*.009f);
+                    }
                     Button(action,4,"level_map","Open map",OpenMap,true,Glyph.Map);
                     break;
                 case LobbyPage.Inventory:
@@ -253,7 +262,8 @@ namespace GrowingStreet
                     else DrawText(action,null,inspected==Tool.Seed?"Garden kit preview":"Collect kit first",.036f*h,Pine);
                     break;
                 case LobbyPage.Progress:
-                    title="My garden";
+                    title=story.Complete?"Level 1 complete":story.Restored?"Garden restored":
+                        Step>=TaskId.Home?"Fig watered":Step>=TaskId.Cover?"Fig planted":"My garden";
                     Lines(StreetProgress+" / 10 stops   ·   "+story.Points+" pts",savedSeeds+" seeds   ·   "+savedHarvest+" picked");
                     Button(action,6,"collection","Open journal",Journal,true,Glyph.Leaf);
                     break;
@@ -279,7 +289,7 @@ namespace GrowingStreet
 
         void DrawKitSlots(Rect box)
         {
-            Tool[] slots=story.Complete || !story.HasGrabber ? GardenTools : StoryTools;
+            Tool[] slots=story.Complete ? GardenTools : StoryTools;
             for(int i=0;i<slots.Length;i++)
             {
                 Tool item=slots[i];
@@ -288,7 +298,7 @@ namespace GrowingStreet
                 Plate(Inset(cell,.003f*Layout.height),item==inspected?Sand:down?Mint:Panel,Edge,.014f*Layout.height);
                 var icon=Inset(cell,.009f*Layout.height);
                 if(item==Tool.Grabber) DrawGrabber(cell.center+Vector2.up*cell.width*.36f,cell.width*.76f,.35f);
-                else if(item==Tool.Sapling) Icon(icon,Glyph.Leaf,Ink);
+                else if(item==Tool.Sapling) Icon(icon,Glyph.Leaf,item==inspected?Ink:Mint);
                 else DrawTool(icon,item);
                 if(!CanEquip(item)) Icon(Area(cell,.65f,.68f,.30f,.30f),Glyph.Lock,Ivory);
             }

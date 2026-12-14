@@ -16,3 +16,7 @@
 - Check the new nursery supplies and both journal callbacks after a later harvest and lunch. Confirm readability with both messages present. Full levels 4–10, teacher validation and performance acceptance remain outstanding. Level names or icons do not imply playable content.
 
 Append dated fixes or move resolved issues to CHANGELOG and TEST_REPORT. Record the affected revision and distinguish a static risk from an observed runtime failure.
+
+## Adventure update after 24f753e
+
+Android 12 predates this update. The new editor window, isolated save mode, screenshots and camera assertions still need a real Unity session. Check split-level guidance, head clearance, shadows, foot placement, tool grip and HUD cutouts in both views. Compare the actual garden and character to approved reference images when supplied. Written direction guided this pass. New lesson labels are English. No new Arabic atlas was generated.

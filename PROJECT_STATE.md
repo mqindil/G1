@@ -27,4 +27,4 @@ A fresh network clone of f46a9ad passed git fsck, the recovery and gameplay chec
 
 ## Adventure update
 
-Four task-bound in-engine demonstrations use the current garden, tools, wrist mesh, supervised pump, young fig, clean tap and neutral sorting samples. Replay and back controls restore the step. Start task returns to the existing practice rules. Added moving grabber hinges shared with play. Base 1ac7888. Next add isolated inspection entry points. Check every lesson angle, results, water shutoff and interrupted demonstrations on a real player.
+Added 19 development scenarios, temporary save isolation, frame capture and diagnostics. Pinned the free garden objective independently of proximity, zoomed the villa radar, added a map preview pin and progress labels, aligned the desk with the window and expanded gesture and target checks. Base 24f753e. Open Growing Street → Inspect Courtyard in Unity 6000.0.58f2 and run LobbyPlay, then all entries in BUILD_GUIDE.md. Android 12 is historical. No new build requested.

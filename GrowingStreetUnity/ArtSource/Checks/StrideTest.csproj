@@ -8,6 +8,7 @@
     <Compile Include="../../Assets/Scripts/Stride.cs" />
     <Compile Include="../../Assets/Scripts/Restoration.cs" />
     <Compile Include="../../Assets/Scripts/LessonSequence.cs" />
+    <Compile Include="../../Assets/Scripts/StreetNavigation.cs" />
     <Compile Include="../../Assets/Scripts/PatioRoute.cs" />
     <Compile Include="../../Assets/Scripts/StrideSamples.cs" />
     <Compile Include="../../Assets/Scripts/GardenReach.cs" />

@@ -132,7 +132,7 @@ assert abs(rise-2.45*1.18)<.001
 # Clearance checks per floor, reserving the other storey for its own furniture.
 outer=b.copy()
 rect('bed frame',hx-1.88,hz+.56,1.16,2.14)
-rect('desk',hx+1.02,hz+1.305,1.79,.72)
+rect('desk',hx+1.02,hz+1.244,1.79,.598)
 rect('upper railing',hx-.49,hz-.697,4.6,.093)
 def check_path(points):
     for start,end in zip(points,points[1:]):

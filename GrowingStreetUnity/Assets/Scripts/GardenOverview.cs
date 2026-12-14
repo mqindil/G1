@@ -166,7 +166,7 @@ namespace GrowingStreet
                     int index=i;
                     string name=i==3?"Tap   /   "+water+" of 3":Numbers[i]+"   "+SoilState[beds[i]];
                     Button(Area(side,.055f,.163f+i*.164f,.89f,.143f),50+i,
-                        i==3?"tap":SoilKeys[beds[i]],name,()=>Locate(index),!marketTrip && chosen==i);
+                        i==3?"tap":SoilKeys[beds[i]],name,()=>Locate(index),!marketTrip && GardenTarget==i);
                 }
                 var trip=Area(side,.055f,.824f,.89f,.142f);
                 if(MarketReady) MarketButton(trip,54,3,"03  /  Fruit market",GuideMarket,marketTrip);
@@ -202,7 +202,7 @@ namespace GrowingStreet
                 Vector2 point=ProjectMap(Site(i)+Vector3.up*(i==3?1.55f:.72f));
                 float size=Mathf.Min(.070f*h,r.width*.053f);
                 Rect spot=Around(point,size);
-                bool hot=!toMarket && (inGame?chosen==i:(selectedStage==1)==(i==3));
+                bool hot=!toMarket && (inGame?GardenTarget==i:(selectedStage==1)==(i==3));
                 Plate(spot,hot?Sand:Panel,Ivory,size*.48f);
                 if(i==3) DrawTool(Inset(spot,size*.078f),Tool.Can);
                 else if(inGame) DrawText(spot,null,Numbers[i],.052f*h,hot?Ink:Ivory,true);

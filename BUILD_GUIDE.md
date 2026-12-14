@@ -26,6 +26,7 @@ python3 ArtSource/Checks/Recovery.py
 python3 ArtSource/Checks/Space.py
 dotnet build ArtSource/RuntimeCheck/Runtime.csproj
 dotnet build ArtSource/RuntimeCheck/Runtime.csproj --no-restore -p:DefineConstants=UNITY_WEBGL
+dotnet build ArtSource/RuntimeCheck/Runtime.csproj --no-restore -p:DefineConstants=DEVELOPMENT_BUILD
 dotnet run --project ArtSource/Checks/StrideTest.csproj -- Assets/Resources/Maadi
 cd ..
 git diff --check
@@ -50,3 +51,20 @@ Choose Build → Default Android only → Overrides → feature/maadi-restoratio
 ## Persistence
 
 Stage only intentional files plus their metadata. Check the staged diff, run tests and record verification limits. Push a fast-forward to the development branch. Fetch it again and compare HEAD and FETCH_HEAD and their tree IDs. On a concurrent change reconcile the new work first. Never force-push or commit session data. Record the tested revision even if later documentation moves the branch.
+
+
+## Inspect one scenario
+
+Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspect Courtyard, select one entry and optionally a lesson step, then Inspect in Play Mode. End Play Mode between entries. In a desktop development player the equivalent arguments are `-streetInspect PlantingDemo -streetStep 5`. Steps are one-based. Release players omit this path. Use a real graphics context. Headless batch mode cannot validate the end-of-frame readback.
+
+| Entry | Check |
+| --- | --- |
+| LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge | All five previews, rotate, swipe, reverse, cancel, confirm and return |
+| Bedroom, Staircase, Hall, Arrival | Door anchor from three poses, landing turns, route, arrival and camera clearance |
+| CleaningDemo 1–4, PumpDemo 1–3, PlantingDemo 1–6, WasteDemo 1–4 | Gloves, carry and tray, supervised pump, young fig, clean tap and shutoff, unrelated examples |
+| Cleaning, Sorting, Dig, Fill, Water | Grabber, retry, trowel, clean source and measured dose |
+| Resume | Advance to a carried bottle, reject an invalid primary, read the previous task, restore the good primary and re-enter |
+
+Named runs start with isolated in-memory preferences. A fixture holds input until its camera settles. The first capture uses a 60 Hz simulation step, 45 settling frames and 58% of a selected lesson step. F8 logs another sample and captures the current view after control returns. The Console reports scene, task, mission, position, target, marker, camera, pose, tool, checkpoint, frame interval and allocated memory. Editor logs add draw and triangle counts. Fixed-step timing is unsuitable for benchmarking. Profile a normal run separately.
+
+Find the uncompressed TGA under the logged Application.persistentDataPath/StreetChecks directory. Compare at matching resolutions and aspect ratios. No export is uploaded. Verify force-close and persistence separately on a disposable device profile. The Resume scenario exercises the serializer and state loader in memory only.

@@ -52,4 +52,11 @@ The optional v1 harvestedLater and packedLater flags start false. MarkLaterVisit
 
 ## Villa circulation and markers
 
-Bedroom.Shell uses the existing scaled facade. Bedroom.Hall and Furnish work in world metres. The stair slope follows the 17 wooden treads. The controller walks the slope while FamilyWalk samples tread tops. HouseLinks joins the two storeys to the outdoor survey without changing serialized task IDs. Arrival, sleep and door checks include height. MarkerAnchor addresses the interaction object, while Goal is the standing point and LeadPoint is used only for direction. The garden destination remains on the radar while the door is the first interaction. Pickup locks a target until collection. Deliberately collecting another nearby item retains the original free ordering.
+Bedroom.Shell uses the existing scaled facade. Bedroom.Hall and Furnish work in world metres. The stair slope follows the 17 wooden treads. The controller walks the slope while FamilyWalk samples tread tops. HouseLinks joins the two storeys to the outdoor survey without changing serialized task IDs. Arrival, sleep and door checks include height. MarkerAnchor addresses the interaction object, while Goal is the standing point and LeadPoint is used only for direction. The radar zooms to the villa and door while the large map keeps the garden destination. GardenFocus separates the nearby interaction from the pinned site. Pickup locks a target until collection. Deliberately collecting another nearby item retains the original free ordering.
+
+
+## Lessons and inspection
+
+LessonSequence owns the ordered clip, framing, phase, result and objective binding. StoryLessons drives the actual wrist, reusable equipment, litter, pump, orchard and water stream. One temporary set of neutral samples is released after the collection lesson. Each entry poses its current step from scratch. SyncProps reconstructs the checkpoint after a preview. Only the existing StoryGarden coroutine checkpoints the introduction. Pickup, sort, use and delivery still require their original interactions. No lesson cursor is serialized.
+
+StreetInspection is excluded from production players. In the Editor or a development player the nested preferences store redirects all GardenGame reads and writes to memory before LoadAdventure for a named inspection. Normal sessions delegate to UnityEngine.PlayerPrefs. Use the same path for any new save keys. The Editor window supplies a one-session scenario. Command-line sessions work without the window. See BUILD_GUIDE.

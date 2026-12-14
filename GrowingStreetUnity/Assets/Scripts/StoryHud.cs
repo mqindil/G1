@@ -37,24 +37,44 @@ namespace GrowingStreet
             DrawText(Area(title,.04f,0,.92f,.425f),null,storyHeading,h*.041f,Mint,true);
             DrawText(Area(title,.03f,.395f,.94f,.53f),null,Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.046f,Ivory);
             Rect map=new(r.x+d*1.08f,r.y,h*.27f,h*.232f);
-            float scale=h*.00645f;
-            Vector2 Radar(Vector3 p)=>full?ProjectMap(p):map.center+new Vector2(p.x,-p.z-3.3f)*scale;
+            bool indoors=!full && Step==TaskId.Door;
+            float scale=h*(indoors?.037f:.00645f);
+            Vector2 Radar(Vector3 p)=>full?ProjectMap(p):map.center+(indoors?
+                new Vector2(p.x-Bedroom.Origin.x,Bedroom.Origin.z-p.z):new Vector2(p.x,-p.z-3.3f))*scale;
             if(!full)
             {
                 Plate(map,Panel,Edge,.022f*h);
                 Hit(map,4,OpenPlan);
                 void Block(float x,float z,float w,float depth)=>
                     Fill(new Rect(Radar(new Vector3(x-w/2,0,z+depth/2)),new Vector2(w,depth)*scale),Edge,h*.004f);
-                Block(-6.68f,-9.16f,6,4.36f);
-                Block(6.68f,-9.16f,6,4.36f);
-                Block(-5.15f,8.83f,3.4f,3.65f);
-                Block(1.45f,-16.74f,2.76f,.92f);
-                foreach(var bed in Beds) Block(bed.x,0,1.74f,1.29f);
-                Block(-11.18f,0,.55f,24);
-                Block(11.18f,0,.55f,24);
-                Block(0,12.4f,22,.45f);
-                Block(-6,-12.54f,9,.3f);
-                Block(6,-12.54f,9,.3f);
+                if(indoors)
+                {
+                    var o=Bedroom.Origin;
+                    Block(o.x,o.z,5.6f,4);
+                    Block(o.x,o.z+Bedroom.FlightZ,3.6f,1.26f);
+                    for(int i=0;i<Bedroom.Treads;i++)
+                        Block(o.x-Bedroom.HalfRun+(i+.5f)*2*Bedroom.HalfRun/Bedroom.Treads,
+                            o.z+Bedroom.FlightZ,.04f,1.26f);
+                    if(hero.position.y>Bedroom.Rise*.5f)
+                    {
+                        Block(Bedroom.Bed.x,Bedroom.Bed.z,1.16f,2.14f);
+                        Block(o.x+1.02f,o.z+1.244f,1.79f,.598f);
+                    }
+                    else Block(o.x+2.32f,o.z+.53f,.79f,1.86f);
+                }
+                else
+                {
+                    Block(-6.68f,-9.16f,6,4.36f);
+                    Block(6.68f,-9.16f,6,4.36f);
+                    Block(-5.15f,8.83f,3.4f,3.65f);
+                    Block(1.45f,-16.74f,2.76f,.92f);
+                    foreach(var bed in Beds) Block(bed.x,0,1.74f,1.29f);
+                    Block(-11.18f,0,.55f,24);
+                    Block(11.18f,0,.55f,24);
+                    Block(0,12.4f,22,.45f);
+                    Block(-6,-12.54f,9,.3f);
+                    Block(6,-12.54f,9,.3f);
+                }
             }
             float dot=h*(full?.008f:.0048f);
             for(int n=startCell;n>=0 && route.Next(n)!=n;n=route.Next(n))
@@ -69,7 +89,7 @@ namespace GrowingStreet
                 previous=end;
             }
             var p=Radar(hero.position);
-            var target=Around(Radar(MapGoal),dot*5.3f);
+            var target=Around(Radar(indoors?MarkerAnchor:MapGoal),dot*6.3f);
             Fill(target,Sand,target.width/2);
             DrawText(target,null,"X",target.height*.77f,Ink,true);
             if(!full) DrawText(Area(map,.81f,.02f,.17f,.18f),null,"N",.028f*h,Ivory,true);

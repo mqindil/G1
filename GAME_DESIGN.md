@@ -8,8 +8,8 @@ The full actions, constraints and camera intent are preserved in [the brief](MAS
 
 ## Player journey
 
-- In the live lobby turn Hamza, inspect the kit, change language, open My Garden, enter a local duel or play. English starts by default. Optional Arabic uses locally shaped labels. Continue returns to the last safe task. The district map shows ten ordered stops and the courtyard overview uses the current scene.
-- Start the adventure by the bed, see Go to the Garden, slide the door open and walk outside. Drag on the left to move, further to run, and on the right to look. Tap the camera to switch perspective. Tap the objective to face the next safe turn or the mini-map to expand it. One route at a time. The distance button guides while far away. Interactions require physical proximity.
+- Swipe or tap Play, Map, Inventory, Progress or Challenge to preview. Confirm separately. Rotate Hamza in the centre, try a real tool and equip it if unlocked. Progress opens My Garden and Challenge starts local turns on one phone. English starts by default. Optional Arabic uses locally shaped labels. Continue returns to the last safe task. The district map shows ten ordered stops and the courtyard overview uses the current scene.
+- Start upstairs by the bed, follow the small map down the stairs, open the sliding door and walk outside. Drag on the left to move, further to run, and on the right to look. Tap the camera to switch perspective. Tap the objective to face the next safe turn or the mini-map to expand it. One route at a time. The distance button guides while far away. Interactions require physical proximity.
 - In the garden a short survey highlights six pieces. Watch a gloved grabber lift and sort, then collect the kit at the nursery. Use the grabber, approach each item and sort it into a matching tray. Mistakes preserve the item. Two papers, two bottles and two wrappers stay as distinct objects. Resolve standing water at the supervised control. The falling pool and rising sealed gauge share one animation. No irrigation from this source.
 - Find the marked soil and collect a planting kit. The lesson demonstrates a site, soil, roots, clean water and care. Select a trowel to dig, the sapling to place, then the trowel to cover. Fill at the front of the blue tap and water once. Each step owns a tool and visible world change. Return on foot at night and sleep by the bed. A slightly taller sapling precedes repeated light and care over four weeks. It remains a young fig. Award 50 points after the sequence.
 - Revisit the stored materials for reuse, recycling and safe disposal. The introductory examples should not disclose the answers. Give both choices equal weight. Selecting a route provides no points. The destination action either records a handoff or shows a temporary simulated consequence. Recover at the same decision with all earlier deliveries intact.
@@ -23,7 +23,9 @@ The full actions, constraints and camera intent are preserved in [the brief](MAS
 
 Each accepted handoff gives 15 points. A full run therefore reaches 110. Retain beneficial outcomes for later reveals. No game over. Both missions must finish to clear level one. The optional seven-day real-plant diary is independent of sleeping, simulated weeks and the duel. The two-player bean challenge has its own per-turn timer and mistake penalties.
 
-## Ten stops in one neighbourhood
+## Provisional map
+
+The original ten stops are retained for continuity. Future ordering, routes and curriculum remain open for approval.
 
 | Stop | Activity and relationship | Availability |
 | --- | --- | --- |
@@ -38,6 +40,8 @@ Each accepted handoff gives 15 points. A full run therefore reaches 110. Retain 
 Use the earlier garden and waste decisions as history in later dialogue-free scenes. Relevant design lenses include health and smoke (SDG 3), safe water (6), a cleaner street (11), materials and consumption (12), and trees and care for habitats (13, 15). Avoid claims of instant ecosystem recovery or guaranteed effects.
 
 ## Presentation and acceptance
+
+The four introductions show a single numbered action at a time. Replay and Previous let the child revisit a movement. The last shot shows a result. Start task restores the real state and hands practice back to the player. A clean-ground preview earns no deposits. A supervised pump preview moves no saved water. The planting result shows damp soil and a young fig. Weeks of growth still follow sleep and actual care.
 
 Use legible safe-area text, a clear primary action, unobstructed hands and short demonstrations. The map distinguishes the active route from locked stops. Keep cutscenes short, show learning through movement, and avoid a camera flight through walls. Compare the same locations at day, dusk, night and morning. Verify feet at curbs and rims, grips and tool tips at full reach, traffic separation and realistic planting. Document actual user tests separately from model checks.
 

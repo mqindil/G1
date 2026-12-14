@@ -55,6 +55,9 @@ namespace GrowingStreet
             var sequence=new LessonSequence(task);
             buttons.Clear();
             touchButtons.Clear();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if(capturePending) SetInspectionStep(sequence);
+#endif
             demonstration=sequence;
             int last=-1;
             try
@@ -83,6 +86,9 @@ namespace GrowingStreet
                     lens=sequence.Current.fieldOfView;
                     hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
                     yield return null;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    if(capturePending) continue;
+#endif
                     sequence.Tick(Time.deltaTime);
                 }
             }
