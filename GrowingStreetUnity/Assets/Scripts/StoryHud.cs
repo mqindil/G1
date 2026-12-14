@@ -1,0 +1,89 @@
+using UnityEngine;
+
+namespace GrowingStreet
+{
+    public sealed partial class GardenGame
+    {
+        static readonly string[] Goals={
+            "Go to the Garden","Go to the Garden","Take gloves and grabber","Collect litter","Sort at the station",
+            "Inspect standing water","Use the supervised pump","Get the planting kit","Dig in the marked soil",
+            "Set the sapling","Cover the roots","Fill at the clean tap","Water the sapling","Return Home","Go to bed",
+            "Visit your tree","Return to the station","Choose a destination","Follow your route","Level 1 complete"
+        };
+        static readonly string[] Actions={
+            "Open door","Explore","Take kit","Pick up","Sort","Inspect","Start pump","Take kit","Dig","Plant","Cover",
+            "Fill","Water","Return","Sleep","Look","Inspect","Choose","Interact","Continue"
+        };
+        void DrawStory(Rect r)
+        {
+            float h=r.height,d=h*.128f;
+            if(mode==ScreenMode.Inventory) { StoryBag(r); return; }
+            bool full=mode==ScreenMode.GardenMap;
+            if(busy) { DrawFilm(r); return; }
+            RoundButton(new Rect(r.x,r.y,d,d),1,full?Glyph.Back:Glyph.Menu,full?Resume:Pause);
+            var title=Area(r,full?.67f:.295f,0,full?.33f:.41f,.139f);
+            Plate(title,Panel,Edge,.035f*h);
+            string head=(story.Restored?"02":"01")+"    /    "+story.Points+" pts";
+            if(Step is TaskId.Pickup or TaskId.Sort) head+="    /    "+story.Deposits+" / 6";
+            if(story.Restored) head+="    /    "+story.delivered+" / 4";
+            DrawText(Area(title,.04f,0,.92f,.425f),null,head,h*.041f,Mint,true);
+            DrawText(Area(title,.03f,.395f,.94f,.53f),null,Goals[(int)Step],h*.046f,Ivory);
+            Rect map=new(r.x+d*1.08f,r.y,h*.27f,h*.232f);
+            float scale=h*.00645f;
+            Vector2 Radar(Vector3 p)=>full?ProjectMap(p):map.center+new Vector2(p.x,-p.z-3.3f)*scale;
+            if(!full)
+            {
+                Plate(map,Panel,Edge,.022f*h);
+                Hit(map,4,OpenPlan);
+                void Block(float x,float z,float w,float depth)=>
+                    Fill(new Rect(Radar(new Vector3(x-w/2,0,z+depth/2)),new Vector2(w,depth)*scale),Edge,h*.004f);
+                Block(-6.68f,-9.16f,6,4.36f);
+                Block(6.68f,-9.16f,6,4.36f);
+                Block(-5.15f,8.83f,3.4f,3.65f);
+                Block(1.45f,-16.74f,2.76f,.92f);
+                foreach(var bed in Beds) Block(bed.x,0,1.74f,1.29f);
+                Block(-11.18f,0,.55f,24);
+                Block(11.18f,0,.55f,24);
+                Block(0,12.4f,22,.45f);
+                Block(-6,-12.54f,9,.3f);
+                Block(6,-12.54f,9,.3f);
+            }
+            float dot=h*(full?.008f:.0048f);
+            for(int n=startCell;n>=0 && route.Next(n)!=n;n=route.Next(n))
+                Fill(Around(Radar(RoutePoint(n)),dot),Sand,dot/2);
+            var p=Radar(hero.position);
+            Fill(Around(Radar(Goal),dot*3.65f),Sand,dot*2);
+            Fill(Around(p,dot*3.45f),Ivory,dot*2);
+            Fill(Around(p+new Vector2(Mathf.Sin(yaw*Mathf.Deg2Rad),-Mathf.Cos(yaw*Mathf.Deg2Rad))*dot*2.5f,dot*1.64f),Mint,dot);
+            if(full) return;
+            RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
+            RoundButton(new Rect(r.xMax-d*2.1f,r.y,d,d),3,Glyph.Bag,OpenInventory);
+            Hit(title,5,PointRoute);
+            Vector3 aim=LeadPoint()+Vector3.up*(.62f+.075f*Mathf.Sin(Time.time*3));
+            Vector3 screen=view.WorldToScreenPoint(aim);
+            Vector2 arrow=new(screen.x,Screen.height-screen.y);
+            if(screen.z<=0 || !r.Contains(arrow))
+            {
+                var relative=view.transform.InverseTransformPoint(aim);
+                arrow=new Vector2(relative.x>0?r.xMax-h*.058f:r.x+h*.058f,r.center.y);
+            }
+            arrow.y=Mathf.Clamp(arrow.y,r.y+h*.284f,r.yMax-h*.325f);
+            Rect pin=Around(arrow,h*.074f);
+            Plate(pin,Sand,Ivory,pin.width/2);
+            DrawText(pin,null,screen.z<=0?(arrow.x>r.center.x?">":"<"):"V",h*.051f,Ink,true);
+            if(AtGoal) Button(Area(r,.756f,.819f,.232f,.144f),8,null,Actions[(int)Step],UseStory,true);
+            else Button(Area(r,.776f,.84f,.214f,.117f),8,null,Mathf.CeilToInt(Flat(hero.position,Goal))+" m",PointRoute,false,Glyph.Map);
+            DrawStick();
+        }
+
+        void PointRoute()=>RouteToGoal(true);
+
+        void StoryBag(Rect r)
+        {
+            Plate(Area(r,.19f,.19f,.62f,.62f),Panel,Edge,r.height*.045f);
+            DrawText(Area(r,.26f,.3f,.48f,.16f),"inventory","BACKPACK",r.height*.08f,Ivory,true);
+            Button(Area(r,.33f,.55f,.34f,.13f),1,"resume_adventure","Resume",CloseInventory,true);
+        }
+        void DrawFilm(Rect r) {}
+    }
+}

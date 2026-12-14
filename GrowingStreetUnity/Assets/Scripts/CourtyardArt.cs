@@ -157,7 +157,7 @@ namespace GrowingStreet
         }
 
         // Bake only the immutable neighborhood. Keep separate blocks for frustum culling.
-        static void BakeBlocks(Transform root)
+        internal static void BakeBlocks(Transform root)
         {
             var blocks=new Dictionary<(Material,int,int),List<CombineInstance>>();
             Matrix4x4 local=root.worldToLocalMatrix;
@@ -263,10 +263,12 @@ namespace GrowingStreet
             house.localScale=new Vector3(1.13f,1.18f,1.09f);
             float h = floors * 2.45f;
             string plaster = palette[variant % 4], green = shutters[variant % 4];
-            Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
+            bool home=x==-StreetDetails.VillaX && z==StreetDetails.VillaZ;
+            if(home) Bedroom.Shell(house,plaster,h);
+            else Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
             Box(house, "Cornice", 0, h, 0, 5.56f, .22f, 4.26f, "EEDDCA");
             canopy.Balcony(house,floors,variant);
-            StreetDetails.Facade(house,h,variant);
+            StreetDetails.Facade(house,h,variant,home);
             if(z==StreetDetails.VillaZ || variant%3==1)
             {
                 // Horseshoe fanlight and a pair of limestone collars give the
@@ -279,8 +281,8 @@ namespace GrowingStreet
                 }
             }
             StreetDetails.SideWindows(house,floors,green);
-            Box(house, "Door", 0, .99f, 2.04f, 1.02f, 1.98f, .09f, green);
-            Box(house, "Step", 0, .09f, 2.3f, 1.42f, .18f, .65f, "D0BB9D", true);
+            if(!home) Box(house, "Door", 0, .99f, 2.04f, 1.02f, 1.98f, .09f, green);
+            if(!home) Box(house, "Step", 0, .09f, 2.3f, 1.42f, .18f, .65f, "D0BB9D", true);
             // Window awnings share the market canvas palette and are batched
             // with the fixed facade. Leave the door, footpath and balcony clear.
             if(variant<2 || variant%3==0)

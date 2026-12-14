@@ -192,6 +192,7 @@ class Verify
 
     static void Main(string[] args)
     {
+        StoryTest.Run();
         if(args.Length>0) FootwearTests(args[0]);
         ResponseTests();
         GaitTests();

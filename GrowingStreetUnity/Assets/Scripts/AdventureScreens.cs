@@ -9,7 +9,7 @@ namespace GrowingStreet
         const string LanguageKey = "street.language";
         static readonly string[] LevelNames =
         {
-            "Plant a seed", "Water and harvest", "Pack a lunchbox", "Compost food scraps",
+            "Restore the garden", "Grow and harvest", "Pack a lunchbox", "Compost food scraps",
             "Repair a toy", "Donate a toy", "Save water", "Save electricity",
             "Save seeds", "Exchange seeds"
         };
@@ -18,12 +18,14 @@ namespace GrowingStreet
         Texture2D mapArt;
         int finishedStages, selectedStage;
         Tool bagChoice;
-        int CurrentStage => Mathf.Min(finishedStages, 2);
+        int StreetProgress => story.Complete?finishedStages:0;
+        int CurrentStage => Mathf.Min(StreetProgress, 2);
         bool GardenComplete => finishedStages >= 2;
 
         void LoadAdventure()
         {
             LoadInterface();
+            story=LoadStory();
             int legacy = PlayerPrefs.GetInt("harvest") > 0 ? 2 : 0;
             for (int i = 0; i < Beds.Length; i++)
                 if (PlayerPrefs.GetInt("bed" + i) >= 3) legacy = Mathf.Max(1, legacy);

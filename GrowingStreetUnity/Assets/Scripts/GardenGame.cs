@@ -91,6 +91,8 @@ namespace GrowingStreet
             BuildHero();
             BuildBasket();
             BuildFamily();
+            bedroomDoor=Bedroom.Furnish(transform);
+            SyncStory();
 
             gardenReady = true;
         }
@@ -410,6 +412,15 @@ namespace GrowingStreet
             ReadInput();
             yaw = Mathf.LerpAngle(yaw, desiredYaw, 1-Mathf.Exp(-20f*Time.deltaTime));
             pitch = Mathf.Lerp(pitch, desiredPitch, 1-Mathf.Exp(-20f*Time.deltaTime));
+            if(onMission)
+            {
+                if(Input.GetKeyDown(KeyCode.I)) { OpenInventory(); return; }
+                if(Input.GetKeyDown(KeyCode.E)) UseStory();
+                if(!busy) StoryUpdate();
+                if(busy || mode!=ScreenMode.Play) return;
+            }
+            else
+            {
             Nearby();
             if (!marketTrip && Input.GetKeyDown(KeyCode.I)) { OpenInventory(); return; }
             if (!marketTrip && Input.GetKeyDown(KeyCode.Tab)) SelectNextTarget();
@@ -419,6 +430,7 @@ namespace GrowingStreet
                 if(!marketTrip) Interact();
             }
             if (!marketTrip && Input.GetKeyDown(KeyCode.F)) MoveBasket();
+            }
             if (busy) return;
             float dt=Time.deltaTime;
             Vector3 motion=Quaternion.Euler(0,yaw,0)*new Vector3(move.x,0,move.y);
@@ -709,6 +721,8 @@ namespace GrowingStreet
             if(breeze) breeze.UnPause();
             marketTrip=false;
             duel = challenge;
+            onMission=false;
+            SyncStory();
             if (!second) { player = 0; scores = new int[2]; }
             if (first) ToggleCamera();
             hamza.ResetPose();
@@ -959,6 +973,8 @@ namespace GrowingStreet
             savedDay = PlayerPrefs.GetInt("day",1);
             marketTrip=false;
             mode = ScreenMode.Home;
+            onMission=false;
+            SyncStory();
             EnterLobby();
         }
 

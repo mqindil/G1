@@ -99,8 +99,8 @@ namespace GrowingStreet
                 previous=pos;
                 Rect pin=Around(pos,d);
                 bool active=selectedStage==i;
-                Plate(pin,active?Sand:i<finishedStages?Mint:Ink,Ivory,d*.5f);
-                DrawText(pin,null,Numbers[i],d*.62f,active || i<finishedStages?Ink:Ivory,true);
+                Plate(pin,active?Sand:i<StreetProgress?Mint:Ink,Ivory,d*.5f);
+                DrawText(pin,null,Numbers[i],d*.62f,active || i<StreetProgress?Ink:Ivory,true);
                 Hit(Around(pos,d*1.12f),80+i,()=>selectedStage=stop);
             }
         }
@@ -121,7 +121,7 @@ namespace GrowingStreet
                 NeighbourhoodDetail(detail);
                 var marker=Area(r,.362f,.009f,.28f,.092f);
                 Plate(marker,Panel,Edge,.031f*h);
-                DrawText(marker,null,"MAADI    /    "+finishedStages+" of 10",.04f*h,Ivory,true);
+                DrawText(marker,null,"MAADI    /    "+StreetProgress+" of 10",.04f*h,Ivory,true);
                 for(int i=0;i<3;i++)
                 {
                     int index=i;
@@ -130,12 +130,12 @@ namespace GrowingStreet
                     Plate(card,active?Sand:Ink,active?Ivory:Edge,h*.021f);
                     DrawText(Area(card,.055f,.08f,.12f,.84f),null,Numbers[i],.077f*h,active?Ink:Sand,true);
                     DrawText(Area(card,.20f,.08f,.62f,.84f),StageKeys[i],LevelNames[i],h*.038f,active?Ink:Ivory);
-                    Icon(Area(card,.84f,.24f,.13f,.52f),finishedStages>i?Glyph.Check:finishedStages<i?Glyph.Lock:Glyph.Leaf,active?Ink:Mint);
+                    Icon(Area(card,.84f,.24f,.13f,.52f),StreetProgress>i?Glyph.Check:StreetProgress<i?Glyph.Lock:Glyph.Leaf,active?Ink:Mint);
                     Hit(card,12+i,()=>selectedStage=index);
                 }
 
                 Rect play=Area(side,.055f,.803f,.89f,.157f);
-                if(selectedStage<=finishedStages)
+                if(selectedStage<=StreetProgress)
                     Button(play,5,"play_stage",selectedStage==2?"TO MARKET":"PLAY",MapAction,true,Glyph.Play);
                 else if(selectedStage==2) MarketText(play,21,"Harvest first",.043f*h,Sand);
                 else DrawText(play,"stage_locked","Plant first",.044f*h,Sand);
@@ -148,9 +148,9 @@ namespace GrowingStreet
                     float size=Mathf.Min(.101f*h,r.width*.082f);
                     Rect pin=Around(point,size);
                     bool current=selectedStage==i;
-                    Fill(pin,current?Sand:i<finishedStages?Mint:Ink,size/2);
-                    DrawText(pin,null,Numbers[i],.061f*h,current||i<finishedStages?Ink:Ivory,true);
-                    if(i>finishedStages || i>=3)
+                    Fill(pin,current?Sand:i<StreetProgress?Mint:Ink,size/2);
+                    DrawText(pin,null,Numbers[i],.061f*h,current||i<StreetProgress?Ink:Ivory,true);
+                    if(i>StreetProgress || i>=3)
                     {
                         Rect lockPin=Around(point+new Vector2(.36f,.28f)*size,size*.42f);
                         Fill(lockPin,Ink,size*.23f);

@@ -80,8 +80,9 @@ namespace GrowingStreet
 
         void MapAction()
         {
-            if(selectedStage>=3 || selectedStage>finishedStages) return;
+            if(selectedStage>=3 || selectedStage>StreetProgress) return;
             if(district) { district=false; PositionOverview(); return; }
+            if(!story.Complete) { StartStory(); return; }
             if(selectedStage==2) { StartMarket(); return; }
             bool hasKit=lobbyChoice.HasValue;
             StartGarden();
@@ -117,7 +118,7 @@ namespace GrowingStreet
                     Vector2 p=Vector2.Lerp(a,b,j/(float)count);
                     if(!Full.Contains(p)) continue;
                     Fill(Around(p,h*.016f),Ink,h*.009f);
-                    Fill(Around(p,h*.010f),i<=finishedStages?Sand:Ivory,h*.006f);
+                    Fill(Around(p,h*.010f),i<=StreetProgress?Sand:Ivory,h*.006f);
                 }
             }
             for(int i=0;i<Sites.Length;i++)
@@ -125,7 +126,7 @@ namespace GrowingStreet
                 int index=i;
                 Vector2 point=Point(i);
                 if(point.y>r.y+h*.848f || !Full.Contains(point)) continue;
-                bool selected=i==selectedStage,done=i<finishedStages,available=i<3 && i<=finishedStages;
+                bool selected=i==selectedStage,done=i<StreetProgress,available=i<3 && i<=StreetProgress;
                 Rect pin=Around(point,size);
                 if(selected)
                 {
@@ -151,12 +152,12 @@ namespace GrowingStreet
             Rect bar=new(r.x,r.yMax-h*.151f,r.width,h*.151f);
             Plate(bar,Panel,Edge,.024f*h);
             DrawText(Area(bar,.018f,.02f,.208f,.5f),"level_map","MAADI",h*.059f,Ivory,true);
-            DrawText(Area(bar,.018f,.50f,.208f,.397f),null,finishedStages+" / 10",h*.044f,Mint);
+            DrawText(Area(bar,.018f,.50f,.208f,.397f),null,StreetProgress+" / 10",h*.044f,Mint);
             Fill(Area(bar,.239f,.2f,.0015f,.6f),Edge);
             DrawText(Area(bar,.262f,.045f,.44f,.535f),StageKeys[selectedStage],Numbers[selectedStage]+"   "+LevelNames[selectedStage],h*.055f,Ivory);
             DrawText(Area(bar,.26f,.54f,.44f,.37f),null,Stories[selectedStage/2]+"   /   "+Places[selectedStage],h*.039f,Sand);
             Rect enter=Area(bar,.735f,.095f,.25f,.81f);
-            if (selectedStage < 3 && selectedStage <= finishedStages)
+            if (selectedStage < 3 && selectedStage <= StreetProgress)
                 Button(enter,5,null,selectedStage==2?"VIEW MARKET":"VIEW GARDEN",MapAction,true,Glyph.Map);
             else
             {

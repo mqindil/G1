@@ -1,4 +1,5 @@
 # Our Growing Street · 14 ديسمبر 2026
+- A • الغرفة والباب وتوجيه المسار وحفظ المهمات حتى وصول الحديقة. فحص منطق المهمتين خارج المحرر ناجح.
 
 - [Android #11](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/11) نجح من `ccf75b0` على Unity 6000.7.0f1. حجم الناتج 38.39 MB. نقطة الرجوع `snapshot/android-11-ccf75b0`. فرع التطوير الجديد `feature/maadi-restoration` مبني على `aed1544`، وmain بقي على `ae2c2c2`.
 - السابق [Android #10](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/10) بالكاش على Unity 6000.7.0f1 من [نقطة الرجوع 9e34dbc](https://github.com/mqindil/G1/tree/snapshot/android-10-9e34dbc).

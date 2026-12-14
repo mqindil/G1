@@ -204,7 +204,8 @@ namespace GrowingStreet
             buttons.Clear();
             if (lastMode != mode) { entered=Time.unscaledTime; lastMode=mode; }
             Rect r = Layout;
-            switch(mode)
+            if(onMission && mode is ScreenMode.Play or ScreenMode.GardenMap or ScreenMode.Inventory) DrawStory(r);
+            else switch(mode)
             {
                 case ScreenMode.Home: DrawLobby(r); break;
                 case ScreenMode.Map: DrawLevelMap(r); break;

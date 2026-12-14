@@ -131,10 +131,10 @@ namespace GrowingStreet
             Plate(top,Panel,Edge,h*.032f);
             Icon(Area(top,.026f,.17f,.18f,.67f),Glyph.Leaf,Mint);
             DrawText(Area(top,.22f,.08f,.43f,.69f),"hamza","HAMZA",h*.056f,Ivory,true);
-            DrawText(Area(top,.65f,.08f,.31f,.69f),null,finishedStages+" / 10",h*.038f,Sand);
+            DrawText(Area(top,.65f,.08f,.31f,.69f),null,StreetProgress+" / 10",h*.038f,Sand);
             Rect track=Area(top,.23f,.795f,.694f,.054f);
             Fill(track,Edge);
-            if (finishedStages>0) Fill(Area(track,0,0,finishedStages/10f,1),Mint);
+            if (StreetProgress>0) Fill(Area(track,0,0,StreetProgress/10f,1),Mint);
             Hit(top,1,Journal);
             RoundButton(new Rect(r.xMax-.11f*h,r.y,.11f*h,.11f*h),2,Glyph.Language,ChooseLanguage);
             DrawText(Area(column,.01f,.01f,.73f,.085f),null,"MAADI   /   DAY "+savedDay,h*.042f,Mint,true,TextAnchor.MiddleLeft);
@@ -146,10 +146,10 @@ namespace GrowingStreet
                 DrawText(Area(column,0,.211f,1,.176f),null,"STREET",.169f*h,Sand,true,TextAnchor.MiddleLeft);
             }
             Fill(Area(column,0,.415f,1,.002f),Edge);
-            DrawText(Area(column,0,.44f,1,.077f),finishedStages>=3 ? "garden_complete" : StageKeys[CurrentStage],
-                finishedStages>=3 ? "Garden complete" : "0"+(CurrentStage+1)+"   /   "+LevelNames[CurrentStage],h*.043f,Ivory,false,TextAnchor.MiddleLeft);
-            Button(Area(column,0,.547f,1,.163f),3,finishedStages>=3 ? "free_garden" : finishedStages==0 ? "begin_adventure" : "resume_adventure",
-                finishedStages>=3 ? "FREE GARDEN" : finishedStages==0 ? "PLAY" : "CONTINUE",ContinueStory,true,Glyph.Play);
+            DrawText(Area(column,0,.44f,1,.077f),StreetProgress>=3 ? "garden_complete" : StageKeys[CurrentStage],
+                StreetProgress>=3 ? "Garden complete" : "0"+(CurrentStage+1)+"   /   "+LevelNames[CurrentStage],h*.043f,Ivory,false,TextAnchor.MiddleLeft);
+            Button(Area(column,0,.547f,1,.163f),3,StreetProgress>=3 ? "free_garden" : StreetProgress==0 ? "begin_adventure" : "resume_adventure",
+                StreetProgress>=3 ? "FREE GARDEN" : StreetProgress==0 ? "PLAY" : "CONTINUE",ContinueStory,true,Glyph.Play);
             Button(Area(column,0,.741f,1,.112f),4,"level_map","Street map",OpenMap,false,Glyph.Map);
             Button(Area(column,0,.875f,1,.112f),5,"duel","Two players",StartDuel,false,Glyph.Duo);
 
@@ -198,7 +198,7 @@ namespace GrowingStreet
             Plate(box,Panel,Edge,r.height*.05f);
             RoundButton(new Rect(r.x,r.y,.14f*r.height,.14f*r.height),1,Glyph.Back,Home);
             DrawText(Area(box,.1f,.018f,.80f,.107f),"collection","MY GARDEN",.096f*r.height,Ivory,true);
-            DrawText(Area(box,.08f,.125f,.84f,.063f),null,"Day "+savedDay+"     /     "+finishedStages+" of 10 stations",r.height*.042f,Mint);
+            DrawText(Area(box,.08f,.125f,.84f,.063f),null,"Day "+savedDay+"     /     "+StreetProgress+" of 10 stations",r.height*.042f,Mint);
             for (int i=0;i<3;i++)
             {
                 Rect cell = Area(box,.064f+i*.30f,.198f,.27f,.236f);
