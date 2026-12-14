@@ -139,16 +139,25 @@ namespace GrowingStreet
             bool grow=beds[0] is 4 or 5 || beds[1] is 4 or 5 || beds[2] is 4 or 5;
             bool close=Vector3.Distance(Site(chosen),hero.position)<=2.05f;
             Rect action=Area(r,.795f,.822f,.205f,.16f);
-            if(atMarket && GardenComplete)
-                MarketButton(action,25,2,"Pack lunch",OpenLunch,true);
-            else if(close && !(chosen<3 && beds[chosen] is 4 or 5))
+            bool moist=chosen<beds.Length && beds[chosen] is 4 or 5;
+            // Keep a real choice when the can is equipped. Trying more water
+            // gives a reason without spending water or advancing the plant.
+            bool canTryAgain=!duel && close && moist && tool==Tool.Can;
+            if(atMarket)
+            {
+                if(GardenComplete) MarketButton(action,25,2,"Pack lunch",OpenLunch,true);
+                else Button(action,21,"level_map","Find bed",OpenPlan,false,Glyph.Map);
+            }
+            else if(canTryAgain)
+                Button(action,20,"action_water","Water",Interact,false);
+            else if(close && !moist)
             {
                 var act=CurrentAction();
                 Button(action,20,act.key,act.title,Interact,true);
             }
             else if(!grow) Button(action,21,"level_map","Find",OpenPlan,false,Glyph.Map);
             if(grow && !atMarket)
-                Button(close && !(chosen<3 && beds[chosen] is 4 or 5) ? Shift(action,-.175f*h) : action,22,
+                Button(close && (!moist || canTryAgain) ? Shift(action,-.175f*h) : action,22,
                     "next_day","Next day",AdvanceDay,true,Glyph.Sun);
 
             if(visibleHint!=message)
@@ -156,12 +165,16 @@ namespace GrowingStreet
                 visibleHint=message;
                 hintUntil=Time.unscaledTime+4.5f;
             }
-            if(Time.unscaledTime<hintUntil)
+            if(atMarket && GardenComplete) LunchQuestion(r);
+            else if(!atMarket && Time.unscaledTime<hintUntil)
             {
-                Rect hint=Area(r,.213f,first?.173f:.67f,.574f,.096f);
+                Rect hint=Area(r,.257f,first?.173f:.67f,.486f,.096f);
                 Fill(hint,Panel,h*.035f);
                 int guide=message=="talk0"?0:message=="talk1"?1:message=="talk2"?2:-1;
-                DrawText(Area(hint,.03f,0,.94f,1),guide<0?message:null,guide<0?EnglishHint(message):
+                Rect words=Area(hint,.03f,0,.94f,1);
+                if(!duel && moist && (message=="talk2" || (canTryAgain && message=="wait")))
+                    MarketText(words,31,"Gedo says the soil is damp. Wait or water again?",.039f*h,Ivory);
+                else DrawText(words,guide<0?message:null,guide<0?EnglishHint(message):
                     Family[guide]+": "+Advice[guide],h*.039f,Ivory);
             }
             DrawStick();

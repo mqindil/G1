@@ -179,25 +179,49 @@ namespace GrowingStreet
         }
 
 
+        // A private, optional field notebook, separate from simulated mornings
+        // and from the saved adventure. A tick records a child's observation only.
+        const string CareKey="street.plantObservations";
+        int careChecks;
+        void ToggleObservation(int index)
+        {
+            if(index<0 || index>=7) return;
+            careChecks^=1<<index;
+            PlayerPrefs.SetInt(CareKey,careChecks);
+            PlayerPrefs.Save();
+        }
+
         void DrawJournal(Rect r)
         {
             Fill(Full,new Color(0,.05f,.06f,.48f));
-            Rect box = Area(r,.21f,.065f,.58f,.87f);
+            Rect box = Area(r,.19f,.04f,.62f,.92f);
             Plate(box,Panel,Edge,r.height*.05f);
             RoundButton(new Rect(r.x,r.y,.14f*r.height,.14f*r.height),1,Glyph.Back,Home);
-            DrawText(Area(box,.1f,.035f,.80f,.14f),"collection","MY GARDEN",.096f*r.height,Ivory,true);
-            DrawText(Area(box,.08f,.195f,.84f,.08f),null,"Day "+savedDay+"     /     "+finishedStages+" of 10 stations",r.height*.042f,Mint);
+            DrawText(Area(box,.1f,.018f,.80f,.107f),"collection","MY GARDEN",.096f*r.height,Ivory,true);
+            DrawText(Area(box,.08f,.125f,.84f,.063f),null,"Day "+savedDay+"     /     "+finishedStages+" of 10 stations",r.height*.042f,Mint);
             for (int i=0;i<3;i++)
             {
-                Rect cell = Area(box,.064f+i*.30f,.326f,.27f,.34f);
+                Rect cell = Area(box,.064f+i*.30f,.198f,.27f,.236f);
                 Fill(cell,new Color(.32f,.49f,.44f,.29f),r.height*.03f);
                 if(i==0) DrawTool(Area(cell,.07f,.04f,.86f,.57f),Tool.Seed);
                 else Icon(Area(cell,.07f,.06f,.86f,.49f),i==1?Glyph.Basket:Glyph.Leaf,i==1?Sand:Mint);
                 string value = i==0 ? savedSeeds+" seeds" : i==1 ? savedHarvest+" picked" : Mathf.Min(3,savedHarvest)+"/3 herbs";
                 DrawText(Area(cell,.06f,.61f,.88f,.32f),null,value,.044f*r.height,Ivory);
             }
-            DrawText(Area(box,.04f,.675f,.92f,.09f),null,savedHarvest<3 ? "Every harvest adds a pot to the herb shelf." : "Your herb shelf is full!",.038f*r.height,Ivory);
-            Button(Area(box,.22f,.79f,.56f,.16f),2,"play_stage","TO THE GARDEN",StartGarden,true,Glyph.Play);
+            DrawText(Area(box,.04f,.438f,.92f,.072f),null,savedHarvest<3 ? "Every harvest adds a pot to the herb shelf." : "Your herb shelf is full!",.038f*r.height,Ivory);
+            MarketText(Area(box,.04f,.511f,.92f,.104f),29,
+                "Check a real plant daily for a week. Tap each day you looked.",.038f*r.height,Mint);
+            for(int i=0;i<7;i++)
+            {
+                int index=i;
+                bool logged=(careChecks & (1<<i))!=0;
+                var mark=Area(box,.073f+(arabic?6-i:i)*.124f,.622f,.111f,.136f);
+                Plate(mark,logged?Mint:Ink,logged?Mint:Edge,.028f*r.height);
+                DrawText(Area(mark,.02f,0,logged?.50f:.96f,1),null,(i+1).ToString(),r.height*.041f,logged?Ink:Ivory,true);
+                if(logged) Icon(Area(mark,.47f,.28f,.47f,.44f),Glyph.Check,Ink);
+                Hit(mark,81+i,()=>ToggleObservation(index));
+            }
+            Button(Area(box,.22f,.799f,.56f,.147f),2,"play_stage","TO THE GARDEN",StartGarden,true,Glyph.Play);
         }
 
         void DrawInventory(Rect r)

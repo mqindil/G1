@@ -190,7 +190,11 @@ namespace GrowingStreet
         void Pause() => Overlay(ScreenMode.Pause);
         void Resume() { LeaveOverview(); mode=ScreenMode.Play; }
         void OpenPlan() { Overlay(ScreenMode.GardenMap); if(mode==ScreenMode.GardenMap) PositionOverview(); }
-        void Journal() => mode = ScreenMode.Journal;
+        void Journal()
+        {
+            careChecks=PlayerPrefs.GetInt(CareKey,0)&127;
+            mode=ScreenMode.Journal;
+        }
 
         void OnGUI()
         {

@@ -792,7 +792,11 @@ namespace GrowingStreet
             else if (tool == Tool.Trowel && stage == 2) StartCoroutine(Perform(Act.Cover, p));
             else if (tool == Tool.Can && stage == 3 && water > 0) StartCoroutine(Perform(Act.Water, p));
             else if (tool == Tool.Hand && stage == 6) StartCoroutine(Perform(Act.Harvest, p));
-            else if (tool == Tool.Can && stage >= 4) Wrong("already_wet");
+            else if (tool == Tool.Can && stage >= 4)
+            {
+                if(duel) Wrong("already_wet");
+                else message="already_wet";
+            }
             else if (tool == Tool.Can && water == 0) Wrong("empty");
             else if (tool == Tool.Seed && stage == 0) Wrong("dig_first");
             else Wrong(stage == 1 ? "sow_hint" : stage == 2 ? "cover_hint" : "check_stage");

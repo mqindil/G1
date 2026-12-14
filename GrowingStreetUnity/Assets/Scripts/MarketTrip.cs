@@ -145,6 +145,14 @@ namespace GrowingStreet
             lunch=new LunchRound();
         }
 
+        void LunchQuestion(Rect r)
+        {
+            var ask=Area(r,.256f,.175f,.49f,.099f);
+            Plate(ask,Panel,Edge,.027f*r.height);
+            MarketText(Area(ask,.03f,0,.94f,1),30,
+                "Teta asks, “We worked hard to grow food. How much will you eat?”",.037f*r.height,Mint);
+        }
+
         void DrawTrip(Rect r)
         {
             float h=r.height,d=h*.136f;
@@ -160,6 +168,7 @@ namespace GrowingStreet
             MarketText(Area(board,.04f,.41f,.92f,.52f),AtStand?2:inside?0:1,
                 AtStand?"Pack your lunch":inside?"Walk through the gate":"Go to the fruit stall",.048f*h,Ivory);
             Hit(board,5,FocusMarket);
+            if(AtStand) LunchQuestion(r);
             MarketButton(Area(r,.776f,.83f,.218f,.157f),25,AtStand?2:3,
                 AtStand?"Pack lunch":"Find stall",AtStand?OpenLunch:FocusMarket,true);
             MarketButton(Area(r,.797f,.17f,.197f,.092f),26,4,"Garden tools",()=>marketTrip=false,false);
