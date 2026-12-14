@@ -59,10 +59,22 @@ namespace GrowingStreet
             float dot=h*(full?.008f:.0048f);
             for(int n=startCell;n>=0 && route.Next(n)!=n;n=route.Next(n))
                 Fill(Around(Radar(RoutePoint(n)),dot),Sand,dot/2);
+            var previous=Radar(hero.position);
+            for(int i=0;i<houseCount;i++)
+            {
+                var end=Radar(housePath[i]);
+                int samples=Mathf.CeilToInt((end-previous).magnitude/(dot*1.3f));
+                for(int j=1;j<=samples;j++)
+                    Fill(Around(Vector2.Lerp(previous,end,j/(float)samples),dot),Sand,dot/2);
+                previous=end;
+            }
             var p=Radar(hero.position);
-            Fill(Around(Radar(MapGoal),dot*3.65f),Sand,dot*2);
+            var target=Around(Radar(MapGoal),dot*5.3f);
+            Fill(target,Sand,target.width/2);
+            DrawText(target,null,"X",target.height*.77f,Ink,true);
+            if(!full) DrawText(Area(map,.81f,.02f,.17f,.18f),null,"N",.028f*h,Ivory,true);
             Fill(Around(p,dot*3.45f),Ivory,dot*2);
-            Fill(Around(p+new Vector2(Mathf.Sin(yaw*Mathf.Deg2Rad),-Mathf.Cos(yaw*Mathf.Deg2Rad))*dot*2.5f,dot*1.64f),Mint,dot);
+            Fill(Around(p+new Vector2(hero.forward.x,-hero.forward.z)*dot*3.2f,dot*2.1f),Mint,dot);
             if(full)
             {
                 var hint=Area(r,.70f,.77f,.28f,.124f);
@@ -72,32 +84,15 @@ namespace GrowingStreet
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
             RoundButton(new Rect(r.xMax-d*2.1f,r.y,d,d),3,Glyph.Bag,OpenInventory);
             Hit(title,5,PointRoute);
-            if(startCell>=0 || AtGoal) DrawRoutePin(r,h);
             if(Needed!=Tool.Hand && Needed!=tool)
             {
                 Button(Area(r,.361f,.846f,.278f,.123f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
             }
-            int metres=Mathf.CeilToInt(Flat(hero.position,Goal));
+            int metres=Mathf.CeilToInt(Vector3.Distance(hero.position,Goal));
             if(metres!=lastMetres) { lastMetres=metres; rangeLabel=metres+" m"; }
-            if(AtGoal) Button(Area(r,.756f,.819f,.232f,.144f),8,null,Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
+            if(AtGoal || NearbyScrap()>=0) Button(Area(r,.756f,.819f,.232f,.144f),8,null,Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
             else Button(Area(r,.776f,.84f,.214f,.117f),8,null,rangeLabel,PointRoute,false,Glyph.Map);
             DrawStick();
-        }
-
-        void DrawRoutePin(Rect r,float h)
-        {
-            Vector3 aim=LeadPoint()+Vector3.up*(.62f+.075f*Mathf.Sin(Time.time*3));
-            Vector3 screen=view.WorldToScreenPoint(aim);
-            Vector2 arrow=new(screen.x,Screen.height-screen.y);
-            if(screen.z<=0 || !r.Contains(arrow))
-            {
-                var relative=view.transform.InverseTransformPoint(aim);
-                arrow=new Vector2(relative.x>0?r.xMax-h*.058f:r.x+h*.058f,r.center.y);
-            }
-            arrow.y=Mathf.Clamp(arrow.y,r.y+h*.284f,r.yMax-h*.325f);
-            Rect pin=Around(arrow,h*.074f);
-            Plate(pin,Sand,Ivory,pin.width/2);
-            DrawText(pin,null,screen.z<=0?(arrow.x>r.center.x?">":"<"):"V",h*.051f,Ink,true);
         }
 
         void PointRoute()=>RouteToGoal(true);

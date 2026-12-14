@@ -175,7 +175,7 @@ namespace GrowingStreet
             MarketButton(Area(r,.797f,.17f,.197f,.092f),26,4,"Garden tools",()=>marketTrip=false,false);
             if(!AtStand)
             {
-                Vector3 p=view.WorldToScreenPoint(MarketWaypoint());
+                Vector3 p=view.WorldToScreenPoint(StreetDetails.Stand+Vector3.up*2.22f);
                 Vector2 pt=new(p.x,Screen.height-p.y);
                 if(p.z<=0 || !Area(r,.052f,.20f,.896f,.516f).Contains(pt))
                     pt=new Vector2(p.x<Screen.width*.5f?r.x+d*.55f:r.xMax-d*.55f,r.center.y);

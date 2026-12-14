@@ -35,3 +35,5 @@ Earlier history is preserved in Git. Entries below are chronological, with the r
 - 14 Dec 2026, Android packaging verified. [Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) succeeded from `f46a9adf6a1af242f84d1604f590de4299e951df` and produced a 38.37 MB Android artifact. Device checks remain pending.
 
 - 14 Dec 2026, Five-card lobby. Extended the live garden lobby with a centred orbit, five aligned touch previews, explicit actions and kit inspection. Existing story and garden loadouts use a shared availability check.
+
+- 14 Dec 2026, Two-storey villa and anchored guidance. Moved the original bedroom furniture upstairs and added a hall, stairs, railings, landing, altitude checks, stair foot targets and an indoor route. Added fixed world arrows, radar heading and destination, plant borders and per-deposit leaf clearance.

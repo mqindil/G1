@@ -163,6 +163,11 @@ namespace GrowingStreet
                 float floor=model.position.y;
                 if(!levelPatio && Physics.Raycast(foot+Vector3.up*.17f,Vector3.down,out RaycastHit hit,.38f,
                     1,QueryTriggerInteraction.Ignore) && hit.normal.y>.68f) floor=hit.point.y;
+                if(!levelPatio && Bedroom.OnFlight(foot))
+                {
+                    floor=Bedroom.TreadHeight(foot.x);
+                    lifts[i]+=Mathf.Min(.115f,lifts[i]*1.4f);
+                }
                 foot.y=floor+scale*lifts[i];
                 Step(i,foot,pitches[i]);
             }

@@ -447,6 +447,7 @@ namespace GrowingStreet
             float input=motion.magnitude;
             float angle=hero.eulerAngles.y;
             float speed=Stride.Speed(input,carrying);
+            if(Bedroom.OnFlight(hero.position)) speed=Mathf.Min(speed,1.28f);
             Vector3 heading=motion.normalized;
             if(first) hero.rotation=Quaternion.Euler(0,yaw,0);
             else if(input>.015f)
@@ -550,7 +551,9 @@ namespace GrowingStreet
 
         void LateUpdate()
         {
-            if (!gardenReady || view.cullingMask == 0) return;
+            if(!gardenReady) return;
+            UpdateDestination();
+            if(view.cullingMask==0) return;
             if(mode==ScreenMode.Map || mode==ScreenMode.GardenMap)
             {
                 hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;

@@ -34,4 +34,4 @@ Git and Git LFS, Bash, Python, .NET SDK 8.0.408, Blender 4.3.2 and Chromium were
 
 ## Adventure update
 
-Check swipe cancellation, tool selection, return from maps and journal, and the full silhouette on landscape devices. Android 12 predates this update.
+Walk from the bedroom to the entrance, return to sleep and check fixed destinations from both camera views before phone acceptance.

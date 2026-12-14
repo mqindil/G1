@@ -27,4 +27,4 @@ A fresh network clone of f46a9ad passed git fsck, the recovery and gameplay chec
 
 ## Adventure update
 
-Extended the live garden lobby with a centred orbit, five aligned touch previews, explicit actions and kit inspection. Existing story and garden loadouts use a shared availability check. Check swipe cancellation, tool selection, return from maps and journal, and the full silhouette on landscape devices. Android 12 predates this update.
+Moved the original bedroom furniture upstairs and added a hall, stairs, railings, landing, altitude checks, stair foot targets and an indoor route. Added fixed world arrows, radar heading and destination, plant borders and per-deposit leaf clearance. Walk from the bedroom to the entrance, return to sleep and check fixed destinations from both camera views before phone acceptance.

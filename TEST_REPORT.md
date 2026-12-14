@@ -51,3 +51,7 @@ Before submission, history showed Android 11 as the latest run and no matching r
 ### Five-card lobby • 14 December 2026
 
 Baseline 1920671. Android and WebGL standalone compilation passed. Story, stride and spatial checks passed including all 720 pickup orders. Unity rendering and touch acceptance remain pending.
+
+### Two-storey villa and anchored guidance • 14 December 2026
+
+Baseline 6e7e16d. Both external C# builds passed. Space.py passed the upper and lower paths, 17 tread dimensions and 23 ground destinations across 4,944 cells. StrideTest passed including 16 invalid saves. Capsule grounding and live camera clearance require Unity.

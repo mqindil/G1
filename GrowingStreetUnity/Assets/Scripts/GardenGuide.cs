@@ -180,11 +180,13 @@ namespace GrowingStreet
             DrawStick();
         }
 
+        int GardenTarget=>chosen<3 && beds[chosen]==3 && water==0 && tool==Tool.Can?3:chosen;
+        Vector3 GardenPin=>Site(GardenTarget)+Vector3.up*(GardenTarget==3?1.85f:beds[GardenTarget]==6?1.25f:.82f);
+
         void DrawDestination(Rect r)
         {
-            bool needTap=chosen<3 && beds[chosen]==3 && water==0 && tool==Tool.Can;
-            int site=needTap?3:chosen;
-            Vector3 world=Site(site)+Vector3.up*(site==3?1.85f:beds[site]==6?1.25f:.82f);
+            int site=GardenTarget;
+            Vector3 world=GardenPin+Vector3.up*.59f;
             Vector3 location=view.WorldToScreenPoint(world);
             Vector2 pixel=new(location.x,Screen.height-location.y);
             float d=r.height*.098f;

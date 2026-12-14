@@ -69,9 +69,65 @@ namespace GrowingStreet
             return tool;
         }
 
+        readonly Transform[] debris=new Transform[Restoration.Count];
+
+        // Folded leaves share the family shader. Each group clears with its own deposit.
+        static void Leaf(StreetMesh mesh,Vector3 root,Vector3 axis,float width,Color color)
+        {
+            var side=Vector3.Cross(Vector3.up,axis).normalized*width;
+            var tip=root+axis;
+            var middle=root+axis*.54f;
+            var ridge=middle+Vector3.up*(width*.52f);
+            Color light=Color.Lerp(color,Color.white,.14f);
+            mesh.Panel(root,middle-side,tip,ridge,color);
+            mesh.Panel(root,ridge,tip,middle+side,light);
+            mesh.Panel(root,ridge,tip,middle-side,color);
+            mesh.Panel(root,middle+side,tip,ridge,light);
+        }
+
+        void PlantMargins(Transform yard)
+        {
+            var foliage=new StreetMesh();
+            for(int i=0;i<176;i++)
+            {
+                int side=i%2==0?1:-1;
+                var basePoint=new Vector3(side*(6.24f+.14f*Mathf.Sin(i*7.3f)),.117f,-4.48f+i*.039f);
+                for(int j=0;j<5;j++)
+                {
+                    var stem=Quaternion.Euler(0,i*77+j*72,0)*new Vector3(.106f,.12f+.063f*Mathf.Sin(i+j),0);
+                    Leaf(foliage,basePoint,stem,.025f,ColorOf(j%2==0?"649455":"417553"));
+                }
+                if(i%3!=0) continue;
+                var blossom=basePoint+Vector3.up*.165f;
+                for(int j=0;j<6;j++)
+                    Leaf(foliage,blossom,Quaternion.Euler(0,j*60,0)*new Vector3(.054f,.035f,0),
+                        .021f,ColorOf(i%2==0?"F8C368":"FFF2D9"));
+            }
+            StreetMesh.Place(yard,foliage.Finish("Flowering edges"),Vector3.zero);
+        }
+
+        void BuildDebris(int id)
+        {
+            var patch=new StreetMesh();
+            for(int i=0;i<24;i++)
+            {
+                float angle=id*61+i*137.51f;
+                var direction=Quaternion.Euler(0,angle,0)*Vector3.forward;
+                var point=direction*(.21f+.38f*Mathf.Abs(Mathf.Sin(i*3.42f+id)))+Vector3.up*.006f;
+                var dry=ColorOf(i%3==0?"BB8651":i%3==1?"A49654":"976541");
+                var blade=Quaternion.Euler(0,angle*2,0)*new Vector3(.096f,.003f,.026f);
+                Leaf(patch,point,blade,.034f,dry);
+                if(i%6!=0) continue;
+                for(int j=0;j<5;j++)
+                    Leaf(patch,point,Quaternion.Euler(0,72*j,0)*new Vector3(.061f,.078f,0),.014f,ColorOf("858B45"));
+            }
+            debris[id]=StreetMesh.Place(transform,patch.Finish("Windblown leaves"),Pieces[id]);
+        }
+
         void BuildYard()
         {
             var fixedParts=Group(transform,"Recovery yard",Vector3.zero);
+            PlantMargins(fixedParts);
             var desk=Group(fixedParts,"Nursery tool desk",Kiosk+Vector3.forward*.68f);
             Box(desk,"Counter",0,.41f,0,1.73f,.82f,.55f,"27645D",true);
             Box(desk,"Countertop",0,.845f,0,1.82f,.052f,.60f,"E4B273");
@@ -109,7 +165,11 @@ namespace GrowingStreet
                 example.localPosition=new(0,.318f,-.296f);
                 example.localScale=Vector3.one*.85f;
             }
-            for(int i=0;i<litter.Length;i++) litter[i]=Scrap(transform,i%3);
+            for(int i=0;i<litter.Length;i++)
+            {
+                litter[i]=Scrap(transform,i%3);
+                BuildDebris(i);
+            }
             leftGlove=Ball(hamza.LeftHand,"Work glove",new(0,-.043f,.014f),new(.119f,.153f,.117f),"309273");
             rightGlove=Ball(hamza.RightHand,"Work glove",new(0,-.043f,.014f),new(.119f,.153f,.117f),"309273");
 
@@ -189,6 +249,7 @@ namespace GrowingStreet
             for(int i=0;i<litter.Length;i++)
             {
                 var item=litter[i];
+                debris[i].gameObject.SetActive(!duel && (story.sorted & (1<<i))==0);
                 bool moving=story.carried==i;
                 bool sorted=story.InBin(i);
                 item.gameObject.SetActive(!duel && (story.Available(i) || sorted || moving && onMission));

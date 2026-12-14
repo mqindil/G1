@@ -49,3 +49,7 @@ No large model download is required to play the existing game. Small generated b
 PatioRoute reuses its reverse path field when the goal cell and expanded obstacle mask match. Only the sliding door is omitted for advance planning inside the room. The physical collision and door interaction stay active. A checkpoint serializes the prior validated in-memory record before advancing. RuntimeCheck under ArtSource is an optional compile-only .NET project outside the player.
 
 The optional v1 harvestedLater and packedLater flags start false. MarkLaterVisit requires both missions and is idempotent. The subsequent normal Save call flushes these flags with the corresponding legacy harvest or lunch keys. They never change points. The local duel cannot set them.
+
+## Villa circulation and markers
+
+Bedroom.Shell uses the existing scaled facade. Bedroom.Hall and Furnish work in world metres. The stair slope follows the 17 wooden treads. The controller walks the slope while FamilyWalk samples tread tops. HouseLinks joins the two storeys to the outdoor survey without changing serialized task IDs. Arrival, sleep and door checks include height. MarkerAnchor addresses the interaction object, while Goal is the standing point and LeadPoint is used only for direction. The garden destination remains on the radar while the door is the first interaction. Pickup locks a target until collection. Deliberately collecting another nearby item retains the original free ordering.

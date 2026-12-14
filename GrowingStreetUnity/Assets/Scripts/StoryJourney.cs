@@ -17,8 +17,8 @@ namespace GrowingStreet
         static readonly Vector3 Station=new(-2.84f,.024f,5.34f);
         static readonly Vector3 Pool=new(-2.62f,0,8.55f);
         static readonly Vector3[] Pieces={
-            new(-2.36f,.024f,3.19f),new(.29f,.024f,3.89f),new(2.49f,.024f,3.57f),
-            new(-4.48f,.024f,1.33f),new(-.67f,.024f,1.57f),new(2.93f,.024f,1.32f)
+            new(-2.71f,.024f,3.62f),new(.29f,.024f,4.42f),new(2.58f,.024f,3.38f),
+            new(-4.48f,.024f,2.09f),new(-.67f,.024f,1.57f),new(1.03f,.024f,2.91f)
         };
         static readonly Vector3[] Services={
             new(-1.52f,.032f,-14.29f),new(-.57f,.032f,-14.29f),
@@ -27,7 +27,7 @@ namespace GrowingStreet
         static readonly Vector3 RiverView=new(-9.66f,.024f,-.40f);
         static readonly Vector3[] Lookouts={new(8.28f,.024f,3.25f),RiverView,
             new(0,.032f,-13.37f),RiverView};
-        int piece;
+        int piece=-1;
         Vector3 Goal => Step switch
         {
             TaskId.Door=>Bedroom.Door, TaskId.Garden=>Arrival,
@@ -49,9 +49,20 @@ namespace GrowingStreet
             a.y=b.y=0;
             return Vector3.Distance(a,b);
         }
-        bool AtGoal => Flat(hero.position,Goal)<(Step switch
+        Vector3 MarkerAnchor=>Step switch
         {
-            TaskId.Door=>.81f,TaskId.Sleep=>.63f,TaskId.Pickup=>1.19f,
+            TaskId.Door=>Bedroom.Origin+Vector3.forward*1.918f,
+            TaskId.Sleep=>Bedroom.Bed,
+            TaskId.CleanKit or TaskId.PlantKit=>Kiosk+Vector3.forward*.68f,
+            TaskId.Pool or TaskId.Pump=>Pool+Vector3.back*.912f,
+            TaskId.Fill=>Tap,
+            TaskId.Sort or TaskId.Collection or TaskId.Choose=>Bay(1),
+            TaskId.Dig or TaskId.Place or TaskId.Cover or TaskId.Irrigate or TaskId.Visit=>Plot,
+            _=>Goal
+        };
+        bool AtGoal => Mathf.Abs(hero.position.y-Goal.y)<.48f && Flat(hero.position,Goal)<(Step switch
+        {
+            TaskId.Door=>.81f,TaskId.Sleep=>.63f,TaskId.Pickup=>1.08f,
             TaskId.Dig or TaskId.Place or TaskId.Cover or TaskId.Irrigate or TaskId.Fill or TaskId.Visit=>.62f,
             TaskId.Travel when story.ServiceRoute=>.45f,
             TaskId.Garden=>1.56f, _=>.94f
@@ -127,7 +138,8 @@ namespace GrowingStreet
             body.enabled=false;
             hero.position=Step switch
             {
-                TaskId.Door or TaskId.Garden or TaskId.Visit=>Bedroom.Wake,
+                TaskId.Door or TaskId.Visit=>Bedroom.Wake,
+                TaskId.Garden=>Bedroom.Door,
                 TaskId.Home=>Plot+new Vector3(0,.045f,-1.16f),
                 TaskId.Sleep=>Bedroom.Origin+new Vector3(0,.04f,1.34f),
                 TaskId.Travel or TaskId.Choose=>Station+Vector3.up*.035f,
@@ -142,18 +154,66 @@ namespace GrowingStreet
             RouteToGoal(true);
         }
 
+        Transform destination;
+        void UpdateDestination()
+        {
+            bool visible=!busy && mode==ScreenMode.Play &&
+                (onMission ? !story.Complete && !AtGoal : marketTrip ? !AtStand : !AtStand || !MarketReady);
+            if(visible && !destination)
+            {
+                var arrow=new StreetMesh();
+                for(int i=0;i<8;i++)
+                {
+                    var a=Quaternion.Euler(0,i*45,0)*Vector3.forward;
+                    var b=Quaternion.Euler(0,(i+1)*45,0)*Vector3.forward;
+                    var crown=Vector3.up*.29f;
+                    var gold=ColorOf(i%2==0?"FFB12B":"FFE182");
+                    arrow.Triangle(Vector3.zero,b*.20f+crown,a*.20f+crown,gold);
+                    arrow.Panel(a*.083f+crown,b*.083f+crown,b*.083f+Vector3.up*.51f,a*.083f+Vector3.up*.51f,gold);
+                    arrow.Triangle(crown,a*.20f+crown,b*.20f+crown,ColorOf("FFF4C8"));
+                }
+                destination=StreetMesh.Place(transform,arrow.Finish("Mission destination"),Vector3.zero);
+            }
+            if(!destination) return;
+            if(destination.gameObject.activeSelf!=visible) destination.gameObject.SetActive(visible);
+            if(!visible) return;
+            if(onMission) destination.position=MarkerAnchor+Vector3.up*(Step==TaskId.Pickup?.48f:1.17f);
+            else if(marketTrip) destination.position=StreetDetails.Stand+Vector3.up*1.61f;
+            else destination.position=GardenPin;
+            destination.rotation=Quaternion.Euler(0,Time.time*38,0);
+        }
+
         void StoryUpdate()
         {
             if(Time.time>=surveyAt) RouteToGoal(false);
-            else startCell=route.Start(hero.position.x,hero.position.z);
+            else if(houseCount==0 && Step!=TaskId.Sleep) startCell=route.Start(hero.position.x,hero.position.z);
             if(!AtGoal) return;
             if(Step is TaskId.Garden or TaskId.Home or TaskId.Visit or TaskId.Collection)
                 UseStory();
         }
 
+        int NearbyScrap()
+        {
+            if(Step!=TaskId.Pickup) return -1;
+            int candidate=-1;
+            float nearest=1.08f;
+            for(int i=0;i<Pieces.Length;i++)
+            {
+                float distance=Flat(hero.position,Pieces[i]);
+                if(!story.Available(i) || distance>=nearest) continue;
+                candidate=i;
+                nearest=distance;
+            }
+            return candidate;
+        }
+
         void UseStory()
         {
-            if(busy || mode!=ScreenMode.Play || !AtGoal) return;
+            if(busy || mode!=ScreenMode.Play) return;
+            // Walking past another piece never retargets the pin. Picking it explicitly does.
+            int nearby=NearbyScrap();
+            if(nearby>=0) piece=nearby;
+            if(!AtGoal) return;
             StartCoroutine(StoryAction(Step));
         }
 
@@ -184,7 +244,7 @@ namespace GrowingStreet
         void RouteToGoal(bool focus)
         {
             surveyAt=Time.time+.42f;
-            if(Step==TaskId.Pickup)
+            if(Step==TaskId.Pickup && !story.Available(piece))
             {
                 float min=float.MaxValue;
                 for(int i=0;i<Pieces.Length;i++)
@@ -195,6 +255,19 @@ namespace GrowingStreet
                 }
             }
             Vector3 goal=MapGoal;
+            UpdateHouseRoute();
+            if(houseCount>0 || Step==TaskId.Sleep)
+            {
+                startCell=-1;
+                if(focus)
+                {
+                    Vector3 direction=LeadPoint()-hero.position;
+                    desiredYaw=Mathf.Atan2(direction.x,direction.z)*Mathf.Rad2Deg;
+                    desiredPitch=18;
+                    if(Step==TaskId.Door) yaw=desiredYaw;
+                }
+                return;
+            }
             Physics.SyncTransforms();
             route.Reset();
 #if UNITY_6000_0_OR_NEWER
@@ -223,8 +296,45 @@ namespace GrowingStreet
             if(Step==TaskId.Door) yaw=desiredYaw;
         }
 
+        // The 2D courtyard grid cannot represent two floors at the same X/Z.
+        // Connect its hall entrance to the two landings in walking order.
+        static readonly Vector3 hallExit=Bedroom.Origin+new Vector3(-2.27f,0,-.06f);
+        static readonly Vector3[] HouseLinks={
+            Bedroom.Upstairs+new Vector3(2.27f,0,0),
+            Bedroom.Upstairs+new Vector3(2.27f,0,Bedroom.FlightZ),
+            Bedroom.Origin+new Vector3(-2.27f,0,Bedroom.FlightZ),
+            hallExit
+        };
+        readonly Vector3[] housePath=new Vector3[6];
+        int houseCount;
+
+        void UpdateHouseRoute()
+        {
+            houseCount=0;
+            var pos=hero.position-Bedroom.Origin;
+            bool upstairs=pos.y>Bedroom.Rise*.5f;
+            bool inStairwell=pos.z<-.65f && pos.z>-2 && Mathf.Abs(pos.x)<2.8f;
+            bool ascending=Step==TaskId.Sleep;
+            if(!inStairwell && upstairs==ascending) return;
+            int begin=ascending?3:0;
+            if(inStairwell)
+            {
+                if(ascending) begin=pos.x>2.09f?0:1;
+                else begin=pos.x< -2.09f?3:2;
+                // Round the railing before turning onto the flight.
+                if(pos.z>-.99f && Mathf.Abs(pos.x)>2 && ascending!=upstairs)
+                    begin=ascending?2:1;
+            }
+            else if(Mathf.Abs(hero.position.x-HouseLinks[begin].x)<.21f && pos.z<.21f) begin+=ascending?-1:1;
+            for(int i=begin;i>=0 && i<4;i+=ascending?-1:1)
+                housePath[houseCount++]=HouseLinks[i];
+            if(ascending) housePath[houseCount++]=Bedroom.Bedside;
+            else housePath[houseCount++]=Bedroom.Door;
+        }
+
         Vector3 LeadPoint()
         {
+            if(houseCount>0) return housePath[0];
             if(Step==TaskId.Door) return Bedroom.Door;
             for(int n=startCell;n>=0 && route.Next(n)!=n;n=route.Next(n))
                 if(Flat(hero.position,RoutePoint(n))>1.35f) return RoutePoint(n);

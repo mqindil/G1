@@ -124,8 +124,29 @@ rect('rear wall',hx,hz-1.91*1.09,5.3*1.13,.18*1.09)
 for side in (-1,1):
     rect('side',hx+side*2.56*1.13,hz,.18*1.13,3.64*1.09)
     rect('front',hx+side*1.595*1.13,hz+1.91*1.09,2.11*1.13,.18*1.09)
-rect('bed frame',hx-1.88,hz-.50,1.16,2.14)
-rect('desk',hx+1.62,hz-1.51,1.79,.72)
+room=Path('Assets/Scripts/Bedroom.cs').read_text()
+rise,half,flight=row(room,r'Rise=([.0-9]+)f, HalfRun=([.0-9]+)f, FlightZ=([-0-9.]+)f')
+count=int(re.search(r'Treads=(\d+)',room)[1])
+assert rise/count<.18 and half*2/count>.20 and rise/(2*half)<1
+assert abs(rise-2.45*1.18)<.001
+# Clearance checks per floor, reserving the other storey for its own furniture.
+outer=b.copy()
+rect('bed frame',hx-1.88,hz+.56,1.16,2.14)
+rect('desk',hx+1.02,hz+1.305,1.79,.72)
+rect('upper railing',hx-.49,hz-.697,4.6,.093)
+def check_path(points):
+    for start,end in zip(points,points[1:]):
+        for i in range(81):
+            u=i/80
+            x,z=[a+(c-a)*u for a,c in zip(start,end)]
+            assert gap(hx+x,hz+z)[0]>.315,(start,end,x,z,gap(hx+x,hz+z))
+check_path([(-.82,.56),(-.29,.35),(2.27,0),(2.27,flight),(-2.27,flight)])
+b[:]=outer
+rect('sofa',hx+2.32,hz+.53,.79,1.86)
+rect('stair wall',hx+.48,hz-.697,4.62,.094)
+check_path([(-2.27,flight),(-2.27,-.06),(0,1.32),(0,2.98)])
+rect('stairs',hx+.49,hz+flight,4.58,1.28)
+print('Upstairs, landing,',count,'treads, lower return and open doorway pass')
 rect('pocket door',hx+1.32,hz+1.918,1.259,.086)
 s=Path('Assets/Scripts/StoryJourney.cs').read_text()
 def loc(n):
@@ -147,7 +168,7 @@ services=locations('Services')
 for i,(a,c) in enumerate(services):
     rect('service '+str(i),a+[0,0,.72,-.83][i],c-(.86 if i<2 else 0),[.854,.854,.654,.48][i],[.654,.654,.854,.65][i])
 rect('basket',2.25,2.05,.64,.49)
-spots=[(hx-.29,hz-.46),(hx,hz+1.32),(hx,hz+2.98),(hx-.82,hz-.5),loc('Arrival'),(kx,kz),(sx,sz),
+spots=[(hx-2.27,hz-.06),(hx,hz+1.32),(hx,hz+2.98),(hx-2.27,hz+flight),loc('Arrival'),(kx,kz),(sx,sz),
        (px+1.21,pz-.56),(ox,oz-1.16),(tx,tz+.89),loc('RiverView')]+locations('Pieces')+services+locations('Lookouts')
 assert len(spots)==23
 for target in spots:assert gap(*target)[0]>.30,(target,gap(*target))
