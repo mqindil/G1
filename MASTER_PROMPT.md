@@ -605,3 +605,41 @@ Do not ask unnecessary questions. Make reasonable technical decisions consistent
 The objective is to complete the original Our Growing Street project at the highest achievable professional quality while ensuring that development can safely continue across future sessions, authorized accounts, and AI agents.
 
 Begin execution immediately.
+
+## 14 December 2026 • Owner amendment for the mobile adventure
+
+This amendment records the preservation policy and master update. It supplements the earlier briefs and supersedes only incompatible presentation decisions. Keep the original educational proposal and [Level 1 contract](docs/level-01.md) authoritative for tasks, safety, timing, consequences and completion. Consult the actual latest branch before editing. The following describes design targets. Use TEST_REPORT for what has been verified.
+
+### Preservation and review
+
+Inspect each system before modifying it. Reuse and refine the current Unity 6 URP project, materials, shaders, lighting, rigs, meshes, textures, prefabs, animations, environments, utilities, scenes and scripts. Preserve high-quality work, working interactions, metadata, GUIDs, reference integrity, history and compatible saves. A replacement needs a specific quality, function or performance justification, testing and comparison to the previous working version before removing anything. Avoid unnecessary regeneration, downloads, speculative builds, paid services and repetitive reporting. Prefer small, recoverable milestones on feature/maadi-restoration. Fetch, test, record evidence and compare each remote tree. Use authorized connections independently. Never transfer credentials.
+
+Use the available technical art, modeling, programming, visual QA and debugging tools together. Keep Unity as the production engine. A lightweight external experiment is appropriate only for a specific validation. Inspect the real result, reproduce defects, correct them and retest. Use licensed originals. Treat the [development article](https://developers.openai.com/blog/how-to-build-games-with-astra) and [additional example](https://x.com/Gal1an0/status/2132191656073974269) as method references only where accessible. Never infer unseen implementation details or substitute concept imagery for running-game captures.
+
+### Visual direction
+
+Create a confident, warm contemporary Nile-side community for grades 1–6. Use the bright five-card lobby, two-storey house and garden references as visual targets when provided. The multi-screen reference is guidance only. Aim for natural daylight, restrained warm accents, greenery, clean buildings, believable proportions, contact shadows and mobile performance. Avoid exaggerated faces, toy anatomy, raw primitive-looking final art, slanted cards, gold trim, ornamental clutter, wooden sign menus, heavy glow, artificial saturation and stereotyped or historical decoration. Use original work. The named adventure, mobile navigation and equipment-inspection references inform movement, menu clarity, world storytelling and camera transitions only.
+
+### First priority and common interface
+
+Keep the live full-body Hamza, including shoes, centered against the family garden and home. Show the title, actual task, checkpoint and saved stats outside his silhouette. English first with existing Arabic support retained for later work. Use a modern legible font, matching icons, comfortable spacing, high contrast, modest rounding, soft translucent panels, green, warm accents, child-sized touch targets and clear primary and secondary actions across landscape safe areas. Never invent currencies, earned rewards, commerce or online features.
+
+Five equal straight cards run along the bottom in order. Play previews the mission and Play or Continue. Map previews the existing map and waits for confirmation. Inventory displays real 3D tools and allows eligible equipment. Progress shows the real garden, collections, achievements and journal. Challenge previews the existing local two-player game. Swipe and direct touch only select a preview. Provide smooth lightweight feedback and explicit opening actions. Prevent swipe activation. Preserve rotation, equipment inspection, saved progress, garden and journal access, map navigation and an appropriate camera and selected page on return.
+
+### Character, house and garden
+
+Hamza should read as a friendly confident young teenager around 13–14 with natural proportions, expressive face, contemporary fitted clothing and backpack, credible hands and shoes. Preserve the controller and improve the rig, materials and blended idle, travel, running, braking, turning, stepping, kneeling, pickup, equipping, carrying, digging, planting and watering. Match stride to displacement. Check ground contact, stair clearances and grips in multiple angles in the lobby and actual play. If the quality target requires a replacement, investigate appropriately licensed options and keep the original until verification.
+
+Start new adventures upstairs in the bedroom. Walk downstairs through a coherent furnished house, through the entrance and into the garden. Restore saved tasks for returning players. Match the interior and exterior, windows, doors, light, stair landings and room clearance. Keep the family seating, equipment storage, planted areas, walking paths, grass, trees and flowers. Contrast these with naturally uneven unplanted soil, weeds, leaves and safe scattered litter. Changes arise through actual work. Never reveal an earned garden early. Preserve later water, planting, harvest, reuse, recycling and consequences. Defer final village routes and all ten station decisions until story and curriculum review.
+
+### Guidance, lessons and story
+
+Show player, facing direction, available route and destination on the mini-map. The world arrow belongs above the real target at a fixed offset. Camera motion and player motion cannot carry it. It may rotate in place. Hide or replace it on arrival or objective change. Keep any screen-edge cue separate. Verify from the bedroom, stairs and garden under rotated cameras.
+
+Follow discovery, walking, garden reveal, demonstration, obtaining equipment, hands-on work, visible results and the next contracted task. Teach through short in-engine movement and focused shots of the real hands, object, tool and target. Prefer numbered steps with one clear action at a time. Allow enough viewing time, Previous, Replay, Next, a visible result and Start task. Use minimal short English labels. Optional audio remains supplementary. Keep asset and animation references, framing, timing, objective binding and completion validation reusable. Demonstrations grant no practice rewards or task results.
+
+Show the gloves and grabber, safe pickup, carrying to a matching container and a clean patch. Keep hazardous objects and polluted water away from children. Show the adult-supervised sealed pump separately. Dig, place the contracted young fig, cover roots, take a measured dose from the clean tap, apply it to soil, stop and show damp soil. Keep gradual growth tied to days or weeks of care. Use brief skippable or short contextual in-engine moments, gestures, expression and reveals instead of long mandatory reading. Never break a save or move the player illogically for a cutscene.
+
+### Acceptance and inspection
+
+Check grounding, furniture, stairs, doors, window alignment, camera clearance, equipment storage, scale, grip, collision, reach, wall intersections, walkable surfaces, plant placement and marker position. Allow purposeful contacts such as buried roots, seeds in soil and handles in hands. Expose repeatable development-only entries for the lobby and every preview, bedroom, stairs, arrival, cleaning lesson and gameplay, planting lesson, tools and save/resume. Expose scene, mission, objective, player/target positions, pose, equipped item, checkpoint, timing and rendering statistics where supported. Capture deterministic camera views. Keep actual Unity play, phone acceptance, compile-only tests, geometric checks and external art inspections distinct. The supplied text stopped partway through the inspection section. Do not infer further instructions.

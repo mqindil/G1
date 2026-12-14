@@ -13,7 +13,13 @@ Active source is feature/maadi-restoration. Fetch the live branch head for the l
 | Quality | External C# checks, geometry review, new Arabic atlas | Unity Play Mode, APK launch, frame times, allocations, temperature, mobile readability |
 | Curriculum | Condensed Growing Green Habits proposal reviewed. New story is an adaptation. | Teacher validation and later levels. Stops 4–10 are locked. |
 
-## Immediate work
+## Adventure update
+
+Current tested gameplay source `68b1041be9ea1e8d9b4abbbfa46cd86b5ec870a7`. Fast-forward checkpoints and the exact next action are in [HANDOVER.md](HANDOVER.md). Source includes five touch previews, a two-storey villa, reworked Hamza, stable world targets, four numbered 3D lessons, visible soil and equipment storage, and isolated development capture. English remains the primary interface. The 6000.0.58f2 project and URP 17.0.4 remain intact.
+
+External Android, WebGL and development C# checks, recovery, gesture, story, stride and spatial checks passed from a clean local clone. The Unity Editor, Game view, player packages, device acceptance and visual reference comparison remain outstanding. No new cloud build was started.
+
+## Pre-update recovery history
 
 [Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) succeeded on Unity 6000.7.0f1 from `f46a9adf6a1af242f84d1604f590de4299e951df` on feature/maadi-restoration. The 38.37 MB artifact is listed in Unity Build Automation. Signing and device acceptance are pending. See NEXT_STEPS.md.
 
@@ -24,7 +30,3 @@ Updated play candidate after 345bf11. The first map pin targets the garden while
 Follow-up after 178bbbd. The recycling results appear as supplies at the nursery after a later harvest. Journal notes show these supplies and the clear drain and collected tank after lunch. Contact heights, walking to handoff, dynamic station guidance and retry cues were adjusted. No phone acceptance yet.
 
 A fresh network clone of f46a9ad passed git fsck, the recovery and gameplay checks, both standalone compile configurations and Arabic regeneration. See TEST_REPORT. This is the source requested for build 12.
-
-## Adventure update
-
-Reused the loam texture for a thin irregular soil strip under the litter with a grassy edge. Added an anchored rack for the existing nursery scoop. Removing debris still requires the corresponding deposit. The rack follows the actual planting kit checkpoint. Base 6b0c46f. Inspect LobbyPlay and CleaningDemo in Unity. Check edge contact and rack visibility against the garden brief. Build 12 is the older baseline.

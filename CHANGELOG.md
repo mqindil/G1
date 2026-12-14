@@ -45,3 +45,5 @@ Earlier history is preserved in Git. Entries below are chronological, with the r
 - 14 Dec 2026, Player inspection and guidance checks. Added 19 development scenarios, temporary save isolation, frame capture and diagnostics. Pinned the free garden objective independently of proximity, zoomed the villa radar, added a map preview pin and progress labels, aligned the desk with the window and expanded gesture and target checks.
 
 - 14 Dec 2026, Garden soil and tool storage. Reused the loam texture for a thin irregular soil strip under the litter with a grassy edge. Added an anchored rack for the existing nursery scoop. Removing debris still requires the corresponding deposit. The rack follows the actual planting kit checkpoint.
+
+- 14 Dec 2026. Recorded the preservation and adventure brief, implementation SHAs, clean-checkout tests and Unity acceptance sequence for 68b1041. No player changes in this record.

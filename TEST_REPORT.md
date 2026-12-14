@@ -71,3 +71,13 @@ Base 24f753e. RuntimeCheck Android, WebGL and DEVELOPMENT_BUILD compiled with ze
 ### Garden soil and tool storage • 14 December 2026
 
 Base 6b0c46f. All 64 boundary samples clear fixed fixtures. Four intended litter centres inside the soil strip. Space.py retained 23 destinations and the upstairs path. Three external compiles were clean. All console regressions passed. No Unity or device execution.
+
+### Final clean checkout • 14 December 2026
+
+Gameplay revision `68b1041be9ea1e8d9b4abbbfa46cd86b5ec870a7`, tree `223a5c59e6ed782c162d116888e1e7531230c5f5`. Verified against a fresh fetch of feature/maadi-restoration. The six implementation commits descend from 1920671. No deletions or edits to inherited .meta files, scenes, project settings or package declarations. The original Hamza asset path and ID remain in place.
+
+- Git object integrity and whitespace checks passed. An independent local clone of the fetched objects checked out the exact SHA without copied project caches. Recovery.py passed 390 tracked files, 14 records, 175 unique GUIDs and 115 Resources paths.
+- RuntimeCheck compiled UNITY_ANDROID, UNITY_WEBGL and DEVELOPMENT_BUILD separately with zero warnings and errors against UnityEngine.Modules 2021.3.33. Editor-only APIs and URP were outside this harness.
+- Gesture rules passed 55 cases and 16 selected/nearby combinations. Lesson data passed four bindings and all 17 replay, back, result and early-advance checks. Story passed 720 pickup orders, 12 retries, four handoffs, 110 points, 16 rejected invalid states, v1 round trips and both delayed-result orders. Nine lunch paths passed.
+- 2,364 packed shoe angle checks, 10,500 paired motion samples, 129,600 placement checks, 21,000 swing samples and five simulated rates passed. Space.py checked 76 initial footprints, 17 treads, 64 soil boundary samples and 23 destinations across 4,944 reachable grid cells.
+- Blender inspected bind geometry and selected room views using a temporary adapter. All figures above concern source, packed data or geometry. No Unity runtime, captured game screenshot, real touch gesture, live door traversal, device frame measurement, new WebGL player or new Android build was verified.

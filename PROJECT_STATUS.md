@@ -1,4 +1,7 @@
 # Our Growing Street · 14 ديسمبر 2026
+
+آخر كود اتفحص على فرع feature/maadi-restoration هو [68b1041](https://github.com/mqindil/G1/commit/68b1041be9ea1e8d9b4abbbfa46cd86b5ec870a7). نجحت اختبارات الاستكمال من نسخة نظيفة. اختبار Unity والموبايل لسه مطلوب. ابدأ من [الخطوة الجاية](NEXT_STEPS.md). بناء 12 يخص الكود القديم.
+
 - [Android #12](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/buildtargets/default-android/builds/12) نجح من `f46a9adf6a1af242f84d1604f590de4299e951df` على Unity 6000.7.0f1. الناتج 38.37 MB والتجربة على الموبايل لسه مطلوبة.
 - راجع [حالة التنفيذ](PROJECT_STATE.md) و[التسليم](HANDOVER.md) عند استئناف العمل من حساب آخر. أول نقطة استعادة للقصة هي `adff148`.
 - F • فحص ٢٣ وجهة ومراجعة هندسية في Blender لخمس زوايا، مع تصحيح نقطة الوقوف وواجهة الكشك والغرفة. نجح تجميع السكربتات خارجيًا بتعريفي Android وWebGL ومراجع UnityEngine.Modules 2021.3.33. لم يتم اختبار Unity Play Mode أو الهاتف.
