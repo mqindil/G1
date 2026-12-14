@@ -1,0 +1,19 @@
+# Decision record
+
+## Owner requirements and inherited direction
+
+- Continue G1 in Unity 6 URP. Preserve the lobby, Egyptian world, family, existing kit, camera options, controller, maps, diary, local duel, farm and lunch loops. Mobile landscape is the first target. The prior Three.js visual workflow informs art review only. Do not maintain another implementation.
+- The active owner specification places the restoration and waste journeys together in level one. It supersedes the original first-stop bean tutorial as the adventure entry. Retain bean planting and harvesting at stop two. Preserve old profile contents even when the new story must be completed.
+- Teach with animated demonstration, practice, destinations, action and consequences. Reinforce correct decisions only after action. Retain failures as opportunities to retry the same task. Use neutral choice styling and no irreversible loss. Current safety boundaries exclude ignition, handling dangerous equipment, direct reuse of uncertain water and unsupervised disposal.
+- Aim for natural child movement and an appealing setting for older and younger pupils. Allow contact at hands, planted roots and intended supports. Correct accidental overlaps. Preserve English and Arabic.
+- Use GitHub as the durable record, keep rollback points, update documentation at milestones and minimize build use. No paid services, credentials in source, new public sharing links or external messaging. Inspect rather than infer visual quality.
+
+## Engineering choices made during development
+
+These choices are adjustable, subject to save compatibility and the owner brief.
+
+- Continue the last Android 11 source on an isolated branch. Keep main unchanged pending integration review. A cached Android build uses a per-run override.
+- Reuse the left villa and nursery, with a sliding door and counter, a western guarded river viewpoint, a separate fig ring and service desks by the market. The street enclosure separates the child from vehicles.
+- Use six uniquely tracked items, a small grabber and gloves, one sealed supervised pump, a clean single dose, a young fig, four illustrative weeks and deterministic points of 50 + four awards of 15. The water-operated service is an educational abstraction. Later work can adjust the species, calendar and balancing.
+- Four material groups are delivered in a fixed order. Permanent outcomes are derived from stage and delivery progress. The previous valid checkpoint can be retained separately. Save only the task and world facts needed to resume. Never save a half-played animation or a child's personal information.
+- Ten stops group five curriculum strands. The arrangement and immediate feedback are design interpretations. Teacher sign-off and measured learning outcomes have not been obtained. The reference reviewed was Growing_Green_Habits_Proposal_Condensed.docx. It is not a public dependency and should not be uploaded without authorization.

@@ -1,0 +1,21 @@
+# Delivery roadmap
+
+## Current milestones
+
+| Priority | Work and status | Exit test |
+| --- | --- | --- |
+| Recovery | Core ledger persisted at 7e52738. Complete the master instructions, dependency inventory, metadata and repeatable checks. | Fresh clone at the remote SHA, complete metadata, no credentials, reproducible checks |
+| A | Bedroom, door, camera, state and dynamic route in source | Walk out in both views, leave the route, recover around a person and return through the doorway |
+| B | Cleaning and supervised water collection in source | All six pickups in arbitrary order, wrong tray retained, interrupted carry restored, tank sealed |
+| C | Tree actions, animated lessons, dusk, sleep and weeks in source | Require each tool and clean dose. Check first-person framing, body-to-bed contact and continuing care |
+| D | Four decisions, destinations and simulations in source | Try both routes for every material, check no remote reward, no forced replay or accidental second delivery |
+| E | Stateful world, scoring, legacy profiles and progression in source | Restart at each transition, restore previous good state after corrupt input, verify later effects and isolated duel |
+| F | External geometry, compile and model tests passed at baseline. Unity player and release validation pending | One cached free branch build. Record revision, size, dashboard result, phone performance and corrections |
+| Classroom | Pending teacher review | Check comprehension without adult hints, accessibility for younger readers, local disposal assumptions, and the optional seven-day observation |
+
+## Following the first level
+
+1. Keep the bean-care loop, harvest, lunchbox, free garden and local challenge playable. Verify that the planted tree and earlier results are visible during later visits. Resolve any save migration regression before adding more content.
+2. Detail the remaining story pairs with the project owner and classroom material. Current ten-stop sequencing is in GAME_DESIGN.md. Share world state and delayed feedback. Extend task IDs without renumbering saves. Give each new stop an outcome, a safe retry and an observable change.
+3. Keep levels 4–10 locked until their activities exist and are tested. Extend the same map and tool architecture. Revisit intelligent resource use, mobile draw calls and gesture conflicts before increasing density.
+4. Before wider distribution resolve licensing gaps, package identity and signing continuity. Preserve offline play. No paid deployment or purchases were authorized.

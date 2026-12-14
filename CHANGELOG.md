@@ -19,3 +19,4 @@ Earlier history is preserved in Git. Entries below are chronological, with the r
 | 48539f6 | Arabic labels, gate for old saves and journal access |
 | adff148 | 23 story destinations checked, revised bedroom, tool counter and approach |
 | 14 Dec 2026, recovery | Resumed from a verified GitHub tree after interruption. Added cross-account state, handover and test records. |
+- 14 Dec 2026, documentation. Preserved the two complete briefs and added design, decisions, architecture, build, issues and delivery references.

@@ -1,0 +1,47 @@
+# Runtime and asset architecture
+
+## Project boundary
+
+The Unity root is GrowingStreetUnity. ProjectSettings/ProjectVersion.txt records 6000.0.58f2. The last verified cloud baseline used 6000.7.0f1. Packages/manifest.json pins Universal RP 17.0.4 and audio, IMGUI, physics and Android JNI modules 1.0.0. The lightweight repo relies on editor-generated defaults for other settings. Preserve the manifest, scene list and scene GUID. There is one enabled scene, Assets/Scenes/Courtyard.unity. Runtime geometry is constructed by code and packed assets. No external prefab pack is required.
+
+Assets/Editor/StreetRenderSetup.cs creates StreetRenderer and StreetURP in Assets/Rendering plus Resources/Art/CourtyardLit.mat, applies them across quality settings and handles WebGL compilation. StreetEditor.cs provides project menu actions. Keep transient Library caches, machine settings, credentials, logs and exports out of source.
+
+## Runtime ownership
+
+All paths below are in Assets/Scripts. The partial GardenGame MonoBehaviour is launched after Courtyard loads. Awake loads the interface and adventure. EnsureGarden constructs a single shared scene. Update dispatches input, interaction and CharacterController movement. LateUpdate poses actors and frames the view. OnGUI paints IMGUI controls within the safe area. busy blocks conflicting commands during action coroutines. No server or personal account is required in the game.
+
+| Files | Responsibility |
+| --- | --- |
+| CourtyardArt, StreetDetails, Bedroom, RecoveryYard, Orchard | Scene geometry, material cache and static batching, room, kiosk, sorting, pump and tree |
+| Canopy, MaadiSkyline, Limestone, CourtyardPot, Boulevard, StreetMesh | Plants, skyline and Nile, surfaces, packed geometry and colored procedural meshes |
+| FamilyRig, FamilyWalk, Stride, StrideSamples, GardenReach, CourtyardCharacter | Skinned residents, two-link reach, stride sampling, contact and clothing |
+| StreetWalks, NeighbourhoodTraffic | People and traffic separated from the play space |
+| GardenGame, GardenActions, GardenCamera | Controller, sockets, approach, strokes, water jets, guarded camera arm, first-person view |
+| AdventureScreens, MaadiLobby, StreetInterface, GardenGuide, GardenOverview, DistrictMap | Profile, screens, menus, controls, bag, radar, live camera overview and ten-stop illustration |
+| Restoration, StoryJourney, PatioRoute | Pure serializable progress, guarded transitions, save/checkpoint orchestration, goal and 25 cm routing grid |
+| StoryGarden, StoryFilm, StoryHud, StoryArabic | Tutorial camera, overlays, actions and shaped Arabic atlas lookups |
+| WasteJourney | Choice presentation, route handoff, simulated consequences and service worker |
+| GardenAtmosphere, DayCycle, GardenBean | Ambient sound, changing sky, windows and plant growth |
+| LunchRound, MarketTrip | Two-lunch choices, gate and market access |
+
+The controller operates in metres with Y up. The Nile is west, nursery north-west, blue tap east and market south. Patrols are defined in StreetWalks. New colliders must be included in the path survey and tested with stride and camera clearance. Cache reusable effects. Batch only static objects. Keep moving props, interactive models and changing materials outside static groups.
+
+## Save contract
+
+PlayerPrefs uses street.maadi.v1 and street.maadi.v1.previous. The serializable world stores version, task, sorted bit mask, carried ID, delivered count and current choice. TaskId values must keep their serialized numbers. Add explicit migrations before changing their interpretation. One six-bit mask retains item identity. Delivery order is paper, bottles, film, then tank. Awards are derived from irreversible progress. Rebuild visual objects after a completed transition. The in-flight action is replayable. Camera pose and exact footsteps are transient.
+
+Legacy keys include street.completedStages, bed0 through bed2, water, seeds, day, harvest, street.plantObservations, street.language and street.maadiLanguage. Do not clear saves. Real-world observation, adventure, virtual time and two-player turns have distinct rules. A clone restores the game source. A device's PlayerPrefs remain local.
+
+## Dependencies and provenance
+
+| Material | Location and regeneration | Terms and gaps |
+| --- | --- | --- |
+| Family meshes | Resources/Maadi/Hamza, Omar, Grandma, Grandpa, Walker, Vendor .bytes. Run ArtSource/family.py with NumPy and SciPy when editing | Procedural authoring code in repo. No separate project-wide redistribution grant assumed |
+| Motion curves | StrideSamples.cs via ArtSource/locomotion.py using Blender 4.3. Original GLB is unnecessary for play | KayKit Character Animations 1.1 by Kay Lousberg, CC0 per source header. Original URL, pinned mirror and SHA-256 in the script |
+| Environment | Boulevard.bytes via Blender ArtSource/boulevard.py. Clay.bytes via pottery.py. Weather.bytes via weather.py. Five Maadi shaders under Resources | Preserve generated assets and source together. Check script imports before regenerating |
+| Fonts and text | Manrope and Barlow Condensed TTF, Arabic images, MarketAR and StoryAR. Noto Kufi Arabic Bold for offline shaping with Pillow and RAQM | Bundled OFL notices in Assets/manrope-OFL.txt and barlow-condensed-OFL.txt. The build consumes Arabic rasters without a system font |
+| Illustrations | Navigation.svg, market.py, portraits.py, Resources/Maadi PNG and JPG, ArtSource/Legacy | Inkscape, ImageMagick and Python are offline tools. Inherited District, Tools and texture image origins require owner confirmation for wider distribution |
+| Audio | Resources/Maadi/Bloom, Click and LeavesRustle plus Resources/Sound/pour and step WAV | Shipped files are in the project. Original creator and licensing evidence are not fully documented |
+| Engine and tests | Unity packages via manifest, separate .NET 8 console harness and Python 3 checks | Editor access and platform modules need their own authorized installation. Console tests do not require a Unity license |
+
+No large model download is required to play the existing game. Small generated binaries remain in ordinary Git. For future large, changing binaries use a narrowly scoped LFS pattern before adding files, verify quota, commit .gitattributes and confirm a clean LFS checkout. Avoid retroactive migration or rewriting history.
