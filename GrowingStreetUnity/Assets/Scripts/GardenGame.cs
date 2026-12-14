@@ -20,7 +20,7 @@ namespace GrowingStreet
         BoxCollider basketCollider;
         bool carrying;
         static readonly Vector3 BasketHome = new(2.25f, 0, 2.05f);
-        static readonly Vector3 GripOffset = new(.303f, .787f, .264f);
+        static readonly Vector3 GripOffset = new(.321f, .783f, .235f);
 #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
         Vector3 previousMouse;
 #endif
@@ -410,19 +410,22 @@ namespace GrowingStreet
                 // Brake before reversing so the planted foot can release.
                 float alignment=Vector3.Dot(hero.forward,heading);
                 speed*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.38f,.84f,alignment));
-                heading=Vector3.Slerp(hero.forward,heading,.36f).normalized;
+                heading=Vector3.Slerp(hero.forward,heading,.42f).normalized;
             }
             turnRate=Mathf.DeltaAngle(angle,hero.eulerAngles.y)/Mathf.Max(.001f,dt);
             Vector3 before=hero.position;
             // Ease into the requested speed and still brake quickly on thumb-up.
             bool braking=speed<velocity.magnitude;
             bool reverse=Vector3.Dot(velocity,heading)<0;
-            float response=reverse?26:braking?21:14;
-            float acceleration=reverse?23:braking?18:11;
-            var eased=Vector3.Lerp(velocity,heading*speed,1-Mathf.Exp(-response*dt));
-            velocity=Vector3.MoveTowards(velocity,eased,dt*acceleration);
+            var requested=heading*speed;
+            velocity=Vector3.MoveTowards(velocity,requested,
+                Stride.SpeedStep((requested-velocity).magnitude,dt,braking,reverse));
             if(speed==0 && velocity.sqrMagnitude<.0004f) velocity=Vector3.zero;
-            body.Move((velocity+Vector3.down*4)*dt);
+            // Split a hitch into bounded sweeps without stepping over a rim.
+            float span=Mathf.Min(dt,.12f);
+            int sweeps=Mathf.Max(1,Mathf.CeilToInt(velocity.magnitude*span/.132f));
+            var step=(velocity+Vector3.down*4)*(span/sweeps);
+            for(int i=0;i<sweeps;i++) body.Move(step);
             travel=hero.position-before;
             travel.y=0;
             // Drop blocked momentum instead of sliding sideways when clearing a wall.
@@ -458,7 +461,7 @@ namespace GrowingStreet
                 steps.pitch=.94f+.10f*walkSpeed+(leftFoot?.024f:-.024f);
                 steps.PlayOneShot(footfall,Mathf.Lerp(.052f,.172f,walkSpeed));
             }
-            if(hamza.Pace<.008f && !carrying) hamza.Idle(Time.time,0);
+            // Travel blends back to the idle pose without replacing the arms at a threshold.
             travel=Vector3.zero;
         }
 
@@ -495,25 +498,26 @@ namespace GrowingStreet
                 velocity*(.145f*cameraLead):Vector3.zero;
             viewLead=Vector3.Lerp(viewLead,lookAhead,1-Mathf.Exp(-Time.deltaTime*6.4f));
             float skyView=timeLapse?Mathf.Clamp01(night+.55f*sunset):0;
-            float actionPitch=Mathf.Lerp(pitch,first?(chosen==3?24:44):23,workCamera);
-            var rotation=Quaternion.Euler(Mathf.Lerp(actionPitch,first?-27:-9,skyView),yaw,0);
+            float shot=workCamera*workCamera*(3-2*workCamera);
+            float actionPitch=Mathf.Lerp(pitch,first?(chosen==3?24:44):(chosen==3?14:26),shot);
+            var rotation=Quaternion.Euler(Mathf.Lerp(actionPitch,first?-27:-9,skyView),yaw-(first?0:27*shot),0);
 
             Vector3 target = hero.position + Vector3.up * (first ? 1.32f : .99f);
             if (first) target += rotation * Vector3.forward * .15f;
-            else target+=Vector3.up*(skyView*.45f-.19f*workCamera);
-            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.71f,.26f,-3.06f-.25f*cameraLead+.9f*skyView+.47f*workCamera);
+            else
+            {
+                float groundY=SmoothFloor(hero.position.y);
+                target.y=groundY+1.018f+skyView*.45f-(chosen==3?.025f:.239f)*shot;
+                // Frame the hands and the soil in profile during the stroke.
+                target+=hero.forward*(shot*(chosen==3?.209f:.327f));
+            }
+            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.54f,.16f,-3.28f-.32f*cameraLead+.9f*skyView+.61f*shot);
             if(!first)
             {
-                float reach=offset.magnitude;
-                if(Physics.SphereCast(target,.18f,offset.normalized,out RaycastHit hit,reach,1,QueryTriggerInteraction.Ignore))
-                    reach=Mathf.Max(.22f,hit.distance-.08f);
-                // Pull in immediately, ease back out when the obstruction clears.
-                cameraReach=cameraReach<=0?reach:Mathf.Min(reach,
-                    Mathf.Lerp(cameraReach,reach,1-Mathf.Exp(-Time.deltaTime*7)));
-                offset=offset.normalized*cameraReach;
+                offset=ClearBoom(target,offset);
             }
             float shoulder=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.35f,2.3f,cameraReach));
-            Vector3 framing=rotation*Vector3.right*(.43f*shoulder)+viewLead*shoulder;
+            Vector3 framing=rotation*Vector3.right*(.28f*shoulder*(1-shot))+viewLead*shoulder;
             view.transform.SetPositionAndRotation(target + offset,
                 first ? rotation : Quaternion.LookRotation(target + framing + Vector3.up*(skyView*.86f) - (target + offset)));
             if (first)
@@ -527,8 +531,8 @@ namespace GrowingStreet
                 // past the hip instead of pinning the wrist in front of the chest.
                 float swing=hamza.Sway;
                 bool can=tool==Tool.Can;
-                hand.localPosition=GripOffset+new Vector3((can?.048f:.014f)*walkSpeed,
-                    .041f*swing*swing-.023f*walkSpeed,(can?.094f:.188f)*swing-(can?.028f:.148f)*hamza.Pace);
+                hand.localPosition=GripOffset+new Vector3(can?.045f+.038f*walkSpeed:.021f*walkSpeed,
+                    .026f*swing*swing-.016f*walkSpeed,(can?.103f:.186f)*swing-(can?.06f:.127f)*hamza.Pace);
             }
             if (carrying && !first && basket.parent==basketGrip)
             {
@@ -586,6 +590,8 @@ namespace GrowingStreet
                 move = Vector2.ClampMagnitude(new Vector2(
                     (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1 : 0) - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1 : 0),
                     (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1 : 0) - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1 : 0)), 1);
+                if(!Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.RightShift))
+                    move*=.68f;
                 Vector3 mouse = Input.mousePosition;
                 if (Input.GetMouseButton(1) && !Input.GetMouseButtonDown(1)) Look(mouse - previousMouse);
                 previousMouse = mouse;
@@ -619,6 +625,7 @@ namespace GrowingStreet
         void ToggleCamera()
         {
             first = !first;
+            ResetBoom();
             UpdateHeroVisibility();
         }
 
@@ -671,10 +678,11 @@ namespace GrowingStreet
             basket.SetPositionAndRotation(BasketHome, Quaternion.identity);
             basketCollider.enabled = true;
             UpdateHeroVisibility();
-            desiredYaw=yaw=180; desiredPitch=pitch=15;
+            desiredYaw=yaw=180; desiredPitch=pitch=13;
             velocity=viewLead=Vector3.zero;
             helper=-1;
             cameraReach=cameraLead=walkSpeed=turnRate=0;
+            ResetBoom(); hamza.ResetSteps();
             travel=Vector3.zero;
             hintUntil = Time.unscaledTime + 5;
             visibleHint = null;

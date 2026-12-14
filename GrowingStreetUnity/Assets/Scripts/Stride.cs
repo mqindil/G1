@@ -63,6 +63,29 @@ namespace GrowingStreet
 
         public static float Stance(float run) => .50f-.222f*run;
 
+        // Distance-linked arm and shoulder response. Preserve phase at both
+        // contacts and damp the clip at small thumb deflections.
+        public static float Pendulum(float phase,float left,float right)
+        {
+            float angle=(phase-.038f)*2*MathF.PI;
+            return .74f*MathF.Cos(angle)+.13f*(left-right);
+        }
+
+        // An exponential response capped by a real acceleration in metres/s².
+        // Evaluating the change in speed (not position) works at variable frame rates.
+        public static float SpeedStep(float delta,float dt,bool braking,bool reverse)
+        {
+            float limit=reverse?22:braking?16:10.8f;
+            float rate=reverse?26:braking?20:12;
+            return Math.Min(limit*dt,delta*(1-MathF.Exp(-dt*rate)));
+        }
+
+        public static float FollowLength(float current,float clear,float dt)
+        {
+            if(current<=0 || clear<current) return clear;
+            return current+(clear-current)*(1-MathF.Exp(-dt*6.8f));
+        }
+
         // The sole travels backwards at ground speed on either side of contact.
         // A cubic return matches that velocity at lift-off and landing.
         public static float Along(float phase,float stance)

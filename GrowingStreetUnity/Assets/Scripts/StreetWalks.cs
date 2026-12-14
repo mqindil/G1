@@ -91,7 +91,7 @@ namespace GrowingStreet
                     w.next=(w.next+w.path.Length+w.direction)%w.path.Length;
                     w.rest=1;
                 }
-                w.speed=Mathf.MoveTowards(w.speed,halt?0:Mathf.Min(w.pace,d*3.7f),dt*3.1f);
+                w.speed=Mathf.MoveTowards(w.speed,halt?0:Mathf.Min(w.pace,Mathf.Sqrt(2*2.1f*d)),dt*3.1f);
                 Vector3 delta=toward.normalized*(halt?0:Mathf.Min(d,w.speed*dt));
                 if(delta.sqrMagnitude>.0000001f) actor.position+=delta;
 

@@ -40,9 +40,9 @@ namespace GrowingStreet
             float nod=1.4f*Mathf.Sin(now*1.45f);
             if (!inLobby)
             {
-                float glance=first?0:Mathf.Clamp(Mathf.DeltaAngle(hero.eulerAngles.y,yaw)*.24f+turnRate*.035f,-29,29);
+                float glance=first?0:Mathf.Clamp(Mathf.DeltaAngle(hero.eulerAngles.y,yaw)*.18f+turnRate*.044f,-29,29);
                 heroHead.localRotation=Quaternion.Slerp(heroHead.localRotation,
-                    Quaternion.Euler(busy?9:nod-3*walkSpeed,busy?0:glance,0),1-Mathf.Exp(-Time.deltaTime*9));
+                    Quaternion.Euler(busy?9:nod-3*walkSpeed,busy?0:glance+2.8f*hamza.Sway,busy?0:-1.1f*hamza.Sway),1-Mathf.Exp(-Time.deltaTime*9));
             }
             WalkResidents(now);
             if(!busy || timeLapse)
