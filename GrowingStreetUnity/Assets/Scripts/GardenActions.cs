@@ -10,6 +10,7 @@ namespace GrowingStreet
         readonly Transform[] flecks=new Transform[18];
         readonly LineRenderer[] streams=new LineRenderer[3];
         float workCamera;
+        static readonly Vector3 ScoopTip=new(0,0,.433f), CanRose=new(0,-.081f,.40f);
         static Vector3 TapOutlet=>Tap+new Vector3(0,1.175f,.292f);
 
         void CreateEffects()
@@ -85,12 +86,8 @@ namespace GrowingStreet
                 Vector3 shift=hero.position-before;
                 shift.y=0;
                 hamza.Travel(shift,Mathf.DeltaAngle(lastAngle,hero.eulerAngles.y)/Mathf.Max(.001f,Time.deltaTime),carrying);
-                if(!first && tool!=Tool.Hand)
-                {
-                    hand.localPosition=GripOffset;
-                    FitTool();
-                }
-                if(first) hand.position=view.transform.TransformPoint(new Vector3(.33f,-.34f,.62f));
+                CarryTool();
+                if(!first && tool!=Tool.Hand) FitTool();
                 yaw=desiredYaw=Mathf.LerpAngle(initialYaw,facing.eulerAngles.y,Ease(t,0,1));
                 yield return null;
             }
@@ -113,7 +110,8 @@ namespace GrowingStreet
             Vector3 pick=pod?pod.position:Vector3.zero;
             Quaternion hanging=pod?pod.rotation:Quaternion.identity;
             Vector3 podSize=pod?pod.localScale:Vector3.one;
-            var spadeTip=new Vector3(0,0,.433f);
+            Quaternion carryAngle=Quaternion.Inverse(hero.rotation)*hand.rotation;
+            var scaledTip=Vector3.Scale(ScoopTip,held.localScale);
             int count=liquid?flecks.Length:soil?10:pod?0:1;
             Material tint=Paint(liquid?"A2DFEC":soil?"A37851":"B97755");
             for(int i=0;i<count;i++) flecks[i].GetComponent<Renderer>().sharedMaterial=tint;
@@ -146,11 +144,11 @@ namespace GrowingStreet
                     float lateral=action==Act.Dig?.034f:.21f*(1-sweep);
                     var tip=center+hero.right*lateral+Vector3.up*(.17f-.204f*stroke)
                         -hero.forward*(.017f+.105f*(action==Act.Dig?sweep:1-sweep));
-                    aim=tip-hero.rotation*Quaternion.Euler(tilt,0,0)*spadeTip;
+                    aim=tip-hero.rotation*Quaternion.Euler(tilt,0,0)*scaledTip;
                 }
                 else if(fill)
                 {
-                    aim=TapOutlet-Vector3.up*.235f-hero.forward*.055f;
+                    aim=TapOutlet-Vector3.up*.235f-hero.forward*(.055f*held.localScale.z);
                     valve.localRotation=Quaternion.Euler(0,streamTime*80,0);
                 }
                 else if(waterBed)
@@ -162,9 +160,10 @@ namespace GrowingStreet
                     aim=pick+Vector3.down*.047f+(Vector3.up*.22f-hero.forward*.24f)*sweep;
                 else
                     aim=center-hero.forward*.11f+Vector3.up*.24f;
-                var idle=first?view.transform.TransformPoint(new Vector3(.33f,-.34f,.62f)):hero.TransformPoint(GripOffset);
+                var idle=first?FirstGrip():hero.TransformPoint(GripOffset);
                 var rot=hero.rotation*Quaternion.Euler(tilt,0,waterBed?4*reach:0);
-                hand.SetPositionAndRotation(Vector3.Lerp(idle,aim,reach),rot);
+                hand.SetPositionAndRotation(Vector3.Lerp(idle,aim,reach),
+                    Quaternion.Slerp(first?FirstAngle():hero.rotation*carryAngle,rot,reach));
                 if(!first) FitTool();
                 if(liquid)
                 {
@@ -176,13 +175,13 @@ namespace GrowingStreet
                     ShowCan(fill?Mathf.Lerp(water/3f,1,sweep):(water-sweep)/3f);
                     Vector3 land=fill?held.TransformPoint(new Vector3(0,-.079f,.055f)):
                         center+hero.right*(.21f-.42f*sweep);
-                    Vector3 source=fill?TapOutlet:held.TransformPoint(new Vector3(0,-.081f,.40f));
+                    Vector3 source=fill?TapOutlet:held.TransformPoint(CanRose);
                     WaterJets(fill,source,land,elapsed,streamTime);
                     if(wet) wet.localScale=new Vector3(1.23f,.002f,.86f)*Ease(f,.30f,.84f);
                 }
                 else if(soil)
                 {
-                    Vector3 tip=held.TransformPoint(spadeTip);
+                    Vector3 tip=held.TransformPoint(ScoopTip);
                     for(int i=0;i<count;i++)
                     {
                         float t=Mathf.InverseLerp(.365f+i*.014f,.63f+i*.014f,f);
@@ -213,7 +212,7 @@ namespace GrowingStreet
                         released=true;
                     }
                     particle.gameObject.SetActive(f>=.35f);
-                    particle.localScale=new Vector3(.105f,.05f,.07f);
+                    particle.localScale=Vector3.Lerp(new Vector3(.091f,.044f,.067f)*held.localScale.x,new Vector3(.12f,.06f,.081f),t);
                     particle.position=Vector3.Lerp(release,center-Vector3.up*.05f,t*t);
                     particle.rotation=hero.rotation*Quaternion.Euler(t*180,0,t*100);
                 }

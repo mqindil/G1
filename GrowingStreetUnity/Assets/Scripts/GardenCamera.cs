@@ -7,6 +7,39 @@ namespace GrowingStreet
         float boomLift, cameraFloor;
         bool floorSet;
 
+        // Keep the near tool above the bottom controls across landscape aspect
+        // ratios. Use camera space even when aiming high or folding near a wall.
+        Vector3 FirstGrip(float fold=0)
+        {
+            bool can=tool==Tool.Can;
+            float depth=Mathf.Lerp(can?.804f:.61f,can?.551f:.344f,fold);
+            float half=depth*Mathf.Tan(view.fieldOfView*.5f*Mathf.Deg2Rad);
+            float x=Mathf.Min(.92f,view.aspect*.43f)-.15f*fold;
+            float y=can?.103f+.136f*fold:-.278f+.10f*fold;
+            return view.transform.TransformPoint(new Vector3(x*half,y*half,depth));
+        }
+
+        Quaternion FirstAngle(float fold=0) => view.transform.rotation*Quaternion.Euler(
+            (tool==Tool.Can?0:-12)-fold*23,-29-17*fold,tool==Tool.Trowel?-16:0);
+
+        void CarryTool()
+        {
+            if(first)
+            {
+                hand.SetPositionAndRotation(FirstGrip(),FirstAngle());
+                return;
+            }
+            bool can=tool==Tool.Can;
+            float swing=hamza.Sway;
+            // Let the elbow travel back. Keep the can outside the thigh and
+            // carry the scoop low instead of pointing it ahead like a wand.
+            hand.localPosition=GripOffset+new Vector3((can?.034f:.014f)*walkSpeed,
+                (can?.015f:.039f)*swing*swing-.014f*walkSpeed,
+                (can?.091f:.139f)*swing-(can?.038f:.075f)*hamza.Pace);
+            hand.localRotation=Quaternion.Euler(can?2-3*swing:tool==Tool.Seed?-6:27-13*swing,
+                can?6:11,can?0:-9);
+        }
+
         void ResetBoom()
         {
             floorSet=false;

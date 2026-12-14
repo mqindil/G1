@@ -160,10 +160,41 @@ class Verify
         Console.WriteLine($"{cases} packed shoe angle checks passed");
     }
 
+    static void GaitTests()
+    {
+        if(Stride.Stance(0)<=.5f || Stride.Stance(1)>=.5f) throw new Exception("Support phases");
+        int cases=0;
+        for(int mix=0;mix<=20;mix++)
+        {
+            float run=mix/20f, stance=Stride.Stance(run);
+            float half=Stride.Cycle(1.42f+1.8f*run,run)*stance*.5f;
+            for(int i=0;i<500;i++)
+            {
+                float p=i/1000f;
+                var a=Stride.At(p,stance,run);
+                var b=Stride.At(p+.5f,stance,run);
+                float rise=(a.rise+b.rise)*.5f;
+                float hip=Stride.LoadHeight(p,half,run,1,rise);
+                float next=Stride.LoadHeight(p+.5f,half,run,1,rise);
+                if(Math.Abs(hip-next)>.00001f || hip<-.095f || hip>.002f ||
+                    Math.Abs(Stride.Pendulum(p,a.swing,b.swing)+Stride.Pendulum(p+.5f,b.swing,a.swing))>.00001f)
+                    throw new Exception("Uneven gait");
+                if(p+.001f<stance)
+                {
+                    float slip=half*(Stride.Along(p+.001f,stance)-Stride.Along(p,stance))+.002f*half/stance;
+                    if(Math.Abs(slip)>.000001f) throw new Exception("Foot slide during support");
+                }
+                cases++;
+            }
+        }
+        Console.WriteLine($"{cases} paired hip, shoulder and planted-step samples passed");
+    }
+
     static void Main(string[] args)
     {
         if(args.Length>0) FootwearTests(args[0]);
         ResponseTests();
+        GaitTests();
         LunchTests();
         foreach(float v in new[]{1.42f,3.22f})
         {

@@ -60,7 +60,7 @@ class Model:
         for s in (-1,1):
             self.joints.extend([vec(s*.085,.713),vec(s*.087,.413,.035),vec(s*.091,.091)])
         # Narrow the boys' shoulders and taper the adult silhouettes separately.
-        self.width = [.865,.90,.961,.985,.936,.905][who]
+        self.width = [.903,.90,.961,.985,.936,.905][who]
         for joint in self.joints[3:9]:
             joint[0]*=self.width
         self.is_head = False
@@ -78,8 +78,10 @@ class Model:
                 p[1]-=min(1,(abs(p[0])-.124)/.09)*.024*min(1,(p[1]-1.09)/.064)
             width = self.width
             if self.id<2:
-                width = width if p[1]>.775 else .914
-                p[2]*=.89 if p[1]>.71 else .925
+                # Continuous waist/arm taper through the wrist and belt.
+                t=min(1,max(0,(p[1]-.656)/.167))
+                width=.914+(width-.914)*t*t*(3-2*t)
+                p[2]*=.925-.035*t*t*(3-2*t)
             p[0]*=width
         if isinstance(bone,int):
             bone = (bone,bone,0)
@@ -435,10 +437,16 @@ class Model:
             thigh,knee,foot = (LT,LK,LF) if side<0 else (RT,RK,RF)
             # Interpolated joint weights keep sleeve and denim continuous in motion.
             def leg(p):
+                if child and p[1]>.618:
+                    return blend(thigh,ROOT,(p[1]-.618)/.127)
+                if child:
+                    # More room over the patella, softer compression behind it.
+                    span=.132 if p[2]>.031 else .097
+                    return blend(thigh,knee,.5+(.413-p[1])/span)
                 return blend(thigh,knee,(.465-p[1])/.106)
             leg_rings=[(.086,.056,.061,0),(.10,.06,.064,0),(.12,.062,.065,0),
                 (.145,.057,.056,0),(.18,.059,.058,.006),(.26,.068,.072,.008),
-                (.33,.064,.069,.019),(.376,.061,.064,.028),(.405,.063,.066,.035),
+                (.33,.064,.069,.019),(.376,.061,.064,.028),(.405,.064 if child else .063,.071 if child else .066,.035),
                 (.425,.066,.073,.032),(.45,.062,.073,.028),(.49,.068,.081,.018),
                 (.58,.075,.086,.006),(.666,.078,.096,0),(.711,.076,.09,0),(.749,.067,.076,0)]
             self.loft(leg,WHITE if child else "484b50",
@@ -456,6 +464,12 @@ class Model:
                 self.cord(foot,"efd7a9",[(x+a*.034,.093-.008*j-abs(a)*.012,.066+.016*j-abs(a)*.01)
                     for a in (-1,0,1)],.003,5)
             def arm(p):
+                if child and p[1]>1.07:
+                    # Sew the inner cap to the collar, let the outside follow the arm.
+                    inner=min(1,max(0,(.217-abs(p[0]))/.085))
+                    return blend(shoulder,CHEST,inner*(p[1]-1.07)/.095)
+                if child and p[1]<.77:
+                    return blend(elbow,palm,(.77-p[1])/.075)
                 return blend(shoulder,elbow,(.97-p[1])/.086)
             arm_rings=[(.705,.025,.026,.044,.217),(.726,.027,.03,.037,.215),
                 (.754,.029,.032,.028,.214),(.845,.041,.043,-.009,.211),
@@ -476,6 +490,18 @@ class Model:
             if self.id==0 and side==-1:
                 self.loft(elbow,"254847",[(.745,.032,.035,.031,-.215),(.768,.034,.038,.023,-.214)])
                 self.oval(elbow,"e2b269",vec(-.244,.757,.027),(.007,.019,.019))
+            if self.id==0 and side>0:
+                # Semi-closed right hand. Grip runs along +Z, between thumb and fingers.
+                self.oval(palm,self.skin,vec(.216,.695,.048),(.023,.043,.039),14,9)
+                for j in range(4):
+                    z=.021+j*.018
+                    y=.646+(.006,.002,.001,.004)[j]
+                    self.cord(palm,self.skin,[(.221,.68,z),(.218,y+.011,z+.002),
+                        (.201,y,z+.004),(.177,y+.002,z+.005),(.161,y+.015,z+.005),
+                        (.161,y+.026,z+.004)],[.011,.010,.009,.009,.008,.004],8)
+                self.cord(palm,self.skin,[(.214,.708,.064),(.193,.698,.077),
+                    (.171,.692,.073),(.158,.68,.060),(.158,.673,.057)],[.015,.014,.012,.01,.005],9)
+                continue
             self.oval(palm,self.skin,vec(side*.217,.692,.047),(.025,.053,.038))
             for j in range(4):
                 z=.023+j*.016

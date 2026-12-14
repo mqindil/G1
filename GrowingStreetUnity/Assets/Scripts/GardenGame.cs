@@ -20,7 +20,12 @@ namespace GrowingStreet
         BoxCollider basketCollider;
         bool carrying;
         static readonly Vector3 BasketHome = new(2.25f, 0, 2.05f);
-        static readonly Vector3 GripOffset = new(.321f, .783f, .235f);
+        Vector3 GripOffset => tool switch
+        {
+            Tool.Can => new(.342f,.768f,.164f),
+            Tool.Seed => new(.253f,.82f,.211f),
+            _ => new(.276f,.743f,.143f)
+        };
 #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
         Vector3 previousMouse;
 #endif
@@ -333,6 +338,8 @@ namespace GrowingStreet
             }
             held = Group(hand, next.ToString(), Vector3.zero);
             equipment[(int)next] = held;
+            // All work endpoints and contact probes descend from this same socket.
+            held.localScale=Vector3.one*(next==Tool.Can?.84f:next==Tool.Trowel?.88f:next==Tool.Seed?.76f:1);
             if (tool == Tool.Trowel) Boulevard.Put(held,"Scoop");
             if (tool == Tool.Seed)
                 Ball(held, "Bean", Vector3.forward * .055f, new Vector3(.091f, .044f, .067f), "A56544");
@@ -421,9 +428,9 @@ namespace GrowingStreet
             {
                 var turnGoal=Quaternion.LookRotation(motion);
                 float remaining=Quaternion.Angle(hero.rotation,turnGoal);
-                float ease=remaining*(1-Mathf.Exp(-21*dt));
+                float ease=remaining*(1-Mathf.Exp(-16*dt));
                 hero.rotation=Quaternion.RotateTowards(hero.rotation,turnGoal,
-                    Mathf.Min(Mathf.Lerp(550,395,walkSpeed)*dt,ease));
+                    Mathf.Min(Mathf.Lerp(484,344,walkSpeed)*dt,ease));
                 // Brake before reversing so the planted foot can release.
                 float alignment=Vector3.Dot(hero.forward,heading);
                 speed*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.38f,.84f,alignment));
@@ -491,7 +498,7 @@ namespace GrowingStreet
         {
             bool can=tool==Tool.Can;
             var from=hero.position+Vector3.up*(first?1.16f:.92f);
-            Vector3 tip=hand.TransformPoint(can?new Vector3(0,-.1f,.40f):Vector3.forward*.433f);
+            Vector3 tip=held.TransformPoint(can?CanRose:ScoopTip);
             Vector3 ray=tip-from;
             float length=ray.magnitude;
             float fold=0;
@@ -501,18 +508,19 @@ namespace GrowingStreet
             wristFold=Mathf.Max(fold,Mathf.MoveTowards(wristFold,0,Time.deltaTime*4.6f));
             if(wristFold<=0) return;
             if(first)
-                hand.position=Vector3.Lerp(hand.position,view.transform.TransformPoint(
-                    new Vector3(.145f,-.21f,.15f)),wristFold);
-            else
-                hand.localPosition=Vector3.Lerp(hand.localPosition,new Vector3(.224f,1.006f,.128f),wristFold);
+            {
+                hand.position=FirstGrip(wristFold);
+                hand.rotation=FirstAngle(wristFold);
+                return;
+            }
+            hand.localPosition=Vector3.Lerp(hand.localPosition,new Vector3(.277f,1.006f,.128f),wristFold);
             hand.rotation=Quaternion.Slerp(hand.rotation,hero.rotation*Quaternion.Euler(
                 can?-29:-68,-22,0),wristFold);
         }
 
         void FitTool()
         {
-            hamza.Grip(hand.position,hand.rotation);
-            hand.position = hamza.RightHand.TransformPoint(new Vector3(-.012f,-.055f,.02f));
+            hand.position=hamza.Grip(hand.position,hand.rotation);
         }
 
         void LateUpdate()
@@ -573,28 +581,16 @@ namespace GrowingStreet
             }
             float shoulder=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.35f,2.3f,cameraReach));
             Vector3 framing=rotation*Vector3.right*(.28f*shoulder*(1-shot))+viewLead*shoulder;
+            // A compressed boom previously aimed above the hands, behind the belt.
+            framing-=Vector3.up*(1-shoulder)*.164f*(1-skyView);
             view.transform.SetPositionAndRotation(target + offset,
                 first ? rotation : Quaternion.LookRotation(target + framing + Vector3.up*(skyView*.86f) - (target + offset)));
-            if (first)
-            {
-                var grip = view.transform.TransformPoint(new Vector3(.33f, -.34f, .62f));
-                if (!busy || timeLapse) hand.position = grip;
-            }
-            else if (!busy || timeLapse)
-            {
-                // Keep a full can level. Small tools can follow the natural arc
-                // past the hip instead of pinning the wrist in front of the chest.
-                float swing=hamza.Sway;
-                bool can=tool==Tool.Can;
-                hand.localPosition=GripOffset+new Vector3(can?.045f+.038f*walkSpeed:.021f*walkSpeed,
-                    .026f*swing*swing-.016f*walkSpeed,(can?.103f:.186f)*swing-(can?.06f:.127f)*hamza.Pace);
-            }
+            if (!busy || timeLapse) CarryTool();
             if (carrying && !first && basket.parent==basketGrip)
             {
                 basket.rotation = hero.rotation;
                 basket.position = basketGrip.position - Vector3.up*.375f;
             }
-            if (!busy || timeLapse) hand.rotation=Quaternion.Euler(first?pitch-5:tool==Tool.Can?0:8-14*hamza.Sway,hero.eulerAngles.y,0);
             if(!busy && mode==ScreenMode.Play && (tool==Tool.Can || tool==Tool.Trowel)) GuardTool();
             if (!first && (!busy || timeLapse) && tool != Tool.Hand) FitTool();
         }
@@ -694,7 +690,7 @@ namespace GrowingStreet
                 r.enabled = true;
             if (!carrying) return;
             basket.SetParent(first ? view.transform : basketGrip, false);
-            basket.localPosition = first ? new Vector3(-.39f, -.61f, .78f) : Vector3.down * .375f;
+            basket.localPosition = first ? new Vector3(-.49f, -.48f, .92f) : Vector3.down * .375f;
             basket.localRotation = Quaternion.identity;
         }
 

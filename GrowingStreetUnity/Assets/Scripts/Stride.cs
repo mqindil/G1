@@ -57,11 +57,25 @@ namespace GrowingStreet
         // time at a run, keeping the ankle inside the leg's reachable arc.
         public static float Cycle(float rate,float run)
         {
-            float length=.514f+.606f*Math.Clamp(rate/1.42f,0,1)+.842f*run;
+            float length=.492f+.608f*Math.Clamp(rate/1.42f,0,1)+.862f*run;
             return length*(.36f+.64f*Math.Clamp(rate/.54f,0,1));
         }
 
-        public static float Stance(float run) => .50f-.222f*run;
+        // Blend distance under load, not the two stance percentages. The old
+        // crossfade lengthened the planted step at jogging speed. Allow a
+        // short double support when walking and a flight phase when running.
+        public static float Stance(float run) => (.572f-.027f*run)/(1.10f+.862f*run);
+
+        // Two equal compressions per cycle. Size the drop to the actual stride,
+        // including short steps, instead of snapping down to the reach limit.
+        public static float LoadHeight(float phase,float halfStride,float run,float effort,float rise)
+        {
+            float span=halfStride*effort;
+            float dip=.628f-MathF.Sqrt(.625f*.625f-span*span);
+            float contact=.5f+.5f*MathF.Cos(4*MathF.PI*(phase+.012f+.074f*run));
+            float mid=.006f+.55f*dip-.010f*run;
+            return .001f-effort*(mid+(dip+.005f-mid)*contact+.003f*(1-rise));
+        }
 
         // Distance-linked arm and shoulder response. Preserve phase at both
         // contacts and damp the clip at small thumb deflections.

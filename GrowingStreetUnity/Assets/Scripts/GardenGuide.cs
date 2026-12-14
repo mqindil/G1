@@ -68,61 +68,63 @@ namespace GrowingStreet
             Rect camera=new(r.xMax-d,r.y,d,d);
             Rect radar=new(r.x+d*1.11f,r.y,d*1.35f,d);
             Rect bag=new(r.xMax-d*2.12f,r.y,d,d);
-            var goal=GardenGoal();
+            bool atMarket=!duel && !carrying && AtStand && !busy;
+
             Rect objective=Area(r,.296f,0,.408f,.138f);
             Plate(objective,Panel,Edge,.036f*h);
-            DrawText(Area(objective,.04f,.055f,.92f,.365f),null,
-                duel ? "P"+(player+1)+"   /   "+(Mathf.FloorToInt(Time.time)-timerStart)+"s   /   "+mistakes+" misses"
-                : "DAY "+day+"    /    "+(chosen==3?"WATER TAP":"BED "+Numbers[chosen]),
-                h*.038f,Mint,true);
-            DrawText(Area(objective,.032f,.396f,.936f,.49f),goal.key,goal.title,h*.051f,Ivory);
-            if(chosen<Beds.Length)
+            if(atMarket)
             {
-                // Soil, planting, covering, watering and two mornings.
-                // A harvested plot returns to empty for the next crop.
-                for(int step=0;step<6;step++)
-                {
-                    var mark=Area(objective,.104f+step*.134f,.91f,.122f,.035f);
-                    Fill(mark,step<beds[chosen]?Mint:step==beds[chosen]?Sand:Edge,.003f*h);
-                }
+                MarketText(Area(objective,.04f,.03f,.92f,.38f),3,"03   /   FRUIT MARKET",.036f*h,Mint);
+                MarketText(Area(objective,.04f,.4f,.92f,.52f),GardenComplete?2:21,
+                    GardenComplete?"Pack your lunch":"Harvest first",.048f*h,Ivory);
             }
-
-            if(!busy)
+            else
             {
-                RoundButton(menu,1,Glyph.Menu,Pause);
-                RoundButton(camera,2,Glyph.Camera,ToggleCamera);
-                RoundButton(bag,3,Glyph.Bag,OpenInventory);
-                DrawRadar(radar);
-                Hit(radar,4,OpenPlan);
-                Hit(objective,5,SelectNextTarget);
-                if(BasketWithinReach())
-                    Button(Area(r,0,.177f,.25f,.125f),6,carrying?"basket_put":"basket_pick",
-                        carrying?"Put down":"Pick up",MoveBasket,false,Glyph.Basket);
-                if(!duel && !carrying && !BasketWithinReach() && (AtStand || finishedStages==2))
+                var goal=GardenGoal();
+                DrawText(Area(objective,.04f,.055f,.92f,.365f),null,
+                    duel ? "P"+(player+1)+"   /   "+(Mathf.FloorToInt(Time.time)-timerStart)+"s   /   "+mistakes+" misses"
+                    : "DAY "+day+"    /    "+(chosen==3?"WATER TAP":"BED "+Numbers[chosen]),
+                    h*.038f,Mint,true);
+                DrawText(Area(objective,.032f,.396f,.936f,.49f),goal.key,goal.title,h*.051f,Ivory);
+                if(chosen<Beds.Length)
                 {
-                    var trip=Area(r,0,.177f,.235f,.113f);
-                    if(AtStand && !GardenComplete)
+                    // Soil, planting, covering, watering and two mornings.
+                    // A harvested plot returns to empty for the next crop.
+                    for(int step=0;step<6;step++)
                     {
-                        Plate(trip,Panel,Edge,h*.028f);
-                        MarketText(trip,21,"Harvest first",.035f*h,Ivory);
+                        var mark=Area(objective,.104f+step*.134f,.91f,.122f,.035f);
+                        Fill(mark,step<beds[chosen]?Mint:step==beds[chosen]?Sand:Edge,.003f*h);
                     }
-                    else MarketButton(trip,25,AtStand?2:3,AtStand?"Pack lunch":"03   Fruit market",
-                        AtStand?OpenLunch:GuideMarket,AtStand);
                 }
-                if(helper>=0)
-                    Button(Area(r,.765f,.177f,.235f,.125f),7,null,Family[helper],AskFamily,false,Glyph.Duo);
-                DrawDestination(r);
             }
+            // Camera and arm animation own the frame during work. The belt has
+            // no active inputs until the action completes.
+            if(busy) return;
+            RoundButton(menu,1,Glyph.Menu,Pause);
+            RoundButton(camera,2,Glyph.Camera,ToggleCamera);
+            RoundButton(bag,3,Glyph.Bag,OpenInventory);
+            DrawRadar(radar);
+            Hit(radar,4,OpenPlan);
+            if(!atMarket) Hit(objective,5,SelectNextTarget);
+            if(BasketWithinReach())
+                Button(Area(r,0,.177f,.25f,.125f),6,carrying?"basket_put":"basket_pick",
+                    carrying?"Put down":"Pick up",MoveBasket,false,Glyph.Basket);
+            if(!atMarket && !duel && !carrying && !BasketWithinReach() && finishedStages==2)
+                MarketButton(Area(r,0,.177f,.235f,.113f),25,3,"03   Fruit market",GuideMarket,false);
+            if(helper>=0)
+                Button(Area(r,.765f,.177f,.235f,.125f),7,null,Family[helper],AskFamily,false,Glyph.Duo);
+            if(!atMarket) DrawDestination(r);
 
             float gap=.011f*h;
+            float belt=Mathf.Lerp(.193f,.152f,first?1:Mathf.InverseLerp(2.12f,.72f,cameraReach));
             float width=Mathf.Min(h*.202f,r.width*.131f);
             float total=4*width+3*gap;
             for (int i=0;i<4;i++)
             {
                 Tool item=(Tool)i;
-                Rect tile=new(r.center.x-total*.5f+i*(width+gap),r.yMax-.203f*h,width,.203f*h);
+                Rect tile=new(r.center.x-total*.5f+i*(width+gap),r.yMax-belt*h,width,belt*h);
                 bool active=tool==item;
-                bool pressed=!busy && Hit(tile,10+i,()=>Equip(item));
+                bool pressed=Hit(tile,10+i,()=>Equip(item));
                 if(active) Fill(Inset(tile,-h*.004f),Sand,h*.036f);
                 Plate(tile,pressed ? Ink : Panel,active ? Sand : Edge,.032f*h);
                 DrawTool(Area(tile,.085f,.045f,.83f,.656f),item);
@@ -134,30 +136,29 @@ namespace GrowingStreet
                     DrawText(counter,null,item==Tool.Can ? water+"/3" : seeds.ToString(),h*.034f,Ivory);
                 }
             }
-            if(!busy)
+            bool grow=beds[0] is 4 or 5 || beds[1] is 4 or 5 || beds[2] is 4 or 5;
+            bool close=Vector3.Distance(Site(chosen),hero.position)<=2.05f;
+            Rect action=Area(r,.795f,.822f,.205f,.16f);
+            if(atMarket && GardenComplete)
+                MarketButton(action,25,2,"Pack lunch",OpenLunch,true);
+            else if(close && !(chosen<3 && beds[chosen] is 4 or 5))
             {
-                bool grow=beds[0] is 4 or 5 || beds[1] is 4 or 5 || beds[2] is 4 or 5;
-                bool close=Vector3.Distance(Site(chosen),hero.position)<=2.05f;
-                Rect action=Area(r,.795f,.822f,.205f,.16f);
-                if(close && !(chosen<3 && beds[chosen] is 4 or 5))
-                {
-                    var act=CurrentAction();
-                    Button(action,20,act.key,act.title,Interact,true);
-                }
-                else if(!grow) Button(action,21,"level_map","Find",OpenPlan,false,Glyph.Map);
-                if(grow)
-                    Button(close && !(chosen<3 && beds[chosen] is 4 or 5) ? Shift(action,-.175f*h) : action,22,
-                        "next_day","Next day",AdvanceDay,true,Glyph.Sun);
+                var act=CurrentAction();
+                Button(action,20,act.key,act.title,Interact,true);
             }
+            else if(!grow) Button(action,21,"level_map","Find",OpenPlan,false,Glyph.Map);
+            if(grow && !atMarket)
+                Button(close && !(chosen<3 && beds[chosen] is 4 or 5) ? Shift(action,-.175f*h) : action,22,
+                    "next_day","Next day",AdvanceDay,true,Glyph.Sun);
 
             if(visibleHint!=message)
             {
                 visibleHint=message;
                 hintUntil=Time.unscaledTime+4.5f;
             }
-            if(!busy && Time.unscaledTime<hintUntil)
+            if(Time.unscaledTime<hintUntil)
             {
-                Rect hint=Area(r,.213f,.67f,.574f,.096f);
+                Rect hint=Area(r,.213f,first?.173f:.67f,.574f,.096f);
                 Fill(hint,Panel,h*.035f);
                 int guide=message=="talk0"?0:message=="talk1"?1:message=="talk2"?2:-1;
                 DrawText(Area(hint,.03f,0,.94f,1),guide<0?message:null,guide<0?EnglishHint(message):

@@ -151,10 +151,14 @@ namespace GrowingStreet
                 model.rotation*Quaternion.Euler(pitch,0,0));
         }
 
-        public void Grip(Vector3 point, Quaternion rotation)
+        // Centre of Hamza's curled fingers in the packed right-wrist bind space.
+        static readonly Vector3 HandleSocket=new(-.027f,-.056f,.009f);
+
+        public Vector3 Grip(Vector3 point, Quaternion rotation)
         {
-            Reach(6, point - rotation*new Vector3(-.012f,-.055f,.02f),
-                model.right*.53f-model.forward-Vector3.up*.56f, rotation);
+            Reach(6, point - rotation*HandleSocket,
+                model.right*.36f-model.forward-Vector3.up*.46f, rotation);
+            return RightHand.TransformPoint(HandleSocket);
         }
     }
 }
