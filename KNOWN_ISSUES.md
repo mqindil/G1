@@ -1,5 +1,12 @@
 # Issues and limitations
 
+## Corrective update • open validation for 93f5ffb
+
+- The conflicting touch guards were reproducible by source inspection. A real touch run through What If, rapid taps, OS suspension and recovery remains open. Verify a failed film resumes the last durable checkpoint via Continue. Time spent choosing must never expire.
+- Inspect first-person knuckles and wrist, third-person shoulder, planted feet, tool contact and sapling release in motion. The reach model samples full-depth poses. It cannot establish the visual result at every intermediate frame.
+- Inspect door and balcony clearance, foliage in wind, tread support, path depth, trolley obstruction and reversal, busy streets and both map scales. The spatial survey uses sampled geometry. Confirm with the actual CharacterController and URP camera.
+- Profile a normal landscape run on Android without fixed capture timing. No APK or Unity runtime acceptance for this revision. The owner handles builds.
+
 ## Combined update • remaining verification
 
 - The 17 cm discontinuity and overlapping entry surfaces were identified in source. Confirm visible effects on the device. Check stair edges and sideways turns with StairRun, then verify both balconies, the landing, seating and early camera compression.

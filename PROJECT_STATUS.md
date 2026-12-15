@@ -1,18 +1,16 @@
 # Our Growing Street · 15 ديسمبر 2026
 
-**Corrective • Route and planting integration • from fb8c2fa** Extended the return guide from the garden up the staircase, selected clearer family introduction angles and fitted the stance, shoulder and tool pitch to the ground-level fig. Added map return, both outside routes, balcony, trolley, sleep and hands-on fig probes. Unity and device verification pending.
+## التحديث التصحيحي على [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration)
 
-**Corrective • Responsive teaching and outcomes • from c5ca179** Reframed numbered lesson steps and recap feedback. Added a spreading current from the bank, three fleeing fish and rising drain water, distant cooling embers and a two-sided river comparison frame. Kept supervised pumping, protected lookouts, the clinic cutaway, shared film history and real-choice checkpoints. Unity and device verification pending.
+آخر كود اتراجع من نسخة نظيفة هو [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622). [سجل التسليم](HANDOVER.md) فيه السبع مراحل والنتايج.
 
-**Corrective • Grip fit • from 637440f** Took the floating glove off the grabber. Protected hands now use Hamza's existing wrist geometry and packed finger weights in both views. Corrected socket, shaft, carry bar and scoop width, hand roll and near cuff. Stock gloves remain on the rack. Unity and device verification pending.
+- اتوحّد استقبال اللمس في شاشة What If. الضغط المتكرر له استجابة واحدة، ولو العرض تعطل فيه رجوع للحفظ.
+- اتعدلت الخريطة وإرشادات الطريق والبيت والبلكونات والجنينة ومسكة الأدوات وحركة الجد مع الخزان. التين بيتزرع في نفس الأرض بعد تنظيفها.
+- نجحت فحوصات خارج Unity منها ١٣٠٠ مسار و٧٢٠ ترتيب لجمع المخلفات. تجربة اللعب على الموبايل لسه مطلوبة. ابدأ بـ ReviewTouch من [خطوات التحقق](NEXT_STEPS.md). البناء يدوي عند صاحب المشروع.
 
-**Corrective • Outside and adult assistance • from 166cc01** Added a pedestrian crossing, residual-bin pavement, stall detail and protected west deck. Extended distant fields and lowered the skyline. Grandpa retrieves, turns and docks the existing trolley before pumping. The service operator uses its handle and reverses the cleared path. Resume restages an unfinished request. Unity and device verification pending.
+---
 
-**Corrective • Home and garden • from 6cbd4da** Widened the house, rebuilt bed details and clearances, excluded canopy faces and moved the stray flower spray. Added heel and toe support, 0.716 m/s descent cap and aligned the fig lessons, tool target and wet soil with the cleaned patch. Kept bean beds. Unity and device verification pending.
-
-**Corrective • Lobby, map and directions • from 894e34e** Hide collection gear only during lobby presentation. Share the district transform across artwork and pins. Replace the five chevrons with one reusable survey ribbon and use its points on the floor-aware radar. Offset name badges and draw literal arrows. Capture MeetOmar, MeetGrandma and MeetGrandpa. Unity and device verification pending.
-
-**Corrective • Comparison controls • from 61e6098** Unified the pointer and frame input gates. Replay and Continue consume one release. A bounded decision runner restores the last saved state and returns to the lobby on a film exception or timeout. Unity and device verification pending.
+**سجل الإصدارات السابقة**
 
 آخر كود اتراجع على فرع [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration) هو [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7). اتعملت التعديلات على نفس المشروع. [سجل الحفظ](HANDOVER.md) فيه كل مرحلة ورقمها.
 

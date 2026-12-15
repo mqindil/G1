@@ -18,16 +18,18 @@ Read HANDOVER.md, PROJECT_STATE.md, KNOWN_ISSUES.md and TEST_REPORT.md. Compare 
 
 ## Standalone checks
 
-Use Python 3 and .NET SDK 8. From the repo root run the following.
+Use Python 3, .NET SDK 8 and a POSIX shell. Pass the same temporary survey to both steps to exercise the actual patio solver. From the repo root run the following.
 
 ```sh
 cd GrowingStreetUnity
 python3 ArtSource/Checks/Recovery.py
-python3 ArtSource/Checks/Space.py
+routes="$(mktemp)"
+python3 ArtSource/Checks/Space.py --routes "$routes"
 dotnet build ArtSource/RuntimeCheck/Runtime.csproj
 dotnet build ArtSource/RuntimeCheck/Runtime.csproj --no-restore -p:DefineConstants=UNITY_WEBGL
 dotnet build ArtSource/RuntimeCheck/Runtime.csproj --no-restore -p:DefineConstants=DEVELOPMENT_BUILD
-dotnet run --project ArtSource/Checks/StrideTest.csproj -- Assets/Resources/Maadi
+dotnet run --project ArtSource/Checks/StrideTest.csproj -- Assets/Resources/Maadi "$routes"
+rm "$routes"
 cd ..
 git diff --check
 ```
@@ -61,6 +63,13 @@ Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspec
 
 | Entry | Check |
 | --- | --- |
+| ReviewTouch | Start here. Restore pending pump review. Inject overlapping taps on Replay and Continue. Expect one release each, the control lock cleared and PlantKit preview accessible with six deposits and a full tank |
+| RetryToPlant | Confirm at the river lookout, check rollback, then request Grandpa and use the observer point. Only the voluntary replay may repeat the film |
+| FigPractice | Run actual work actions at each test pose from Dig through Irrigate. Check the saved step after each action. At dusk expect moist earth, a guarded young fig and no early points |
+| MapReturn | Tap Map once, tap again, then Back. Check the actual full viewport and the restored preview with identical story data |
+| MeetOmar, MeetGrandma, MeetGrandpa | Look at face, shoulders and feet. Names and arrows must stay clear of the actor |
+| GrandparentsBalcony, GateRoute, NileRoute, SleepRoute | Inspect railing, pedestrian crossing, safe deck and path up to the bed. Walk the routes in both directions in normal play |
+| PumpTransit | Observe the moving trolley before the hose connects. Compare the docked sequence in PumpRun. Check the wheel path and both grips |
 | StairRun, PatioRun | Live controller input with real frame timing. Inspect both CSV files under StreetChecks. Compare ankle and knee movement, planted state, support, hip height, grounding and frame duration. PatioRun approaches the planter rim, then reverses |
 | GripView, GrabberView, CanView, FigView | First-person trowel, grabber, can and young fig. Turn against a wall, toggle views and repeat each action |
 | FirstWalk | In a fresh profile, idle for five frames, walk at least 18 cm with the live controller, open the bag, reload the temporary save and check the destination prompt. Verify the arrow before pressing Next |

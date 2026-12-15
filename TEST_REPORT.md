@@ -1,5 +1,23 @@
 # Verification ledger
 
+## Clean corrective source • [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622)
+
+Fetched commit `93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622` on [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration). An independent local clone without hardlinks matched project tree `14193ffa75741b5aba663a6ac59e648e73d2b52c`. Git fsck, diff whitespace against 61e6098 and post-test clean status passed.
+
+| External check | Observed result |
+| --- | --- |
+| Recovery.py | 398 tracked files, 14 records, 179 unique GUIDs, 115 resource paths |
+| RuntimeCheck on .NET 8 | UNITY_ANDROID, UNITY_WEBGL and DEVELOPMENT_BUILD separately, each with zero warnings and zero errors. UnityEngine.Modules 2021.3.33 compile references only |
+| Story and review | Five busy comparisons, duplicate release suppression, both first choices, shared film, interrupted reviews, 21 invalid saves rejected, v1 loads, 720 pickup orders, 12 retries, four handoffs and 110 points |
+| Teaching and UI logic | 155 carousel assertions, seven lessons, 33 clips, first movement at five rates, old and new guide state, nine lunch paths |
+| Space and PatioRoute | 76 surveyed footprints without overlap, 17 treads, both balconies, 101 cart and operator positions, 23 reachable destinations. Production route solver checked 1,300 directed trips and 57,886 links between 26 points in two cart layouts |
+| Character | 12,003 stair ankle positions, 2,364 shoe angle checks, 10,500 paired motion samples, 129,600 shoe placements and 240 first-person projections. Grip samples inside the shaft fell from 7,116 to 103 of 10,200 with eight contact sectors |
+| Ground tools | 606 full-depth samples, maximum wrist reach 0.4071 m, sapling release 0.4313 m, packed arm length 0.4428 m |
+
+During development, isolated Blender views checked simplified room geometry, the landing, balconies and packed first-person grip angles. A separate external harness sampled canopy generation with a sway allowance. It retained 53,247 leaf triangles, excluded 1,149 and found no house intrusion among retained faces or 246 sampled branch axes. These were geometry checks only. The supplied phone screenshots describe the earlier build.
+
+**Pending** Unity 6 import, IMGUI event timing, real controller and contact traces, mobile screen and camera captures, pause or termination recovery, URP rendering and performance. The [inspection guide](BUILD_GUIDE.md) starts with ReviewTouch. No live Unity Cloud query, build, upload or APK in this update.
+
 **Corrective • Route and planting integration • from fb8c2fa** All three RuntimeCheck defines compiled externally. Space and the production PatioRoute solver passed 1,300 directed trips with 57,886 checked links across two cart layouts. In 606 full-depth dig and cover samples the furthest wrist was 0.4071 m from the shoulder. Release needed 0.4313 m of a 0.4428 m arm. The pure story and movement suite passed. Unity and device verification pending.
 
 **Corrective • Responsive teaching and outcomes • from c5ca179** External development and Android-symbol compiles passed. Seven lessons, 33 clips, all five responsible-first and retry branches, interrupted reviews, score and later consequences passed model tests. The latest landscape and stride regressions passed. Unity and device verification pending.

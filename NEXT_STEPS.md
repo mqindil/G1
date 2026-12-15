@@ -1,18 +1,17 @@
 # نقطة الاستكمال
 
-**Corrective • Route and planting integration • from fb8c2fa** Import in 6000.0.58f2 and run ReviewTouch, RetryToPlant and FigPractice in Inspect Courtyard. Then inspect the routes, movement CSVs and phone views. Unity and device verification pending.
+## بعد [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622)
 
-**Corrective • Responsive teaching and outcomes • from c5ca179** Inspect ClinicFilm and AirFilm. Confirm the untreated-water link, drain, smoke, play/pause and eye-level composition visually. Next work covers integration probes and handover. Unity and device verification pending.
+1. اسحب آخر نسخة من [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration). قارن مجلد اللعبة بسجل [التسليم](HANDOVER.md). افتح GrowingStreetUnity في Unity 6000.0.58f2 وراجع أول خطأ في Console لو ظهر.
+2. من Growing Street → Inspect Courtyard شغّل ReviewTouch ثم RetryToPlant ثم FigPractice كل مرة لوحدها. راقب Replay وContinue بلمستين، رجوع التحكم، ست قطع محفوظة، خزان مقفول، وعدم ظهور مكافأة أو شجرة كبيرة بدري. جرّب إغلاق التطبيق والرجوع أثناء العرض وبعده على حساب اختبار.
+3. شغّل FirstWalk وMapReturn ومشاهد التعريف بالعيلة. قارن صور اللوبي والخريطة بالحالة السابقة. تابع السهم الثابت على السلم وعند الباب. غيّر اتجاه الكاميرا واقفل GPS وافتحه.
+4. راجع ملفات StairRun وPatioRun مع فيديو من الجنب. راقب القدمين والركب على الحواف. امشِ من الأوضتين والبلكونتين لحد الجنينة وارجع للسرير. راجع الكاميرا وورق الشجر والظلال ومسكة الأدوات من المنظورين.
+5. جرّب PumpTransit وPumpRun، البوابة والكشك والمطل، وكل قرار بالترتيبين. كمّل الري والنوم والنمو والتسليمات لحد ١١٠ نقطة مرة واحدة. راجع الحفظ القديم والشنطة والمحصول وتحدي لاعبين.
+6. سجّل الجهاز والدقة واللقطات والأداء الحقيقي والنتيجة في [سجل الاختبارات](TEST_REPORT.md). كل حالات الفحص في [دليل التشغيل](BUILD_GUIDE.md). البناء والرفع عند صاحب المشروع فقط.
 
-**Corrective • Grip fit • from 637440f** Inspect GrabberView, GripView and CanView at rest and in motion. Check tool reach after crouch. Next source work covers alternative outcomes. Unity and device verification pending.
+---
 
-**Corrective • Outside and adult assistance • from 166cc01** Run PumpRun, RetryToPlant and check the hand grips, observer path, delivery and gate with NPCs. Next source work covers close grip and film detail. Unity and device verification pending.
-
-**Corrective • Home and garden • from 6cbd4da** Check room cameras, wind, hand contact and planting in Play Mode. Next source work covers the street and assisted pump. Unity and device verification pending.
-
-**Corrective • Lobby, map and directions • from 894e34e** Check LobbyPlay and FullMap with Back on 4:3 and a cutout phone. Walk from the balcony through the stairwell, turn GPS off, change objectives and inspect all three name callouts. Unity and device verification pending.
-
-**Corrective • Comparison controls • from 61e6098** Run ReviewTouch and RetryToPlant in Inspect Courtyard. Both should reach the fig lesson with six deposits, the tank filled and no pending review. Then test full map and Back. Unity and device verification pending.
+**خطوات الإصدارات السابقة للرجوع ليها فقط**
 
 ## استكمال [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7)
 

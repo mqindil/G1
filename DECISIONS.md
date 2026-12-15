@@ -1,10 +1,16 @@
 # Decision record
 
+## 15 December 2026 • corrective decisions
+
+A waiting What If comparison owns its buttons even while world input is locked. Consume one release immediately. Persist the watched film separately from closing the comparison. Run cutscenes with capped unscaled deltas and recover to the saved profile on errors or an active playback timeout. Waiting for the child has no timeout.
+
+Retain the existing room generator, canopy assets, family rig, tool meshes and save schema. Exclude foliage from occupied volumes, solve heel and toe support, adjust the work stance only where a lower soil target requires it, and hide collection machinery only during lobby presentation. The owner controls Unity builds.
+
 ## 15 December 2026 • combined owner brief
 
 The final execution override allows movement changes supported by code and geometry while recording open gameplay checks. The owner will build manually. Preserve the lobby, asset identities, existing two-mission level and later educational results.
 
-Implementation choices include a 0.706 m/s downhill limit, an extended upper deck over a porch, a shared patch for the pool and fig, and five short route arrows. Omar is Hamza’s brother. The existing four disposal handoffs keep their order. The new adult decision shares its river film with later tank disposal. Completing that film persists the viewing flag independently of dismissing the comparison. The first completed delivery awards 15 points, never the initial selection.
+Implementation choices include a 0.716 m/s downhill limit, an extended upper deck over a porch, a shared patch for the pool and fig, and a continuous route shared with radar. Omar is Hamza’s brother. The existing four disposal handoffs keep their order. The new adult decision shares its river film with later tank disposal. Completing that film persists the viewing flag independently of dismissing the comparison. The first completed delivery awards 15 points, never the initial selection.
 
 ## Owner requirements and inherited direction
 

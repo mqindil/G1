@@ -27,13 +27,13 @@ Section numbers follow the final brief in MASTER_PROMPT. Checked boxes indicate 
 
 ## Current acceptance gate
 
-The combined update is implemented in source. The next gate is a Unity import, the motion probes, both player journeys and a landscape device run. The owner handles the Android build separately. Keep the remaining village stops provisional.
+Source 93f5ffb passed the clean external checks. For section 19, start with ReviewTouch, RetryToPlant and FigPractice. Then verify the remaining views, motion probes, both player journeys and landscape device performance in Unity. The owner handles the Android build separately. Keep the remaining village stops provisional.
 
 ## Current milestones
 
 | Priority | Work and status | Exit test |
 | --- | --- | --- |
-| Recovery | Fetched source b10e331 passed a clean checkout. Repeat Recovery.py after changes. | Fresh clone at the remote SHA, complete metadata, no credentials, reproducible checks |
+| Recovery | Fetched source 93f5ffb passed a clean checkout. Repeat Recovery.py after changes. | Fresh clone at the remote SHA, complete metadata, no credentials, reproducible checks |
 | Teaching | Seven animated previews with a numbered cursor, pause and practice | Confirm visual comprehension, object contact, old saves and no rewards from previews |
 | Lobby | Five live previews, second-tap confirmation, movable equipment and isolated inspection entries in source | Check landscape cutouts, feet, equipment, cancel and return on a phone |
 | A | Upstairs bedroom, stair flight, hall, door, camera, state and fixed destination in source | Walk out in both views, leave the route, recover around a person and return through the doorway |

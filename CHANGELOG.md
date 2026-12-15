@@ -1,5 +1,9 @@
 # Change history
 
+## Corrective update • 15 December 2026
+
+Seven [source checkpoints](HANDOVER.md) from 61e6098 to [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622). The verified project tree is `14193ffa75741b5aba663a6ac59e648e73d2b52c`. See [external validation](TEST_REPORT.md) and [outstanding player checks](NEXT_STEPS.md). Next run ReviewTouch in Unity. No new package or Unity Cloud action.
+
 **Corrective • Route and planting integration • from fb8c2fa** Extended the return guide from the garden up the staircase, selected clearer family introduction angles and fitted the stance, shoulder and tool pitch to the ground-level fig. Added map return, both outside routes, balcony, trolley, sleep and hands-on fig probes. Unity and device verification pending.
 
 **Corrective • Responsive teaching and outcomes • from c5ca179** Reframed numbered lesson steps and recap feedback. Added a spreading current from the bank, three fleeing fish and rising drain water, distant cooling embers and a two-sided river comparison frame. Kept supervised pumping, protected lookouts, the clinic cutaway, shared film history and real-choice checkpoints. Unity and device verification pending.

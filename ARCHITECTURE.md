@@ -20,12 +20,20 @@ All paths below are in Assets/Scripts. The partial GardenGame MonoBehaviour is l
 | AdventureScreens, MaadiLobby, StreetInterface, GardenGuide, GardenOverview, DistrictMap | Profile, screens, menus, controls, bag, radar, live camera overview and ten-stop illustration |
 | Restoration, StoryJourney, PatioRoute | Pure serializable progress, guarded transitions, save/checkpoint orchestration, goal and 25 cm routing grid |
 | StoryGarden, StoryFilm, StoryHud, StoryArabic | Tutorial camera, overlays, actions and shaped Arabic atlas lookups |
-| StreetGuidance | First walk, family introductions, projected labels and pooled directional arrows on the current patio and house route |
+| StreetGuidance | First walk, family introductions, projected labels and continuous route mesh following the same course as the radar |
 | StreetDecisions, WasteJourney, StreetOutcomes | Neutral destination stills, supervised pump, service handoffs, review, isolated stand-ins, film history and safe return |
 | GardenAtmosphere, DayCycle, GardenBean | Ambient sound, changing sky, windows and plant growth |
 | LunchRound, MarketTrip | Two-lunch choices, gate and market access |
 
 The controller operates in metres with Y up. The Nile is west, nursery north-west, blue tap east and market south. Patrols are defined in StreetWalks. New colliders must be included in the path survey and tested with stride and camera clearance. Cache reusable effects. Batch only static objects. Keep moving props, interactive models and changing materials outside static groups.
+
+## Route, equipment and review boundaries
+
+StreetGuidance joins the outdoor PatioRoute survey with house links and samples the flight at tread heights. StoryHud projects that course. Destination placement uses the mission object independently. Space.py can export two equipment layouts for the same solver in StoryTest. The survey does not emulate the Unity physics scene.
+
+The adult travels with the existing cart and connects the hose after docking. The pump and clean tap have distinct state. GardenReach supplies contact dimensions shared by the tool rig, lesson and model checks. FamilyWalk lowers the pelvis before solving both legs for ground-level work. Raised bean beds retain their original reach.
+
+ReviewInput in StreetNavigation.cs is shared by Update and Pointer. StreetDecisions runs nested decision sequences, excludes wait time from its playback limit and restores the saved state through Home if a film fails.
 
 ## Save contract
 
