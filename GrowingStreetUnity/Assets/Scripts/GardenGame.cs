@@ -442,6 +442,7 @@ namespace GrowingStreet
             if (mode == ScreenMode.Map && district) ReadMapGesture();
             if (inLobby && (mode==ScreenMode.Inventory || (mode==ScreenMode.Home && page!=LobbyPage.Map))) ReadLobbyTurn();
             SlideGate();
+            if(mode==ScreenMode.Play && !busy && onMission && GuideUpdate()) return;
             if (Input.GetKeyDown(KeyCode.Escape) && !busy) NavigateBack();
             if (mode != ScreenMode.Play || busy) return;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

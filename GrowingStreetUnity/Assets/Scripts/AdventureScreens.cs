@@ -30,6 +30,9 @@ namespace GrowingStreet
             for (int i = 0; i < Beds.Length; i++)
                 if (PlayerPrefs.GetInt("bed" + i) >= 3) legacy = Mathf.Max(1, legacy);
             finishedStages = Mathf.Clamp(PlayerPrefs.GetInt(CompletedKey, legacy), 0, 3);
+            routeVisible=PlayerPrefs.GetInt("street.gps",1)!=0;
+            if(!PlayerPrefs.HasKey(StoryKey) && !PlayerPrefs.HasKey(StoryKey+".previous") && finishedStages==0 && legacy==0)
+                story.guide=1;
             if(story.Complete) finishedStages=Mathf.Max(1,finishedStages);
             // One new English launch for returning players. Respect later language choices.
             if (!PlayerPrefs.HasKey("street.maadiLanguage"))
@@ -66,6 +69,7 @@ namespace GrowingStreet
             if (mode != ScreenMode.Play || busy) return;
             StopMoving();
             lookFinger = -1;
+            if(Guide==2) ForwardGuide();
             bagChoice = tool;
             mode = ScreenMode.Inventory;
         }

@@ -16,6 +16,7 @@ namespace GrowingStreet
         public const int Count = 6;
         public int version = 1, sorted, carried = -1, delivered, choice = -1;
         public TaskId task;
+        public int guide;
         // Missing fields in older v1 saves default to false. Old harvest
         // counters alone never reveal the end of the new story.
         public bool harvestedLater, packedLater;
@@ -47,7 +48,7 @@ namespace GrowingStreet
 
         public bool Valid()
         {
-            if(version!=1 || task<TaskId.Door || task>TaskId.Done || sorted<0 || sorted>=1<<Count ||
+            if(guide<0 || guide>11 || version!=1 || task<TaskId.Door || task>TaskId.Done || sorted<0 || sorted>=1<<Count ||
                 delivered<0 || delivered>4 || Complete!=(delivered==4)) return false;
             if(!Complete && (harvestedLater || packedLater)) return false;
             if(task<TaskId.Pickup && sorted!=0 || (task>TaskId.Sort)!=(Deposits==Count)) return false;
@@ -61,6 +62,11 @@ namespace GrowingStreet
             if(task!=expected || Complete) return false;
             switch(task)
             {
+                case TaskId.Door:
+                    if(guide>0 && guide<7) return false;
+                    if(guide==7) guide=8;
+                    task=TaskId.Garden;
+                    break;
                 case TaskId.Pickup:
                     if(!Available(input)) return false;
                     carried=input;

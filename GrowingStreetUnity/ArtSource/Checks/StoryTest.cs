@@ -126,6 +126,19 @@ static class StoryTest
         Check(clips==29,"lesson coverage");
         Console.WriteLine("7 lessons and 29 clips passed pause, recap, replay, back, early skip and result checks");
         var save=new JsonSerializerOptions{IncludeFields=true};
+        var intro=new Restoration {guide=1};
+        for(int i=1;i<7;i++)
+        {
+            intro.guide=i;
+            Check(!intro.Advance(TaskId.Door),"intro bypass");
+        }
+        intro.guide=7;
+        Check(intro.Advance(TaskId.Door) && intro.guide==8,"family intro");
+        intro=JsonSerializer.Deserialize<Restoration>(JsonSerializer.Serialize(intro,save),save);
+        Check(intro.Valid() && intro.guide==8,"resume guide");
+        intro.guide=12;
+        Check(!intro.Valid(),"guide bounds");
+        Console.WriteLine("New and legacy introductions, family checkpoint and guide bounds passed");
         var s=new Restoration();
         void Do(TaskId task,int value=-1)
         {

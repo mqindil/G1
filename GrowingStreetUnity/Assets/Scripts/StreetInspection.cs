@@ -12,7 +12,7 @@ namespace GrowingStreet
         {
             Off, LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge,
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
-            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView
+            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom
         }
 
         Inspection inspect;
@@ -91,6 +91,7 @@ namespace GrowingStreet
                 _=>TaskId.Door
             };
             var seed=new Restoration {task=task,sorted=task>=TaskId.Pool?63:0,carried=task==TaskId.Sort?1:-1};
+            if(inspect==Inspection.Onboarding) seed.guide=1;
             if(task==TaskId.Done)
             {
                 seed.delivered=4;
@@ -227,6 +228,9 @@ namespace GrowingStreet
                     StartStory();
                     switch(inspect)
                     {
+                        case Inspection.Onboarding: break;
+                        case Inspection.BrothersBalcony: SetInspectionPose(Bedroom.Upstairs+new Vector3(-1.42f,.035f,5.09f),180); break;
+                        case Inspection.GrandparentsRoom: SetInspectionPose(Bedroom.Upstairs+new Vector3(1.42f,.035f,1.07f),0); break;
                         case Inspection.StairRun:
                         case Inspection.PatioRun:
                             yield return WalkProbe(inspect==Inspection.StairRun);

@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**15 Dec 2026 • D–E • Guidance and first walk • base 2460ef4** Expand cleaning examples. Run Onboarding, BrothersBalcony and GrandparentsRoom in Play Mode to assess framing, approach angles and route recovery.
+
 **15 Dec 2026 • C • Home and restoration ground • base 68e0606** Align house routing and radar to the new indoor aisles. Check real camera, depth precision, shader compilation, lighting and adult path in Unity.
 
 **15 Dec 2026 • B • Family portraits • base 14fb7be** Extend the upstairs rooms and outdoor restoration area. Check facial shading, sleeves and grip in Unity close-ups.

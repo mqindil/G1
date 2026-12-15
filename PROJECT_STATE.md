@@ -1,5 +1,7 @@
 # Project state • 15 December 2026
 
+**15 Dec 2026 • D–E • Guidance and first walk • base 2460ef4** Five reusable ground chevrons share the survey and landing waypoints with the expanded radar. Added a GPS switch, separate points, warm target and family pins. New saves introduce movement, the backpack, destination, radar, route and individual relatives. Old v1 records retain the previous entry.
+
 **15 Dec 2026 • C • Home and restoration ground • base 68e0606** Two upper rooms, furnished study and sleeping spaces, open garden doors with balcony guards over a shaded porch. Trimmed overlapping limestone at the entry. Reused the terrace shader for lawn and paths. Co-located all litter, pool and fig site. Added far-bank strips and inexpensive view-dependent water tint.
 
 **15 Dec 2026 • B • Family portraits • base 14fb7be** Reused Hamza’s fitted eyelids, brows, smile and sculpted hand profiles across the family, preserving glasses, scarf, cap, clothing, rig and existing identifiers. Adjusted gaze, straps, grip and idle attention.
