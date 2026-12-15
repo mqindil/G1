@@ -58,7 +58,7 @@ namespace GrowingStreet
                 Contact(a-6.55f,z+1,.66f,3.7f,.39f,.31f);
                 Contact(x-5.55f,z-5.66f,.94f,.27f,.43f,.29f);
                 Contact(a-2.12f,z-StreetDetails.GateZ,1,.30f,.43f,.33f);
-                Contact(a-StreetDetails.VillaX,z-StreetDetails.VillaZ,3.03f,2.28f,.61f,.35f);
+                Contact(a-StreetDetails.VillaX,z-StreetDetails.VillaZ,x<0?3.45f:3.03f,2.28f,.61f,.35f);
                 foreach(Vector3 tree in Canopy.PatioTrees)
                     Contact(x-tree.x,z-tree.z,.12f,.12f,.73f,.38f);
             }
@@ -81,10 +81,11 @@ namespace GrowingStreet
                 float centre=(i-cols*.5f+.5f)*w;
                 // First terrace row crosses the villa's floor by 58 cm.
                 // Trim it to the entry instead of drawing two equal-depth planes.
-                float start=!market && j==0 && centre< -3.6f && centre> -9.68f ?
+                float start=!market && j==0 && centre< -3.08f && centre> -10.44f ?
                     StreetDetails.VillaZ+2.02f*1.09f:z0+j*d;
                 bool lawn=!market && !(Mathf.Abs(centre)<.91f && j<9 ||
-                    j<=1 && centre< -3.6f || j==5 || j==9 ||
+                    j<=1 && centre< -5.25f && centre> -8.15f ||
+                    j==5 && centre> -7.15f && centre<6.3f || j==9 && Mathf.Abs(centre)<5.36f ||
                     Mathf.Abs(Mathf.Abs(centre)-4.84f)<.65f && j>=5 ||
                     j>=14 && centre< -1.8f);
                 int col=Mathf.Abs(2*i-cols+1);

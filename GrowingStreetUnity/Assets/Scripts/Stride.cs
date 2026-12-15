@@ -150,7 +150,7 @@ namespace GrowingStreet
             return hard+(ahead-hard)*t*t*(3-2*t)*swing;
         }
 
-        public static float StairLimit(float headingX) => .65f+.056f*Math.Clamp(-headingX,0,1);
+        public static float StairLimit(float headingX) => .65f+.066f*Math.Clamp(-headingX,0,1);
         public static float Settle(float previous,float support,float dt) =>
             Math.Max(support,previous-1.55f*dt);
 

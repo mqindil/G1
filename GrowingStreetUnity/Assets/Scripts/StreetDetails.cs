@@ -14,7 +14,7 @@ namespace GrowingStreet
                 if(!home) Box(house,"Raised door panel",side*.225f,1.05f,2.106f,.35f,1.42f,.045f,"275952");
                 Box(house,"Door surround",side*.58f,1.05f,2.085f,.112f,2.1f,.14f,Trim);
                 Box(house,"Stone base",side*1.615f,.18f,2.04f,1.97f,.36f,.13f,"C0A384");
-                Box(house,"Roof parapet",side*2.56f,height+.22f,home?1.12f:0,.15f,.40f,home?6.24f:4,Trim);
+                Box(house,"Roof parapet",side*2.56f,height+.22f,home?.8625f:0,.15f,.40f,home?6.755f:4,Trim);
             }
             Box(house,"Lintel",0,2.08f,2.1f,1.35f,.14f,.22f,Trim);
             Box(house,"Roof parapet",0,height+.21f,home?4.16f:1.92f,5.15f,.34f,.14f,Trim);

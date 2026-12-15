@@ -158,10 +158,10 @@ namespace GrowingStreet
                 if(samples) { samples.gameObject.SetActive(false); Destroy(samples.gameObject); }
                 if(task==TaskId.PlantKit)
                 {
-                    tree.localPosition=Vector3.up*.298f;
-                    rootBall.localPosition=Vector3.up*.226f;
-                    earthCap.localPosition=Vector3.up*.221f;
-                    moisture.localScale=new(1.12f,.003f,1.12f);
+                    tree.localPosition=Vector3.up*FigHeight;
+                    rootBall.localPosition=Vector3.up*BulbHeight;
+                    earthCap.localPosition=Vector3.up*SoilHeight;
+                    Dampen(0);
                 }
                 if(task==TaskId.Garden && workGlove)
                 {
@@ -258,17 +258,16 @@ namespace GrowingStreet
             float progress=Ease(t,.16f,.83f);
             float wet=result?1:clip==Clip.Pour?progress:0;
             float cap=dig?1-travel:cover?travel:set?0:1;
-            plotMarker.gameObject.SetActive(dig);
+            plotMarker.gameObject.SetActive((dig || set || cover) && cap<.85f);
             earthCap.gameObject.SetActive(cap>0);
-            earthCap.localPosition=Vector3.up*(.221f-.14f*(1-cap));
-            moisture.gameObject.SetActive(wet>0);
-            moisture.localScale=new(1.12f*wet,.003f,1.12f*wet);
+            earthCap.localPosition=Vector3.up*(SoilHeight-.14f*(1-cap));
+            Dampen(wet);
             tree.gameObject.SetActive(!dig);
             tree.localScale=Vector3.one*.334f;
             float above=set?.42f*(1-progress):0;
-            tree.localPosition=Vector3.up*(.298f+above);
+            tree.localPosition=Vector3.up*(FigHeight+above);
             rootBall.gameObject.SetActive(set || cover && cap<.95f);
-            rootBall.localPosition=Vector3.up*(.226f+above);
+            rootBall.localPosition=Vector3.up*(BulbHeight+above);
             if(fill)
                 Shot(TapOutlet+new Vector3(-.89f,.43f,.78f),TapOutlet-Vector3.up*.24f);
             else
@@ -313,7 +312,7 @@ namespace GrowingStreet
                 Shape(tin,"Rolled edge",PrimitiveType.Cylinder,new(0,y,0),new(.156f,.008f,.156f),"E5EEF0");
             binDemo=Group(samples,"Counter bin",Vector3.right*.306f);
             Shape(binDemo,"Bin",PrimitiveType.Cylinder,new(0,.111f,0),new(.21f,.111f,.21f),"384D5F");
-            Shape(binDemo,"Opening",PrimitiveType.Cylinder,new(0,.221f,0),new(.194f,.003f,.194f),"16262B");
+            Shape(binDemo,"Opening",PrimitiveType.Cylinder,new(0,SoilHeight,0),new(.194f,.003f,.194f),"16262B");
             crumb=Ball(binDemo,"Used sponge",Vector3.zero,new(.117f,.065f,.086f),"EDB235");
         }
 

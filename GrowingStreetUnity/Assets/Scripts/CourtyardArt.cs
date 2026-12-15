@@ -269,6 +269,7 @@ namespace GrowingStreet
             bool home=x==-StreetDetails.VillaX && z==StreetDetails.VillaZ;
             if(home)
             {
+                house.localScale=new Vector3(1.30f,1.18f,1.09f);
                 plaster="ECD4AF";
                 green="367066";
                 Bedroom.Shell(house,plaster,h);
@@ -279,7 +280,7 @@ namespace GrowingStreet
                         tile%3==0?"C56844":"BB5E3C").localRotation=Quaternion.Euler(8,0,0);
             }
             else Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
-            Box(house, "Cornice", 0, h, home?1.12f:0, 5.56f, .22f, home?6.50f:4.26f, "EEDDCA");
+            Box(house, "Cornice", 0, h, home?.8625f:0, 5.56f, .22f, home?7.015f:4.26f, "EEDDCA");
             if(!home) canopy.Balcony(house,floors,variant);
             StreetDetails.Facade(house,h,variant,home);
             if(z==StreetDetails.VillaZ || variant%3==1)

@@ -8,7 +8,30 @@ namespace GrowingStreet
     {
         Transform tree,rootBall,earthCap,moisture,plotMarker;
         Mesh youngTree;
-        static readonly Vector3 RootPoint=Plot+Vector3.up*.298f;
+        const float FigHeight=.058f, BulbHeight=.042f, SoilHeight=.034f;
+        static readonly Vector3 RootPoint=Plot+Vector3.up*FigHeight;
+
+        // Uneven feathered contours for soil, pooled water and spreading silt.
+        static Transform Patch(Transform parent,string name,float y,float x,float z,float relief,
+                               string centre,string edge)
+        {
+            const int sides=44;
+            var mesh=new StreetMesh();
+            mesh.Vertex(Vector3.up*relief,ColorOf(centre));
+            for(int band=0;band<3;band++)
+            for(int i=0;i<sides;i++)
+            {
+                float a=i*(Mathf.PI*2/sides);
+                float r=(1+.078f*Mathf.Sin(5*a)+.061f*Mathf.Sin(3*a+.9f)+.028f*Mathf.Sin(9*a))
+                    *(band==0?.54f:band==1?.86f:1);
+                int k=mesh.Count, next=k+(i==sides-1?1-sides:1);
+                mesh.Vertex(new Vector3(x*r*Mathf.Sin(a),relief*(band==0?.95f:band==1?.57f:0),
+                    z*r*Mathf.Cos(a)),Color.Lerp(ColorOf(centre),ColorOf(edge),band==0?.12f:band==1?.61f:1));
+                if(band==0) mesh.Face(0,k,next);
+                else mesh.Quad(k-sides,k,next,next-sides);
+            }
+            return StreetMesh.Place(parent,mesh.Finish(name),Vector3.up*y);
+        }
         static Mesh FigTree()
         {
             var mesh=new StreetMesh();
@@ -56,31 +79,25 @@ namespace GrowingStreet
         void BuildOrchard()
         {
             youngTree=FigTree();
-            var bed=Group(transform,"Fig tree bed",Plot);
-            var soil=Group(bed,"Stone ring",Vector3.zero);
-            for(int i=0;i<16;i++)
-            {
-                Quaternion rot=Quaternion.Euler(0,22.5f*i,0);
-                var a=rot*Vector3.forward*.68f;
-                Box(soil,"Front stone",a.x,.116f,a.z,.258f,.232f,.135f,i%2==0?"C69062":"D6AB82")
-                    .localRotation=rot;
-                var b=rot*Vector3.forward*.427f;
-                Box(soil,"Soil",b.x,.151f,b.z,.249f,.271f,.426f,"825E42").localRotation=rot;
-            }
-            BakeBlocks(soil);
-            // Include the stone rim in the reach sweep.
-            Shape(bed,"Recess base",PrimitiveType.Cylinder,new(0,.076f,0),new(1.49f,.076f,1.49f),"664630",true);
-            earthCap=Shape(bed,"Soil",PrimitiveType.Cylinder,new(0,.221f,0),new(.49f,.066f,.49f),"855C42");
-            moisture=Shape(bed,"Wet earth",PrimitiveType.Cylinder,new(0,.289f,0),new(1.12f,.003f,1.12f),"563A2A");
-            rootBall=Ball(bed,"Root ball",new(0,.226f,0),new(.32f,.171f,.32f),"4F392A");
-            tree=StreetMesh.Place(bed,youngTree,Vector3.up*.298f);
-            plotMarker=Group(bed,"Site guide",Vector3.zero);
-            for(int i=0;i<12;i++)
-            {
-                Quaternion rot=Quaternion.Euler(0,i*30,0);
-                var p=rot*Vector3.forward*.55f;
-                Box(plotMarker,"Chalk",p.x,.296f,p.z,.192f,.01f,.021f,"FFE59B").localRotation=rot;
-            }
+            var bed=Group(transform,"Restored ground",Plot);
+            plotMarker=Patch(bed,"Open soil",SoilHeight,.205f,.172f,.006f,"35271F","6D4E39");
+            earthCap=Patch(bed,"Crumbled soil",SoilHeight,.29f,.254f,.054f,"705039","906647");
+            moisture=Patch(bed,"Damp earth",SoilHeight+.005f,.42f,.37f,.061f,"483225","72503B");
+            rootBall=Ball(bed,"Root ball",new(0,BulbHeight,0),new(.241f,.132f,.241f),"4F392A");
+            tree=StreetMesh.Place(bed,youngTree,Vector3.up*FigHeight);
+            var trunk=bed.gameObject.AddComponent<CapsuleCollider>();
+            trunk.center=new(.015f,.35f,.012f);
+            trunk.radius=.117f;
+            trunk.height=.69f;
+            trunk.enabled=false;
+            figGuard=trunk;
+        }
+
+        CapsuleCollider figGuard;
+        void Dampen(float fraction)
+        {
+            moisture.gameObject.SetActive(fraction>0);
+            moisture.localScale=new(fraction,1,fraction);
         }
 
         void ShowTree()
@@ -88,9 +105,10 @@ namespace GrowingStreet
             bool planted=Step>=TaskId.Cover;
             tree.gameObject.SetActive(planted);
             rootBall.gameObject.SetActive(Step==TaskId.Cover);
-            earthCap.gameObject.SetActive(Step<TaskId.Place || Step>TaskId.Cover);
-            moisture.gameObject.SetActive(Step>=TaskId.Home);
-            plotMarker.gameObject.SetActive(Step==TaskId.Dig || Step==TaskId.PlantKit);
+            figGuard.enabled=planted;
+            earthCap.gameObject.SetActive(Step==TaskId.Dig || Step>TaskId.Cover);
+            Dampen(Step>=TaskId.Home?1:0);
+            plotMarker.gameObject.SetActive(Step==TaskId.Place || Step==TaskId.Cover);
             float growth=story.Restored?.79f+.069f*story.delivered+.06f*StreetProgress:
                 Step==TaskId.Visit?.343f:.334f;
             tree.localScale=Vector3.one*growth;
@@ -101,7 +119,7 @@ namespace GrowingStreet
             bool fill=step==TaskId.Fill;
             Vector3 target=fill?Tap:Plot;
             chosen=fill?3:1;
-            yield return SettleAt(target,fill);
+            yield return SettleAt(target,fill,.64f);
             // Test the front of the blue fountain, never the sealed trolley.
             if(fill?!ClearToWork(target,true):Flat(hero.position,target)>1.09f)
             {

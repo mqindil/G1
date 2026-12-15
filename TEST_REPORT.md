@@ -1,5 +1,7 @@
 # Verification ledger
 
+**Corrective • Home and garden • from 6cbd4da** Inspected four isolated Blender layout views. External development compile, model suite including 12,003 stair samples, 5 rates, 17 steps, balcony routes and 23 destinations passed. Unity and device verification pending.
+
 **Corrective • Lobby, map and directions • from 894e34e** External development compile, 155 carousel checks, all four lobby projections, Space, StoryTest and StrideTest passed. Unity and device verification pending.
 
 **Corrective • Comparison controls • from 61e6098** The busy state rejected all comparison pointer events after Update admitted them. No timescale write was found. External development C# succeeded. Five comparison gates passed replay twice, Continue and duplicate-release tests. StoryTest and StrideTest passed. Unity and device verification pending.

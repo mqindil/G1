@@ -171,7 +171,7 @@ namespace GrowingStreet
             bool soil=action is Act.Dig or Act.Cover;
             CreateEffects();
             var bean=action==Act.Sow?held.GetComponentInChildren<Renderer>():null;
-            Vector3 center=target+Vector3.up*.32f;
+            Vector3 center=onMission && !fill?RootPoint:target+Vector3.up*.32f;
             var pod=action==Act.Harvest?shoots[chosen].NearestPod(hero.TransformPoint(GripOffset)):null;
             Vector3 pick=pod?pod.position:Vector3.zero;
             Quaternion hanging=pod?pod.rotation:Quaternion.identity;
@@ -186,8 +186,8 @@ namespace GrowingStreet
             Vector3 release=Vector3.zero;
             bool released=false;
             Transform wet=null;
-            if(waterBed)
-                wet=Shape(onMission?transform:bedRoots[chosen],"Wet earth",PrimitiveType.Cylinder,
+            if(waterBed && !onMission)
+                wet=Shape(bedRoots[chosen],"Wet earth",PrimitiveType.Cylinder,
                     Vector3.up*.32f,Vector3.zero,"604731");
             for(float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
             {
@@ -246,7 +246,7 @@ namespace GrowingStreet
                         center+hero.right*(.21f-.42f*sweep);
                     Vector3 source=fill?TapOutlet:held.TransformPoint(CanRose);
                     WaterJets(fill,source,land,elapsed,streamTime);
-                    if(wet && onMission) wet.position=RootPoint;
+                    if(waterBed && onMission) Dampen(Ease(f,.30f,.84f));
                     if(wet) wet.localScale=new Vector3(1.23f,.002f,.86f)*Ease(f,.30f,.84f);
                 }
                 else if(soil)
@@ -288,7 +288,6 @@ namespace GrowingStreet
                 }
                 yield return null;
             }
-            if(wet && onMission) Destroy(wet.gameObject);
             if(bean) bean.enabled=true;
             valve.localRotation=Quaternion.identity;
             foreach(var line in streams) line.enabled=false;

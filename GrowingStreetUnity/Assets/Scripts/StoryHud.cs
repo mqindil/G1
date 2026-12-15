@@ -50,13 +50,13 @@ namespace GrowingStreet
             float mapSize=Mathf.Min(h*.388f,r.width*.347f-d*1.14f);
             Rect map=new(r.x+d*1.06f,r.y,mapSize,h*.35f);
             bool indoors=!full && (Step==TaskId.Door || (houseCount>0 || Step==TaskId.Sleep) &&
-                Mathf.Abs(hero.position.x-Bedroom.Origin.x)<3 && Mathf.Abs(hero.position.z-Bedroom.Origin.z)<5.9f);
+                Mathf.Abs(hero.position.x-Bedroom.Origin.x)<3.45f && Mathf.Abs(hero.position.z-Bedroom.Origin.z)<5.9f);
             float scale=indoors?Mathf.Min(map.width/7.4f,map.height/9.7f):Mathf.Min(map.width/24.4f,map.height/34.1f);
             Vector2 Radar(Vector3 p)
             {
                 if(full) return ProjectMap(p);
                 Vector2 point=map.center+(indoors?
-                    new Vector2(p.x-Bedroom.Origin.x,Bedroom.Origin.z+1.85f-p.z):new Vector2(p.x,-p.z-3.3f))*scale;
+                    new Vector2(p.x-Bedroom.Origin.x,Bedroom.Origin.z+1.56f-p.z):new Vector2(p.x,-p.z-3.3f))*scale;
                 return new Vector2(Mathf.Clamp(point.x,map.x+.013f*h,map.xMax-.013f*h),
                     Mathf.Clamp(point.y,map.y+.013f*h,map.yMax-.013f*h));
             }
@@ -69,21 +69,21 @@ namespace GrowingStreet
                 if(indoors)
                 {
                     var o=Bedroom.Origin;
-                    Block(o.x,o.z+1.85f,5.6f,7.66f,true);
+                    Block(o.x,o.z+1.56f,6.45f,8.22f,true);
                     Block(o.x,o.z+Bedroom.FlightZ,3.6f,1.26f);
                     for(int i=0;i<Bedroom.Treads;i++)
                         Block(o.x-Bedroom.HalfRun+(i+.5f)*2*Bedroom.HalfRun/Bedroom.Treads,
                             o.z+Bedroom.FlightZ,.04f,1.26f);
                     if(hero.position.y>Bedroom.Rise*.5f)
                     {
-                        Block(Bedroom.Bed.x,Bedroom.Bed.z,.84f,1.96f);
-                        Block(o.x-.538f,o.z+2,.84f,1.96f);
-                        Block(o.x+1.075f,o.z+2.59f,1.34f,1.96f);
+                        Block(Bedroom.Bed.x,Bedroom.Bed.z,.91f,1.96f);
+                        Block(o.x-.578f,o.z+2,.91f,1.96f);
+                        Block(o.x+1.25f,o.z+2.569f,1.51f,1.96f);
                         Block(o.x,o.z+2.47f,.116f,4.16f);
                     }
                     else
                     {
-                        Block(o.x+2.32f,o.z+.53f,.79f,1.86f);
+                        Block(o.x+2.735f,o.z+.53f,.79f,1.86f);
                         Block(o.x-1.91f,o.z+1.47f,1.64f,.59f);
                         Block(o.x+1.473f,o.z+.525f,.739f,1.079f);
                         Block(o.x+.838f,o.z+.542f,.39f,.409f);
@@ -96,11 +96,11 @@ namespace GrowingStreet
                     Block(0,-13.65f,6.45f,1.04f);
                     Block(0,-8.86f,1.15f,9.65f);
                     Block(0,.48f,9.32f,.3f);
-                    Block(home.x,home.z+1.12f,6,6.6f);
+                    Block(home.x,home.z+.85f,6.89f,7.24f);
                     Block(6.68f,-9.16f,6,4.36f);
                     Block(-5.15f,8.83f,3.4f,3.65f);
                     Block(1.45f,-16.74f,2.76f,.92f);
-                    Block(Plot.x,Plot.z,1.49f,1.49f);
+                    if(Step>=TaskId.Cover) Block(Plot.x,Plot.z,.36f,.36f);
                     if(Step<=TaskId.Pump) Block(Pool.x,Pool.z,1.46f,1.48f);
                     if(!story.Complete) Block(TankBase.x,TankBase.z,.76f,.75f);
                     foreach(var bed in Beds) Block(bed.x,0,1.74f,1.29f);

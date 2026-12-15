@@ -157,8 +157,22 @@ namespace GrowingStreet
                     lift+=.073f*effort*arcHeight*arcHeight;
                     pitch*=.23f;
                 }
-                else if(!levelPatio && Physics.Raycast(sole+Vector3.up*.21f,Vector3.down,out RaycastHit hit,.49f,
-                    1,QueryTriggerInteraction.Ignore) && hit.normal.y>.68f) floor=hit.point.y;
+                else if(!levelPatio)
+                {
+                    // A single ankle ray misses a threshold under the toe or heel.
+                    // Only sample walkable ledges within one riser of the feet.
+                    float Support(Vector3 p,float fallback)
+                    {
+                        if(Physics.Raycast(p+Vector3.up*.19f,Vector3.down,out var hit,.46f,
+                            1,QueryTriggerInteraction.Ignore) && hit.normal.y>.68f)
+                            return hit.point.y;
+                        return fallback;
+                    }
+                    var axis=model.forward*scale;
+                    floor=Support(sole,floor);
+                    floor=Mathf.Max(floor,Support(sole+axis*(child?.12944f:.13994f),floor));
+                    floor=Mathf.Max(floor,Support(sole-axis*(child?.05875f:.0635f),floor));
+                }
                 // A descending support can drop 17 cm in one sample. Do not
                 // drive the shin and pelvis through that entire distance in one frame.
                 if(supported[leg] && Mathf.Abs(floors[leg]-floor)<.39f)

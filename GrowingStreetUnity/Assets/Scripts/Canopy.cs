@@ -131,6 +131,9 @@ namespace GrowingStreet
                 Vector3 dir=new(Mathf.Sin(a),0,Mathf.Cos(a));
                 Vector3 joint=fork+(dir*.66f+Vector3.up*Range(.40f,.94f))*s;
                 Vector3 tip=joint+(dir*.58f+Vector3.up*Range(.05f,.68f))*s;
+                // Maintain an air gap for both the cylinder radius and its end caps.
+                if(at==PatioTrees[0]) { joint.x=Mathf.Max(joint.x,-2.78f); tip.x=Mathf.Max(tip.x,-2.78f); }
+                if(at==PatioTrees[4]) { joint.z=Mathf.Max(joint.z,-2.76f); tip.z=Mathf.Max(tip.z,-2.76f); }
                 Limb(root,fork-Vector3.up*.16f,joint,.16f*s);
                 Limb(root,joint,tip,.088f*s);
                 Fan(0,tip-Vector3.up*.26f*s,1.73f*s,5,54);
@@ -275,8 +278,8 @@ namespace GrowingStreet
         }
 
         public static readonly Vector3[] PatioTrees={
-            new(-3.13f,0,-5.11f), new(5.5f,0,-4.2f), new(-7.62f,0,3.18f),
-            new(7.81f,0,-.8f), new(-8.29f,0,-2.73f)
+            new(-2.45f,0,-5.32f), new(5.5f,0,-4.2f), new(-7.62f,0,3.18f),
+            new(7.81f,0,-.8f), new(-8.33f,0,-1.55f)
         };
         static readonly float[] TrunkScale={1.13f,1.20f,1.31f,1.02f,1.15f};
 
@@ -308,7 +311,7 @@ namespace GrowingStreet
             for(int side=-1;side<=1;side+=2)
             {
                 // Planter under the paired windows on the approach to the market.
-                float x=side*3.27f;
+                float x=side<0?-2.785f:3.27f;
                 Box(root,"Front stone",x,.16f,StreetDetails.VillaZ,.59f,.32f,3.31f,"BC966C",true);
                 Box(root,"Border earth",x,.323f,StreetDetails.VillaZ,.51f,.022f,3.2f,"79553E");
                 for(int i=-3;i<=3;i++)
@@ -350,6 +353,22 @@ namespace GrowingStreet
             mesh.SetVertices(positions);
             mesh.SetColors(colors);
             mesh.SetUVs(0,uvs);
+            // Cull individual *triangles*, not tree origins. The inflated envelope
+            // includes the roof, both rooms, balcony rails and maximum shader sway.
+            int keep=0;
+            var clear=new Bounds(Bedroom.Origin+new Vector3(0,3.17f,1.49f),new Vector3(7.56f,6.97f,9.18f));
+            for(int i=0;i<triangles.Count;i+=3)
+            {
+                var face=new Bounds(positions[triangles[i]],Vector3.zero);
+                face.Encapsulate(positions[triangles[i+1]]);
+                face.Encapsulate(positions[triangles[i+2]]);
+                if(clear.Intersects(face)) continue;
+                for(int k=0;k<3;k++) triangles[keep++]=triangles[i+k];
+            }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Debug.Log($"Canopy triangles outside family envelope {keep/3}, pruned {(triangles.Count-keep)/3}");
+#endif
+            triangles.RemoveRange(keep,triangles.Count-keep);
             mesh.SetTriangles(triangles,0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();

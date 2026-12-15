@@ -16,6 +16,7 @@ b=[]
 def rect(label,x,z,w,d): b.append((label,x,z,w/2,d/2))
 def villa(x,z,side):
  a,c=3.00,2.18;k=3.16
+ if x<0 and abs(x+var("VillaX"))<.01 and z==var("VillaZ"):a,c=3.445,2.742
  dx,dz=side
  rect('house '+str((x,z)),x+dx*(k-c)/2,z+dz*(k-c)/2,k+c if dx else a*2,k+c if dz else a*2)
 for side in (-1,1):
@@ -46,7 +47,7 @@ for i in range(4):rect('market herbs',px+i*ds,pz,.556,.543)
 gate=Path('Assets/Scripts/MarketTrip.cs').read_text()
 span=float(re.search(r'GateSpan=([.\d]+)f',gate)[1])
 for sign in [-1,1]:
-    rect('side bed',sign*3.27,z,.59,3.31)
+    rect('side bed',(-2.785 if sign<0 else 3.27),z,.59,3.31)
     rect('open gate',sign*span,var('GateZ')-span/2,.095,span)
 tx,tz=pt('WaterPoint')
 rect('tap',tx,tz-.017,1.39,.75)
@@ -62,7 +63,7 @@ for i in range(3):rect('pot',-6.38+i*.64,4.13,.42,.42)
 def circleclear(a,b):return hypot(max(abs(a[1]-b[1])-a[3]-b[3],0),max(abs(a[2]-b[2])-a[4]-b[4],0))
 for i in range(4):rect('east tree',16.98,(i-1.5)*step,.3,.3)
 for i in range(4):rect('west tree',-17.10,-14.95+9.82*i,.3,.3)
-for cx,cz in [(-3.13,-5.11),(5.5,-4.2),(-7.62,3.18),(7.81,-.8),(2.36,9.42),(-8.29,-2.73),(-2.36,-11.10),(-7.9,7.3),(10.1,-5.25),(8.45,8.2)]:
+for cx,cz in [(-2.45,-5.32),(5.5,-4.2),(-7.62,3.18),(7.81,-.8),(2.36,9.42),(-8.33,-1.55),(-2.36,-11.10),(-7.9,7.3),(10.1,-5.25),(8.45,8.2)]:
  rect('trunk',cx,cz,.55,.55)
 pairs=[(a[:3],v[:3]) for a,v in combinations(b,2) if circleclear(a,v)<.0001]
 print(len(b),'footprints. Overlaps',pairs)
@@ -120,10 +121,10 @@ home=(-var('VillaX'),var('VillaZ'))
 hx,hz=home
 b[:]=[a for a in b if a[0]!='house '+str(home)]
 assert not any(a[0].startswith('house') and abs(a[1]-hx)<.01 and abs(a[2]-hz)<1 for a in b)
-rect('rear wall',hx,hz-1.91*1.09,5.3*1.13,.18*1.09)
+rect('rear wall',hx,hz-2.425*1.09,5.3*1.30,.18*1.09)
 for side in (-1,1):
-    rect('side',hx+side*2.56*1.13,hz,.18*1.13,3.64*1.09)
-    rect('front',hx+side*1.595*1.13,hz+1.91*1.09,2.11*1.13,.18*1.09)
+    rect('side',hx+side*2.56*1.30,hz-.2575*1.09,.18*1.30,4.155*1.09)
+    rect('front',hx+side*1.595*1.30,hz+1.91*1.09,2.11*1.30,.18*1.09)
 room=Path('Assets/Scripts/Bedroom.cs').read_text()
 rise,half,flight=row(room,r'Rise=([.0-9]+)f, HalfRun=([.0-9]+)f, FlightZ=([-0-9.]+)f')
 count=int(re.search(r'Treads=(\d+)',room)[1])
@@ -132,30 +133,31 @@ assert abs(rise-2.45*1.18)<.001
 # Clearance checks per floor, reserving the other storey for its own furniture.
 outer=b.copy()
 b[:]=[a for a in b if a[0] not in ['front','garden strip']]
-for x in [-2.285,-.538]:rect('child bed',hx+x,hz+1.999,.842,2.04)
-for x in [-2.343,-.497]:rect('study and chair',hx+x,hz+3.847,.838,1.09)
-rect('double bed',hx+1.075,hz+2.591,1.34,2.04)
-for x in [.234,1.916]:rect('nightstand',hx+x,hz+1.87,.317,.432)
+for x in [-2.655,-.578]:rect('child bed',hx+x,hz+1.999,.91,2.04)
+for x in [-2.677,-.573]:rect('study and chair',hx+x,hz+3.847,.838,1.09)
+rect('double bed',hx+1.25,hz+2.569,1.51,2.04)
+for x in [.319,2.181]:rect('nightstand',hx+x,hz+1.87,.317,.432)
 rect('partition',hx,hz+2.47,.116,4.16)
 for side in [-1,1]:
-    rect('wardrobe',hx+.528*side,hz+.719,.747,.446)
-    for dx in [-.923,.923]:
+    rect('wardrobe',hx+.604*side,hz+.719,.747,.446)
+    for dx in [-1.052,1.052]:
         for z in [.426,4.545]:
-            rect('door jamb',hx+1.42*side+dx,hz+z,.89,.15)
-rect('balcony guard',hx,hz+5.664,5.6,.09)
-rect('upper railing',hx-.49,hz-.697,4.6,.093)
+            rect('door jamb',hx+1.625*side+dx,hz+z,1.057,.15)
+rect('balcony guard',hx,hz+5.664,6.46,.09)
+rect('upper railing',hx-.7,hz-1.257,5.06,.093)
 def check_path(points):
     for start,end in zip(points,points[1:]):
         for i in range(81):
             u=i/80
             x,z=[a+(c-a)*u for a,c in zip(start,end)]
             assert gap(hx+x,hz+z)[0]>.315,(start,end,x,z,gap(hx+x,hz+z))
-check_path([(-1.42,5.12),(-1.42,0),(2.27,0),(2.27,flight),(-2.27,flight)])
-check_path([(1.42,0),(1.42,1.164),(2.43,1.164),(2.43,4.03),(1.42,4.03),(1.42,5.12)])
+check_path([(-1.625,5.12),(-1.625,0),(2.27,0),(2.27,flight),(-2.27,flight)])
+check_path([(1.625,0),(1.625,1.164),(2.72,1.164),(2.72,4.03),(1.625,4.03),(1.625,5.12)])
 print('Two bedroom doors, study aisle, double bed and both balcony approaches clear')
 b[:]=outer
-rect('sofa',hx+2.32,hz+.53,.79,1.86)
-rect('stair wall',hx+.48,hz-.697,4.62,.094)
+rect('pantry',hx-2.953,hz+1.45,.426,.60)
+rect('sofa',hx+2.735,hz+.53,.79,1.86)
+rect('stair wall',hx+.70,hz-1.257,5.06,.094)
 # Use the actual generated fixture footprints, including the counter overhang.
 for label in ['Stone counter','Dining top','Stool seat','End chair']:
     x,y,z,w,h,d=row(room,r'Box\(hall,"'+label+'",'+','.join(['([-.0-9]+)f']*6))
@@ -164,10 +166,10 @@ for label in ['Stone counter','Dining top','Stool seat','End chair']:
 check_path([(-2.27,-.06),(-1.74,.61),(-.18,.43),(.26,.48),(.02,1.32)])
 print('Kitchen and dining approaches clear')
 check_path([(-2.27,flight),(-2.27,-.06),(0,1.32),(0,2.98)])
-rect('stairs',hx+.49,hz+flight,4.58,1.28)
+rect('stairs',hx+.70,hz+flight,5.06,1.28)
 print('Upstairs, landing,',count,'treads, lower return and open doorway pass')
 for side in [-1,1]:
-    rect('veranda pier',hx+side*2.24*1.13,hz+3.97*1.09,.27*1.13,.27*1.09)
+    rect('veranda pier',hx+side*2.24*1.30,hz+3.97*1.09,.27*1.30,.27*1.09)
 check_path([(0,2.98),(1.44,3.46),(1.44,5.31),(2.32,5.31)])
 rect('pocket door',hx+1.32,hz+1.918,1.259,.086)
 s=Path('Assets/Scripts/StoryJourney.cs').read_text()
@@ -188,7 +190,8 @@ tank=row(yard,r'TankBase=new\(([-.0-9]+)f,0,([.0-9]+)f')
 adult=row(yard,r'PumpSide=new\(([-.0-9]+)f,.024f,([.0-9]+)f')
 rect('tank',*tank,.76,.75)
 ox,oz=loc('Plot')
-rect('orchard',ox,oz,1.49,1.49)
+rect('planted trunk',ox,oz,.26,.26)
+assert 'Stone ring' not in Path('Assets/Scripts/Orchard.cs').read_text()
 services=locations('Services')
 for i,(a,c) in enumerate(services):
     rect('service '+str(i),a+[0,0,.72,-.83][i],c-(.86 if i<2 else 0),[.854,.854,.654,.48][i],[.654,.654,.854,.65][i])
@@ -212,7 +215,7 @@ for i in range(6):
     assert inside,('off planting strip',i)
 print('64 soil boundary points clear of fixtures, all six litter centres in the soil strip')
 spots=[(hx-2.27,hz-.06),(hx,hz+1.32),(hx,hz+2.98),(hx-2.27,hz+flight),loc('Arrival'),(kx,kz),(sx,sz),
-       (px+1.21,pz-.56),(ox,oz-1.16),(tx,tz+.89),loc('RiverView')]+locations('Pieces')+services+locations('Lookouts')
+       (px+1.21,pz-.56),(ox,oz-.79),(tx,tz+.89),loc('RiverView')]+locations('Pieces')+services+locations('Lookouts')
 assert len(spots)==23
 for target in spots:assert gap(*target)[0]>.30,(target,gap(*target))
 # Walking radius test on the same 25 cm pitch as the runtime survey.

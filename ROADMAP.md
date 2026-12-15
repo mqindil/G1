@@ -4,7 +4,26 @@
 
 Section numbers follow the final brief in MASTER_PROMPT. Checked boxes indicate implemented source with external checks. Visual acceptance, URP import and Android are tracked separately.
 
-
+- [x] 1. Lobby improvements
+- [x] 2. Lobby map preview and full-screen map
+- [x] 3. Navigation guidance, arrows and mini-map
+- [x] 4. Progressive onboarding
+- [x] 5. Character and NPC introductions
+- [x] 6. Text and instructional UI
+- [x] 7. House interior and architecture
+- [x] 8. Garden restructuring
+- [ ] 9. Village identity and distant environment
+- [ ] 10. Gate, street and exterior destinations
+- [ ] 11. What If and environmental choice system
+- [ ] 12. Specific consequence scenarios
+- [ ] 13. Grandpa assistance and pump interaction
+- [ ] 14. Cutscenes and animation-first educational quality
+- [ ] 15. Hand, tool and first-person interaction fixes
+- [x] 16. Planting and soil visual logic
+- [x] 17. Critical What If freeze and progression blocker
+- [ ] 18. Coherent mission flow
+- [ ] 19. Focused QA and acceptance criteria
+- [ ] 20. Execution order, resource efficiency and persistent progress
 
 ## Current acceptance gate
 

@@ -306,8 +306,8 @@ namespace GrowingStreet
                         case Inspection.PendingReview:
                             yield return DecisionProbe();
                             break;
-                        case Inspection.BrothersBalcony: SetInspectionPose(Bedroom.Upstairs+new Vector3(-1.42f,.035f,5.09f),180); break;
-                        case Inspection.GrandparentsRoom: SetInspectionPose(Bedroom.Upstairs+new Vector3(1.42f,.035f,1.07f),0); break;
+                        case Inspection.BrothersBalcony: SetInspectionPose(Bedroom.Upstairs+new Vector3(-1.625f,.035f,5.09f),180); break;
+                        case Inspection.GrandparentsRoom: SetInspectionPose(Bedroom.Upstairs+new Vector3(1.625f,.035f,1.07f),0); break;
                         case Inspection.StairRun:
                         case Inspection.PatioRun:
                             yield return WalkProbe(inspect==Inspection.StairRun);

@@ -150,10 +150,16 @@ namespace GrowingStreet
                     Leaf(foliage,blossom,Quaternion.Euler(0,j*60,0)*new Vector3(.054f,.035f,0),
                         .021f,ColorOf(i%2==0?"F8C368":"FFF2D9"));
             }
-            // Fan stems from the existing balcony planter, over the outside
+            // Hang the trough on the street-facing side of the enlarged deck.
+            var trough=Group(yard,"Hanging garden",Bedroom.Origin+new Vector3(.65f,3.29f,5.88f));
+            Box(trough,"Terracotta",0,0,0,1.04f,.28f,.265f,"B56544");
+            Box(trough,"Potting soil",0,.14f,0,.98f,.019f,.226f,"574030");
+            foreach(int side in new[]{-1,1})
+                Box(trough,"Rail bracket",side*.36f,-.11f,-.139f,.05f,.05f,.328f,"274644");
+            // Fan stems from the planter, over the outside
             // of the railing. Keep the arch and the cleaning strip untouched.
             Vector3 Facade(float x,float y,float z)=>Bedroom.Origin-Vector3.up*.024f+
-                new Vector3(x*1.13f,y*1.18f,z*1.09f);
+                new Vector3(x*1.30f,y*1.18f,z+3.21f);
             for(int strand=0;strand<6;strand++)
             {
                 float start=.26f+.095f*strand, length=.45f+.17f*(strand%3);
@@ -307,10 +313,15 @@ namespace GrowingStreet
             rightGlove=GardenGlove(hamza.RightHand,1,true);
 
             puddle=Group(transform,"Standing water",Pool);
-            Ball(puddle,"Pool",new(0,.032f,0),new(1.42f,.085f,1.49f),"737749");
-            Ball(puddle,"Puddle edge",new(.27f,.017f,.22f),new(.99f,.052f,.963f),"919058");
-            for(int i=0;i<5;i++)
-                Ball(puddle,"Reflection",new(-.22f+.082f*i,.074f,.15f-.058f*i),new(.15f,.006f,.018f),"BCB879");
+            var surface=Patch(puddle,"Silt and still water",.033f,.683f,.657f,.018f,"717B58","9D935F");
+            for(int i=0;i<9;i++)
+            {
+                float x=.39f*Mathf.Sin(4*i+.46f);
+                float z=.32f*Mathf.Cos(3*i);
+                Ball(surface,"Broken reflection",new(x,.019f,z),new(.071f+.028f*(i%4),.005f,.011f),"C9C692");
+                if(i%3==0)
+                    Ball(surface,"Ripple",new(x+.021f,.018f,z+.024f),new(.057f,.004f,.008f),"AFB996");
+            }
             poolEdge=puddle.gameObject.AddComponent<BoxCollider>();
             poolEdge.size=new(1.46f,.72f,1.48f);
             poolEdge.center=Vector3.up*.36f;
@@ -366,7 +377,8 @@ namespace GrowingStreet
 
         void Fluid(float amount)
         {
-            puddle.localScale=new Vector3(1,.97f,1)*(1-amount*.98f);
+            float width=1-Ease(amount,.08f,1)*.994f;
+            puddle.localScale=new Vector3(width,1-.46f*amount,width);
             gauge.localScale=new(.018f,.71f*amount+.01f,.089f);
             gauge.localPosition=new(.361f,.32f+.355f*amount,0);
         }

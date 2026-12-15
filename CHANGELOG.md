@@ -1,5 +1,7 @@
 # Change history
 
+**Corrective • Home and garden • from 6cbd4da** Widened the house, rebuilt bed details and clearances, excluded canopy faces and moved the stray flower spray. Added heel and toe support, 0.716 m/s descent cap and aligned the fig lessons, tool target and wet soil with the cleaned patch. Kept bean beds. Unity and device verification pending.
+
 **Corrective • Lobby, map and directions • from 894e34e** Hide collection gear only during lobby presentation. Share the district transform across artwork and pins. Replace the five chevrons with one reusable survey ribbon and use its points on the floor-aware radar. Offset name badges and draw literal arrows. Capture MeetOmar, MeetGrandma and MeetGrandpa. Unity and device verification pending.
 
 **Corrective • Comparison controls • from 61e6098** Unified the pointer and frame input gates. Replay and Continue consume one release. A bounded decision runner restores the last saved state and returns to the lobby on a film exception or timeout. Unity and device verification pending.
