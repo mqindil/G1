@@ -39,6 +39,7 @@ namespace GrowingStreet
                 can?6:11,can?0:-9);
         }
 
+        static readonly Quaternion GrabWrist=Quaternion.Euler(GardenReach.GripPitch,0,GardenReach.NearRoll);
         Transform nearHand,nearArm;
         void FrameWrist()
         {
@@ -49,11 +50,10 @@ namespace GrowingStreet
             if(nearHand.gameObject.activeSelf!=visible) nearHand.gameObject.SetActive(visible);
             if(visible)
             {
-                // Roll the fingers around the longitudinal shaft independently
-                // of the jaws. Keep the cuff aligned to the actual wrist.
-                nearHand.localRotation=Quaternion.Euler(0,0,
-                    tool==Tool.Grabber?GardenReach.NearRoll:tool is Tool.Trowel or Tool.Can?-88:0);
-                PositionArm(view.transform.TransformPoint(new Vector3(.44f,-.39f,.161f)));
+                nearHand.localRotation=tool==Tool.Grabber?GrabWrist:
+                    Quaternion.Euler(0,0,tool is Tool.Trowel or Tool.Can?-88:0);
+                PositionArm(view.transform.TransformPoint(tool==Tool.Grabber?
+                    new Vector3(.384f,-.32f,.184f):new Vector3(.44f,-.39f,.161f)));
             }
         }
 

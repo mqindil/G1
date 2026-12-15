@@ -70,7 +70,7 @@ namespace GrowingStreet
                     break;
                 case Clip.Lift:
                     if(t<.58f) Point(litter[step.item].position+Vector3.up*.066f,ScrapNames[step.item]);
-                    else Point(hand.TransformPoint(Vector3.forward*.62f),"Grabber");
+                    else Point(hand.TransformPoint(GrabContact-Vector3.forward*.08f),"Grabber");
                     break;
                 case Clip.Sort: Point(SortedSlot(step.item)+Vector3.up*.087f,TrayNames[step.item]); break;
                 case Clip.StandBack: Point(t<.46f?Pool:pipe.position+new Vector3(0,.41f,-.912f),t<.46f?"Dirty water":"Pump"); break;
@@ -229,9 +229,10 @@ namespace GrowingStreet
             float approach=Ease(t,.08f,.43f);
             float height=sort?.24f*(1-approach)+.25f*liftOut:.33f*(1-approach)+.35f*liftOut;
             var offset=Vector3.up*height+Vector3.back*(sort?.56f*(1-approach):.19f*liftOut);
-            var jaw=target+offset+Vector3.up*.073f;
-            Shot(target+new Vector3(.73f,.85f,-1.25f),target+new Vector3(0,.28f,-.19f));
-            DemoGrip(jaw-rot*Vector3.forward*.749f,rot);
+            // Side angle exposes both pads and follows the lift without obscuring the bin.
+            Shot(target+new Vector3(.86f-.15f*approach,.71f,-.87f)+offset*.32f,
+                target+new Vector3(0,.13f,-.12f)+offset*.62f);
+            DemoGrip(target+offset-rot*GrabLoad,rot);
             item.position=target+(sort && t<.5f || !sort && t>.5f?offset:Vector3.zero);
             item.rotation=Quaternion.Euler(0,sort?0:90*(1-Ease(t,.44f,.78f)),0);
         }

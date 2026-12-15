@@ -189,6 +189,9 @@ class Verify
             int a=reader.ReadByte(),b=reader.ReadByte(),weight=reader.ReadByte();
             rigid[i]=a==8 && weight==0 || b==8 && weight==255;
         }
+        var wrist=Q.CreateFromYawPitchRoll(0,GardenReach.GripPitch*MathF.PI/180,GardenReach.NearRoll*MathF.PI/180);
+        var axis=V3.Normalize(new V3(0,.131f,.025f));
+        if(V3.Dot(axis,V3.Transform(V3.UnitZ,wrist))<.9999f) throw new Exception("Tilted handle leaves palm");
         int total=0,touch=0,old=0,sectors=0;
         for(int i=0;i<indices;i+=3)
         {
@@ -321,6 +324,16 @@ class Verify
             {
                 float pitch=((tool==0?-13:tool==1?1:-9)-20*fold)*MathF.PI/180;
                 float yaw=(-19-13*fold)*MathF.PI/180;
+                if(tool==3)
+                {
+                    var pose=Q.CreateFromYawPitchRoll(yaw,pitch,-5*MathF.PI/180);
+                    foreach(var point in new[]{new V3(0,-.082f,-.013f),new V3(0,.08f,.124f),
+                        new V3(.13f,.018f,.75f),new V3(-.13f,.018f,.75f)})
+                    {
+                        var projected=V3.Transform(point,pose);
+                        Project(projected.X,projected.Y,projected.Z);
+                    }
+                }
                 float length=tool==0?.433f*.88f:tool==1?.4f*.84f:.79f;
                 float y=tool==1?-.081f*.84f:0;
                 float z=length*MathF.Cos(pitch)+y*MathF.Sin(pitch);

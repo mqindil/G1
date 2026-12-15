@@ -180,12 +180,12 @@ namespace GrowingStreet
                 var point=Vector3.Lerp(idle,hero.TransformPoint(new Vector3(.152f,.58f,.365f)),reach);
                 var aim=Quaternion.LookRotation(target+Vector3.up*.054f-point);
                 var angle=Quaternion.Slerp(first?FirstAngle():hero.rotation*Quaternion.Euler(24,8,0),aim,reach);
-                hand.SetPositionAndRotation(Vector3.Lerp(idle,target+Vector3.up*.054f-aim*Vector3.forward*.749f,reach),angle);
+                hand.SetPositionAndRotation(Vector3.Lerp(idle,target+Vector3.up*.054f-aim*GrabContact,reach),angle);
                 if(!first) FitTool();
                 if(t>=.42f)
                 {
                     float close=Ease(t,.42f,.53f);
-                    item.position=Vector3.Lerp(target,grabber.TransformPoint(new(0,-.045f,.749f)),close);
+                    item.position=Vector3.Lerp(target,grabber.TransformPoint(GrabLoad),close);
                     item.rotation=Quaternion.Slerp(initial,grabber.rotation,close);
                 }
                 yield return null;

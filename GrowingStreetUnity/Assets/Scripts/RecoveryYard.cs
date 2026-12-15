@@ -61,10 +61,13 @@ namespace GrowingStreet
                 .localRotation=Quaternion.FromToRotation(Vector3.up,v);
         }
 
-        Transform jawLeft,jawRight;
+        static readonly Vector3 GrabContact=new(0,.018f,.75f);
+        static readonly Vector3 GrabLoad=GrabContact-Vector3.up*.042f;
+        Transform jawLeft,jawRight,grabTrigger;
         void OpenClaw(float amount)
         {
             if(!jawLeft) return;
+            grabTrigger.localRotation=Quaternion.Euler(22*(1-amount),0,0);
             jawLeft.localRotation=Quaternion.Euler(0,-25*amount,0);
             jawRight.localRotation=Quaternion.Euler(0,25*amount,0);
         }
@@ -97,24 +100,34 @@ namespace GrowingStreet
                 glove.localRotation=Quaternion.Euler(90,side*9,0);
             }
             var grab=MakeGrabber(kitRack);
-            grab.localPosition=new(.04f,.022f,.012f);
-            grab.localRotation=Quaternion.Euler(0,-90,0);
+            grab.localPosition=new(.04f,.082f,.012f);
+            grab.localRotation=Quaternion.Euler(6,-90,0);
         }
 
         Transform MakeGrabber(Transform grip,bool live=false)
         {
             var tool=Group(grip,"Litter grabber",Vector3.zero);
-            Rod(tool,Vector3.back*.075f,Vector3.forward*.127f,GardenReach.GrabRadius,"287763");
-            Rod(tool,Vector3.back*.076f,Vector3.back*.059f,.016f,"214C4C");
-            Rod(tool,Vector3.forward*.087f,Vector3.forward*.108f,.017f,"358669");
-            Rod(tool,Vector3.forward*.127f,Vector3.forward*.588f,.012f,"C1CBC7");
+            // Socket stays at the palm. Shaft and padded jaws sit above it.
+            Rod(tool,new(0,-.068f,-.013f),new(0,.063f,.012f),GardenReach.GrabRadius,"287763");
+            Rod(tool,new(0,.059f,-.015f),new(0,.059f,.124f),.021f,"205A54");
+            Rod(tool,new(0,.059f,.12f),new(0,.059f,.571f),.011f,"C1CBC7");
+            Rod(tool,new(0,-.068f,-.018f),new(0,-.068f,.026f),.014f,"205A54");
+            Rod(tool,new(0,-.068f,.026f),new(0,-.042f,.084f),.010f,"205A54");
+            Rod(tool,new(0,-.042f,.084f),new(0,.059f,.105f),.010f,"205A54");
+            var trigger=Group(tool,"Finger lever",new(0,.041f,.049f));
+            Rod(trigger,Vector3.zero,new(0,-.036f,-.007f),.008f,"EEAE4B");
+            if(live) grabTrigger=trigger;
+            Ball(tool,"Swivel",new(0,.059f,.56f),new(.051f,.044f,.05f),"287763");
+            Rod(tool,new(0,.035f,.56f),new(0,.083f,.56f),.011f,"C1CBC7");
             foreach(int s in new[]{-1,1})
             {
-                Vector3 hinge=new(s*.083f,0,.69f);
-                var pivot=Group(tool,"Hinge",Vector3.forward*.56f);
+                var pivot=Group(tool,"Hinge",new(0,.059f,.56f));
                 if(live) { if(s<0) jawLeft=pivot; else jawRight=pivot; }
-                Rod(pivot,Vector3.zero,hinge-pivot.localPosition,.013f,"314850");
-                Rod(pivot,hinge-pivot.localPosition,new(s*.054f,0,.203f),.019f,"E69A46");
+                var bend=new Vector3(s*.069f,.044f,.673f)-pivot.localPosition;
+                var end=GrabContact+Vector3.right*(s*.036f)-pivot.localPosition;
+                Rod(pivot,Vector3.zero,bend,.014f,"287763");
+                Rod(pivot,bend,end,.016f,"E69A46");
+                Ball(pivot,"Grip pad",end,new(.034f,.035f,.033f),"E69A46");
             }
             return tool;
         }
@@ -404,7 +417,7 @@ namespace GrowingStreet
                 if(moving && grabber)
                 {
                     item.SetParent(grabber,false);
-                    item.localPosition=new(0,-.045f,.749f);
+                    item.localPosition=GrabLoad;
                     item.localRotation=Quaternion.identity;
                 }
                 else

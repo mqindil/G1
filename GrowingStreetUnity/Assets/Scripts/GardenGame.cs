@@ -577,7 +577,7 @@ namespace GrowingStreet
         {
             bool can=tool==Tool.Can;
             var from=hero.position+Vector3.up*(first?1.16f:.92f);
-            Vector3 tip=held.TransformPoint(can?CanRose:tool==Tool.Grabber?Vector3.forward*.79f:ScoopTip);
+            Vector3 tip=held.TransformPoint(can?CanRose:tool==Tool.Grabber?GrabContact:ScoopTip);
             Vector3 ray=tip-from;
             float length=ray.magnitude;
             float fold=0;
@@ -599,7 +599,7 @@ namespace GrowingStreet
 
         void FitTool()
         {
-            var grip=tool==Tool.Grabber?hand.rotation*Quaternion.Euler(0,0,-18):hand.rotation;
+            var grip=tool==Tool.Grabber?hand.rotation*GrabWrist:hand.rotation;
             hand.position=hamza.Grip(hand.position,grip);
         }
 
