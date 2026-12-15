@@ -7,13 +7,14 @@ namespace GrowingStreet
     public sealed partial class GardenGame
     {
         static readonly string[] Options={
-            "Paper collection","Burn the paper",
-            "Throw in the Nile","Plastic collection",
+            "Paper collection","Leave outside",
+            "Leave by the Nile","Plastic collection",
             "Local waste bin","Leave in the street",
-            "Empty into the Nile","Call the water service"
+            "By the Nile","Call water service",
+            "Ask an adult","Take to the river"
         };
         static readonly string[] Destinations={
-            "Paper desk","Air lookout","Nile overlook","Bottle desk",
+            "Paper desk","Street lookout","Nile overlook","Bottle desk",
             "Waste bin","Street corner","Nile overlook","Service call point"
         };
         static readonly string[] Consequences={
@@ -66,32 +67,11 @@ namespace GrowingStreet
             }
         }
 
-        void DrawDecision(Rect r)
-        {
-            float h=r.height;
-            Fill(Full,new Color(0,.045f,.056f,.56f));
-            var b=Area(r,.132f,.213f,.736f,.574f);
-            Plate(b,Panel,Edge,h*.048f);
-            int i=story.delivered;
-            DrawText(Area(b,.09f,.078f,.82f,.26f),null,Materials[i],h*.078f,Ivory,true);
-            DrawText(Area(b,.055f,.338f,.89f,.166f),null,i==2?"This centre cannot recycle mixed film":"Where should this go?",h*.043f,Mint);
-            Button(Area(b,.045f,.589f,.438f,.286f),40,null,Options[i*2],OptionA);
-            Button(Area(b,.517f,.589f,.438f,.286f),41,null,Options[i*2+1],OptionB);
-        }
-        void OptionA()=>ChooseRoute(0);
-        void OptionB()=>ChooseRoute(1);
-        void ChooseRoute(int option)
-        {
-            if(busy || mode!=ScreenMode.Decision || !AtGoal) return;
-            Resume();
-            Checkpoint(TaskId.Choose,option);
-        }
-
         IEnumerator VisitDestination()
         {
             int kind=story.delivered;
             bool accepted=story.ServiceRoute;
-            if(!accepted) yield return Simulation(kind);
+            if(!accepted) { yield return WrongTurn(kind); yield break; }
             else
             {
                 bool wasFirst=first;
@@ -110,12 +90,9 @@ namespace GrowingStreet
                 if(wasFirst) ToggleCamera();
             }
             Checkpoint(TaskId.Travel);
-            if(!accepted) yield return Lesson(8,1.52f);
-            else
-            {
-                Celebrate();
-                yield return Lesson(story.Complete?6:7,story.Complete?2.45f:1.35f);
-            }
+            Celebrate();
+            yield return Review(kind);
+            yield return Lesson(story.Complete?6:7,story.Complete?2.45f:1.35f);
             // All routes return to the same collection point for the next
             // choice. A failed route leaves both groups of items untouched.
             if(story.Complete)
@@ -185,11 +162,17 @@ namespace GrowingStreet
 
         // Temporary models and camera only. No fire, ignition, real-world
         // dumping or permanent changes to the player's inventory.
-        IEnumerator Simulation(int kind)
+        IEnumerator RiskStill(int kind)
         {
+            yield return Simulation(kind,true);
+        }
+
+        IEnumerator Simulation(int kind,bool still=false)
+        {
+            filmKind=kind;
             bool river=kind==1 || kind==3;
             Vector3 anchor=river?new Vector3(-23.54f,-.09f,1.42f):
-                kind==2?Lookouts[2]+Vector3.right*1.63f:new Vector3(12.37f,.033f,4.61f);
+                kind==2?Lookouts[2]+Vector3.right*1.63f:new Vector3(-1.44f,.032f,-14.27f);
             var root=Group(transform,"What if",anchor);
             var moving=new Transform[12];
             for(int i=0;i<moving.Length;i++)
@@ -207,9 +190,9 @@ namespace GrowingStreet
                 Ball(fish,"Eye",new(.081f,.059f,.144f),Vector3.one*.039f,"203C44");
             }
             if(kind==2) backwater=Ball(root,"Backed up water",Vector3.zero,Vector3.one,"608C97");
-            for(float t=0;t<1;t+=Time.deltaTime/4.91f)
+            for(float t=still?.82f:0;t<1;t+=Time.deltaTime/4.91f)
             {
-                negative=true;
+                negative=!still;
                 if(river)
                 {
                     Shot(anchor+new Vector3(3.44f-1.02f*t,1.91f+.84f*t,-1.17f),anchor,53);
@@ -246,8 +229,10 @@ namespace GrowingStreet
                         obj.localRotation=Quaternion.Euler(0,57*i+t*26,0);
                     }
                 }
+                if(still) break;
                 yield return null;
             }
+            yield return Photograph(1,eye,subject,lens);
             negative=false;
             root.gameObject.SetActive(false);
             Destroy(root.gameObject);

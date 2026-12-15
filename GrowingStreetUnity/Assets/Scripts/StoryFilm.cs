@@ -20,6 +20,7 @@ namespace GrowingStreet
 
         void DrawFilm(Rect r)
         {
+            if(comparing>=0) { ChoicePictures(r,comparing,true); return; }
             if(demonstration!=null) { DrawLesson(r); return; }
             float h=r.height;
             if(cutFade>0) Fill(Full,new Color(.04f,.093f,.14f,cutFade));
@@ -33,15 +34,25 @@ namespace GrowingStreet
             {
                 var returnHint=Area(r,.20f,.81f,.60f,.12f);
                 Plate(returnHint,Panel,Edge,h*.028f);
-                DrawText(returnHint,null,"Try again at the station",h*.045f,Ivory,true);
+                DrawText(returnHint,null,"Try Again",h*.045f,Ivory,true);
                 return;
             }
             if(negative || lesson==7)
             {
+                if(negative)
+                {
+                    Fill(Full,new Color(.21f,.17f,.49f,.116f));
+                    float pulse=.004f*Mathf.Sin(Time.time*4);
+                    for(int i=0;i<3;i++)
+                    {
+                        float size=h*(.023f+i*.021f+pulse);
+                        Fill(Around(Area(r,.09f+.035f*i,.77f+.036f*i,0,0).center,size),Ivory,size*.5f);
+                    }
+                }
                 var note=Area(r,.19f,.804f,.62f,.134f);
                 Plate(note,Panel,Edge,h*.031f);
                 DrawText(Area(note,.035f,.01f,.93f,.375f),null,negative?"WHAT IF?":"DELIVERED",h*.036f,Mint,true);
-                DrawText(Area(note,.035f,.38f,.93f,.57f),null,negative?Consequences[story.delivered]:"+15",h*.043f,Ivory);
+                DrawText(Area(note,.035f,.38f,.93f,.57f),null,negative?Consequences[filmKind]:"+15",h*.043f,Ivory);
                 return;
             }
             if(Step==TaskId.Travel && story.ServiceRoute && story.delivered==3 && storyCamera)

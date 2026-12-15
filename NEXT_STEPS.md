@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** Extend pollution storyboards with the household, clinic, handler and animals. Play-test escort, offscreen renders and retries on device.
+
 **15 Dec 2026 • F • Object lessons • base d92545a** Add equivalent choice presentations, adult-assisted pump route, hypothetical outcomes and recovery. Check all CleaningDemo steps and labels in Play Mode.
 
 **15 Dec 2026 • D–E • Guidance and first walk • base 2460ef4** Expand cleaning examples. Run Onboarding, BrothersBalcony and GrandparentsRoom in Play Mode to assess framing, approach angles and route recovery.

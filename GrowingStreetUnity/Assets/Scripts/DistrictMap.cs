@@ -82,7 +82,7 @@ namespace GrowingStreet
         {
             if(selectedStage>=3 || selectedStage>StreetProgress) return;
             if(district) { district=false; PositionOverview(); return; }
-            if(!story.Complete) { StartStory(); return; }
+            if(!story.ReadyForNextLevel) { StartStory(); return; }
             if(selectedStage==2) { StartMarket(); return; }
             bool hasKit=lobbyChoice.HasValue;
             StartGarden();

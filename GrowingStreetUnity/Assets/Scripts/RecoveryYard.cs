@@ -9,7 +9,7 @@ namespace GrowingStreet
         static readonly string[] BinPaint={"E2A54B","4196AF","AB5A48"};
         static readonly string[] Materials={"Paper","Bottles","Wrappers","Collected water"};
         static readonly Vector3 TankBase=new(-1.05f,0,1.90f);
-        static readonly Vector3 PumpSide=new(-2.02f,.024f,3.22f);
+        static readonly Vector3 PumpSide=new(-1.73f,.024f,3.14f);
         Transform tank,gauge,puddle,attendant,pipe,grabber,leftGlove,rightGlove,kitRack,trowelRack;
         FamilyRig caretaker;
         BoxCollider poolEdge;
@@ -403,7 +403,7 @@ namespace GrowingStreet
             pipe.gameObject.SetActive(wet);
             puddle.gameObject.SetActive(wet);
             tank.gameObject.SetActive(!story.Complete);
-            attendant.gameObject.SetActive(onMission && (Step is TaskId.Pool or TaskId.Pump || story.delivered==3));
+            attendant.gameObject.SetActive(onMission && (Step==TaskId.Pool || story.delivered==3));
             Fluid(wet?0:1);
         }
     }

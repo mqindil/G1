@@ -39,7 +39,7 @@ namespace GrowingStreet
                 if(story.Restored) storyHeading+="    /    "+story.delivered+" / 4";
             }
             DrawText(Area(title,.04f,0,.92f,.425f),null,storyHeading,h*.041f,Mint,true);
-            DrawText(Area(title,.03f,.395f,.94f,.53f),null,Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.046f,Ivory);
+            DrawText(Area(title,.03f,.395f,.94f,.53f),null,WaterChoice?WaterGoals[story.waterPlan]:Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.046f,Ivory);
             if(!full)
             {
                 var score=new Rect(r.xMax-.261f*h,r.y+.145f*h,.258f*h,.069f*h);
@@ -148,7 +148,9 @@ namespace GrowingStreet
             }
             int metres=Mathf.CeilToInt(Vector3.Distance(hero.position,Goal));
             if(metres!=lastMetres) { lastMetres=metres; rangeLabel=metres+" m"; }
-            if(AtGoal || NearbyScrap()>=0) Button(Area(r,.756f,.819f,.232f,.144f),8,null,Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
+            if(WaterChoice && story.waterPlan==3 && AtGoal && !AdultReady)
+                DrawText(Area(r,.756f,.819f,.232f,.144f),null,"Wait for Grandpa",.046f*h,Sand,true);
+            else if(AtGoal || NearbyScrap()>=0) Button(Area(r,.756f,.819f,.232f,.144f),8,null,WaterChoice?WaterActions[story.waterPlan]:Step==TaskId.Travel && !story.ServiceRoute?"Look":Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
             else Button(Area(r,.776f,.84f,.214f,.117f),8,null,rangeLabel,PointRoute,false,Glyph.Map);
             DrawStick();
         }

@@ -25,7 +25,7 @@ namespace GrowingStreet
             new(1.77f,0,-10.23f),new(-8.21f,.024f,4.92f)
         };
         static readonly Vector3 RiverView=new(-9.66f,.024f,-.40f);
-        static readonly Vector3[] Lookouts={new(8.28f,.024f,3.25f),RiverView,
+        static readonly Vector3[] Lookouts={new(-1.47f,.032f,-13.62f),RiverView,
             new(0,.032f,-13.37f),RiverView};
         int piece=-1;
         Vector3 Goal => Step switch
@@ -34,7 +34,9 @@ namespace GrowingStreet
             TaskId.CleanKit or TaskId.PlantKit=>Kiosk,
             TaskId.Pickup=>Pieces[piece],
             TaskId.Sort or TaskId.Collection or TaskId.Choose=>Station,
-            TaskId.Pool or TaskId.Pump=>Pool+new Vector3(1.21f,.024f,-.56f),
+            TaskId.Pump when story.waterPlan==1=>neighbours[2].position,
+            TaskId.Pump when story.waterPlan==2=>RiverView,
+            TaskId.Pool or TaskId.Pump=>Observer,
             TaskId.Fill=>Tap+Vector3.forward*.89f,
             TaskId.Home=>Bedroom.Origin+Vector3.forward*2.98f,
             TaskId.Sleep=>Bedroom.Bedside,
@@ -51,6 +53,8 @@ namespace GrowingStreet
             TaskId.Door=>Bedroom.Origin+Vector3.forward*1.918f,
             TaskId.Sleep=>Bedroom.Bed,
             TaskId.CleanKit or TaskId.PlantKit=>Kiosk+Vector3.forward*.68f,
+            TaskId.Pump when story.waterPlan is 1 or 2=>Goal,
+            TaskId.Travel when story.ServiceRoute=>Desk(story.delivered),
             TaskId.Pool or TaskId.Pump=>Pool+Vector3.back*.912f,
             TaskId.Fill=>Tap,
             TaskId.Sort or TaskId.Collection or TaskId.Choose=>Bay(1),
@@ -61,9 +65,12 @@ namespace GrowingStreet
         {
             TaskId.Door=>.81f,TaskId.Sleep=>.63f,TaskId.Pickup=>1.08f,
             TaskId.Dig or TaskId.Place or TaskId.Cover or TaskId.Irrigate or TaskId.Fill or TaskId.Visit=>.62f,
+            TaskId.Pump when story.waterPlan==1=>1.46f,
+            TaskId.Pool or TaskId.Pump=>.52f,
             TaskId.Travel when story.ServiceRoute=>.45f,
             TaskId.Garden=>1.56f, _=>.94f
-        }) && !Physics.Linecast(hero.position+Vector3.up*.8f,Goal+Vector3.up*.8f,1,QueryTriggerInteraction.Ignore);
+        }) && (Step==TaskId.Pump && story.waterPlan==1?
+            ClearRequest():!Physics.Linecast(hero.position+Vector3.up*.8f,Goal+Vector3.up*.8f,1,QueryTriggerInteraction.Ignore));
 
         static Restoration LoadStory()
         {
@@ -139,6 +146,7 @@ namespace GrowingStreet
                 TaskId.Garden=>Bedroom.Door,
                 TaskId.Home=>Plot+new Vector3(0,.045f,-1.16f),
                 TaskId.Sleep=>Bedroom.Origin+new Vector3(0,.04f,1.34f),
+                TaskId.Pump=>Observer+Vector3.up*.035f,
                 TaskId.Travel or TaskId.Choose=>Station+Vector3.up*.035f,
                 _=>new Vector3(0,.05f,2.08f)
             };
@@ -149,6 +157,7 @@ namespace GrowingStreet
                 Step is TaskId.Pickup or TaskId.Sort ? Tool.Grabber : Tool.Hand);
             SyncStory();
             RouteToGoal(true);
+            if(story.pendingReview!=0) StartCoroutine(ResumeReview());
         }
 
         Transform destination;
@@ -177,7 +186,7 @@ namespace GrowingStreet
             if(!destination) return;
             if(destination.gameObject.activeSelf!=visible) destination.gameObject.SetActive(visible);
             if(!visible) return;
-            if(onMission) destination.position=MarkerAnchor+Vector3.up*(Step==TaskId.Pickup?.48f:1.17f);
+            if(onMission) destination.position=MarkerAnchor+Vector3.up*(Step==TaskId.Pickup?.48f:Step==TaskId.Pump && story.waterPlan==1?1.86f:1.17f);
             else if(marketTrip) destination.position=StreetDetails.Stand+Vector3.up*1.61f;
             else destination.position=GardenPin;
             destination.rotation=Quaternion.Euler(0,Time.time*38,0);
@@ -185,6 +194,7 @@ namespace GrowingStreet
 
         void StoryUpdate()
         {
+            if(Step==TaskId.Pump && story.waterPlan==3) MoveAdult();
             if(Time.time>=surveyAt) RouteToGoal(false);
             else if(houseCount==0 && Step!=TaskId.Sleep) startCell=route.Start(hero.position.x,hero.position.z);
             if(!AtGoal) return;
@@ -241,6 +251,29 @@ namespace GrowingStreet
         float surveyAt;
         int startCell=-1;
         Vector3 RoutePoint(int cell)=>new(PatioRoute.X(cell),.08f,PatioRoute.Z(cell));
+        void Survey(PatioRoute grid,Transform except)
+        {
+            Physics.SyncTransforms();
+            grid.Reset();
+#if UNITY_6000_0_OR_NEWER
+            fixtures??=Object.FindObjectsByType<Collider>(FindObjectsInactive.Include,FindObjectsSortMode.None);
+#else
+            fixtures??=Object.FindObjectsOfType<Collider>(true);
+#endif
+            foreach(var c in fixtures)
+            {
+                if(!c || !c.enabled || !c.gameObject.activeInHierarchy || c.isTrigger || c==body || (except && c.transform.IsChildOf(except)) ||
+                   (Step==TaskId.Door && c.transform.IsChildOf(bedroomDoor)) ||
+                   c.transform.IsChildOf(gateLeft) || c.transform.IsChildOf(gateRight)) continue;
+                Bounds b=c.bounds;
+                if(b.max.y<.119f || b.min.y>1.51f) continue;
+                grid.Block(b.center.x,b.center.z,b.extents.x,b.extents.z);
+            }
+            // Gate opens on approach. Reserve the full swing on both sides.
+            grid.Block(-GateSpan,StreetDetails.GateZ-.48f,.056f,.49f);
+            grid.Block(GateSpan,StreetDetails.GateZ-.48f,.056f,.49f);
+        }
+
         void RouteToGoal(bool focus)
         {
             surveyAt=Time.time+.42f;
@@ -268,25 +301,7 @@ namespace GrowingStreet
                 }
                 return;
             }
-            Physics.SyncTransforms();
-            route.Reset();
-#if UNITY_6000_0_OR_NEWER
-            fixtures??=Object.FindObjectsByType<Collider>(FindObjectsInactive.Include,FindObjectsSortMode.None);
-#else
-            fixtures??=Object.FindObjectsOfType<Collider>(true);
-#endif
-            foreach(var c in fixtures)
-            {
-                if(!c || !c.enabled || !c.gameObject.activeInHierarchy || c.isTrigger || c==body ||
-                   (Step==TaskId.Door && c.transform.IsChildOf(bedroomDoor)) ||
-                   c.transform.IsChildOf(gateLeft) || c.transform.IsChildOf(gateRight)) continue;
-                Bounds b=c.bounds;
-                if(b.max.y<.119f || b.min.y>1.51f) continue;
-                route.Block(b.center.x,b.center.z,b.extents.x,b.extents.z);
-            }
-            // Gate opens on approach. Reserve the full swing on both sides.
-            route.Block(-GateSpan,StreetDetails.GateZ-.48f,.056f,.49f);
-            route.Block(GateSpan,StreetDetails.GateZ-.48f,.056f,.49f);
+            Survey(route,null);
             if(Step==TaskId.Sleep) goal=hallExit;
             route.Plan(goal.x,goal.z);
             startCell=route.Start(hero.position.x,hero.position.z);

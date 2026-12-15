@@ -1,0 +1,278 @@
+using System.Collections;
+using UnityEngine;
+
+namespace GrowingStreet
+{
+    public sealed partial class GardenGame
+    {
+        static Vector3 Observer=>Pool+new Vector3(1.21f,.024f,-.56f);
+        bool WaterChoice=>Step==TaskId.Pump;
+        int DecisionId=>WaterChoice?Restoration.WaterDecision:story.delivered;
+        static readonly string[] WaterGoals={"Choose","Ask Grandpa","Nile overlook","Watch with Grandpa"};
+        static readonly string[] WaterActions={"Choose","Ask","Look","Watch"};
+        static readonly string[] Healthy={"Paper collected","Bottles collected","Clear drain","Sealed tank","Clean ground"};
+        static readonly string[] Risks={"Smoke","Plastic in water","Blocked drain","Dirty water"};
+        readonly RenderTexture[] cards=new RenderTexture[2];
+        int selectedOption=-1, comparing=-1, filmKind;
+        bool reviewNext,replayFilm;
+
+        // Render a pair of views through URP for one frame only. No synchronous
+        // readback, continuous minimap cameras or duplicated destination assets.
+        IEnumerator Photograph(int slot,Vector3 from,Vector3 aim,float fov=47)
+        {
+            if(!cards[slot])
+            {
+                cards[slot]=new RenderTexture(384,240,16){name="Destination "+slot};
+                cards[slot].Create();
+            }
+            var cameraObject=new GameObject("Choice still");
+            cameraObject.transform.SetParent(transform,false);
+            var cam=cameraObject.AddComponent<Camera>();
+            cam.CopyFrom(view);
+            cam.targetTexture=cards[slot];
+            cam.rect=new Rect(0,0,1,1);
+            cam.aspect=1.6f;
+            cam.fieldOfView=fov;
+            cam.depth=view.depth-5;
+            cam.transform.SetPositionAndRotation(from,Quaternion.LookRotation(aim-from));
+            cam.ResetProjectionMatrix();
+            cam.enabled=true;
+            yield return null;
+            cam.enabled=false;
+            cam.targetTexture=null;
+            Destroy(cameraObject);
+        }
+
+        void DestinationPhoto(int slot,int decision,bool service)
+        {
+            if(!service)
+            {
+                if(Restoration.Film(decision) is 1 or 3)
+                    StartCoroutine(Photograph(slot,new(-20.91f,2.5f,2),new(-30,0,-1),53));
+                else
+                {
+                    var at=decision==0?Lookouts[0]:Lookouts[2]+Vector3.right*1.63f;
+                    StartCoroutine(Photograph(slot,at+new Vector3(.89f,1.33f,1.42f),at,56));
+                }
+                return;
+            }
+            if(decision==4)
+            {
+                var grandpa=neighbours[2];
+                var p=grandpa.position+Vector3.up*1.31f;
+                StartCoroutine(Photograph(slot,p+grandpa.forward*1.24f+Vector3.up*.16f,p));
+            }
+            else
+            {
+                var p=Desk(decision)+Vector3.up*.56f;
+                var side=decision<2?Vector3.forward:decision==2?Vector3.left:Vector3.right;
+                StartCoroutine(Photograph(slot,p+side*1.92f+Vector3.up*.46f,p,44));
+            }
+        }
+
+        void OfferDecision()
+        {
+            selectedOption=-1;
+            mode=ScreenMode.Decision;
+            for(int i=0;i<2;i++) DestinationPhoto(i,DecisionId,i==(DecisionId&1));
+        }
+
+        void ChoicePictures(Rect r,int decision,bool comparison)
+        {
+            float h=r.height;
+            Fill(Full,new Color(0,.045f,.056f,.67f));
+            var top=Area(r,.28f,.044f,.44f,.115f);
+            Plate(top,Panel,Edge,.024f*h);
+            DrawText(top,null,comparison?"What if?":decision==4?"Dirty water":Materials[decision],.058f*h,Ivory,true);
+            for(int i=0;i<2;i++)
+            {
+                int slot=i;
+                Rect card=Area(r,.058f+.455f*i,.196f,.429f,.552f);
+                bool selected=!comparison && i==selectedOption;
+                Plate(card,selected?Sand:Panel,selected?Sand:Edge,h*.026f);
+                Rect picture=Area(card,.028f,.04f,.944f,.705f);
+                if(cards[i]) GUI.DrawTexture(picture,cards[i],ScaleMode.ScaleToFit,false);
+                string label=comparison?(i==0?Healthy[decision]:Risks[Restoration.Film(decision)]):Options[decision*2+i];
+                DrawText(Area(card,.02f,.766f,.96f,.193f),null,label,.05f*h,selected?Ink:Ivory,true);
+                if(comparison)
+                {
+                    var badge=new Rect(card.x+.021f*h,card.y+.021f*h,.095f*h,.095f*h);
+                    Fill(badge,i==0?Mint:Sand,h*.048f);
+                    if(i==0) Icon(Inset(badge,h*.015f),Glyph.Check,Ink);
+                    else DrawText(badge,null,"X",.058f*h,Ink,true);
+                }
+                else Hit(card,40+i,()=>selectedOption=slot);
+            }
+            if(comparison)
+            {
+                Button(Area(r,.177f,.797f,.29f,.146f),890,null,"Replay",()=>replayFilm=true);
+                Button(Area(r,.537f,.797f,.29f,.146f),891,null,"Continue",()=>reviewNext=true,true);
+            }
+            else
+            {
+                if(selectedOption>=0)
+                    Button(Area(r,.35f,.797f,.30f,.146f),42,null,"Go",()=>ChooseRoute(selectedOption),true);
+                RoundButton(new Rect(r.x,r.y,.12f*h,.12f*h),44,Glyph.Back,Resume);
+            }
+        }
+
+        void DrawDecision(Rect r)=>ChoicePictures(r,DecisionId,false);
+
+        void ChooseRoute(int option)
+        {
+            if(busy || mode!=ScreenMode.Decision || !AtGoal || option<0 || option>1) return;
+            Resume();
+            Checkpoint(WaterChoice?TaskId.Pump:TaskId.Choose,option);
+        }
+
+        bool ClearRequest()
+        {
+            var up=Vector3.up*.92f;
+            return !Physics.Linecast(hero.position+up,Goal+up,out var hit,1,QueryTriggerInteraction.Ignore)
+                || hit.transform==neighbours[2] || hit.transform.IsChildOf(neighbours[2]);
+        }
+
+        readonly PatioRoute escort=new();
+        float adultSurvey;
+        bool AdultReady=>Flat(neighbours[2].position,PumpSide)<.105f;
+        bool returningAdult;
+
+        void MoveAdult()
+        {
+            var adult=neighbours[2];
+            var rig=residents[2];
+            var end=returningAdult?walks[2].path[walks[2].next]:PumpSide;
+            if(Flat(adult.position,end)<.105f)
+            {
+                if(returningAdult) { returningAdult=false; return; }
+                adult.rotation=Quaternion.RotateTowards(adult.rotation,Quaternion.Euler(0,65,0),Time.deltaTime*166);
+                rig.Idle(Time.time,1);
+                return;
+            }
+            if(Time.time>=adultSurvey)
+            {
+                Survey(escort,adult);
+                escort.Block(hero.position.x,hero.position.z,.24f,.24f);
+                escort.Plan(end.x,end.z);
+                adultSurvey=Time.time+.4f;
+            }
+            int cell=escort.Start(adult.position.x,adult.position.z);
+            if(cell<0) { rig.Idle(Time.time,1); return; }
+            int next=escort.Next(cell);
+            Vector3 corner=next==cell?end:RoutePoint(next);
+            if(Flat(adult.position,RoutePoint(cell))>.27f) corner=RoutePoint(cell);
+            Vector3 delta=corner-adult.position;
+            delta.y=0;
+            float previous=adult.eulerAngles.y;
+            if(delta.sqrMagnitude>.0001f)
+                adult.rotation=Quaternion.RotateTowards(adult.rotation,Quaternion.LookRotation(delta),Time.deltaTime*192);
+            Vector3 shift=Vector3.ClampMagnitude(delta,Time.deltaTime*1.24f);
+            if(Vector3.Dot(adult.forward,delta.normalized)<.66f ||
+                Flat(hero.position,adult.position+shift)<.59f) shift=Vector3.zero;
+            adult.position+=shift;
+            rig.Travel(shift,Mathf.DeltaAngle(previous,adult.eulerAngles.y)/Mathf.Max(.001f,Time.deltaTime),levelPatio:true);
+        }
+
+        IEnumerator WaterDecision()
+        {
+            const int water=Restoration.WaterDecision;
+            switch(story.waterPlan)
+            {
+                case 0: OfferDecision(); yield break;
+                case 1:
+                    var adult=neighbours[2];
+                    for(float t=0;t<1;t+=Time.deltaTime/1.56f)
+                    {
+                        Vector3 facing=adult.position-hero.position;
+                        facing.y=0;
+                        if(facing.sqrMagnitude>.001f)
+                        {
+                            hero.rotation=Quaternion.RotateTowards(hero.rotation,Quaternion.LookRotation(facing),Time.deltaTime*184);
+                            adult.rotation=Quaternion.RotateTowards(adult.rotation,Quaternion.LookRotation(-facing),Time.deltaTime*184);
+                        }
+                        hamza.RightArm.localRotation=Quaternion.Euler(-61*Mathf.Sin(t*Mathf.PI),0,15);
+                        residents[2].Head.localRotation=Quaternion.Euler(15*Mathf.Sin(t*2*Mathf.PI),0,0);
+                        var centre=(hero.position+adult.position)*.5f+Vector3.up;
+                        Shot(centre+adult.right*2.46f+Vector3.up*.52f,centre,55);
+                        yield return null;
+                    }
+                    hamza.ResetPose();
+                    adultSurvey=0;
+                    Checkpoint(TaskId.Pump,2);
+                    break;
+                case 2:
+                    yield return WrongTurn(water);
+                    break;
+                case 3:
+                    if(!AdultReady) yield break;
+                    yield return PumpView(true);
+                    residents[2].ResetPose();
+                    Checkpoint(TaskId.Pump,3);
+                    returningAdult=true;
+                    adultSurvey=0;
+                    yield return Review(water);
+                    break;
+            }
+        }
+
+        IEnumerator WrongTurn(int decision)
+        {
+            if(!story.Watched(decision)) yield return Simulation(Restoration.Film(decision));
+            for(float t=0;t<1;t+=Time.deltaTime*3) { cutFade=t; yield return null; }
+            cutFade=1;
+            storyCamera=false;
+            bool water=decision==4;
+            StopMoving();
+            body.enabled=false;
+            hero.position=(water?Observer:Station)+Vector3.up*.042f;
+            body.enabled=true;
+            Equip(Tool.Hand);
+            ResetBoom();
+            Physics.SyncTransforms();
+            Checkpoint(water?TaskId.Pump:TaskId.Travel,water?4:-1);
+            for(float t=0;t<1;t+=Time.deltaTime*3) { cutFade=1-t; yield return null; }
+            cutFade=0;
+            yield return Lesson(8,1.36f);
+            OfferDecision();
+        }
+
+        IEnumerator ResumeReview()
+        {
+            busy=true;
+            StopMoving();
+            yield return Review(story.pendingReview-1);
+            busy=false;
+            if(story.Complete) Home();
+            else RouteToGoal(true);
+        }
+
+        IEnumerator Review(int decision)
+        {
+            if(story.pendingReview!=decision+1) yield break;
+            int film=Restoration.Film(decision);
+            Vector3 aim=decision==4?Pool:decision==3?TankBase:Desk(decision)+Vector3.up*.56f;
+            Vector3 offset=decision>=3?new Vector3(1.6f,2.3f,-2.2f):
+                (decision==2?Vector3.left:Vector3.forward)*2.21f+Vector3.up*.8f;
+            Shot(aim+offset,aim,48);
+            yield return Photograph(0,eye,subject,lens);
+            yield return new WaitForSeconds(1.18f);
+            if(!story.Watched(decision)) yield return Simulation(film);
+            else yield return RiskStill(film);
+            do
+            {
+                reviewNext=replayFilm=false;
+                comparing=decision;
+                touchButtons.Clear();
+                while(!reviewNext && !replayFilm) yield return null;
+                comparing=-1;
+                buttons.Clear();
+                touchButtons.Clear();
+                if(replayFilm) yield return Simulation(film);
+            } while(replayFilm);
+            string before=JsonUtility.ToJson(story);
+            if(story.CloseReview(decision)) { PersistStory(before); PlayerPrefs.Save(); }
+            storyCamera=false;
+            ResetBoom();
+        }
+    }
+}

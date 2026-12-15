@@ -17,6 +17,20 @@ namespace GrowingStreet
         public int version = 1, sorted, carried = -1, delivered, choice = -1;
         public TaskId task;
         public int guide;
+        // Append-only v1 extension. No gameplay inventory or score is stored
+        // in a film. pendingReview is one-based so old records read as idle.
+        public int waterPlan, seen, pendingReview;
+        public const int WaterDecision=4;
+        public static int Film(int decision)=>decision==WaterDecision?3:decision;
+        public bool Watched(int decision)=>(seen & (1<<Film(decision)))!=0;
+        public bool CloseReview(int decision)
+        {
+            if(pendingReview==0 || pendingReview!=decision+1) return false;
+            seen|=1<<Film(decision);
+            pendingReview=0;
+            return true;
+        }
+        public bool ReadyForNextLevel=>Complete && pendingReview==0;
         // Missing fields in older v1 saves default to false. Old harvest
         // counters alone never reveal the end of the new story.
         public bool harvestedLater, packedLater;
@@ -50,6 +64,11 @@ namespace GrowingStreet
         {
             if(guide<0 || guide>11 || version!=1 || task<TaskId.Door || task>TaskId.Done || sorted<0 || sorted>=1<<Count ||
                 delivered<0 || delivered>4 || Complete!=(delivered==4)) return false;
+            if(waterPlan<0 || waterPlan>3 || task!=TaskId.Pump && waterPlan!=0 ||
+                seen<0 || seen>15 || pendingReview<0 || pendingReview>5) return false;
+            if(pendingReview!=0 && (pendingReview==5 ? task!=TaskId.PlantKit :
+                (task!=TaskId.Choose && !Complete) || pendingReview!=delivered)) return false;
+            if(guide>0 && (guide<=7 && task!=TaskId.Door || guide>=8 && guide<=10 && task!=TaskId.Garden)) return false;
             if(!Complete && (harvestedLater || packedLater)) return false;
             if(task<TaskId.Pickup && sorted!=0 || (task>TaskId.Sort)!=(Deposits==Count)) return false;
             if(task==TaskId.Sort ? carried<0 || carried>=Count || (sorted & (1<<carried))!=0 : carried!=-1) return false;
@@ -59,7 +78,7 @@ namespace GrowingStreet
 
         public bool Advance(TaskId expected,int input=-1)
         {
-            if(task!=expected || Complete) return false;
+            if(task!=expected || Complete || pendingReview!=0) return false;
             switch(task)
             {
                 case TaskId.Door:
@@ -78,13 +97,34 @@ namespace GrowingStreet
                     carried=-1;
                     task=Deposits==Count?TaskId.Pool:TaskId.Pickup;
                     break;
+                case TaskId.Pump:
+                    if(waterPlan==0 && (input==0 || input==1)) waterPlan=input+1;
+                    else if(waterPlan==1 && input==2) waterPlan=3;
+                    else if(waterPlan==2 && input==4)
+                    {
+                        seen|=1<<Film(WaterDecision);
+                        waterPlan=0;
+                    }
+                    else if(waterPlan==3 && input==3)
+                    {
+                        task=TaskId.PlantKit;
+                        waterPlan=0;
+                        pendingReview=WaterDecision+1;
+                    }
+                    else return false;
+                    break;
+                case TaskId.Garden:
+                    if(guide>0 && guide<11) return false;
+                    task=TaskId.CleanKit;
+                    break;
                 case TaskId.Choose:
                     if(input<0 || input>1) return false;
                     choice=input;
                     task=TaskId.Travel;
                     break;
                 case TaskId.Travel:
-                    if(ServiceRoute) delivered++;
+                    if(ServiceRoute) pendingReview=++delivered;
+                    else seen|=1<<Film(delivered);
                     choice=-1;
                     task=delivered==4?TaskId.Done:TaskId.Choose;
                     break;

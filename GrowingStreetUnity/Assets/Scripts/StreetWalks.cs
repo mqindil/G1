@@ -56,6 +56,16 @@ namespace GrowingStreet
             {
                 Walk w=walks[i];
                 var actor=w.actor;
+                if(i==2 && returningAdult)
+                {
+                    if(!busy && mode==ScreenMode.Play) MoveAdult();
+                    continue;
+                }
+                if(i==2 && onMission && Step==TaskId.Pump && story.waterPlan is 1 or 3)
+                {
+                    if(!busy && story.waterPlan==1) w.rig.Idle(now,1);
+                    continue;
+                }
                 float dt=Time.deltaTime;
                 Vector3 toPlayer=hero.position-actor.position;
                 toPlayer.y=0;

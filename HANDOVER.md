@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** Added neutral in-engine choice stills, explicit selection and travel, a trusted-adult request and escorted pump interaction. Existing four handoffs share the consequence player, review cards and retry. The v1 extension saves film history and resumes pending comparisons after successful actions. Extend pollution storyboards with the household, clinic, handler and animals. Play-test escort, offscreen renders and retries on device.
+
 **15 Dec 2026 • F • Object lessons • base d92545a** Each paper, plastic bottle and residual wrapper gets its own pickup and matching tray demonstration using the mission props. Added projected object labels, a shape match and a timed correction cue. Extended the inspection window to eight steps. Add equivalent choice presentations, adult-assisted pump route, hypothetical outcomes and recovery. Check all CleaningDemo steps and labels in Play Mode.
 
 **15 Dec 2026 • D–E • Guidance and first walk • base 2460ef4** Five reusable ground chevrons share the survey and landing waypoints with the expanded radar. Added a GPS switch, separate points, warm target and family pins. New saves introduce movement, the backpack, destination, radar, route and individual relatives. Old v1 records retain the previous entry. Expand cleaning examples. Run Onboarding, BrothersBalcony and GrandparentsRoom in Play Mode to assess framing, approach angles and route recovery.

@@ -88,7 +88,7 @@ namespace GrowingStreet
 
         void ContinueStory()
         {
-            if(!story.Complete) StartStory();
+            if(!story.ReadyForNextLevel) StartStory();
             else if(finishedStages==2) StartMarket();
             else StartGarden();
         }

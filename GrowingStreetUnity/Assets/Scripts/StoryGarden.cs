@@ -74,14 +74,15 @@ namespace GrowingStreet
                 case TaskId.Pool:
                     yield return PumpView(false);
                     Checkpoint(step);
+                    OfferDecision();
                     break;
                 case TaskId.Collection:
                     yield return Demonstrate(TaskId.Collection);
                     Checkpoint(step);
-                    mode=ScreenMode.Decision;
+                    OfferDecision();
                     break;
                 case TaskId.Choose:
-                    mode=ScreenMode.Decision;
+                    OfferDecision();
                     break;
                 case TaskId.Travel:
                     yield return VisitDestination();
@@ -105,13 +106,7 @@ namespace GrowingStreet
                     yield return Weeks();
                     break;
                 case TaskId.Pump:
-                    yield return PumpView(true);
-                    Checkpoint(step);
-                    for(float t=0;t<1;t+=Time.deltaTime/1.7f)
-                    {
-                        Shot(Plot+new Vector3(2.3f,2.5f,-1.6f+t),RootPoint,51);
-                        yield return null;
-                    }
+                    yield return WaterDecision();
                     break;
             }
             storyCamera=false;
@@ -241,11 +236,15 @@ namespace GrowingStreet
             for(float t=0;t<1;t+=Time.deltaTime/(run?3.88f:1.37f))
             {
                 Shot(Pool+new Vector3(2.13f,2.48f,-2.47f+t*.69f),Pool+new Vector3(0,.41f,-.32f),58);
-                caretaker.Idle(Time.time,1);
+                if(!run) caretaker.Idle(Time.time,1);
                 if(run)
                 {
                     Fluid(Ease(t,.05f,.96f));
-                    caretaker.RightArm.localRotation=Quaternion.Euler(-42-11*Mathf.Sin(5*t),0,8);
+                    var adult=residents[2];
+                    adult.Crouch(Ease(t,0,.19f)*(1-Ease(t,.82f,1)));
+                    adult.Chest.localRotation=Quaternion.Euler(32*Mathf.Sin(t*Mathf.PI),0,0);
+                    adult.Grip(Pool+new Vector3(-.205f,.426f,-.915f),neighbours[2].rotation);
+                    if(t>.57f) Shot(TankBase+new Vector3(1.8f,1.31f,-.54f),TankBase+Vector3.up*.627f);
                 }
                 yield return null;
             }

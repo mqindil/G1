@@ -30,7 +30,8 @@ static class StoryTest
     static void RejectInvalidSaves()
     {
         var invalid=new Restoration[]{
-            new(){harvestedLater=true}, new(){packedLater=true}, new(){version=2}, new(){task=(TaskId)99}, new(){task=(TaskId)(-1)},
+            new(){pendingReview=2}, new(){seen=16}, new(){waterPlan=1}, new(){guide=10},
+            new(){task=TaskId.Pump,sorted=63,waterPlan=-1}, new(){harvestedLater=true}, new(){packedLater=true}, new(){version=2}, new(){task=(TaskId)99}, new(){task=(TaskId)(-1)},
             new(){task=TaskId.Sort,carried=2,sorted=4}, new(){task=TaskId.Sort,carried=6},
             new(){task=TaskId.Pickup,sorted=63}, new(){task=TaskId.Pickup,sorted=-1},
             new(){task=TaskId.Door,sorted=4}, new(){task=TaskId.Home,sorted=62},
@@ -141,6 +142,35 @@ static class StoryTest
         intro.guide=12;
         Check(!intro.Valid(),"guide bounds");
         Console.WriteLine("New and legacy introductions, family checkpoint and guide bounds passed");
+        foreach(bool wrong in new[]{true,false})
+        {
+            var water=new Restoration{task=TaskId.Pump,sorted=63};
+            Check(!water.Advance(TaskId.Pump,3),"no child operation");
+            if(wrong)
+            {
+                Check(water.Advance(TaskId.Pump,1) && !water.Advance(TaskId.Pump,3) &&
+                    water.Advance(TaskId.Pump,4) && water.waterPlan==0 && water.sorted==63,"return to water checkpoint");
+            }
+            Check(water.Advance(TaskId.Pump,0) && water.Advance(TaskId.Pump,2) &&
+                  water.Advance(TaskId.Pump,3) && water.Valid() && water.TankFull,"adult only");
+            Check(water.Watched(4)==wrong && water.CloseReview(4) && water.Watched(3),"shared water film");
+            for(int k=0;k<4;k++)
+            {
+                var test=new Restoration{task=TaskId.Choose,sorted=63,delivered=k};
+                if(wrong)
+                {
+                    Check(test.Advance(TaskId.Choose,1-k%2) && test.Advance(TaskId.Travel) &&
+                        test.delivered==k && test.Watched(k) && (k==3?test.TankFull:test.InBin(k)),"restore failed delivery");
+                }
+                Check(test.Advance(TaskId.Choose,k%2) && test.Points==50+15*k && test.Advance(TaskId.Travel),"real service");
+                test=JsonSerializer.Deserialize<Restoration>(JsonSerializer.Serialize(test,save),save);
+                Check(test.Valid() && test.Watched(k)==wrong && test.pendingReview==k+1 &&
+                    !test.Advance(TaskId.Choose,1) && !test.CloseReview(4) && !test.ReadyForNextLevel,"resume interrupted film");
+                Check(test.CloseReview(k) && !test.CloseReview(k) && test.Points==65+15*k &&
+                    test.Watched(k) && test.Valid() && test.ReadyForNextLevel==(k==3),"exactly one reward");
+            }
+        }
+        Console.WriteLine("Five decisions, both first choices, interrupted reviews, shared film and no duplicate awards passed");
         var s=new Restoration();
         void Do(TaskId task,int value=-1)
         {
@@ -162,7 +192,12 @@ static class StoryTest
             Check(!s.MarkLaterVisit(true) && !s.MarkLaterVisit(false),"premature result");
             Check(!s.TankFull || t>=TaskId.PlantKit,"water");
             Check(s.Points==(t==TaskId.Collection?50:0),"early points");
-            Do(t);
+            if(t==TaskId.Pump)
+            {
+                Do(t,0); Do(t,2); Do(t,3);
+                Check(s.CloseReview(4),"water review");
+            }
+            else Do(t);
         }
         for(int i=0;i<4;i++)
         {
@@ -177,6 +212,7 @@ static class StoryTest
             Check(s.ServiceRoute && s.delivered==i,"handoff required");
             Do(TaskId.Travel);
             Check(!s.Advance(TaskId.Travel),"duplicate reward");
+            Check(s.CloseReview(i),"service review");
         }
         Check(s.Complete && s.Effects==15 && !s.TankFull && s.Points==110,"completion");
         Check(!s.NurseryResults && !s.StreetResults,"delayed results");
