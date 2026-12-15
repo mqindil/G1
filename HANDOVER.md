@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## 15 December 2026 • M3 • Hamza • from 970b286
+
+Remodelled the eyes, eyelids, brows, smile, hair, hoodie and undershirt, cargo pockets, hand, shoes and pack straps. Updated idle, stair pace, crouch and can support. Check LobbyPlay and a moving third-person camera, then test stair pivots, crouch and both hands on the can. Profile skinning cost on Android. The owner handles Unity uploads manually.
+
 ## 15 December 2026 • M2 • Visual practice • from a7c190b
 
 Removed the teaching wrist and family advice. The shared lesson cursor now pauses, replays and recaps objects. Added a protective kit, bean sowing, growth over two mornings and basket collection with independent practice. Open CleaningDemo, PumpDemo, PlantingDemo, WasteDemo, BeanDemo and HarvestDemo. Check each result and compare the live bed before and after Start Task. The owner handles Unity uploads manually.

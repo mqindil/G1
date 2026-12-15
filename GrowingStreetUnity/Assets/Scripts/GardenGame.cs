@@ -385,6 +385,10 @@ namespace GrowingStreet
                 for (int side = -1; side <= 1; side += 2)
                     Box(held, "Handle upright", 0, -.05f, .053f + side * .095f, .026f,.114f,.027f,"558981");
                 Box(held, "Carry grip", 0,0,.053f,.032f,.032f,.215f,"B3A071");
+                // Brace welded to the left side of the can, under the supporting palm.
+                Rod(held,new(-.121f,-.164f,.015f),new(-.187f,-.088f,.015f),.017f,"558981");
+                Rod(held,new(-.121f,-.164f,.121f),new(-.187f,-.088f,.121f),.017f,"558981");
+                Rod(held,new(-.187f,-.088f,.015f),new(-.187f,-.088f,.121f),.024f,"B3A071");
                 Boulevard.Put(held,"Can");
             }
         }
@@ -467,7 +471,7 @@ namespace GrowingStreet
             float input=motion.magnitude;
             float angle=hero.eulerAngles.y;
             float speed=Stride.Speed(input,carrying);
-            if(Bedroom.OnFlight(hero.position)) speed=Mathf.Min(speed,1.28f);
+            if(Bedroom.OnFlight(hero.position)) speed=Mathf.Min(speed,.65f);
             Vector3 heading=motion.normalized;
             if(first) hero.rotation=Quaternion.Euler(0,yaw,0);
             else if(input>.015f)

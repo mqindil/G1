@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## M3 • Hamza • 15 December
+
+Check LobbyPlay and a moving third-person camera, then test stair pivots, crouch and both hands on the can. Profile skinning cost on Android.
+
 ## M2 • Visual practice • 15 December
 
 Open CleaningDemo, PumpDemo, PlantingDemo, WasteDemo, BeanDemo and HarvestDemo. Check each result and compare the live bed before and after Start Task.

@@ -204,6 +204,19 @@ class Verify
             if(steps<(run==0?2.3f:3f) || steps>(run==0?2.65f:3.5f)) throw new Exception("Cadence");
             Console.WriteLine($"{v} m/s gives {steps:f2} steps/s");
         }
+        for(int direction=-1;direction<=1;direction++)
+        for(int i=-2000;i<=2000;i++)
+        {
+            float x=i*.001f;
+            float support=Stride.StairSupport(x,direction,1,3.6f,2.891f,17);
+            foreach(float sole in new[]{-.05875f,.12944f})
+            {
+                float u=Math.Clamp((x+sole*direction+1.8f)/3.6f,0,1);
+                if(support+.0001f<MathF.Ceiling(u*17)*2.891f/17 || support>2.892f)
+                    throw new Exception("Tread intersects sole");
+            }
+        }
+        Console.WriteLine("12003 ankle positions checked against both shoe endpoints on stairs");
         ApproachTests();
         if(Stride.Stick(.07f)!=0 || Stride.Stick(2)!=1 || Stride.Speed(Stride.Stick(Stride.WalkRing),false)>1.49f)
             throw new Exception("Walking range");

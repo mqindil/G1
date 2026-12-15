@@ -1,5 +1,9 @@
 # Project state • 15 December 2026
 
+## 15 December 2026 • M3 • Hamza • from 970b286
+
+Remodelled the eyes, eyelids, brows, smile, hair, hoodie and undershirt, cargo pockets, hand, shoes and pack straps. Updated idle, stair pace, crouch and can support. See [test evidence](TEST_REPORT.md) for the scope of verification.
+
 ## 15 December 2026 • M2 • Visual practice • from a7c190b
 
 Removed the teaching wrist and family advice. The shared lesson cursor now pauses, replays and recaps objects. Added a protective kit, bean sowing, growth over two mornings and basket collection with independent practice. See [test evidence](TEST_REPORT.md) for the scope of verification.

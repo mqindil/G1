@@ -23,3 +23,7 @@ A later harvest displays a notebook and two planters at the nursery as an illust
 ## 14 December 2026 • Adventure update
 
 Keep the original player, villa, courtyard and v1 checkpoints. The two floors use one continuous controller path and separate indoor route points. Model work stays on the original 15-joint skeleton with the existing texture atlases. Previewing equipment and watching a demonstration never grants it. New labels are English first. The original ten locations stay provisional. Reference images were unavailable in this work session, so no visual match is claimed.
+
+## 15 December • reference and rig
+
+Use the existing 15-joint skeleton, wrist socket, atlas and generation pipeline. Hamza is the only regenerated character. Keep the illustration's burgundy outer layer, light tee, cargo trousers and contrasting trainers. Preserve the district and live courtyard rather than baking a separate portrait background. Keep the camera-independent pin and guard educational clips against accidental input. The owner controls Unity builds for this pass.

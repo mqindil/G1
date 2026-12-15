@@ -1,5 +1,9 @@
 # Verification ledger
 
+## 15 December 2026 • M3 • Hamza • from 970b286
+
+Blender comparison of packed front, oblique and rear views plus face detail. Corrected separated hair and shoe trim. 19,665 vertices and 35,836 triangles (previously 18,598 and 33,352), 15 unchanged bind points. 2,364 packed sole angles and 12,003 stair positions passed. Three external script compilations, stride, story and space passed. Unity Editor, packaging and phone acceptance remain unverified.
+
 ## 15 December 2026 • M2 • Visual practice • from a7c190b
 
 External Android, WebGL and development script checks compiled. All 26 shots across six lessons passed cursor, replay, pause, recap and objective tests. Save, stride and space regressions passed. Unity Editor, packaging and phone acceptance remain unverified.

@@ -113,6 +113,11 @@ namespace GrowingStreet
         {
             Idle(t,0);
             float sway=Mathf.Sin(.93f*t);
+            float settle=.5f+.5f*Mathf.Sin(t*.77f+.25f);
+            // Slight counterbalance on the free side keeps the shoulders out of lockstep.
+            LeftArm.localRotation=Quaternion.Euler(4-6*settle,3,-5-3*settle);
+            joints[4].localRotation=Quaternion.Euler(-13-13*settle,0,2);
+            LeftHand.localRotation=Quaternion.Euler(-3,6*settle,2);
             joints[0].localPosition=new(.018f*sway,.704f-.003f*sway*sway,0);
             joints[0].localRotation=Quaternion.Euler(0,-2.4f*sway,-1.3f*sway);
             Step(0,model.TransformPoint(new Vector3(-.108f,0,.054f)),0);
@@ -207,6 +212,25 @@ namespace GrowingStreet
 
         // Centre of Hamza's curled fingers in the packed right-wrist bind space.
         static readonly Vector3 HandleSocket=new(-.031f,-.056f,.009f);
+
+        public void SupportCan(Vector3 brace,Quaternion tilt,float weight)
+        {
+            // Keep the left elbow out. Blend back to the free arm before the
+            // handle goes beyond reach, or when a basket occupies this hand.
+            var rotation=tilt*Quaternion.Euler(22,-14,8);
+            var wrist=brace-rotation*new Vector3(.012f,-.064f,.015f);
+            float reach=Vector3.Distance(LeftArm.position,joints[4].position)
+                +Vector3.Distance(joints[4].position,LeftHand.position);
+            weight*=Mathf.InverseLerp(reach+.012f,reach-.028f,Vector3.Distance(wrist,LeftArm.position));
+            if(weight<=0) return;
+            var start=LeftArm.localRotation;
+            var elbow=joints[4].localRotation;
+            var palm=LeftHand.localRotation;
+            Reach(3,wrist,-model.right-model.forward*.54f-Vector3.up*.46f,rotation);
+            LeftArm.localRotation=Quaternion.Slerp(start,LeftArm.localRotation,weight);
+            joints[4].localRotation=Quaternion.Slerp(elbow,joints[4].localRotation,weight);
+            LeftHand.localRotation=Quaternion.Slerp(palm,LeftHand.localRotation,weight);
+        }
 
         public Vector3 Grip(Vector3 point, Quaternion rotation)
         {

@@ -127,6 +127,14 @@ namespace GrowingStreet
             return .091f*MathF.Cos(angle)+end*MathF.Sin(angle);
         }
 
+        // Project both heel and toe against ascending world X. The same test
+        // works when walking down backwards or pivoting on a step.
+        public static float StairSupport(float ankle,float facingX,float scale,float run,float rise,int steps)
+        {
+            float high=ankle+Math.Max(.13f*facingX,-.059f*facingX)*scale;
+            return MathF.Ceiling(Math.Clamp(.5f+high/run,0,1)*steps)*(rise/steps);
+        }
+
         public static float Lift(float swing,float clip,float run)
         {
             if(swing<=0 || swing>=1) return 0;

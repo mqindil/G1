@@ -6,8 +6,8 @@ namespace GrowingStreet
     {
         readonly Vector3[] contacts=new Vector3[2];
         readonly bool[] planted=new bool[2];
-        readonly float[] lifts=new float[2], pitches=new float[2];
-        float phase=.25f, effort, lean, rate, turnStep, push, hipHeight, hipVelocity;
+        readonly float[] lifts=new float[2], pitches=new float[2], floors=new float[2];
+        float stairs, phase=.25f, effort, lean, rate, turnStep, push, hipHeight, hipVelocity;
         Vector3 path;
         public float Sway { get; private set; }
         public float Pace => effort;
@@ -21,7 +21,7 @@ namespace GrowingStreet
         {
             planted[0]=planted[1]=false;
             phase=.25f;
-            rate=lean=turnStep=push=effort=Sway=hipHeight=hipVelocity=0;
+            stairs=rate=lean=turnStep=push=effort=Sway=hipHeight=hipVelocity=0;
             path=model.forward;
         }
 
@@ -49,7 +49,10 @@ namespace GrowingStreet
                 path=Vector3.Dot(path,heading)<-.45f ? heading :
                     Vector3.Slerp(path,heading,1-Mathf.Exp(-dt*24)).normalized;
             }
-            float cycle=Stride.Cycle(rate,run);
+            bool climbing=!levelPatio && Bedroom.OnFlight(model.position);
+            stairs=Mathf.Lerp(stairs,climbing?Mathf.Abs(path.x):0,response);
+            // A complete left/right cycle spans two treads at walking speed.
+            float cycle=Mathf.Lerp(Stride.Cycle(rate,run),4*Bedroom.HalfRun/Bedroom.Treads,stairs);
             float stance=Stride.Stance(run);
             int lastHalf=Mathf.FloorToInt(phase*2);
             float movingPhase=metres/(cycle*Mathf.Max(.62f,effort))+turnStep*Mathf.Abs(turn)*dt/235;
@@ -68,7 +71,7 @@ namespace GrowingStreet
             float breath=Mathf.Sin(Time.time*1.84f+(scale-1)*23);
             float turning=Mathf.Clamp(turn/265,-1,1);
             lean=Mathf.Lerp(lean,turning,1-Mathf.Exp(-dt*10));
-            float upper=effort*(3.2f+8.4f*run)+3.1f*push;
+            float upper=effort*(3.2f+8.4f*run+stairs*(4+3*path.x))+3.1f*push;
             Chest.localRotation=Quaternion.Euler(-1.2f+.8f*breath+upper,
                 -(7+3*run)*Sway+lean*5+3*Mathf.Sin(.77f*Time.time)*(1-effort),
                 1.12f*Mathf.Sin(beat)*effort-lean*effort*5.2f-1.5f*(1-effort));
@@ -139,12 +142,25 @@ namespace GrowingStreet
                 float pitch=effort*(p<stance ? -6*(1-Mathf.SmoothStep(0,1,p*9))+
                     10*Mathf.SmoothStep(0,1,Mathf.InverseLerp(stance-.12f,stance,p)) :
                     Mathf.SmoothStep(10,-6,swingTime)+arcHeight*arcHeight*Mathf.Clamp(clip.pitch*.39f,-9,24));
+                float floor=model.position.y;
+                bool stair=!levelPatio && Bedroom.OnFlight(sole);
+                if(stair)
+                {
+                    floor=Bedroom.Origin.y+Stride.StairSupport(sole.x-Bedroom.Origin.x,
+                        model.forward.x,scale,2*Bedroom.HalfRun,Bedroom.Rise,Bedroom.Treads);
+                    lift+=.104f*effort*arcHeight*arcHeight;
+                    pitch*=.23f;
+                }
+                else if(!levelPatio && Physics.Raycast(sole+Vector3.up*.17f,Vector3.down,out RaycastHit hit,.38f,
+                    1,QueryTriggerInteraction.Ignore) && hit.normal.y>.68f) floor=hit.point.y;
+                floors[leg]=floor;
                 lifts[leg]=lift;
                 pitches[leg]=pitch;
                 float heel=Stride.AnkleHeight(pitch,child)-.091f;
                 // Solve available leg reach for this foot before bending the knees.
                 float reach=Mathf.Sqrt(Mathf.Max(.18f,.625f*.625f-distance*distance));
-                clearance=Mathf.Min(clearance,lift+heel+reach-.623f);
+                float floorOffset=stair?Mathf.Min(0,(floor-model.position.y)/scale-baseOffset):0;
+                clearance=Mathf.Min(clearance,floorOffset+lift+heel+reach-.623f);
             }
             float target=Stride.LoadHeight(phase,halfStride,run,effort,(left.rise+right.rise)*.5f);
             // Only the geometric limit constrains extension. Filtering the
@@ -160,15 +176,7 @@ namespace GrowingStreet
             for(int i=0;i<2;i++)
             {
                 var foot=contacts[i];
-                float floor=model.position.y;
-                if(!levelPatio && Physics.Raycast(foot+Vector3.up*.17f,Vector3.down,out RaycastHit hit,.38f,
-                    1,QueryTriggerInteraction.Ignore) && hit.normal.y>.68f) floor=hit.point.y;
-                if(!levelPatio && Bedroom.OnFlight(foot))
-                {
-                    floor=Bedroom.TreadHeight(foot.x);
-                    lifts[i]+=Mathf.Min(.115f,lifts[i]*1.4f);
-                }
-                foot.y=floor+scale*lifts[i];
+                foot.y=floors[i]+scale*lifts[i];
                 Step(i,foot,pitches[i]);
             }
             return contact;
@@ -179,12 +187,14 @@ namespace GrowingStreet
             float offset=0;
             if(Physics.Raycast(model.position+Vector3.up*.14f,Vector3.down,out var floor,.36f,1,QueryTriggerInteraction.Ignore))
                 offset=Mathf.Clamp(floor.point.y-model.position.y,-.10f,.10f);
-            SetHipHeight(offset+.001f-down*.145f);
+            down=Mathf.Clamp01(down);
+            float deep=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.45f,1,down));
+            SetHipHeight(offset+.001f-down*.143f-deep*.044f);
             joints[0].localRotation=Quaternion.identity;
-            joints[0].localPosition-=Vector3.forward*(down*.045f);
+            joints[0].localPosition+=new Vector3(-.021f*deep,0,-.045f*down);
             for(int i=0;i<2;i++)
             {
-                var sole=model.TransformPoint(new Vector3(i==0?-.108f:.108f,0,(i==0?1:-1)*.075f*down));
+                var sole=model.TransformPoint(new Vector3(i==0?-.108f:.108f,0,(i==0?1:-1)*(.075f*down+.043f*deep)));
                 sole=GardenGame.ClearPlanters(sole,model.forward,model.lossyScale.y);
                 if(Physics.Raycast(sole+Vector3.up*.16f,Vector3.down,out var hit,.37f,1,QueryTriggerInteraction.Ignore))
                     sole.y=hit.point.y;
