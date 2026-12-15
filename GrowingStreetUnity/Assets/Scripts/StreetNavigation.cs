@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 
 namespace GrowingStreet
 {
@@ -42,6 +44,37 @@ namespace GrowingStreet
             return true;
         }
         public void Reset() { Decision=-1; Waiting=Replay=false; }
+    }
+
+    // Own every nested iterator so a suspended film can be cancelled as a
+    // unit. Charge the watchdog once per rendered frame, never per child.
+    sealed class DecisionPlayback : IDisposable
+    {
+        readonly Stack<IEnumerator> stack=new();
+        float elapsed;
+        public DecisionPlayback(IEnumerator root) { stack.Push(root); }
+
+        public bool Next(float delta,bool choosing,out object frame)
+        {
+            frame=null;
+            elapsed=choosing?0:elapsed+delta;
+            if(elapsed>45) throw new TimeoutException("Decision animation stalled");
+            for(int steps=0;stack.Count!=0;steps++)
+            {
+                if(steps>=128) throw new InvalidOperationException("Film has no frame boundary");
+                var current=stack.Peek();
+                if(!current.MoveNext()) { (stack.Pop() as IDisposable)?.Dispose(); continue; }
+                if(current.Current is IEnumerator child) { stack.Push(child); continue; }
+                frame=current.Current;
+                return true;
+            }
+            return false;
+        }
+
+        public void Dispose()
+        {
+            while(stack.Count>0) (stack.Pop() as IDisposable)?.Dispose();
+        }
     }
 
     // Walking past another planter can make it usable. Only a deliberate

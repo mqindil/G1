@@ -47,10 +47,12 @@ namespace GrowingStreet
             cam.transform.SetPositionAndRotation(from,Quaternion.LookRotation(aim-from));
             cam.ResetProjectionMatrix();
             cam.enabled=true;
-            yield return null;
-            cam.enabled=false;
-            cam.targetTexture=null;
-            Destroy(cameraObject);
+            try { yield return null; }
+            finally
+            {
+                if(cam) { cam.enabled=false; cam.targetTexture=null; }
+                if(cameraObject) Destroy(cameraObject);
+            }
         }
 
         void DestinationPhoto(int slot,int decision,bool service)
@@ -286,46 +288,83 @@ namespace GrowingStreet
         // Unity normally schedules nested yields independently. Keep decision
         // children together so an exception cannot strand the parent in busy.
         // The timer excludes a child reading the comparison or a suspended app.
+        DecisionPlayback playback;
+        bool interruptedDecision,applicationPaused;
+
+        void OnApplicationPause(bool paused)
+        {
+            applicationPaused=paused;
+            if(!paused) return;
+            OnApplicationFocus(false);
+            if(playback!=null) PlayerPrefs.Save();
+        }
+
+        void OnDisable()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            EndCapture();
+#endif
+            if(playback==null) return;
+            // Unity may stop the coroutine without ever resuming its wait loop.
+            interruptedDecision=true;
+            CancelDecision();
+        }
+
+        void OnEnable()
+        {
+            if(!interruptedDecision) return;
+            interruptedDecision=false;
+            RecoverDecision();
+        }
+
+        void CancelDecision()
+        {
+            var previous=playback;
+            playback=null;
+            try { previous?.Dispose(); }
+            catch(System.Exception error) { Debug.LogException(error); }
+            if(imaginarySet)
+            {
+                imaginarySet.gameObject.SetActive(false);
+                Destroy(imaginarySet.gameObject);
+            }
+            review.Reset();
+            buttons.Clear();
+            touchButtons.Clear();
+            negative=storyCamera=busy=false;
+            outcomeLabel=null;
+            cutFade=lesson=0;
+        }
+
+        void RecoverDecision()
+        {
+            story=LoadStory();
+            StopMoving();
+            ResetBoom();
+            Home();
+        }
+
         IEnumerator DecisionRun(IEnumerator action)
         {
-            var stack=new System.Collections.Generic.Stack<IEnumerator>();
-            stack.Push(action);
-            float elapsed=0;
-            while(stack.Count!=0)
+            if(playback!=null) yield break;
+            var run=playback=new DecisionPlayback(action);
+            while(playback==run)
             {
-                object frame=null;
+                if(applicationPaused) { yield return null; continue; }
+                object frame;
                 try
                 {
-                    elapsed=review.Waiting?0:elapsed+FilmDelta;
-                    if(elapsed>45) throw new System.TimeoutException("Decision animation stalled");
-                    var current=stack.Peek();
-                    if(!current.MoveNext())
+                    if(!run.Next(FilmDelta,review.Waiting,out frame))
                     {
-                        (stack.Pop() as System.IDisposable)?.Dispose();
-                        continue;
+                        playback=null;
+                        yield break;
                     }
-                    frame=current.Current;
-                    if(frame is IEnumerator child) { stack.Push(child); continue; }
                 }
                 catch(System.Exception error)
                 {
                     Debug.LogException(error);
-                    foreach(var part in stack) (part as System.IDisposable)?.Dispose();
-                    if(imaginarySet)
-                    {
-                        imaginarySet.gameObject.SetActive(false);
-                        Destroy(imaginarySet.gameObject);
-                    }
-                    review.Reset();
-                    buttons.Clear();
-                    touchButtons.Clear();
-                    negative=storyCamera=busy=false;
-                    outcomeLabel=null;
-                    cutFade=lesson=0;
-                    story=LoadStory();
-                    StopMoving();
-                    ResetBoom();
-                    Home();
+                    CancelDecision();
+                    RecoverDecision();
                     yield break;
                 }
                 yield return frame;
@@ -403,7 +442,24 @@ namespace GrowingStreet
                 buttons.Clear();
                 touchButtons.Clear();
                 review.Open(decision);
-                while(review.Waiting) yield return null;
+                bool refresh=false;
+                while(review.Waiting)
+                {
+                    // A mobile graphics context can discard both stills. Redraw
+                    // once without replaying the lesson or consuming Continue.
+                    if(!refresh && (!cards[0].IsCreated() || !cards[1].IsCreated()))
+                    {
+                        refresh=true;
+                        review.Reset();
+                        buttons.Clear();
+                        touchButtons.Clear();
+                        yield return Photograph(0,aim+offset,aim,48);
+                        yield return RiskStill(film);
+                        Shot(aim+offset,aim,48);
+                        review.Open(decision);
+                    }
+                    yield return null;
+                }
                 bool replay=review.Replay;
                 review.Reset();
                 if(!replay) break;
@@ -416,6 +472,7 @@ namespace GrowingStreet
             PlayerPrefs.Save();
             storyCamera=false;
             ResetBoom();
+            if(!story.Complete) RouteToGoal(true);
         }
     }
 }

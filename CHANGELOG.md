@@ -1,5 +1,7 @@
 # Change history
 
+**V2 • STATE-01 • from ba6729d** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief.
+
 ## Corrective update • 15 December 2026
 
 Seven [source checkpoints](HANDOVER.md) from 61e6098 to [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622). The verified project tree is `14193ffa75741b5aba663a6ac59e648e73d2b52c`. See [external validation](TEST_REPORT.md) and [outstanding player checks](NEXT_STEPS.md). Next run ReviewTouch in Unity. No new package or Unity Cloud action.

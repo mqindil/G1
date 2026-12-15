@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**V2 • STATE-01 • from ba6729d** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief. Files changed • StoryTest.cs, StreetDecisions.cs, StreetInspection.cs, StreetNavigation.cs. External development compile and story suite passed, including 90 seconds of user wait, exception, timeout, double disposal, repeated releases and v1 restore. Next • Expand the stairwell and both bedrooms, then test the reported planter edge and grip. Remaining source • UI-01, NAV-01, NAV-02, HOME-01, HOME-02, MOTION-01, TOOL-01, WORLD-01, WORLD-02, CHOICE-01, CHOICE-02, FILM-01. All 13 device checks open.
+
 ## Corrective update • 15 December 2026
 
 Fetch [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration) first. The last externally verified game revision is [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622). The GrowingStreetUnity tree is `14193ffa75741b5aba663a6ac59e648e73d2b52c`. Use `git rev-parse FETCH_HEAD FETCH_HEAD:GrowingStreetUnity` to distinguish documentation changes from changes to the tested game. The final two parts of [MASTER_PROMPT](MASTER_PROMPT.md) and the execution override apply.

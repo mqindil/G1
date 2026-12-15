@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**V2 • STATE-01 • from ba6729d** Expand the stairwell and both bedrooms, then test the reported planter edge and grip.
+
 ## بعد [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622)
 
 1. اسحب آخر نسخة من [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration). قارن مجلد اللعبة بسجل [التسليم](HANDOVER.md). افتح GrowingStreetUnity في Unity 6000.0.58f2 وراجع أول خطأ في Console لو ظهر.

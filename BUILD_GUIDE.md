@@ -63,6 +63,7 @@ Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspec
 
 | Entry | Check |
 | --- | --- |
+| ReviewResume | Interrupt a live comparison, return through the lobby, discard both RenderTextures and confirm refreshed choices, one Continue and access to planting. Also suspend and kill a separate device run |
 | ReviewTouch | Start here. Restore pending pump review. Inject overlapping taps on Replay and Continue. Expect one release each, the control lock cleared and PlantKit preview accessible with six deposits and a full tank |
 | RetryToPlant | Confirm at the river lookout, check rollback, then request Grandpa and use the observer point. Only the voluntary replay may repeat the film |
 | FigPractice | Run actual work actions at each test pose from Dig through Irrigate. Check the saved step after each action. At dusk expect moist earth, a guarded young fig and no early points |

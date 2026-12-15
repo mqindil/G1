@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**V2 • STATE-01 • from ba6729d** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief. Device open.
+
 ## التحديث التصحيحي على [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration)
 
 آخر كود اتراجع من نسخة نظيفة هو [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622). [سجل التسليم](HANDOVER.md) فيه السبع مراحل والنتايج.

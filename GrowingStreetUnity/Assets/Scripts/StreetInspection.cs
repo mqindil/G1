@@ -15,7 +15,7 @@ namespace GrowingStreet
             PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
             PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
-            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit
+            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume
         }
 
         Inspection inspect;
@@ -95,7 +95,7 @@ namespace GrowingStreet
                 Inspection.FigPractice=>TaskId.Dig,
                 Inspection.DisposalCards or Inspection.PendingReview or Inspection.AirFilm or
                     Inspection.BottleFilm or Inspection.DrainFilm or Inspection.ClinicFilm=>TaskId.Choose,
-                Inspection.PlantingDemo or Inspection.ReviewTouch=>TaskId.PlantKit,
+                Inspection.PlantingDemo or Inspection.ReviewTouch or Inspection.ReviewResume=>TaskId.PlantKit,
                 Inspection.Fill=>TaskId.Fill,
                 Inspection.Water or Inspection.CanView=>TaskId.Irrigate,
                 Inspection.FigView=>TaskId.Place,
@@ -108,7 +108,7 @@ namespace GrowingStreet
             if(inspect==Inspection.AdultRoute) seed.waterPlan=1;
             if(inspect is Inspection.PumpRun or Inspection.PumpTransit) seed.waterPlan=3;
             if(inspect is Inspection.WaterRetry or Inspection.RetryToPlant or Inspection.NileRoute) seed.waterPlan=2;
-            if(inspect==Inspection.ReviewTouch) seed.pendingReview=5;
+            if(inspect is Inspection.ReviewTouch or Inspection.ReviewResume) seed.pendingReview=5;
             if(task==TaskId.Travel) seed.choice=inspect is Inspection.FirstDelivery or Inspection.GateRoute?0:1;
             if(inspect==Inspection.PendingReview) seed.pendingReview=seed.delivered=1;
             if(task==TaskId.Done)
@@ -132,7 +132,6 @@ namespace GrowingStreet
             Time.captureDeltaTime=previousDelta;
         }
 
-        void OnDisable()=>EndCapture();
 
         bool driveTest;
         Vector2 testStick;
@@ -307,6 +306,22 @@ namespace GrowingStreet
                             for(int i=0;i<1500 && !AdultReady;i++) { MoveAdult(); yield return null; }
                             if(!AdultReady) throw new System.InvalidOperationException("Escort stalled");
                             UseStory();
+                            yield return TouchProbe(false);
+                            break;
+                        case Inspection.ReviewResume:
+                            for(int i=0;i<1200 && !review.Waiting;i++) yield return null;
+                            if(!review.Waiting || !LoadStory().Watched(4)) throw new System.InvalidOperationException("Review never opened");
+                            CancelDecision();
+                            RecoverDecision();
+                            if(busy || !inLobby || story.pendingReview!=5) throw new System.InvalidOperationException("Failed recovery");
+                            StartStory();
+                            for(int i=0;i<240 && !review.Waiting;i++) yield return null;
+                            if(!review.Waiting) throw new System.InvalidOperationException("Review not restored");
+                            cards[0].Release();
+                            cards[1].Release();
+                            for(int i=0;i<12;i++) yield return null;
+                            if(!review.Waiting || !cards[0].IsCreated() || !cards[1].IsCreated())
+                                throw new System.InvalidOperationException("Resume lost one or both outcomes");
                             yield return TouchProbe(false);
                             break;
                         case Inspection.ReviewTouch:

@@ -100,8 +100,48 @@ static class StoryTest
         Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, both trolley locations");
     }
 
+    static void PlaybackTests()
+    {
+        int disposed=0;
+        System.Collections.IEnumerator Frames(bool fail)
+        {
+            try
+            {
+                yield return null;
+                if(fail) throw new InvalidOperationException("Injected film fault");
+                while(true) yield return null;
+            }
+            finally { disposed++; }
+        }
+        System.Collections.IEnumerator Outer(bool fail)
+        {
+            try { yield return Frames(fail); }
+            finally { disposed++; }
+        }
+        for(int mode=0;mode<3;mode++)
+        {
+            var run=new DecisionPlayback(Outer(mode==1));
+            Check(run.Next(.01f,false,out _),"start nested film");
+            if(mode==0)
+                for(int i=0;i<900;i++) Check(run.Next(.1f,true,out _),"unlimited comparison wait");
+            else
+            {
+                bool caught=false;
+                try { for(int i=0;i<460;i++) run.Next(.1f,false,out _); }
+                catch(InvalidOperationException ex) when(mode==1 && ex.Message=="Injected film fault") { caught=true; }
+                catch(TimeoutException) when(mode==2) { caught=true; }
+                Check(caught,"fault and timeout recovery");
+            }
+            run.Dispose();
+            run.Dispose();
+            Check(disposed==2*(mode+1) && !run.Next(0,true,out _),"cancel closes each iterator once");
+        }
+        Console.WriteLine("Nested playback passed cancel, 90 s choice, exception, watchdog and double disposal");
+    }
+
     public static void Run()
     {
+        PlaybackTests();
         var review=new ReviewInput();
         Check(review.AllowsButtons(false,false) && review.AllowsButtons(true,true)
             && !review.AllowsButtons(true,false) && !review.Release(false),"motion input lock");

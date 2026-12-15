@@ -1,5 +1,7 @@
 # Project state • 15 December 2026
 
+**V2 • STATE-01 • from ba6729d** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief. External development compile and story suite passed, including 90 seconds of user wait, exception, timeout, double disposal, repeated releases and v1 restore. Unity pending.
+
 ## Corrective source • [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622)
 
 The existing Courtyard scene, URP settings, packed assets, GUIDs and v1 save contract remain in place. One working garden serves the lobby, story and local challenge. Presentation hides the foreground tank only in the lobby. The map uses one transform for artwork and pins. One course supplies the ground trail and radar, while the destination stays anchored to its target.

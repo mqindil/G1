@@ -1,5 +1,7 @@
 # Verification ledger
 
+**V2 • STATE-01 • from ba6729d** External development compile and story suite passed, including 90 seconds of user wait, exception, timeout, double disposal, repeated releases and v1 restore. No Unity run.
+
 ## Clean corrective source • [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622)
 
 Fetched commit `93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622` on [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration). An independent local clone without hardlinks matched project tree `14193ffa75741b5aba663a6ac59e648e73d2b52c`. Git fsck, diff whitespace against 61e6098 and post-test clean status passed.

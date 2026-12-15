@@ -1,5 +1,25 @@
 # Delivery roadmap
 
+## Corrective V2 • 16 December 2026
+
+The seven new APK views are the visual baseline. They do not identify a commit or demonstrate What If completion. Start from ba6729d, last game change 93f5ffb. Each item stays open through actual player verification. See [evidence](TEST_REPORT.md) and [handover](HANDOVER.md).
+
+| ID | Device acceptance | Source under Assets/Scripts | Progress |
+| --- | --- | --- |
+| UI-01 | Lobby is refined without removing existing features; preview and full-screen map behave correctly. Points/distance/GPS status are compact icon-led controls with real values. | MaadiLobby, StoryHud, DistrictMap | Pending |
+| NAV-01 | Tutorial callouts point to the right object; destination marker stays on the target; ground GPS is visually refined, connected and routes around real obstacles. | StreetGuidance, StoryJourney | Pending |
+| NAV-02 | Minimap is recognizable, floor-aware, readable on a phone and synchronized with actual route and character heading. | StoryHud, StreetGuidance | Pending |
+| HOME-01 | Expanded house contains both coherent bedrooms, correctly modeled grandparents' double bed, functional balconies and unclipped living/dining/kitchen spaces. | Bedroom, Canopy | Pending |
+| HOME-02 | Stair wall/partition no longer obstructs traversal; player and camera can ascend/descend safely, with believable feet. | Bedroom, StoryJourney | Pending |
+| MOTION-01 | No obvious leg collapse, penetration or snapping on the specific previously reported raised-bed route, steps and curb transitions. | FamilyWalk, GardenReach | Pending |
+| TOOL-01 | First-person right hand visibly grips the correct grabber handle, wrist and tool orientation remain natural in motion; third-person interactions remain correct. | RecoveryYard, GardenGame | Pending |
+| WORLD-01 | Family gate leads to street; continuous sidewalks exist on both sides, with a safe designated crossing and walkable riverfront access. Vendor does not block the route. | StreetDetails, PatioRoute | Pending |
+| WORLD-02 | Existing visual quality retained, village identity and distant views improved, garden remains organized and mission soil remains coherent. | MaadiSkyline, Boulevard | Pending |
+| CHOICE-01 | Correct route: adult visibly moves pump, removes water safely and shows positive outcome plus alternate What If if needed. | StreetDecisions, StoryGarden | Pending |
+| CHOICE-02 | Wrong river route: normal movement with carried game prop, actual gate/street/crossing/Nile access, contextual Dump activation, visible simulated disposal then cinematic, and safe retry. | WasteJourney, StoryJourney | Pending |
+| FILM-01 | Clear believable animated cause-and-effect, no detached tutorial arms or lectures, reusable alternative consequences, reliable return to gameplay. | StreetOutcomes, StoryLessons | Pending |
+| STATE-01 | No What If progression deadlock, duplicate rewards/items or lost checkpoints; subsequent planting and other existing missions still work. | StreetDecisions, StreetNavigation | Source checked, player open |
+
 ## Corrective checklist • baseline 61e6098
 
 Section numbers follow the final brief in MASTER_PROMPT. Checked boxes indicate implemented source with external checks. Visual acceptance, URP import and Android are tracked separately.
