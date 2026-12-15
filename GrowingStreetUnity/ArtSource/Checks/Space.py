@@ -157,7 +157,7 @@ b[:]=outer
 rect('sofa',hx+2.32,hz+.53,.79,1.86)
 rect('stair wall',hx+.48,hz-.697,4.62,.094)
 # Use the actual generated fixture footprints, including the counter overhang.
-for label in ['Stone counter','Dining top','Stool seat']:
+for label in ['Stone counter','Dining top','Stool seat','End chair']:
     x,y,z,w,h,d=row(room,r'Box\(hall,"'+label+'",'+','.join(['([-.0-9]+)f']*6))
     assert -.65<z-d/2 and z+d/2<1.98 and abs(x)+w/2<2.79
     rect(label,hx+x,hz+z,w,d)
@@ -166,6 +166,9 @@ print('Kitchen and dining approaches clear')
 check_path([(-2.27,flight),(-2.27,-.06),(0,1.32),(0,2.98)])
 rect('stairs',hx+.49,hz+flight,4.58,1.28)
 print('Upstairs, landing,',count,'treads, lower return and open doorway pass')
+for side in [-1,1]:
+    rect('veranda pier',hx+side*2.24*1.13,hz+3.97*1.09,.27*1.13,.27*1.09)
+check_path([(0,2.98),(1.44,3.46),(1.44,5.31),(2.32,5.31)])
 rect('pocket door',hx+1.32,hz+1.918,1.259,.086)
 s=Path('Assets/Scripts/StoryJourney.cs').read_text()
 def loc(n):
@@ -180,7 +183,10 @@ for i in range(3):rect('tray',sx+(i-1)*.71,sz+.86,.642,.55)
 px,pz=loc('Pool')
 rect('pool',px,pz,1.46,1.48)
 rect('pump',px,pz-.912,.42,.37)
-rect('tank',-1.05,1.90,.76,.75)
+yard=Path('Assets/Scripts/RecoveryYard.cs').read_text()
+tank=row(yard,r'TankBase=new\(([-.0-9]+)f,0,([.0-9]+)f')
+adult=row(yard,r'PumpSide=new\(([-.0-9]+)f,.024f,([.0-9]+)f')
+rect('tank',*tank,.76,.75)
 ox,oz=loc('Plot')
 rect('orchard',ox,oz,1.49,1.49)
 services=locations('Services')
@@ -222,8 +228,13 @@ while todo:
         if point in open_cells and point not in walked:
             walked.add(point)
             todo.append(point)
-for x,z in spots:
+for position in [loc('Pool'),loc('Plot')]:
+    x,z=position
+    assert ((x-cx)/rx)**2+((z-cz)/rz)**2<1
+for x,z in spots+[adult,(-4.5,-1.7)]:
     assert min(hypot(a/4-x,c/4-z) for a,c in walked)<.31,(x,z)
+assert gap(*adult)[0]>.34 and hypot(adult[0]-px,adult[1]-pz)>.96
+print('Grandpa and pump-side support reachable, fig and pool share restoration area')
 print('Story destinations',len(spots),'reachable cells',len(walked),'including door, tank, both recycling desks and river lookout')
 
 # Project the packed Hamza silhouette into the same padded landscape safe area.

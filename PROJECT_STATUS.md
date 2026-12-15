@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**15 Dec 2026 • J • Integrated clearance, review and first-person checks • base a51f1be** اتراجع مكان مفتاح المضخة ومسار الرجوع واتحسّن حفظ المشهد بعد مشاهدته. نجح اختبار ٢٤٠ حالة لتأطير الأدوات.
+
 **15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** اتضافت مشاهد تلوّث الهوا والمياه والرعاية، وفحوص مستقلة للقرارات وإعادة المحاولة. تشغيلها فعليًا لسه مطلوب.
 
 **15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** نجح اختبار مساري القرارات الخمسة وحفظ المقارنة ومنع تكرار المكافآت. باقي مراجعة المشاهد داخل Unity.

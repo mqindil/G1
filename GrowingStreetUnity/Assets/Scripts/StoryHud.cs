@@ -39,7 +39,7 @@ namespace GrowingStreet
                 if(story.Restored) storyHeading+="    /    "+story.delivered+" / 4";
             }
             DrawText(Area(title,.04f,0,.92f,.425f),null,storyHeading,h*.041f,Mint,true);
-            DrawText(Area(title,.03f,.395f,.94f,.53f),null,WaterChoice?WaterGoals[story.waterPlan]:Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.046f,Ivory);
+            DrawText(Area(title,.03f,.395f,.94f,.53f),null,Guide==7 && hero.position.y>.31f?"Go downstairs":WaterChoice?WaterGoals[story.waterPlan]:Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.046f,Ivory);
             if(!full)
             {
                 var score=new Rect(r.xMax-.261f*h,r.y+.145f*h,.258f*h,.069f*h);
@@ -51,8 +51,14 @@ namespace GrowingStreet
             bool indoors=!full && (Step==TaskId.Door || (houseCount>0 || Step==TaskId.Sleep) &&
                 Mathf.Abs(hero.position.x-Bedroom.Origin.x)<3 && Mathf.Abs(hero.position.z-Bedroom.Origin.z)<5.9f);
             float scale=h*(indoors?.0315f:.0075f);
-            Vector2 Radar(Vector3 p)=>full?ProjectMap(p):map.center+(indoors?
-                new Vector2(p.x-Bedroom.Origin.x,Bedroom.Origin.z+1.85f-p.z):new Vector2(p.x,-p.z-3.3f))*scale;
+            Vector2 Radar(Vector3 p)
+            {
+                if(full) return ProjectMap(p);
+                Vector2 point=map.center+(indoors?
+                    new Vector2(p.x-Bedroom.Origin.x,Bedroom.Origin.z+1.85f-p.z):new Vector2(p.x,-p.z-3.3f))*scale;
+                return new Vector2(Mathf.Clamp(point.x,map.x+.013f*h,map.xMax-.013f*h),
+                    Mathf.Clamp(point.y,map.y+.013f*h,map.yMax-.013f*h));
+            }
             if(!full)
             {
                 Plate(map,Panel,Edge,.022f*h);
@@ -152,6 +158,7 @@ namespace GrowingStreet
                 DrawText(Area(r,.756f,.819f,.232f,.144f),null,"Wait for Grandpa",.046f*h,Sand,true);
             else if(AtGoal || NearbyScrap()>=0) Button(Area(r,.756f,.819f,.232f,.144f),8,null,WaterChoice?WaterActions[story.waterPlan]:Step==TaskId.Travel && !story.ServiceRoute?"Look":Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
             else Button(Area(r,.776f,.84f,.214f,.117f),8,null,rangeLabel,PointRoute,false,Glyph.Map);
+            if(Guide==7 && AtGoal) Pointer(Area(r,.872f,.81f,0,0).center,h);
             DrawStick();
         }
 

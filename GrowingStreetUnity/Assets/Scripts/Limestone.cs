@@ -12,6 +12,7 @@ namespace GrowingStreet
         static readonly int StepsId=Shader.PropertyToID("_StreetSteps");
         static readonly Color[] tones={ColorOf("FDF4E9"),ColorOf("EBE5E0"),
             ColorOf("F6ECDC"),ColorOf("F0E8E4"),ColorOf("FBEFD9")};
+        static readonly Color deepGrass=ColorOf("79984D"),sunGrass=ColorOf("A2B964");
         static readonly float[] samples={0,.011f,.5f,.989f,1};
 
         public static void Footprints(Vector3 left,Vector3 right)
@@ -96,7 +97,7 @@ namespace GrowingStreet
                     float a=samples[u], b=samples[v];
                     float x=(i-cols*.5f+a)*w, z=Mathf.Lerp(start,z0+(j+1)*d,b);
                     bool edge=u==0 || v==0 || u==n-1 || v==n-1;
-                    if(lawn) tone=Color.Lerp(ColorOf("79984D"),ColorOf("A2B964"),
+                    if(lawn) tone=Color.Lerp(deepGrass,sunGrass,
                         .5f+.26f*Mathf.Sin(1.1f*x+.84f*z)+.21f*Mathf.Cos(2.2f*z-x));
                     Color tint=tone*Shade(x,z,market)*(edge && !lawn?.56f:1);
                     // Alpha identifies the inlay and UV.xy remains tile-local.

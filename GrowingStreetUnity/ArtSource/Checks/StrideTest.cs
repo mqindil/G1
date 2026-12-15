@@ -193,6 +193,41 @@ class Verify
     static void Main(string[] args)
     {
         StoryTest.Run();
+        int frames=0;
+        foreach(float aspect in new[]{4f/3,16f/9,2f,20f/9})
+        foreach(float cutout in new[]{0f,.06f,.11f})
+        foreach(float fov in new[]{57f,58.2f})
+        foreach(float fold in new[]{0f,.5f,1f})
+        for(int tool=0;tool<4;tool++)
+        {
+            if(tool==2 && fold>0) continue;
+            var grip=GardenReach.ViewGrip(fov,aspect,cutout,fold,tool==1,tool==2,tool==3);
+            void Project(float x,float y,float z)
+            {
+                float half=(grip.depth+z)*MathF.Tan(fov*MathF.PI/360);
+                float u=.5f+.5f*(grip.x+x)/(half*aspect);
+                float v=.5f-.5f*(grip.y+y)/half;
+                if(u<=.02f || u>=.98f-cutout || v<=.01f || v>=.99f)
+                    throw new Exception($"Near tool {tool} offscreen {aspect}, {fold}, {u}, {v}");
+            }
+            Project(0,0,0);
+            if(tool==2)
+            {
+                Project(0,.53f,.11f);
+                Project(0,-.22f,-.04f);
+            }
+            else
+            {
+                float pitch=((tool==0?-13:tool==1?1:-9)-20*fold)*MathF.PI/180;
+                float yaw=(-19-13*fold)*MathF.PI/180;
+                float length=tool==0?.433f*.88f:tool==1?.4f*.84f:.79f;
+                float y=tool==1?-.081f*.84f:0;
+                float z=length*MathF.Cos(pitch)+y*MathF.Sin(pitch);
+                Project(z*MathF.Sin(yaw),y*MathF.Cos(pitch)-length*MathF.Sin(pitch),z*MathF.Cos(yaw));
+            }
+            frames++;
+        }
+        Console.WriteLine($"{frames} landscape first-person grip and tip projections passed");
         if(args.Length>0) FootwearTests(args[0]);
         ResponseTests();
         GaitTests();

@@ -9,6 +9,18 @@ namespace GrowingStreet
         public const float HalfWidth=.872f, HalfDepth=.646f;
         public const float ControllerRadius=.278f;
 
+        // Optical centre to hand, in metres. A tall sapling needs a deeper
+        // frame than a trowel. Insets are fractions of the whole display.
+        public static (float x,float y,float depth) ViewGrip(float fov,float aspect,float inset,float fold,
+            bool can,bool plant,bool grabber)
+        {
+            float depth=can?.69f-.20f*fold:plant?.76f:.52f-.20f*fold;
+            float half=depth*MathF.Tan(fov*MathF.PI/360);
+            float x=Math.Min(.245f,half*aspect*(.48f-2*Math.Clamp(inset,0,.15f)));
+            float y=can?-.058f:plant?-.36f:grabber?-.44f:-.54f;
+            return (x*(1-.24f*fold),half*(y+.16f*fold),depth);
+        }
+
         static float LipDistanceSquared(float x,float z)
         {
             // The diagonal includes a rounded corner, not a second full radius.

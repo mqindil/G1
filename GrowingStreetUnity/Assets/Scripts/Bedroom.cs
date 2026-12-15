@@ -68,6 +68,9 @@ namespace GrowingStreet
             Box(hall,"Dining top",1.473f,.709f,.525f,.739f,.072f,1.079f,wood,true);
             Box(hall,"Woven runner",1.44f,.748f,.525f,.282f,.006f,1.075f,"C75E43");
             Box(hall,"Stool seat",.838f,.431f,.542f,.39f,.065f,.409f,paint,true);
+            Box(hall,"Dining back",.663f,.64f,.542f,.05f,.424f,.388f,paint,true);
+            Box(hall,"End chair",1.473f,.431f,-.282f,.383f,.065f,.382f,paint,true);
+            Box(hall,"Back rest",1.473f,.64f,-.449f,.374f,.423f,.05f,paint,true);
             foreach(int side in new[]{-1,1})
             {
                 float x=-2.39f+.118f*side;
@@ -76,6 +79,7 @@ namespace GrowingStreet
                 foreach(int end in new[]{-1,1})
                 {
                     Box(hall,"Dining leg",1.473f+.292f*side,.337f,.525f+.452f*end,.072f,.674f,.072f,wood,true);
+                    Box(hall,"Chair leg",1.473f+.147f*side,.2f,-.282f+.147f*end,.054f,.4f,.054f,wood,true);
                     Box(hall,"Stool leg",.838f+.15f*side,.2f,.542f+.149f*end,.056f,.4f,.056f,wood,true);
                 }
                 var at=new Vector3(1.478f,.76f,.524f+.305f*side);

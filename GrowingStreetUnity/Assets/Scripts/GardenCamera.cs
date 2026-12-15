@@ -11,17 +11,14 @@ namespace GrowingStreet
         // without stretching the wrist on ultrawide screens.
         Vector3 FirstGrip(float fold=0)
         {
-            bool can=tool==Tool.Can;
-            float depth=Mathf.Lerp(can?.69f:.52f,can?.49f:.32f,fold);
-            float half=depth*Mathf.Tan(view.fieldOfView*.5f*Mathf.Deg2Rad);
-            float inset=Mathf.Clamp01(1-Screen.safeArea.xMax/Mathf.Max(1,Screen.width));
-            float x=Mathf.Min(.245f,half*view.aspect*(.48f-2*inset));
-            float y=tool switch { Tool.Can=>-.058f, Tool.Sapling=>-.63f, Tool.Grabber=>-.44f, _=>-.54f };
-            return view.transform.TransformPoint(new Vector3(x*(1-.24f*fold),half*(y+.16f*fold),depth));
+            var inset=1-Screen.safeArea.xMax/Mathf.Max(1,Screen.width);
+            var pose=GardenReach.ViewGrip(view.fieldOfView,view.aspect,inset,fold,
+                tool==Tool.Can,tool==Tool.Sapling,tool==Tool.Grabber);
+            return view.transform.TransformPoint(new Vector3(pose.x,pose.y,pose.depth));
         }
 
         Quaternion FirstAngle(float fold=0) => view.transform.rotation*Quaternion.Euler(
-            (tool==Tool.Can?1:tool==Tool.Sapling?0:tool==Tool.Grabber?-9:-13)-20*fold,
+            (tool==Tool.Can?1:tool==Tool.Sapling?12:tool==Tool.Grabber?-9:-13)-20*fold,
             -19-13*fold,tool==Tool.Trowel?-16:tool==Tool.Can?0:-5);
 
         void CarryTool()

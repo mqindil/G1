@@ -1,5 +1,7 @@
 # Verification ledger
 
+**15 Dec 2026 • J • Integrated clearance, review and first-person checks • base a51f1be** RuntimeCheck Android, WebGL and development compiled externally. Passed 240 projected grip/tip samples, 12,003 stair samples, 33 clips, 720 pickup orders, 21 invalid profiles and both orders of all five decisions. Space verifies both balcony approaches, the porch turn, the adult and pump approach, 4,835 grid cells and 23 targets. External checks only. Unity and Android acceptance pending.
+
 **15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** RuntimeCheck Android, WebGL and development variants compiled outside Unity. 33 lesson clips and decision tests passed. Added runtime assertions comparing the live and saved state before and after each film. These assertions await Play Mode. External checks only. Unity and Android acceptance pending.
 
 **15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** RuntimeCheck Android and development, Space and StoryTest passed, including both orders of five choices, shared water film, interrupted comparisons, 21 invalid records and duplicate-award rejection. External checks only. Unity and Android acceptance pending.

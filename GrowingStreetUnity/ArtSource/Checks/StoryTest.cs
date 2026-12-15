@@ -153,7 +153,9 @@ static class StoryTest
             }
             Check(water.Advance(TaskId.Pump,0) && water.Advance(TaskId.Pump,2) &&
                   water.Advance(TaskId.Pump,3) && water.Valid() && water.TankFull,"adult only");
-            Check(water.Watched(4)==wrong && water.CloseReview(4) && water.Watched(3),"shared water film");
+            Check(!water.RecordFilm(0),"wrong lesson mark");
+            if(!wrong) Check(!water.CloseReview(4) && water.RecordFilm(4),"require water viewing");
+            Check(water.Watched(4) && water.CloseReview(4) && water.Watched(3),"shared water film");
             for(int k=0;k<4;k++)
             {
                 var test=new Restoration{task=TaskId.Choose,sorted=63,delivered=k};
@@ -166,6 +168,9 @@ static class StoryTest
                 test=JsonSerializer.Deserialize<Restoration>(JsonSerializer.Serialize(test,save),save);
                 Check(test.Valid() && test.Watched(k)==wrong && test.pendingReview==k+1 &&
                     !test.Advance(TaskId.Choose,1) && !test.CloseReview(4) && !test.ReadyForNextLevel,"resume interrupted film");
+                if(!wrong) Check(!test.CloseReview(k) && test.RecordFilm(k),"require first view");
+                test=JsonSerializer.Deserialize<Restoration>(JsonSerializer.Serialize(test,save),save);
+                Check(!test.RecordFilm(k) && test.pendingReview==k+1 && test.Watched(k),"resume after movie");
                 Check(test.CloseReview(k) && !test.CloseReview(k) && test.Points==65+15*k &&
                     test.Watched(k) && test.Valid() && test.ReadyForNextLevel==(k==3),"exactly one reward");
             }
@@ -195,7 +200,7 @@ static class StoryTest
             if(t==TaskId.Pump)
             {
                 Do(t,0); Do(t,2); Do(t,3);
-                Check(s.CloseReview(4),"water review");
+                Check(s.RecordFilm(4) && s.CloseReview(4),"water review");
             }
             else Do(t);
         }

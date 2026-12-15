@@ -1,5 +1,7 @@
 # Project state • 15 December 2026
 
+**15 Dec 2026 • J • Integrated clearance, review and first-person checks • base a51f1be** Moved the pump switch to the adult’s side, added dining seating, adjusted stair return routing and delayed new-profile tool access. Persist viewing before Continue so an interruption on the comparison cannot replay a required film. Added first-person camera probes.
+
 **15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** Reused skinned characters with private poses for street collection, distant smoke, a retreating dove, possible untreated-water illness and clinic care. Added isolated inspection scenarios for both first choices, pump escort, review resume, all four films and water retry.
 
 **15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** Added neutral in-engine choice stills, explicit selection and travel, a trusted-adult request and escorted pump interaction. Existing four handoffs share the consequence player, review cards and retry. The v1 extension saves film history and resumes pending comparisons after successful actions.

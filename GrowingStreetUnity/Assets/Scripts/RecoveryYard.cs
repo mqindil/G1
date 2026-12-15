@@ -318,7 +318,7 @@ namespace GrowingStreet
             Rod(pipe,new(0,.071f,0),new(0,.10f,-.85f),.035f,"283E4B");
             Rod(pipe,new(0,.10f,-.85f),TankBase-Pool+Vector3.up*.56f,.035f,"283E4B");
             Box(pipe,"Pump",0,.205f,-.912f,.42f,.41f,.37f,"236966",true);
-            Box(pipe,"Sealed switch",.19f,.368f,-.91f,.09f,.163f,.23f,"FFB63F");
+            Box(pipe,"Sealed switch",-.19f,.412f,-.91f,.09f,.163f,.23f,"FFB63F");
             tank=Group(transform,"Sealed service trolley",TankBase);
             Box(tank,"Trolley",0,.167f,0,.76f,.095f,.75f,"294247",true);
             foreach(int side in new[]{-1,1})
@@ -330,7 +330,7 @@ namespace GrowingStreet
             Shape(tank,"Locking cap",PrimitiveType.Cylinder,new(0,1.17f,0),new(.719f,.048f,.719f),"E1A642");
             Box(tank,"Scale",.339f,.67f,0,.033f,.752f,.125f,"162C39");
             gauge=Box(tank,"Level",.361f,.67f,0,.018f,.01f,.089f,"9DE7E0");
-            attendant=Resident("Walker",PumpSide,1.14f,169);
+            attendant=Resident("Walker",PumpSide,1.14f,65);
             caretaker=new FamilyRig(attendant,"Walker");
             BakeBlocks(fixedParts);
         }

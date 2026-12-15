@@ -230,7 +230,11 @@ namespace GrowingStreet
             bool wait=clip==Clip.StandBack, done=clip==Clip.Sealed;
             Fluid(wait?0:done?1:Ease(t,.12f,.91f));
             caretaker.Idle(t*3,1);
-            caretaker.RightArm.localRotation=Quaternion.Euler(-12-47*Mathf.Sin(t*Mathf.PI),0,9);
+            float operate=wait || done?0:Ease(t,0,.22f)*(1-Ease(t,.76f,1));
+            caretaker.Crouch(operate);
+            caretaker.Chest.localRotation=Quaternion.Euler(33*operate,0,0);
+            caretaker.Grip(Vector3.Lerp(attendant.TransformPoint(new(.25f,.76f,.1f)),
+                Pool+new Vector3(-.205f,.426f,-.915f),operate),attendant.rotation);
             if(done)
                 Shot(TankBase+new Vector3(1.97f,1.25f,-.53f),TankBase+Vector3.up*.65f);
             else

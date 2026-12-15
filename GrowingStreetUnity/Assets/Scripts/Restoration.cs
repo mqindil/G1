@@ -23,10 +23,18 @@ namespace GrowingStreet
         public const int WaterDecision=4;
         public static int Film(int decision)=>decision==WaterDecision?3:decision;
         public bool Watched(int decision)=>(seen & (1<<Film(decision)))!=0;
+        public bool RecordFilm(int decision)
+        {
+            if(decision<0 || decision>WaterDecision || Watched(decision)) return false;
+            bool wrong=decision==WaterDecision ? task==TaskId.Pump && waterPlan==2 :
+                task==TaskId.Travel && !ServiceRoute && delivered==decision;
+            if(!wrong && pendingReview!=decision+1) return false;
+            seen|=1<<Film(decision);
+            return true;
+        }
         public bool CloseReview(int decision)
         {
-            if(pendingReview==0 || pendingReview!=decision+1) return false;
-            seen|=1<<Film(decision);
+            if(pendingReview==0 || pendingReview!=decision+1 || !Watched(decision)) return false;
             pendingReview=0;
             return true;
         }

@@ -14,7 +14,7 @@ namespace GrowingStreet
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
             PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
-            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry
+            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView
         }
 
         Inspection inspect;
@@ -84,7 +84,7 @@ namespace GrowingStreet
                 Inspection.LobbyInventory or Inspection.FullInventory or Inspection.Dig or Inspection.GripView=>TaskId.Dig,
                 Inspection.LobbyProgress or Inspection.WasteDemo=>TaskId.Collection,
                 Inspection.Arrival or Inspection.CleaningDemo=>TaskId.Garden,
-                Inspection.Cleaning or Inspection.Resume=>TaskId.Pickup,
+                Inspection.Cleaning or Inspection.Resume or Inspection.GrabberView=>TaskId.Pickup,
                 Inspection.Sorting=>TaskId.Sort,
                 Inspection.PumpDemo=>TaskId.Pool,
                 Inspection.PumpChoice or Inspection.AdultRoute or Inspection.PumpRun or Inspection.WaterRetry=>TaskId.Pump,
@@ -93,7 +93,8 @@ namespace GrowingStreet
                     Inspection.BottleFilm or Inspection.DrainFilm or Inspection.ClinicFilm=>TaskId.Choose,
                 Inspection.PlantingDemo=>TaskId.PlantKit,
                 Inspection.Fill=>TaskId.Fill,
-                Inspection.Water=>TaskId.Irrigate,
+                Inspection.Water or Inspection.CanView=>TaskId.Irrigate,
+                Inspection.FigView=>TaskId.Place,
                 _=>TaskId.Door
             };
             var seed=new Restoration {task=task,sorted=task>=TaskId.Pool?63:0,carried=task==TaskId.Sort?1:-1};
@@ -154,7 +155,7 @@ namespace GrowingStreet
                     for(float t=0;t<10 && n<samples.Length;t+=Time.deltaTime)
                     {
                         float axis=flight?-(hero.position.x-Bedroom.Origin.x):hero.position.z+1.15f;
-                        if(sign*axis>(flight?2.11f:.74f)) break;
+                        if(sign*axis>(flight?2.11f:pass==0?.17f:1.6f)) break;
                         testStick=Vector2.up*sign*(t<.7f?.68f:1);
                         yield return frame;
                         Record();
@@ -270,10 +271,13 @@ namespace GrowingStreet
                         case Inspection.PatioRun:
                             yield return WalkProbe(inspect==Inspection.StairRun);
                             break;
+                        case Inspection.GrabberView:
+                        case Inspection.CanView:
+                        case Inspection.FigView:
                         case Inspection.GripView:
-                            SetInspectionPose(Plot+Vector3.back*.85f+Vector3.up*.03f,0,21);
-                            first=true;
-                            Equip(Tool.Trowel);
+                            SetInspectionPose(Goal+Vector3.up*.035f,0,21);
+                            if(!first) ToggleCamera();
+                            Equip(Needed);
                             break;
                         case Inspection.Bedroom: SetInspectionPose(Bedroom.Wake,90); break;
                         case Inspection.Staircase:

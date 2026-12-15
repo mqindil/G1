@@ -46,7 +46,8 @@ namespace GrowingStreet
             touchButtons.Clear();
             buttons.Clear();
             if(page==LobbyPage.Inventory && story.Complete && inspected>Tool.Hand) inspected=Tool.Trowel;
-            if(page==LobbyPage.Inventory && story.HasGrabber && !story.Complete && !CanEquip(inspected)) inspected=Tool.Grabber;
+            if(page==LobbyPage.Inventory && !story.Complete && !CanEquip(inspected))
+                inspected=CanEquip(Needed)?Needed:Tool.Hand;
             if(page==LobbyPage.Map && !mapArt) mapArt=Resources.Load<Texture2D>("Maadi/District");
             if(page==LobbyPage.Inventory) InspectTool(inspected);
             else
@@ -232,8 +233,9 @@ namespace GrowingStreet
             {
                 Tool.Hand => true,
                 Tool.Grabber => story.HasGrabber,
-                Tool.Trowel or Tool.Can => story.HasKit,
-                Tool.Sapling => story.HasKit && Step<=TaskId.Place,
+                Tool.Trowel => story.HasKit,
+                Tool.Can => story.HasKit && (story.guide==0 || Step>=TaskId.Fill),
+                Tool.Sapling => story.HasKit && Step<=TaskId.Place && (story.guide==0 || Step==TaskId.Place),
                 _ => false
             };
         }
@@ -375,7 +377,7 @@ namespace GrowingStreet
             {
                 Tool item=slots[i];
                 Rect cell=Area(list,0,i/(float)slots.Length,1,.94f/slots.Length);
-                bool down=Hit(cell,20+i,()=>InspectTool(item));
+                bool down=CanEquip(item) && Hit(cell,20+i,()=>InspectTool(item));
                 Plate(cell,down?Ink:item==inspected?Pine:Glass,item==inspected?Mint:Rim,.017f*h);
                 var icon=Area(cell,.017f,.105f,.235f,.79f);
                 if(item==Tool.Grabber) DrawGrabber(icon.center+Vector2.up*icon.height*.41f,icon.height*.81f,.35f);

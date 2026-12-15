@@ -207,7 +207,12 @@ namespace GrowingStreet
                     yield return WrongTurn(water);
                     break;
                 case 3:
-                    if(!AdultReady) yield break;
+                    if(!AdultReady || !AtGoal) yield break;
+                    for(float t=0;t<.5f;t+=Time.deltaTime)
+                    {
+                        neighbours[2].rotation=Quaternion.RotateTowards(neighbours[2].rotation,Quaternion.Euler(0,65,0),Time.deltaTime*372);
+                        yield return null;
+                    }
                     yield return PumpView(true);
                     residents[2].ResetPose();
                     Checkpoint(TaskId.Pump,3);
@@ -218,9 +223,17 @@ namespace GrowingStreet
             }
         }
 
+        IEnumerator WatchOnce(int decision)
+        {
+            yield return Simulation(Restoration.Film(decision));
+            // Losing focus at the comparison must not force a second playback.
+            string before=JsonUtility.ToJson(story);
+            if(story.RecordFilm(decision)) { PersistStory(before); PlayerPrefs.Save(); }
+        }
+
         IEnumerator WrongTurn(int decision)
         {
-            if(!story.Watched(decision)) yield return Simulation(Restoration.Film(decision));
+            if(!story.Watched(decision)) yield return WatchOnce(decision);
             for(float t=0;t<1;t+=Time.deltaTime*3) { cutFade=t; yield return null; }
             cutFade=1;
             storyCamera=false;
@@ -259,7 +272,7 @@ namespace GrowingStreet
             Shot(aim+offset,aim,48);
             yield return Photograph(0,eye,subject,lens);
             yield return new WaitForSeconds(1.18f);
-            if(!story.Watched(decision)) yield return Simulation(film);
+            if(!story.Watched(decision)) yield return WatchOnce(decision);
             else yield return RiskStill(film);
             do
             {

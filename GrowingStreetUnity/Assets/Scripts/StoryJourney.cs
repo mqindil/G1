@@ -196,7 +196,7 @@ namespace GrowingStreet
         {
             if(Step==TaskId.Pump && story.waterPlan==3) MoveAdult();
             if(Time.time>=surveyAt) RouteToGoal(false);
-            else if(houseCount==0 && Step!=TaskId.Sleep) startCell=route.Start(hero.position.x,hero.position.z);
+            else if(houseCount==0) startCell=route.Start(hero.position.x,hero.position.z);
             if(!AtGoal) return;
             if(Step is TaskId.Garden or TaskId.Home or TaskId.Visit or TaskId.Collection)
                 UseStory();
@@ -356,7 +356,8 @@ namespace GrowingStreet
                 if(pos.z>.18f && pos.x<=0) Upper(-1.42f,0);
             }
             if(!upstairs && !inStairwell && !ascending) return;
-            if(ascending && !inStairwell && !upstairs && Flat(hero.position,hallExit)>.51f)
+            if(ascending && !inStairwell && !upstairs && Flat(hero.position,hallExit)>.51f &&
+                !(Mathf.Abs(pos.x+2.27f)<.25f && pos.z<0))
                 return;
             int begin=ascending?3:0;
             if(inStairwell)
