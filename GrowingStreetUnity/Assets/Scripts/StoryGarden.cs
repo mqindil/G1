@@ -202,11 +202,12 @@ namespace GrowingStreet
             Checkpoint(TaskId.Pickup,id);
         }
 
+        float sortHintUntil;
         bool feedback;
         void SortInto(int bin)
         {
             if(mode!=ScreenMode.Sorting || busy) return;
-            if(bin!=story.carried%3) { feedback=true; return; }
+            if(bin!=story.carried%3) { feedback=true; sortHintUntil=Time.unscaledTime+1.6f; return; }
             Resume();
             StartCoroutine(Deposit(bin));
         }

@@ -1,5 +1,7 @@
 # Project state • 15 December 2026
 
+**15 Dec 2026 • F • Object lessons • base d92545a** Each paper, plastic bottle and residual wrapper gets its own pickup and matching tray demonstration using the mission props. Added projected object labels, a shape match and a timed correction cue. Extended the inspection window to eight steps.
+
 **15 Dec 2026 • D–E • Guidance and first walk • base 2460ef4** Five reusable ground chevrons share the survey and landing waypoints with the expanded radar. Added a GPS switch, separate points, warm target and family pins. New saves introduce movement, the backpack, destination, radar, route and individual relatives. Old v1 records retain the previous entry.
 
 **15 Dec 2026 • C • Home and restoration ground • base 68e0606** Two upper rooms, furnished study and sleeping spaces, open garden doors with balcony guards over a shaded porch. Trimmed overlapping limestone at the entry. Reused the terrace shader for lawn and paths. Co-located all litter, pool and fig site. Added far-bank strips and inexpensive view-dependent water tint.

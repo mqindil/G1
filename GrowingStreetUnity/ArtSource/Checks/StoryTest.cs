@@ -88,6 +88,8 @@ static class StoryTest
             for(int i=0;i<sequence.Count;i++)
             {
                 Check(i==sequence.Index && sequence.Phase==0,"step reset");
+                if(task==TaskId.Garden && i>0 && i<7)
+                    Check(sequence.Current.item==(i-1)/2 && sequence.Current.motion==(i%2==1?Clip.Lift:Clip.Sort),"category and action order");
                 sequence.Tick(sequence.Duration*.5f);
                 sequence.TogglePause();
                 float phase=sequence.Phase, motion=sequence.MotionTime;
@@ -123,8 +125,8 @@ static class StoryTest
             foreach(Practice kind in Enum.GetValues<Practice>())
                 Check(sequence.Ready(task,kind)==(kind==sequence.activity),"wrong practice activity");
         }
-        Check(clips==29,"lesson coverage");
-        Console.WriteLine("7 lessons and 29 clips passed pause, recap, replay, back, early skip and result checks");
+        Check(clips==33,"lesson coverage");
+        Console.WriteLine("7 lessons and 33 clips passed pause, recap, replay, back, early skip and result checks");
         var save=new JsonSerializerOptions{IncludeFields=true};
         var intro=new Restoration {guide=1};
         for(int i=1;i<7;i++)

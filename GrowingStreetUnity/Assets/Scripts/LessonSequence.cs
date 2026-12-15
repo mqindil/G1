@@ -16,11 +16,13 @@ namespace GrowingStreet
     readonly struct LessonStep
     {
         public readonly Clip motion;
+        public readonly int item;
         public readonly string label;
         public readonly float duration, fieldOfView;
-        public LessonStep(Clip motion,string label,float duration,float fieldOfView=43)
+        public LessonStep(Clip motion,string label,float duration,float fieldOfView=43,int item=-1)
         {
             this.motion=motion;
+            this.item=item;
             this.label=label;
             this.duration=duration;
             this.fieldOfView=fieldOfView;
@@ -53,12 +55,16 @@ namespace GrowingStreet
             {
                 TaskId.Garden=>new LessonStep[]{
                     new(Clip.Gloves,"Gloves on",2.6f),
-                    new(Clip.Lift,"Pick up",3.2f,49),
-                    new(Clip.Sort,"Sort",3.1f,47),
+                    new(Clip.Lift,"Pick up",3.5f,49,0),
+                    new(Clip.Sort,"Sort",3.1f,47,0),
+                    new(Clip.Lift,"Pick up",3.5f,49,1),
+                    new(Clip.Sort,"Sort",3.1f,47,1),
+                    new(Clip.Lift,"Pick up",3.5f,49,2),
+                    new(Clip.Sort,"Sort",3.1f,47,2),
                     new(Clip.Clear,"Clean ground",1.6f,49)},
                 TaskId.Pool=>new LessonStep[]{
                     new(Clip.StandBack,"Stay back",2.3f,51),
-                    new(Clip.Supervise,"Pump with an adult",3.8f,53),
+                    new(Clip.Supervise,"Watch the adult",3.8f,53),
                     new(Clip.Sealed,"Sealed tank",1.7f)},
                 TaskId.PlantKit=>new LessonStep[]{
                     new(Clip.Dig,"Dig",2.9f),

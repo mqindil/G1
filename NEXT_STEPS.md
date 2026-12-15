@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**15 Dec 2026 • F • Object lessons • base d92545a** Add equivalent choice presentations, adult-assisted pump route, hypothetical outcomes and recovery. Check all CleaningDemo steps and labels in Play Mode.
+
 **15 Dec 2026 • D–E • Guidance and first walk • base 2460ef4** Expand cleaning examples. Run Onboarding, BrothersBalcony and GrandparentsRoom in Play Mode to assess framing, approach angles and route recovery.
 
 **15 Dec 2026 • C • Home and restoration ground • base 68e0606** Align house routing and radar to the new indoor aisles. Check real camera, depth precision, shader compilation, lighting and adult path in Unity.

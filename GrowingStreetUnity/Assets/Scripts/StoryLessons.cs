@@ -24,6 +24,7 @@ namespace GrowingStreet
                 Icon(Area(day,.035f,.1f,.25f,.8f),Glyph.Sun,Sand);
                 DrawText(Area(day,.29f,0,.66f,1),null,d.MotionTime<.5f?"Day 1":"Day 2",h*.049f,Ivory,true);
             }
+            if(!d.Recapping) LessonFocus(r,d.Current,d.MotionTime);
             float slot=.88f/d.Count;
             for(int i=0;i<d.Count;i++)
             {
@@ -41,6 +42,42 @@ namespace GrowingStreet
             {
                 Plate(next,Panel,Edge,.04f*h);
                 DrawText(next,null,label,h*.059f,new Color(.8f,.86f,.83f,.65f),true);
+            }
+        }
+
+        static readonly string[] ScrapNames={"Paper","Plastic bottle","Wrapper"};
+        static readonly string[] TrayNames={"Paper bin","Plastic bin","Residual bin"};
+        void LessonFocus(Rect lessonArea,LessonStep step,float t)
+        {
+            void Point(Vector3 at,string label)=>Identify(lessonArea,at,label);
+            switch(step.motion)
+            {
+                case Clip.Gloves:
+                    if(t<.51f) Point(kitRack.position+new Vector3(.215f,.058f,-.121f),"Gloves");
+                    else Point(kitRack.position+new Vector3(-.257f,.051f,.012f),"Grabber");
+                    break;
+                case Clip.Lift:
+                    if(t<.58f) Point(litter[step.item].position+Vector3.up*.066f,ScrapNames[step.item]);
+                    else Point(hand.TransformPoint(Vector3.forward*.62f),"Grabber");
+                    break;
+                case Clip.Sort: Point(SortedSlot(step.item)+Vector3.up*.087f,TrayNames[step.item]); break;
+                case Clip.StandBack: Point(t<.46f?Pool:pipe.position+new Vector3(0,.41f,-.912f),t<.46f?"Dirty water":"Pump"); break;
+                case Clip.Supervise: Point(attendant.position+Vector3.up*1.49f,"Adult"); break;
+                case Clip.Sealed: Point(TankBase+Vector3.up*1.14f,"Sealed tank"); break;
+                case Clip.Dig:
+                case Clip.Cover:
+                    if(t<.46f) Point(held.TransformPoint(ScoopTip*.67f),"Trowel");
+                    else Point(demonstration.activity==Practice.Beans?samples.position+Vector3.up*.32f:RootPoint,"Soil");
+                    break;
+                case Clip.Set: Point(tree.position+Vector3.up*.28f,"Fig sapling"); break;
+                case Clip.Sow: Point(demoSeed.position,"Bean"); break;
+                case Clip.Fill: Point(TapOutlet,"Clean water"); break;
+                case Clip.Pour: Point(hand.position,"Watering can"); break;
+                case Clip.Pick: Point(demoPod.position,"Ripe bean"); break;
+                case Clip.Basket: Point(collectionBasket.position,"Basket"); break;
+                case Clip.Reuse: Point(pot.position+Vector3.up*.14f,"Cup"); break;
+                case Clip.Recycle: Point(tin.position+Vector3.up*.12f,"Tin"); break;
+                case Clip.Dispose: Point(binDemo.position+Vector3.up*.22f,"Bin"); break;
             }
         }
 
@@ -144,12 +181,15 @@ namespace GrowingStreet
 
         void CollectShot(Clip clip,float t)
         {
-            const int id=1; // Bottle into its actual blue tray.
+            int id=Mathf.Max(0,demonstration.Current.item);
             bool clear=clip==Clip.Clear;
             for(int i=0;i<litter.Length;i++)
             {
+                bool placed=i<id;
+                var at=placed?SortedSlot(i):Pieces[i];
+                litter[i].SetPositionAndRotation(at,Quaternion.Euler(0,placed?0:i*71+19,0));
                 litter[i].gameObject.SetActive(!clear);
-                debris[i].gameObject.SetActive(!clear);
+                debris[i].gameObject.SetActive(!clear && !placed);
             }
             kitRack.gameObject.SetActive(clip==Clip.Gloves);
             OpenClaw(0);

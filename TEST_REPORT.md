@@ -1,5 +1,7 @@
 # Verification ledger
 
+**15 Dec 2026 • F • Object lessons • base d92545a** Android and development RuntimeCheck, 7 lessons, 33 clips, category order, pause, replay, manual progression, recap and mission binding passed. External checks only. Unity and Android acceptance pending.
+
 **15 Dec 2026 • D–E • Guidance and first walk • base 2460ef4** Android and development RuntimeCheck, two-room geometry recheck in Blender, Space, story guide bounds, family intro reload, legacy and route tests passed. External checks only. Unity and Android acceptance pending.
 
 **15 Dec 2026 • C • Home and restoration ground • base 68e0606** Blender geometry inspection identified a tight grandparents’ entry, corrected in source. Space passes two balcony paths, 17 treads, all six waste centres, 23 destinations and 4 lobby projections. RuntimeCheck Android and development, StoryTest and stride checks pass. External checks only. Unity and Android acceptance pending.

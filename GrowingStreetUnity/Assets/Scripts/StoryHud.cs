@@ -159,14 +159,17 @@ namespace GrowingStreet
         {
             float h=r.height;
             Plate(Area(r,.14f,.18f,.72f,.64f),Panel,Edge,.044f*h);
-            DrawText(Area(r,.22f,.23f,.56f,.12f),null,Materials[story.carried%3],.066f*h,Ivory,true);
+            ItemIcon(Area(r,.314f,.282f,0,0).center,story.carried%3,h*.108f);
+            DrawText(Area(r,.36f,.23f,.32f,.12f),null,ScrapNames[story.carried%3],.066f*h,Ivory,true);
             for(int i=0;i<3;i++)
             {
                 int bin=i;
                 var slot=Area(r,.19f+i*.214f,.37f,.193f,.292f);
-                Plate(slot,Ink,Edge,h*.032f);
+                bool hint=feedback && Time.unscaledTime<sortHintUntil && i==story.carried%3;
+                Plate(slot,Ink,hint?Sand:Edge,h*.032f);
+                if(hint) Pointer(new(slot.center.x,slot.y),h);
                 ItemIcon(Area(slot,.5f,.36f,0,0).center,i,.145f*h);
-                DrawText(Area(slot,.045f,.655f,.91f,.29f),null,Materials[i],.041f*h,Ivory);
+                DrawText(Area(slot,.045f,.655f,.91f,.29f),null,TrayNames[i],.041f*h,Ivory);
                 Hit(slot,20+i,()=>SortInto(bin));
             }
             DrawText(Area(r,.21f,.68f,.58f,.092f),null,feedback?"Try another tray":"Pick a tray",.044f*h,Sand);

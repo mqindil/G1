@@ -14,7 +14,7 @@ sealed class StreetInspectionWindow : EditorWindow
     void OnGUI()
     {
         scenario=(GrowingStreet.GardenGame.Inspection)EditorGUILayout.EnumPopup("Scene entry",scenario);
-        step=EditorGUILayout.IntSlider("Lesson step",step,1,6);
+        step=EditorGUILayout.IntSlider("Lesson step",step,1,8);
         EditorGUILayout.HelpBox("Temporary save. Automatic Game view capture, F8 to repeat.",MessageType.Info);
         using(new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode ||
             scenario==GrowingStreet.GardenGame.Inspection.Off))
