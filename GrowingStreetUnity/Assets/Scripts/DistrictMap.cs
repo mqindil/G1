@@ -99,13 +99,10 @@ namespace GrowingStreet
                 }
         }
 
-        void DrawLevelMap(Rect r)
+        // Both views share the original illustration, route and lock state.
+        void DrawDistrict(Rect board,Rect r,bool interactive)
         {
-            if(!district) { DrawOverview(r,false); return; }
             float h=r.height;
-            GUI.DrawTexture(Full,mapArt,ScaleMode.ScaleAndCrop);
-            Fill(Full,new Color(.008f,.046f,.054f,.80f));
-            Rect board=Board;
             GUI.DrawTexture(board,mapArt);
             float size=Mathf.Min(h*.104f,board.width*.091f);
             Vector2 Point(int i) => board.position+Vector2.Scale(Sites[i],board.size);
@@ -126,7 +123,7 @@ namespace GrowingStreet
                 int index=i;
                 Vector2 point=Point(i);
                 if(point.y>r.y+h*.848f || !Full.Contains(point)) continue;
-                bool selected=i==selectedStage,done=i<StreetProgress,available=i<3 && i<=StreetProgress;
+                bool selected=i==(interactive?selectedStage:CurrentStage),done=i<StreetProgress,available=i<3 && i<=StreetProgress;
                 Rect pin=Around(point,size);
                 if(selected)
                 {
@@ -141,10 +138,20 @@ namespace GrowingStreet
                     Fill(badge,Ink,size*.23f);
                     Icon(Inset(badge,size*.049f),done?Glyph.Check:Glyph.Lock,done?Mint:Ivory);
                 }
-                Hit(Around(point,size*1.20f),100+i,()=>selectedStage=index);
+                if(interactive) Hit(Around(point,size*1.20f),100+i,()=>selectedStage=index);
             }
+        }
+
+        void DrawLevelMap(Rect r)
+        {
+            if(!district) { DrawOverview(r,false); return; }
+            float h=r.height;
+            GUI.DrawTexture(Full,mapArt,ScaleMode.ScaleAndCrop);
+            Fill(Full,new Color(.008f,.046f,.054f,.80f));
+            Rect board=Board;
+            DrawDistrict(board,r,true);
             float d=h*.122f;
-            RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,ToggleDistrict);
+            RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,Home);
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Plus,ZoomIn);
             RoundButton(new Rect(r.xMax-d,r.y+d*1.11f,d,d),3,Glyph.Minus,ZoomOut);
             if(mapZoom>1) RoundButton(new Rect(r.xMax-d,r.y+d*2.22f,d,d),4,Glyph.Map,ResetMap);

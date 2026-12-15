@@ -1,4 +1,8 @@
-# Project state • 14 December 2026
+# Project state • 15 December 2026
+
+## 15 December 2026 • M1 • Lobby • from 0846e99
+
+Five straight cards, highlighted selection, arrow browsing, repeat tap and explicit actions. The district fills the preview, inventory rotates a physical item, and full screens retain Back. Added a local challenge ready screen. See [test evidence](TEST_REPORT.md) for the scope of verification.
 
 Active source is feature/maadi-restoration. Fetch the live branch head for the latest commit. main remained at ae2c2c2. Work recovered from adff148, tree 322363e1c08016e2264c9ad591ef901fd464411a. GitHub and local contents matched after the first interruption. This is the first full two-mission source candidate. Prior verified Android packaging is build 11 from ccf75b0, Unity 6000.7.0f1, 38.39 MB. No device acceptance is recorded.
 

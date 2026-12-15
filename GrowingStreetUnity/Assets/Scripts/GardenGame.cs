@@ -7,7 +7,7 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame : MonoBehaviour
     {
-        enum ScreenMode { Language, Home, Map, Play, Inventory, Pass, Results, Journal, GardenMap, Pause, Lunch, Sorting, Decision }
+        enum ScreenMode { Language, Home, Map, Play, Inventory, Pass, Results, Journal, GardenMap, Pause, Lunch, Sorting, Decision, Challenge }
         enum Tool { Trowel, Seed, Can, Hand, Grabber, Sapling }
         enum Act { Dig, Sow, Cover, Fill, Water, Harvest }
         static readonly Vector3[] Beds = { new(-2.7f, 0, 0), Vector3.zero, new(2.7f, 0, 0) };
@@ -431,7 +431,7 @@ namespace GrowingStreet
 #endif
             if(!busy || demonstration!=null) ReadButtons();
             if (mode == ScreenMode.Map && district) ReadMapGesture();
-            if (mode == ScreenMode.Home) ReadLobbyTurn();
+            if (inLobby && (mode==ScreenMode.Inventory || (mode==ScreenMode.Home && page!=LobbyPage.Map))) ReadLobbyTurn();
             SlideGate();
             if (Input.GetKeyDown(KeyCode.Escape) && !busy) NavigateBack();
             if (mode != ScreenMode.Play || busy) return;

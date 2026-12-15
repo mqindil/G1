@@ -1,5 +1,9 @@
 # Change history
 
+## 15 December 2026 • M1 • Lobby • from 0846e99
+
+Five straight cards, highlighted selection, arrow browsing, repeat tap and explicit actions. The district fills the preview, inventory rotates a physical item, and full screens retain Back. Added a local challenge ready screen.
+
 Earlier history is preserved in Git. Entries below are chronological, with the revision shipped or committed at that point.
 
 | Revision | Milestone |

@@ -643,3 +643,9 @@ Show the gloves and grabber, safe pickup, carrying to a matching container and a
 ### Acceptance and inspection
 
 Check grounding, furniture, stairs, doors, window alignment, camera clearance, equipment storage, scale, grip, collision, reach, wall intersections, walkable surfaces, plant placement and marker position. Allow purposeful contacts such as buried roots, seeds in soil and handles in hands. Expose repeatable development-only entries for the lobby and every preview, bedroom, stairs, arrival, cleaning lesson and gameplay, planting lesson, tools and save/resume. Expose scene, mission, objective, player/target positions, pose, equipped item, checkpoint, timing and rendering statistics where supported. Capture deterministic camera views. Keep actual Unity play, phone acceptance, compile-only tests, geometric checks and external art inspections distinct. The supplied text stopped partway through the inspection section. Do not infer further instructions.
+
+## Owner update • 15 December 2026
+
+Keep the existing Unity project, GUIDs, saves and curriculum. The new multi-screen reference guides daylight, home greenery, a burgundy hoodie, cream tee, tan cargo trousers and backpack. The written brief wins over pictured sidebar, slants, currency and dialogue. Use dark translucent panels, five straight cards, green active state and a warm action. A repeat tap or action opens the chosen screen. Large district preview and rotating object inspection replace the central portrait on those pages. Keep returning screens reversible and challenge local.
+
+Teaching is visual. Use one numbered animated action, pause, replay, back and manual advance. Finish with an animated recap and Start Task. Use objects alone or an anatomically complete performer. Never teach through detached limbs or NPC conversations. Keep safety, delayed growth and independent practice. The owner will upload manually. Do not submit Unity builds for this update.

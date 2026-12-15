@@ -59,7 +59,7 @@ Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspec
 
 | Entry | Check |
 | --- | --- |
-| LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge | All five previews, rotate, swipe, reverse, cancel, confirm and return |
+| LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge | Test a swipe, a cancelled drag, either arrow and a repeat tap on every card. Check district zoom, inventory orbit, journal, local ready and Back. Confirm no bottom strip in full views. |
 | Bedroom, Staircase, Hall, Arrival | Door anchor from three poses, landing turns, route, arrival and camera clearance |
 | CleaningDemo 1–4, PumpDemo 1–3, PlantingDemo 1–6, WasteDemo 1–4 | Gloves, carry and tray, supervised pump, young fig, clean tap and shutoff, unrelated examples |
 | Cleaning, Sorting, Dig, Fill, Water | Grabber, retry, trowel, clean source and measured dose |

@@ -2,11 +2,13 @@ using System;
 
 namespace GrowingStreet
 {
-    // Only a complete gesture can change the preview. Opening a screen is
-    // handled by an independent button outside the strip.
+    // An out-and-back drag is never a second tap, even when it ends on its starting card.
     static class StreetNavigation
     {
         public const int Cards=5;
+        public static bool Opens(int current,int start,int end,bool dragged,bool cancelled) =>
+            !dragged && !cancelled && start==current && end==current && current>=0 && current<Cards;
+
         public static int Preview(int current,int start,int end,float dx,float dy,float threshold,
             bool dragged,bool cancelled)
         {

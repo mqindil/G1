@@ -1,5 +1,9 @@
 # Verification ledger
 
+## 15 December 2026 • M1 • Lobby • from 0846e99
+
+RuntimeCheck compiled with Android, WebGL and development symbols against cached 2021.3.33 modules. 155 gesture assertions, 720 sorting orders, movement, lunch and route checks passed. Unity Editor, packaging and phone acceptance remain unverified.
+
 ## Recovery baseline, 14 December 2026
 
 - Android 11 in Unity Build Automation showed Success, Windows Micro, source ccf75b0be82be9f091975a8764dd5b9fab250b6e, 38.39 MB, 19:12 billable. This is the pre-restoration build. The user tests manually on Android.

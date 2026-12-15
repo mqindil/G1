@@ -51,7 +51,13 @@ static class StoryTest
         for(int i=0;i<5;i++)
         {
             for(int tap=0;tap<5;tap++)
+            {
                 Check(StreetNavigation.Preview(i,tap,tap,1,1,24,false,false)==tap,"tap");
+                Check(StreetNavigation.Opens(i,tap,tap,false,false)==(i==tap),"confirm selected only");
+                Check(!StreetNavigation.Opens(i,i,tap,true,false),"drag must not open");
+                Check(!StreetNavigation.Opens(i,tap,i,false,true),"cancel must not open");
+                Check(!StreetNavigation.Opens(i,-1,tap,false,false),"gap must not open");
+            }
             Check(StreetNavigation.Preview(i,1,0,-90,5,24,true,false)==(i+1)%5,"swipe left");
             Check(StreetNavigation.Preview(i,0,1,90,-8,24,true,false)==(i+4)%5,"swipe right");
             Check(StreetNavigation.Preview(i,1,2,80,95,24,true,false)==i,"diagonal");
@@ -71,7 +77,7 @@ static class StoryTest
                 Check(focus.Destination(beds,0,true)==(site==1?3:site),"clean water diversion");
             }
         }
-        Console.WriteLine("55 carousel gesture cases, 16 pinned/nearby pairs and water diversion passed");
+        Console.WriteLine("155 carousel assertions, 16 pinned/nearby pairs and water diversion passed");
         int clips=0;
         foreach(var task in new[]{TaskId.Garden,TaskId.Pool,TaskId.PlantKit,TaskId.Collection})
         {

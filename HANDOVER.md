@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## 15 December 2026 • M1 • Lobby • from 0846e99
+
+Five straight cards, highlighted selection, arrow browsing, repeat tap and explicit actions. The district fills the preview, inventory rotates a physical item, and full screens retain Back. Added a local challenge ready screen. Inspect LobbyMap and LobbyInventory at 4:3, 16:9 and 20:9. Check tool clearance and Back, then the numbered teaching scenes. The owner handles Unity uploads manually.
+
 The development branch is [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration). Open it explicitly. The default branch still describes Android 10. This project is a Unity game. No separate web game or external chat is required.
 
 1. Read [project state](PROJECT_STATE.md), [agent instructions](AGENTS.md) and [next steps](NEXT_STEPS.md). Inspect the last commits, including any made after this file. Read [the complete brief](MASTER_PROMPT.md) before changing scope.

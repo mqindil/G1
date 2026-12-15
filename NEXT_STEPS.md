@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## M1 • Lobby • 15 December
+
+Inspect LobbyMap and LobbyInventory at 4:3, 16:9 and 20:9. Check tool clearance and Back, then the numbered teaching scenes.
+
 ## تحديث المغامرة على 68b1041
 
 1. افتح مشروع GrowingStreetUnity على Unity 6000.0.58f2 واختار Growing Street → Inspect Courtyard → LobbyPlay. راجع اللقطة عند 16:9 و20:9 و4:3 وجرّب اللمس مع حواف الشاشة. اختبر السحب وإلغاء اللمسة والتأكيد والرجوع وتدوير حمزة والأدوات مع حفظ قديم وجديد.

@@ -188,8 +188,7 @@ namespace GrowingStreet
                 case ScreenMode.Pause:
                 case ScreenMode.GardenMap:
                 case ScreenMode.Lunch:
-                case ScreenMode.Inventory: Resume(); break;
-                case ScreenMode.Map when district: ToggleDistrict(); break;
+                case ScreenMode.Inventory when !inLobby: Resume(); break;
                 case ScreenMode.Home: break;
                 default: Home(); break;
             }

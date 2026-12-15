@@ -19,18 +19,28 @@ namespace GrowingStreet
         static readonly string[] PageNames = { "Play", "Map", "Inventory", "Progress", "Challenge" };
         static readonly Glyph[] PageIcons = { Glyph.Play, Glyph.Map, Glyph.Bag, Glyph.Leaf, Glyph.Duo };
         static readonly string[] PageKeys = { "begin_adventure", "level_map", "inventory", "collection", "duel" };
-        static readonly Color Pine = CourtyardArt.ColorOf("146348"), Paper = CourtyardArt.ColorOf("FFFDF4");
+        static readonly Color Pine = CourtyardArt.ColorOf("217C4D");
+        static readonly Color Glass = new(.035f,.081f,.116f,.86f), Rim = new(.85f,.96f,1,.26f);
+        float itemAngle;
+        bool Inspecting => inLobby && page==LobbyPage.Inventory && tool!=Tool.Hand;
+        float TurnAngle
+        {
+            get=>Inspecting?itemAngle:stageAngle;
+            set { if(Inspecting) itemAngle=value; else stageAngle=value; }
+        }
         LobbyPage page;
         int cardFinger = -1;
         Vector2 cardDown;
         float selectionTime;
         Tool inspected = Tool.Trowel;
         bool cardDragged;
-        static Rect CardStrip(Rect r) => Area(r,.015f,.811f,.97f,.182f);
+        static Rect CardStrip(Rect r) => Area(r,.078f,.805f,.844f,.18f);
         static Rect LobbyCard(Rect strip, int index) => Area(strip,.2015f*index,0,.194f,1);
 
         void SelectPage(LobbyPage next)
         {
+            turnFinger=cardFinger=-1;
+            turnSpeed=0;
             page=next;
             selectionTime=Time.unscaledTime;
             touchButtons.Clear();
@@ -38,7 +48,13 @@ namespace GrowingStreet
             if(page==LobbyPage.Inventory && story.Complete && inspected>Tool.Hand) inspected=Tool.Trowel;
             if(page==LobbyPage.Inventory && story.HasGrabber && !story.Complete && !CanEquip(inspected)) inspected=Tool.Grabber;
             if(page==LobbyPage.Map && !mapArt) mapArt=Resources.Load<Texture2D>("Maadi/District");
-            Equip(page==LobbyPage.Inventory ? inspected : lobbyChoice ?? Tool.Hand);
+            if(page==LobbyPage.Inventory) InspectTool(inspected);
+            else
+            {
+                Equip(lobbyChoice ?? Tool.Hand);
+                UpdateHeroVisibility();
+                if(workGlove) workGlove.gameObject.SetActive(true);
+            }
         }
 
         bool CarouselInput(int id, Vector2 p, TouchPhase phase)
@@ -67,7 +83,16 @@ namespace GrowingStreet
                     if(LobbyCard(strip,i).Contains(point)) return i;
                 return -1;
             }
-            int index=StreetNavigation.Preview((int)page,CardAt(cardDown),CardAt(p),
+            int start=CardAt(cardDown), end=CardAt(p);
+            if(StreetNavigation.Opens((int)page,start,end,cardDragged,phase==TouchPhase.Canceled))
+            {
+                if(tick) uiAudio.PlayOneShot(tick,.38f);
+                buttons.Clear();
+                touchButtons.Clear();
+                OpenCategory();
+                return true;
+            }
+            int index=StreetNavigation.Preview((int)page,start,end,
                 drag.x,drag.y,threshold,cardDragged,phase==TouchPhase.Canceled);
             if(index!=(int)page)
             {
@@ -85,7 +110,7 @@ namespace GrowingStreet
             view.fieldOfView = 37;
             cardFinger = turnFinger = -1;
             turnSpeed = 0;
-            if (inLobby) return;
+            if (inLobby) { PoseLobby(); return; }
             inLobby = true;
             duel = first = carrying = false;
             helper = -1;
@@ -113,7 +138,7 @@ namespace GrowingStreet
             float time = Time.unscaledTime;
             if (turnFinger == -1)
             {
-                stageAngle += turnSpeed*Time.unscaledDeltaTime;
+                TurnAngle += turnSpeed*Time.unscaledDeltaTime;
                 turnSpeed *= Mathf.Exp(-7*Time.unscaledDeltaTime);
             }
             hero.rotation = Quaternion.Euler(0,stageAngle,0);
@@ -124,7 +149,7 @@ namespace GrowingStreet
             float gaze=Mathf.Cos((stageAngle+5)*Mathf.Deg2Rad);
             heroHead.localRotation = Quaternion.Euler(6.5f+1.3f*Mathf.Sin(time*1.5f),
                 4*gaze+3.4f*Mathf.Sin(time*.82f),-2.3f);
-            if (tool != Tool.Hand)
+            if (!Inspecting && tool != Tool.Hand)
             {
                 hand.localPosition = new Vector3(.293f,.87f+.013f*Mathf.Sin(time*1.84f),.267f+.018f*Mathf.Sin(time*.93f));
                 hand.localRotation = Quaternion.Euler(tool==Tool.Trowel ? -28 : tool==Tool.Grabber ? 32 : 0,24,0);
@@ -133,19 +158,37 @@ namespace GrowingStreet
 
             // Fit the full standing silhouette to the safe area, including wide phones.
             var safe = Layout;
-            float stageHeight=2.34f*Screen.height/safe.height;
+            float stageHeight=2.39f*Screen.height/safe.height;
             float distance=.5f*stageHeight/Mathf.Tan(.5f*view.fieldOfView*Mathf.Deg2Rad);
-            var aim=hero.position+Vector3.up*.76f;
+            var aim=hero.position+Vector3.up*.805f;
             var orbit=Quaternion.Euler(5,195,0);
             float dx=(safe.center.x/Screen.width-.5f)*stageHeight*view.aspect;
             float dy=((safe.y+.406f*safe.height)/Screen.height-.5f)*stageHeight;
             view.transform.SetPositionAndRotation(aim+orbit*new Vector3(-dx,dy,-distance),orbit);
+            if(!Inspecting) return;
+            // Keep the gameplay socket rigid. Vary projection distance, never tool scale.
+            Vector3 centre=tool switch
+            {
+                Tool.Grabber=>new(0,0,.344f), Tool.Trowel=>new(0,0,.155f),
+                Tool.Can=>new(0,-.12f,.126f), Tool.Seed=>new(0,0,.024f),
+                _=>new(0,.12f,0)
+            };
+            float span=tool switch { Tool.Grabber=>.88f,Tool.Trowel=>.49f,Tool.Can=>.59f,Tool.Seed=>.080f,_=>.74f };
+            bool full=mode==ScreenMode.Inventory;
+            float occupancy=Mathf.Min(full?.62f:.49f,.35f*safe.width/safe.height);
+            float window=span*Screen.height/(occupancy*safe.height);
+            float depth=.5f*window/Mathf.Tan(view.fieldOfView*Mathf.Deg2Rad*.5f);
+            Vector2 focus=Area(safe,0,0,1,full?1:.795f).center;
+            Vector3 target=view.ViewportToWorldPoint(new(focus.x/Screen.width,1-focus.y/Screen.height,depth));
+            bool longTool=tool is Tool.Grabber or Tool.Trowel;
+            var orientation=orbit*Quaternion.Euler(0,itemAngle,0)*Quaternion.Euler(longTool?46:14,longTool?90:62,0);
+            hand.SetPositionAndRotation(target-orientation*centre,orientation);
         }
 
         void Turn(int id, Vector2 p, TouchPhase phase)
         {
-            if (phase == TouchPhase.Began && turnFinger == -1 && !OverUI(p) &&
-                Area(Layout,.32f,0,.36f,.80f).Contains(p))
+            if (phase == TouchPhase.Began && cardFinger==-1 && turnFinger == -1 && !OverUI(p) &&
+                Area(Layout,.30f,0,.38f,mode==ScreenMode.Inventory?1:.79f).Contains(p))
             {
                 turnFinger = id;
                 turnX = p.x;
@@ -159,7 +202,7 @@ namespace GrowingStreet
                 return;
             }
             float angle = (turnX-p.x)*310f/Layout.height;
-            stageAngle += angle;
+            TurnAngle += angle;
             turnSpeed = Mathf.Clamp(angle/Mathf.Max(.008f,Time.unscaledDeltaTime),-320,320);
             turnX = p.x;
         }
@@ -194,114 +237,167 @@ namespace GrowingStreet
 
         void InspectTool(Tool item)
         {
+            turnFinger=-1;
+            turnSpeed=itemAngle=0;
             inspected=item;
             Equip(item);
+            // Use the existing live tool, without the player or grip proxy.
+            foreach(var renderer in hero.GetComponentsInChildren<Renderer>())
+                renderer.enabled=item==Tool.Hand || renderer.transform.IsChildOf(hand);
+            if(workGlove) workGlove.gameObject.SetActive(false);
         }
 
         void ConfirmTool()
         {
             if(!CanEquip(inspected)) return;
+            mode=ScreenMode.Home;
             lobbyChoice=inspected;
             SelectPage(LobbyPage.Play);
+        }
+
+        void OpenCategory()
+        {
+            turnFinger=cardFinger=-1;
+            turnSpeed=0;
+            switch(page)
+            {
+                case LobbyPage.Play: ContinueStory(); break;
+                case LobbyPage.Map: OpenMap(); break;
+                case LobbyPage.Inventory: mode=ScreenMode.Inventory; break;
+                case LobbyPage.Progress: Journal(); break;
+                case LobbyPage.Challenge: mode=ScreenMode.Challenge; break;
+            }
         }
 
         void DrawLobby(Rect r)
         {
             float h=r.height;
-            Rect header=Area(r,.015f,.015f,.30f,.186f);
-            Plate(header,Paper,Ivory,h*.028f);
-            Icon(Area(header,.04f,.15f,.17f,.69f),Glyph.Leaf,Pine);
-            DrawText(Area(header,.24f,.045f,.72f,.56f),"title","OUR GROWING STREET",h*.066f,Pine,true,TextAnchor.MiddleLeft);
-            DrawText(Area(header,.24f,.53f,.72f,.37f),null,"Hamza   /   Day "+savedDay+"   /   "+story.Points+" pts",h*.035f,Ink,false,TextAnchor.MiddleLeft);
-            Hit(header,1,Journal);
-            RoundButton(new Rect(r.xMax-.135f*h,r.y+.016f*h,.118f*h,.118f*h),2,Glyph.Language,ChooseLanguage);
-
-            float ease=Mathf.SmoothStep(0,1,(Time.unscaledTime-selectionTime)/.21f);
-            Rect panel=Area(r,.682f,.25f+.026f*(1-ease),.303f,.49f);
-            Plate(panel,Paper,Ivory,h*.034f);
-            Rect heading=Area(panel,.06f,.047f,.88f,.19f);
-            Rect bodyBox=Area(panel,.06f,.258f,.88f,.345f);
-            Rect action=Area(panel,.047f,.661f,.906f,.29f);
-            void Lines(string top,string bottom)
+            float ease=Mathf.SmoothStep(0,1,(Time.unscaledTime-selectionTime)/.23f);
+            if(page==LobbyPage.Map)
             {
-                DrawText(Area(bodyBox,0,0,1,.51f),null,top,.043f*h,Ink);
-                DrawText(Area(bodyBox,0,.525f,1,.47f),null,bottom,.038f*h,Pine);
+                GUI.DrawTexture(Full,mapArt,ScaleMode.ScaleAndCrop);
+                Fill(Full,new Color(.018f,.049f,.086f,.79f));
+                float ratio=mapArt.width/(float)mapArt.height;
+                float width=Mathf.Min(r.width*.98f,h*ratio*(.735f+.04f*ease));
+                var board=new Rect(r.center.x-width*.5f,r.y+.398f*h-width*.5f/ratio,width,width/ratio);
+                Plate(Inset(board,-h*.005f),Glass,Rim,h*.008f);
+                DrawDistrict(board,r,false);
+                var tag=Area(r,.017f,.022f,.304f,.105f);
+                Plate(tag,Glass,Rim,.021f*h);
+                DrawText(Inset(tag,.01f*h),null,"MAADI    /    "+StreetProgress+" of "+Sites.Length+" complete",.041f*h,Ivory);
+                Button(Area(r,.755f,.02f,.23f,.118f),4,"level_map","Open map",OpenCategory,true,Glyph.Map);
             }
-            string title=PageNames[(int)page];
-            switch(page)
+            else if(page==LobbyPage.Inventory) DrawKit(r,false);
+            else
             {
-                case LobbyPage.Play:
-                    title=story.Complete ? LevelNames[CurrentStage] : story.Restored ? "Waste and reuse" : "Restore the garden";
-                    string objective=Step==TaskId.Travel ? Destinations[story.delivered*2+story.choice] : Goals[(int)Step];
-                    if(story.Complete) objective=StreetProgress==2 ? "Visit the fruit market" : "Family garden";
-                    Lines(objective,story.Complete ? savedHarvest+" picked" : story.Restored ?
-                        story.delivered+" / 4 delivered" : story.Deposits+" / 6 sorted");
-                    bool fresh=Step==TaskId.Door;
-                    Button(action,3,StreetProgress>=3?"free_garden":fresh?"begin_adventure":"resume_adventure",
-                        StreetProgress>=3?"Free garden":fresh?"Play":"Continue",ContinueStory,true,Glyph.Play);
-                    break;
-                case LobbyPage.Map:
-                    title="Maadi";
-                    if(mapArt)
-                    {
-                        float ratio=mapArt.width/(float)mapArt.height;
-                        float width=Mathf.Min(bodyBox.width,bodyBox.height*ratio);
-                        var board=new Rect(bodyBox.center.x-width*.5f,bodyBox.center.y-width*.5f/ratio,width,width/ratio);
-                        GUI.DrawTexture(board,mapArt);
-                        var site=board.position+Vector2.Scale(Sites[CurrentStage],board.size);
-                        Fill(Around(site,h*.041f),Ivory,h*.021f);
-                        Fill(Around(site,h*.032f),Pine,h*.016f);
-                        Fill(Around(site,h*.017f),Sand,h*.009f);
-                    }
-                    Button(action,4,"level_map","Open map",OpenMap,true,Glyph.Map);
-                    break;
-                case LobbyPage.Inventory:
-                    title=inspected==Tool.Grabber?"Grabber":inspected==Tool.Sapling?"Sapling":ToolNames[(int)inspected];
-                    DrawKitSlots(bodyBox);
-                    if(CanEquip(inspected)) Button(action,5,"equip_tool","Equip",ConfirmTool,true,Glyph.Check);
-                    else DrawText(action,null,inspected==Tool.Seed?"Garden kit preview":"Collect kit first",.036f*h,Pine);
-                    break;
-                case LobbyPage.Progress:
+                Rect header=Area(r,.014f,.021f,.312f,.17f);
+                Plate(header,Glass,Rim,h*.023f);
+                Icon(Area(header,.043f,.155f,.175f,.69f),Glyph.Leaf,Mint);
+                DrawText(Area(header,.247f,.03f,.70f,.55f),"title","OUR GROWING STREET",h*.066f,Ivory,true,TextAnchor.MiddleLeft);
+                DrawText(Area(header,.247f,.53f,.70f,.38f),null,"Hamza   /   Day "+savedDay+"   /   "+story.Points+" pts",h*.035f,Mint,false,TextAnchor.MiddleLeft);
+                RoundButton(new Rect(r.xMax-.135f*h,r.y+.021f*h,.115f*h,.115f*h),2,Glyph.Language,ChooseLanguage);
+                Rect panel=Area(r,.682f,.245f+.025f*(1-ease),.303f,.475f);
+                Plate(panel,Glass,Rim,h*.029f);
+                string title,detail,stat,action;
+                if(page==LobbyPage.Play)
+                {
+                    title=story.Complete ? (StreetProgress>=3?"Family garden":LevelNames[CurrentStage]) :
+                        story.Restored ? "Waste and reuse" : "Restore the garden";
+                    detail=story.Complete ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
+                        Step==TaskId.Travel ? Destinations[story.delivered*2+story.choice] : Goals[(int)Step];
+                    stat=story.Complete ? savedHarvest+" picked" : story.Restored ?
+                        story.delivered+" / 4 delivered" : story.Deposits+" / 6 sorted";
+                    action=StreetProgress>=3?"Free garden":Step==TaskId.Door?"Play":"Continue";
+                }
+                else if(page==LobbyPage.Progress)
+                {
                     title=story.Complete?"Level 1 complete":story.Restored?"Garden restored":
                         Step>=TaskId.Home?"Fig watered":Step>=TaskId.Cover?"Fig planted":"My garden";
-                    Lines(StreetProgress+" / 10 stops   ·   "+story.Points+" pts",savedSeeds+" seeds   ·   "+savedHarvest+" picked");
-                    Button(action,6,"collection","Open journal",Journal,true,Glyph.Leaf);
-                    break;
-                case LobbyPage.Challenge:
-                    title="Two players";
-                    Lines("Take turns on this phone","Grow and harvest beans");
-                    Button(action,7,"duel","Start challenge",StartDuel,true,Glyph.Duo);
-                    break;
+                    detail=StreetProgress+" / "+Sites.Length+" stops   ·   "+story.Points+" pts";
+                    stat=savedSeeds+" seeds   ·   "+savedHarvest+" picked";
+                    action="Open journal";
+                }
+                else
+                {
+                    title="Local challenge";
+                    detail="Two players on this phone";
+                    stat="Take turns growing beans";
+                    action="How to play";
+                }
+                DrawText(Area(panel,.06f,.04f,.88f,.21f),null,title,h*.064f,Ivory,true);
+                DrawText(Area(panel,.05f,.274f,.90f,.155f),"story",detail,.042f*h,Ivory);
+                DrawText(Area(panel,.05f,.45f,.90f,.143f),null,stat,.037f*h,Mint);
+                string key=page!=LobbyPage.Play?PageKeys[(int)page]:StreetProgress>=3?"free_garden":
+                    Step==TaskId.Door?"begin_adventure":"resume_adventure";
+                Button(Area(panel,.05f,.645f,.90f,.296f),3,key,action,OpenCategory,true,PageIcons[(int)page]);
             }
-            DrawText(heading,null,title,h*.061f,Pine,true);
-            var strip=CardStrip(r);
+
+            Rect strip=CardStrip(r);
             for(int i=0;i<PageNames.Length;i++)
             {
                 bool active=i==(int)page;
                 Rect card=LobbyCard(strip,i);
-                Plate(card,active?Pine:Paper,active?Mint:Ivory,h*.023f);
-                Color tint=active?Ivory:Pine;
-                Icon(Area(card,.32f,.094f,.36f,.454f),PageIcons[i],tint);
-                DrawText(Area(card,.04f,.535f,.92f,.39f),PageKeys[i],PageNames[i],.042f*h,tint);
-                if(active) Fill(Area(card,.30f,.946f,.40f*ease,.038f),Sand,.004f*h);
+                bool pressed=cardFinger!=-1 && !cardDragged && card.Contains(cardDown);
+                Plate(card,pressed?Ink:active?Pine:Glass,active?Mint:Rim,h*.019f);
+                Icon(Area(card,.30f,.08f,.40f,.46f),PageIcons[i],active?Sand:Ivory);
+                DrawText(Area(card,.04f,.52f,.92f,.405f),PageKeys[i],PageNames[i],.043f*h,Ivory);
+                if(active) Fill(Area(card,.5f-.25f*ease,.95f,.50f*ease,.04f),Sand,.004f*h);
+            }
+            for(int i=0;i<2;i++)
+            {
+                int move=i==0?4:1;
+                var arrow=Around(new Vector2(r.x+r.width*(i==0?.038f:.962f),strip.center.y),Mathf.Min(h*.126f,r.width*.074f));
+                var matrix=GUI.matrix;
+                if(i==1) GUIUtility.RotateAroundPivot(180,arrow.center);
+                RoundButton(arrow,10+i,Glyph.Back,()=>SelectPage((LobbyPage)(((int)page+move)%StreetNavigation.Cards)));
+                GUI.matrix=matrix;
             }
         }
 
-        void DrawKitSlots(Rect box)
+        static string EquipmentName(Tool item)=>item switch {
+            Tool.Grabber=>"Grabber",Tool.Sapling=>"Fig sapling",Tool.Can=>"Watering can",
+            Tool.Hand=>"Free hands",_=>ToolNames[(int)item]
+        };
+
+        void DrawKit(Rect r,bool full)
         {
-            Tool[] slots=story.Complete ? GardenTools : StoryTools;
+            float h=r.height;
+            if(full) RoundButton(new Rect(r.x,r.y,h*.12f,h*.12f),1,Glyph.Back,Home);
+            var title=Area(r,full?.107f:.015f,.019f,full?.185f:.266f,.106f);
+            Plate(title,Glass,Rim,h*.021f);
+            DrawText(title,"inventory","INVENTORY",h*.056f,Ivory,true);
+            Tool[] slots=story.Complete?GardenTools:StoryTools;
+            var list=Area(r,.015f,.15f,.26f,full?.817f:.63f);
             for(int i=0;i<slots.Length;i++)
             {
                 Tool item=slots[i];
-                Rect cell=Area(box,i/(float)slots.Length,0,1f/slots.Length,.98f);
+                Rect cell=Area(list,0,i/(float)slots.Length,1,.94f/slots.Length);
                 bool down=Hit(cell,20+i,()=>InspectTool(item));
-                Plate(Inset(cell,.003f*Layout.height),item==inspected?Sand:down?Mint:Panel,Edge,.014f*Layout.height);
-                var icon=Inset(cell,.009f*Layout.height);
-                if(item==Tool.Grabber) DrawGrabber(cell.center+Vector2.up*cell.width*.36f,cell.width*.76f,.35f);
-                else if(item==Tool.Sapling) Icon(icon,Glyph.Leaf,item==inspected?Ink:Mint);
+                Plate(cell,down?Ink:item==inspected?Pine:Glass,item==inspected?Mint:Rim,.017f*h);
+                var icon=Area(cell,.017f,.105f,.235f,.79f);
+                if(item==Tool.Grabber) DrawGrabber(icon.center+Vector2.up*icon.height*.41f,icon.height*.81f,.35f);
+                else if(item==Tool.Sapling) Icon(icon,Glyph.Leaf,Mint);
                 else DrawTool(icon,item);
-                if(!CanEquip(item)) Icon(Area(cell,.65f,.68f,.30f,.30f),Glyph.Lock,Ivory);
+                DrawText(Area(cell,.263f,0,.554f,1),null,EquipmentName(item),.039f*h,Ivory);
+                if(!CanEquip(item)) Icon(Area(cell,.848f,.18f,.122f,.64f),Glyph.Lock,Ivory);
             }
+            bool ready=CanEquip(inspected);
+            Rect panel=Area(r,.71f,full?.27f:.20f,.275f,full?.525f:.439f);
+            Plate(panel,Glass,Rim,h*.029f);
+            DrawText(Area(panel,.05f,.05f,.9f,.24f),null,EquipmentName(inspected),.059f*h,Ivory,true);
+            string info=inspected switch
+            {
+                Tool.Grabber=>"Collect safe litter",Tool.Sapling=>"Place the root ball",Tool.Can=>savedWater+" / 3 water",
+                Tool.Seed=>savedSeeds+" bean seeds",Tool.Trowel=>"Dig and cover",_=>"Carry or harvest"
+            };
+            DrawText(Area(panel,.05f,.32f,.9f,.167f),null,info,.039f*h,Mint);
+            var action=Area(panel,.05f,.596f,.90f,.324f);
+            if(!full) Button(action,5,"inventory","Open inventory",OpenCategory,true,Glyph.Bag);
+            else if(ready) Button(action,5,"equip_tool","Equip",ConfirmTool,true,Glyph.Check);
+            else DrawText(action,null,"Locked for this task",.037f*h,Sand);
+            var hint=Area(r,.39f,full?.865f:.684f,.22f,.092f);
+            Plate(hint,Glass,Rim,.024f*h);
+            DrawText(hint,null,"Drag to rotate",.036f*h,Ivory);
         }
         static readonly Tool[] GardenTools={ Tool.Trowel,Tool.Seed,Tool.Can,Tool.Hand };
 
@@ -361,6 +457,7 @@ namespace GrowingStreet
 
         void DrawInventory(Rect r)
         {
+            if(inLobby) { DrawKit(r,true); return; }
             Fill(Full,new Color(0,.05f,.06f,.58f));
             RoundButton(new Rect(r.x,r.y,.14f*r.height,.14f*r.height),1,Glyph.Back,CloseInventory);
             Rect box=Area(r,.12f,.03f,.76f,.94f);
@@ -391,7 +488,15 @@ namespace GrowingStreet
             Rect title=Area(card,.05f,.05f,.90f,.18f), detail=Area(card,.06f,.24f,.88f,.155f);
             Rect a=Area(card,.12f,.452f,.76f,.20f), b=Area(card,.12f,.70f,.76f,.19f);
             float h=r.height;
-            if(mode==ScreenMode.Language)
+            if(mode==ScreenMode.Challenge)
+            {
+                DrawText(title,"duel","LOCAL CHALLENGE",.075f*h,Ivory,true);
+                DrawText(detail,null,"Two players   /   One phone",.047f*h,Mint);
+                DrawText(a,null,"Grow a bean. Pick it quickly and carefully.",.042f*h,Ivory);
+                Button(b,2,null,"Player 1 ready",StartDuel,true,Glyph.Duo);
+                RoundButton(new Rect(r.x,r.y,h*.14f,h*.14f),3,Glyph.Back,Home);
+            }
+            else if(mode==ScreenMode.Language)
             {
                 DrawText(title,"language","LANGUAGE",.093f*h,Ivory,true);
                 DrawText(detail,null,"Our Growing Street",.044f*h,Mint);
