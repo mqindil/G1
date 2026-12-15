@@ -1,24 +1,12 @@
 # Project state • 15 December 2026
 
-## 15 December 2026 • M5 • Packing and equipment • from 16543d4
+## Current source
 
-Added a silent lunchbox demonstration at the stall and visual portion prompts. Added a timed pack exchange, paused lessons on focus loss, and aligned the radar target and indoor footprints with the world. See [test evidence](TEST_REPORT.md) for the scope of verification.
+[6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1) on feature/maadi-restoration passed a clean checkout of the remote project. The five previews, updated character, shared family villa, fixed marker and seven numbered object lessons are implemented in source. Existing scene, package, settings and asset metadata match 0846e99. Only Hamza was regenerated. The new BedLessons script has its own metadata. Save version 1 and the existing stage and garden keys remain unchanged. New viewing flags never award items.
 
-## 15 December 2026 • M4 • Shared home • from 81fa20a
+[Handover](HANDOVER.md) lists the checkpoints. [Tests](TEST_REPORT.md) separate external and Blender checks from open Unity and Android work. The owner handles Unity uploads.
 
-Retained the two-storey villa and garden. Added a kitchen, dining area, side glazing, pendant, warm plaster, coping and trailing balcony blooms. Adjusted lobby sun and camera. See [test evidence](TEST_REPORT.md) for the scope of verification.
-
-## 15 December 2026 • M3 • Hamza • from 970b286
-
-Remodelled the eyes, eyelids, brows, smile, hair, hoodie and undershirt, cargo pockets, hand, shoes and pack straps. Updated idle, stair pace, crouch and can support. See [test evidence](TEST_REPORT.md) for the scope of verification.
-
-## 15 December 2026 • M2 • Visual practice • from a7c190b
-
-Removed the teaching wrist and family advice. The shared lesson cursor now pauses, replays and recaps objects. Added a protective kit, bean sowing, growth over two mornings and basket collection with independent practice. See [test evidence](TEST_REPORT.md) for the scope of verification.
-
-## 15 December 2026 • M1 • Lobby • from 0846e99
-
-Five straight cards, highlighted selection, arrow browsing, repeat tap and explicit actions. The district fills the preview, inventory rotates a physical item, and full screens retain Back. Added a local challenge ready screen. See [test evidence](TEST_REPORT.md) for the scope of verification.
+## Earlier recovery baseline
 
 Active source is feature/maadi-restoration. Fetch the live branch head for the latest commit. main remained at ae2c2c2. Work recovered from adff148, tree 322363e1c08016e2264c9ad591ef901fd464411a. GitHub and local contents matched after the first interruption. This is the first full two-mission source candidate. Prior verified Android packaging is build 11 from ccf75b0, Unity 6000.7.0f1, 38.39 MB. No device acceptance is recorded.
 
@@ -33,9 +21,9 @@ Active source is feature/maadi-restoration. Fetch the live branch head for the l
 | Quality | External C# checks, geometry review, new Arabic atlas | Unity Play Mode, APK launch, frame times, allocations, temperature, mobile readability |
 | Curriculum | Condensed Growing Green Habits proposal reviewed. New story is an adaptation. | Teacher validation and later levels. Stops 4–10 are locked. |
 
-## Adventure update
+## Adventure update • 14 December 2026
 
-Current tested gameplay source `68b1041be9ea1e8d9b4abbbfa46cd86b5ec870a7`. Fast-forward checkpoints and the exact next action are in [HANDOVER.md](HANDOVER.md). Source includes five touch previews, a two-storey villa, reworked Hamza, stable world targets, four numbered 3D lessons, visible soil and equipment storage, and isolated development capture. English remains the primary interface. The 6000.0.58f2 project and URP 17.0.4 remain intact.
+Previous gameplay source `68b1041be9ea1e8d9b4abbbfa46cd86b5ec870a7`. Fast-forward checkpoints and the exact next action are in [HANDOVER.md](HANDOVER.md). Source includes five touch previews, a two-storey villa, reworked Hamza, stable world targets, four numbered 3D lessons, visible soil and equipment storage, and isolated development capture. English remains the primary interface. The 6000.0.58f2 project and URP 17.0.4 remain intact.
 
 External Android, WebGL and development C# checks, recovery, gesture, story, stride and spatial checks passed from a clean local clone. The Unity Editor, Game view, player packages, device acceptance and visual reference comparison remain outstanding. No new cloud build was started.
 

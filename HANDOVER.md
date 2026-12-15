@@ -1,24 +1,22 @@
 # Resume Our Growing Street
 
-## 15 December 2026 • M5 • Packing and equipment • from 16543d4
+## Verified source • 15 December 2026
 
-Added a silent lunchbox demonstration at the stall and visual portion prompts. Added a timed pack exchange, paused lessons on focus loss, and aligned the radar target and indoor footprints with the world. Run LunchDemo, try both portions, switch tools by bag and belt while moving, interrupt a recap, check map return and resume an older save. The owner handles Unity uploads manually.
+Fetch feature/maadi-restoration. The latest tested project is [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1), with GrowingStreetUnity tree `8f4e7731ee59402a2a0f761e6f647e887366ce18`. This documentation checkpoint leaves that tree intact. Resolve the latest source after fetching with `git log -1 --format=%H -- GrowingStreetUnity`.
 
-## 15 December 2026 • M4 • Shared home • from 81fa20a
+| Source | Change |
+| --- | --- |
+| a7c190b | Five live previews, repeat tap, district, inventory and local ready screen |
+| 970b286 | Object demonstrations, pause, replay, animated results and real bean practice |
+| 81fa20a | Hamza on the original skeleton, step contacts and two-hand watering support |
+| 16543d4 | Shared villa, kitchen, dining, garden frontage and camera projection checks |
+| 6ef4385 | Lunch demonstration, equipment change, radar and focus handling |
 
-Retained the two-storey villa and garden. Added a kitchen, dining area, side glazing, pendant, warm plaster, coping and trailing balcony blooms. Adjusted lobby sun and camera. Inspect LobbyPlay, LobbyProfile, LobbyBack and Kitchen. Walk past the stool and return upstairs at night. Compare indoor camera clearance and GPU time. The owner handles Unity uploads manually.
+A fresh local clone of the fetched commit passed [external checks](TEST_REPORT.md). GitHub writes, Git, Python, .NET and Blender worked. Unity Editor and batch playback were unavailable. No upload or build was requested from Unity. The owner will handle that step. Android 12 remains a historical comparison only.
 
-## 15 December 2026 • M3 • Hamza • from 970b286
+**Next action** — Open GrowingStreetUnity in Unity 6000.0.58f2 and run Growing Street → Inspect Courtyard → LobbyPlay. Start with the five previews and their full screens, then follow [the inspection matrix](BUILD_GUIDE.md). Check tool poses, the stairs and all seven lessons in motion. Run Android touch, frame pacing and upgrade tests before acceptance.
 
-Remodelled the eyes, eyelids, brows, smile, hair, hoodie and undershirt, cargo pockets, hand, shoes and pack straps. Updated idle, stair pace, crouch and can support. Check LobbyPlay and a moving third-person camera, then test stair pivots, crouch and both hands on the can. Profile skinning cost on Android. The owner handles Unity uploads manually.
-
-## 15 December 2026 • M2 • Visual practice • from a7c190b
-
-Removed the teaching wrist and family advice. The shared lesson cursor now pauses, replays and recaps objects. Added a protective kit, bean sowing, growth over two mornings and basket collection with independent practice. Open CleaningDemo, PumpDemo, PlantingDemo, WasteDemo, BeanDemo and HarvestDemo. Check each result and compare the live bed before and after Start Task. The owner handles Unity uploads manually.
-
-## 15 December 2026 • M1 • Lobby • from 0846e99
-
-Five straight cards, highlighted selection, arrow browsing, repeat tap and explicit actions. The district fills the preview, inventory rotates a physical item, and full screens retain Back. Added a local challenge ready screen. Inspect LobbyMap and LobbyInventory at 4:3, 16:9 and 20:9. Check tool clearance and Back, then the numbered teaching scenes. The owner handles Unity uploads manually.
+## Repository and account access
 
 The development branch is [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration). Open it explicitly. The default branch still describes Android 10. This project is a Unity game. No separate web game or external chat is required.
 
@@ -30,7 +28,7 @@ The development branch is [feature/maadi-restoration](https://github.com/mqindil
 
 ## Adventure update • 14 December 2026
 
-Fetch the live feature branch. The last checked gameplay revision is [68b1041](https://github.com/mqindil/G1/commit/68b1041be9ea1e8d9b4abbbfa46cd86b5ec870a7), tree `223a5c59e6ed782c162d116888e1e7531230c5f5`. This handover commit changes records only. Use `git log -1 --format=%H -- GrowingStreetUnity` to resolve the latest project change after fetching.
+The 14 December gameplay revision was [68b1041](https://github.com/mqindil/G1/commit/68b1041be9ea1e8d9b4abbbfa46cd86b5ec870a7), tree `223a5c59e6ed782c162d116888e1e7531230c5f5`. This handover commit changes records only. Use `git log -1 --format=%H -- GrowingStreetUnity` to resolve the latest project change after fetching.
 
 | Revision | Scope |
 | --- | --- |
@@ -41,7 +39,7 @@ Fetch the live feature branch. The last checked gameplay revision is [68b1041](h
 | 6b0c46f | Development inspection entries, isolated preferences, indoor radar and gesture checks |
 | 68b1041 | Bare-soil strip, wild grass, mounted nursery tool and clearance checks |
 
-**Next action** — Open GrowingStreetUnity in Unity 6000.0.58f2, choose Growing Street → Inspect Courtyard → LobbyPlay and capture the Game view. Follow the remaining 18 entries in [BUILD_GUIDE.md](BUILD_GUIDE.md). Start with five previews, return state, feet and safe areas. Continue through the bedroom, stairs, changing destinations, lessons and carried-item recovery. Test touch and persistent saves on a separate Android profile. The latest game code has no Unity or device acceptance. Android 12 predates these changes.
+The original inspection set had 19 entries. Start with five previews, return state, feet and safe areas. Continue through the bedroom, stairs, changing destinations, lessons and carried-item recovery. Test touch and persistent saves on a separate Android profile. The latest game code has no Unity or device acceptance. Android 12 predates these changes.
 
 The clean source checkout passed [external checks](TEST_REPORT.md). Existing asset GUIDs, project settings, scene, dependencies and v1 keys were preserved. Reference images were unavailable, so the written direction drove this pass. Compare in motion against the approved images when available. Keep the ten-stop layout provisional.
 

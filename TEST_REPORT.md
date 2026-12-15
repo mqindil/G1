@@ -1,5 +1,16 @@
 # Verification ledger
 
+## Clean checkout • 15 December 2026 • [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1)
+
+The fetched GitHub revision and staged tree matched. A new local clone from that commit was checked out detached. Tests left the checkout clean. A comparison against 0846e99 found no change to existing metadata, the scene, packages or project settings.
+
+- Recovery.py passed for 392 tracked files, 14 records, 176 unique GUIDs and 115 Resources paths.
+- RuntimeCheck compiled against UnityEngine.Modules 2021.3.33 with each of UNITY_ANDROID, UNITY_WEBGL and DEVELOPMENT_BUILD. Zero warnings and errors. The Editor assembly, Unity 6 conditional APIs and target players were outside this check.
+- 155 carousel assertions, seven lesson sequences with 29 clips, 720 pickup orders, 16 invalid saves, nine lunch paths and delayed effects passed. These exercise rules and cursors. Touch delivery, visuals and persistent device storage need real play.
+- 2,364 packed shoe angles, 12,003 ankle positions, 129,600 fixture approaches and locomotion checks at 24/30/60/90/120 Hz passed. Spatial checks found routes to 23 targets including the new ground-floor furnishings as obstacles.
+- Packed bind-pose projection at eight rotations on 1024×768, 1280×720, 2400×1080 and 2160×1080 reached 10.3–74.0% of the safe height. The cards start at 80.5%. This calculation excludes animation, occlusion and GUI rendering.
+- No Unity Editor playback, game screenshots, cloud submission or Android build was performed. The Blender reviews below are geometry inspections outside the production renderer.
+
 ## 15 December 2026 • M5 • Packing and equipment • from 16543d4
 
 All three RuntimeCheck configurations compiled against 2021.3.33 modules with zero errors or warnings. Seven lesson bindings and 29 steps passed, alongside all nine lunch paths, the 155 carousel checks, saves, walking and geometry tests. Unity Editor, packaging and phone acceptance remain unverified.

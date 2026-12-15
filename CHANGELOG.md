@@ -1,5 +1,9 @@
 # Change history
 
+## 15 December 2026 • Source verification
+
+Consolidated the manual handover after a clean checkout of [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1). Project files are unchanged.
+
 ## 15 December 2026 • M5 • Packing and equipment • from 16543d4
 
 Added a silent lunchbox demonstration at the stall and visual portion prompts. Added a timed pack exchange, paused lessons on focus loss, and aligned the radar target and indoor footprints with the world.

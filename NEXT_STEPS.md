@@ -1,31 +1,11 @@
 # نقطة الاستكمال
 
-## M5 • Packing and equipment • 15 December
+## اختبار نسخة [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1) • ١٥ ديسمبر
 
-Run LunchDemo, try both portions, switch tools by bag and belt while moving, interrupt a recap, check map return and resume an older save.
-
-## M4 • Shared home • 15 December
-
-Inspect LobbyPlay, LobbyProfile, LobbyBack and Kitchen. Walk past the stool and return upstairs at night. Compare indoor camera clearance and GPU time.
-
-## M3 • Hamza • 15 December
-
-Check LobbyPlay and a moving third-person camera, then test stair pivots, crouch and both hands on the can. Profile skinning cost on Android.
-
-## M2 • Visual practice • 15 December
-
-Open CleaningDemo, PumpDemo, PlantingDemo, WasteDemo, BeanDemo and HarvestDemo. Check each result and compare the live bed before and after Start Task.
-
-## M1 • Lobby • 15 December
-
-Inspect LobbyMap and LobbyInventory at 4:3, 16:9 and 20:9. Check tool clearance and Back, then the numbered teaching scenes.
-
-## تحديث المغامرة على 68b1041
-
-1. افتح مشروع GrowingStreetUnity على Unity 6000.0.58f2 واختار Growing Street → Inspect Courtyard → LobbyPlay. راجع اللقطة عند 16:9 و20:9 و4:3 وجرّب اللمس مع حواف الشاشة. اختبر السحب وإلغاء اللمسة والتأكيد والرجوع وتدوير حمزة والأدوات مع حفظ قديم وجديد.
-2. كمّل حالات [دليل الاختبار](BUILD_GUIDE.md) من Bedroom وStaircase وHall لحد Arrival. لفّ الكاميرا وانت ماشي وتأكد إن السهم ثابت على الهدف. راجع طلوع السلم وقت النوم ونزوله الصبح وبقاء مسار الباب مفتوح.
-3. راجع الـ17 خطوة في العروض الأربعة، خصوصًا الملقاط والفرز وإغلاق المضخة والري من الصنبور. جرّب الرجوع والإعادة والخروج وسط العرض وتأكد إن مفيش نقاط أو أدوات مجانية. راجع Resume بحفظ الاختبار المؤقت قبل تجربة الإغلاق الفعلي على جهاز منفصل.
-4. صوّر اللعب من Unity وقارن بالصور المعتمدة لما تتوفر. سجّل إصدار المشروع والجهاز ونتيجة الاختبار. مفيش بناء جديد مطلوب دلوقتي.
+1. افتح GrowingStreetUnity في Unity 6000.0.58f2. ابدأ من Growing Street → Inspect Courtyard → LobbyPlay. جرّب 4:3 و16:9 و20:9. راجع تدوير حمزة والعتاد، السحب والإلغاء، الضغطة التانية والرجوع لكل معاينة. جرّب فتح التحدي وتمرير الموبايل بين اللاعبين.
+2. امشِ من Bedroom للسلم والمطبخ وباب الجنينة. ارجع بالليل ولف الكاميرا. راجع ثبات السهم، خلو المسار ووقفة الرجلين ومسكة الإيد من المنظورين.
+3. شغّل العروض السبعة من [دليل الاختبار](BUILD_GUIDE.md). وقّف كل عرض وأعد خطوة، اخرج من التطبيق وارجع له، وراجع النتيجة المتحركة. بعد Start Task لازم الطفل ينفّذ النشاط بنفسه. اختبر الحفظ المؤقت في Resume قبل تجربة ترقية حفظ قديم.
+4. صوّر من تشغيل Unity فقط. سجّل الجهاز والنسخة وقياسات الأداء ومشاكل اللمس في TEST_REPORT.md. صاحب المشروع مسؤول عن الرفع اليدوي.
 
 ## مقارنة النسخة القديمة واختبارات الاستمرارية
 
