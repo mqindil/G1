@@ -10,7 +10,7 @@ namespace GrowingStreet
         int DecisionId=>WaterChoice?Restoration.WaterDecision:story.delivered;
         static readonly string[] WaterGoals={"Choose","Ask Grandpa","Nile overlook","Watch with Grandpa"};
         static readonly string[] WaterActions={"Choose","Ask","Look","Watch"};
-        static readonly string[] Healthy={"Paper collected","Bottles collected","Clear drain","Sealed tank","Clean ground"};
+        static readonly string[] Healthy={"Paper collected","Bottles collected","Clear drain","Tank collected","Clean ground"};
         static readonly string[] Risks={"Smoke","Plastic in water","Blocked drain","Dirty water"};
         readonly RenderTexture[] cards=new RenderTexture[2];
         int selectedOption=-1, comparing=-1, filmKind;
@@ -266,8 +266,10 @@ namespace GrowingStreet
         {
             if(story.pendingReview!=decision+1) yield break;
             int film=Restoration.Film(decision);
-            Vector3 aim=decision==4?Pool:decision==3?TankBase:Desk(decision)+Vector3.up*.56f;
-            Vector3 offset=decision>=3?new Vector3(1.6f,2.3f,-2.2f):
+            // The attendant has already removed the tank at decision 3.
+            // Frame the cleared garden rather than photographing an empty trolley socket.
+            Vector3 aim=decision==4?Pool:decision==3?Vector3.Lerp(Plot,Pool,.45f)+Vector3.up*.42f:Desk(decision)+Vector3.up*.56f;
+            Vector3 offset=decision==3?new Vector3(2.4f,3.1f,-4.2f):decision==4?new Vector3(1.6f,2.3f,-2.2f):
                 (decision==2?Vector3.left:Vector3.forward)*2.21f+Vector3.up*.8f;
             Shot(aim+offset,aim,48);
             yield return Photograph(0,eye,subject,lens);
@@ -276,6 +278,9 @@ namespace GrowingStreet
             else yield return RiskStill(film);
             do
             {
+                // Temporary sets are destroyed after playback. Return the live
+                // background to the real result before displaying either card.
+                Shot(aim+offset,aim,48);
                 reviewNext=replayFilm=false;
                 comparing=decision;
                 touchButtons.Clear();

@@ -17,6 +17,10 @@ namespace GrowingStreet
         public int version = 1, sorted, carried = -1, delivered, choice = -1;
         public TaskId task;
         public int guide;
+        // The new profile starts at the same bedroom position on each attempt.
+        // Require a short deliberate walk, not gravity, an idle stick or a blocked push.
+        public bool PracticedMove(float input,float distanceFromWake) =>
+            task==TaskId.Door && guide==1 && input>.05f && distanceFromWake>=.18f;
         // Append-only v1 extension. No gameplay inventory or score is stored
         // in a film. pendingReview is one-based so old records read as idle.
         public int waterPlan, seen, pendingReview;

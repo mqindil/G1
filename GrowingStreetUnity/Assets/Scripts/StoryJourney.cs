@@ -158,6 +158,7 @@ namespace GrowingStreet
             SyncStory();
             RouteToGoal(true);
             if(story.pendingReview!=0) StartCoroutine(ResumeReview());
+            else if(Guide==3) OpenInventory();
         }
 
         Transform destination;

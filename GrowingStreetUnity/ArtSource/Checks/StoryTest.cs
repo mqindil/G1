@@ -130,6 +130,20 @@ static class StoryTest
         Console.WriteLine("7 lessons and 33 clips passed pause, recap, replay, back, early skip and result checks");
         var save=new JsonSerializerOptions{IncludeFields=true};
         var intro=new Restoration {guide=1};
+        Check(!intro.PracticedMove(0,.9f) && !intro.PracticedMove(.7f,0) &&
+              !intro.PracticedMove(.8f,.17f) && !new Restoration().PracticedMove(1,.5f),"deliberate movement only");
+        foreach(int hz in new[]{24,30,60,90,120})
+        {
+            float walked=0;
+            for(int frame=0;frame<hz && intro.guide==1;frame++)
+            {
+                walked+=.32f/hz;
+                if(intro.PracticedMove(.42f,walked)) intro.guide++;
+            }
+            Check(intro.guide==2 && walked>=.18f && walked<.20f && !intro.PracticedMove(1,.4f),"first walk once");
+            intro.guide=1;
+        }
+        Console.WriteLine("First-walk threshold passed at five rates, including blocked and idle input");
         for(int i=1;i<7;i++)
         {
             intro.guide=i;

@@ -39,7 +39,6 @@ namespace GrowingStreet
 
         bool GuideUpdate()
         {
-            if(Guide==1 && travel.sqrMagnitude>.000001f) ForwardGuide();
             if(Guide==3 && mode==ScreenMode.Play) ForwardGuide();
             if(Guide==4)
                 Shot(Bedroom.Origin+new Vector3(-.61f,1.23f,-.36f),

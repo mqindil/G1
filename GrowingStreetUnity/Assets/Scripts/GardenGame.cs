@@ -454,7 +454,7 @@ namespace GrowingStreet
             pitch = Mathf.Lerp(pitch, desiredPitch, 1-Mathf.Exp(-20f*Time.deltaTime));
             if(onMission)
             {
-                if(Input.GetKeyDown(KeyCode.I)) { OpenInventory(); return; }
+                if(Guide!=1 && Input.GetKeyDown(KeyCode.I)) { OpenInventory(); return; }
                 if(Input.GetKeyDown(KeyCode.E)) UseStory();
                 if(!busy) StoryUpdate();
                 if(busy || mode!=ScreenMode.Play) return;
@@ -507,6 +507,13 @@ namespace GrowingStreet
             for(int i=0;i<sweeps;i++) body.Move(step);
             travel=hero.position-before;
             travel.y=0;
+            // PoseWalk consumes and clears this delta in LateUpdate. Observe
+            // the controller here, before presentation, even at high frame rates.
+            if(Guide==1 && travel.sqrMagnitude>0 && story.PracticedMove(input,Flat(hero.position,Bedroom.Wake)))
+            {
+                ResetStick();
+                ForwardGuide();
+            }
             // Drop blocked momentum instead of sliding sideways when clearing a wall.
             if(dt>.0001f && travel.sqrMagnitude<velocity.sqrMagnitude*dt*dt*.56f)
                 velocity=Vector3.ClampMagnitude(travel/dt,speed);

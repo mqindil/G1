@@ -14,7 +14,7 @@ namespace GrowingStreet
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
             PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
-            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView
+            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview
         }
 
         Inspection inspect;
@@ -80,7 +80,7 @@ namespace GrowingStreet
                 return;
             }
             var task=inspect switch {
-                Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo=>TaskId.Done,
+                Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo or Inspection.FinalReview=>TaskId.Done,
                 Inspection.LobbyInventory or Inspection.FullInventory or Inspection.Dig or Inspection.GripView=>TaskId.Dig,
                 Inspection.LobbyProgress or Inspection.WasteDemo=>TaskId.Collection,
                 Inspection.Arrival or Inspection.CleaningDemo=>TaskId.Garden,
@@ -98,7 +98,7 @@ namespace GrowingStreet
                 _=>TaskId.Door
             };
             var seed=new Restoration {task=task,sorted=task>=TaskId.Pool?63:0,carried=task==TaskId.Sort?1:-1};
-            if(inspect==Inspection.Onboarding) seed.guide=1;
+            if(inspect is Inspection.Onboarding or Inspection.FirstWalk) seed.guide=1;
             if(inspect==Inspection.AdultRoute) seed.waterPlan=1;
             if(inspect==Inspection.PumpRun) seed.waterPlan=3;
             if(inspect==Inspection.WaterRetry) seed.waterPlan=2;
@@ -107,6 +107,7 @@ namespace GrowingStreet
             if(task==TaskId.Done)
             {
                 seed.delivered=4;
+                if(inspect==Inspection.FinalReview) { seed.seen=15; seed.pendingReview=4; }
                 if(inspect==Inspection.LunchDemo) PlayerPrefs.SetInt(CompletedKey,2);
                 if(inspect==Inspection.HarvestDemo) PlayerPrefs.SetInt("bed1",6);
             }
@@ -240,13 +241,28 @@ namespace GrowingStreet
                     StartStory();
                     switch(inspect)
                     {
+                        case Inspection.FirstWalk:
+                            yield return OnboardingProbe();
+                            break;
+                        case Inspection.FinalReview:
+                            for(int i=0;i<240 && comparing<0;i++)
+                            {
+                                if(negative) throw new System.InvalidOperationException("Repeated water film");
+                                yield return null;
+                            }
+                            if(comparing!=3 || story.ReadyForNextLevel || LoadStory().Points!=110)
+                                throw new System.InvalidOperationException("Final comparison lost on resume");
+                            break;
                         case Inspection.Onboarding:
                         case Inspection.AdultRoute: break;
                         case Inspection.PumpChoice:
                         case Inspection.DisposalCards:
                             SetInspectionPose(Goal+Vector3.up*.04f,0);
                             UseStory();
-                            if(mode!=ScreenMode.Decision) throw new System.InvalidOperationException("Decision missing");
+                            // StoryAction delegates to nested garden and pump coroutines.
+                            for(int i=0;i<30 && (mode!=ScreenMode.Decision || busy);i++) yield return null;
+                            if(mode!=ScreenMode.Decision || busy || selectedOption!=-1)
+                                throw new System.InvalidOperationException("Neutral decision missing");
                             break;
                         case Inspection.AirFilm:
                         case Inspection.BottleFilm:
@@ -360,6 +376,33 @@ namespace GrowingStreet
             if(snapshot!=JsonUtility.ToJson(story) || snapshot!=PlayerPrefs.GetString(StoryKey))
                 throw new System.InvalidOperationException("What If affected a real checkpoint");
             Debug.Log("[Street] Film left the checkpoint intact");
+        }
+
+        IEnumerator OnboardingProbe()
+        {
+            driveTest=true;
+            try
+            {
+                for(int i=0;i<5;i++) yield return null;
+                if(Guide!=1) throw new System.InvalidOperationException("Idle advanced guide");
+                testStick=Vector2.up*.72f;
+                for(int i=0;i<180 && Guide==1;i++) yield return null;
+                testStick=Vector2.zero;
+                if(Guide!=2 || LoadStory().guide!=2 || Flat(hero.position,Bedroom.Wake)<.18f)
+                    throw new System.InvalidOperationException("First walk did not open backpack prompt");
+                OpenInventory();
+                if(Guide!=3 || mode!=ScreenMode.Inventory) throw new System.InvalidOperationException("Bag not opened");
+                Home();
+                story=LoadStory();
+                StartStory();
+                if(Guide!=3 || mode!=ScreenMode.Inventory || Step!=TaskId.Door)
+                    throw new System.InvalidOperationException("Backpack prompt skipped on resume");
+                CloseInventory();
+                for(int i=0;i<5 && Guide==3;i++) yield return null;
+                if(Guide!=4 || LoadStory().guide!=4 || !storyCamera)
+                    throw new System.InvalidOperationException("Destination introduction missing");
+            }
+            finally { driveTest=false; testStick=move=Vector2.zero; }
         }
 
         IEnumerator DecisionProbe()
