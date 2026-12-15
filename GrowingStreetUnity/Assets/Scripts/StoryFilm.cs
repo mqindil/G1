@@ -52,7 +52,7 @@ namespace GrowingStreet
                 var note=Area(r,.19f,.804f,.62f,.134f);
                 Plate(note,Panel,Edge,h*.031f);
                 DrawText(Area(note,.035f,.01f,.93f,.375f),null,negative?"WHAT IF?":"DELIVERED",h*.036f,Mint,true);
-                DrawText(Area(note,.035f,.38f,.93f,.57f),null,negative?Consequences[filmKind]:"+15",h*.043f,Ivory);
+                DrawText(Area(note,.035f,.38f,.93f,.57f),null,negative?(outcomeLabel??Consequences[filmKind]):"+15",h*.043f,Ivory);
                 return;
             }
             if(Step==TaskId.Travel && story.ServiceRoute && story.delivered==3 && storyCamera)

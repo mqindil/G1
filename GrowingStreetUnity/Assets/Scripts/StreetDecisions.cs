@@ -180,6 +180,8 @@ namespace GrowingStreet
             {
                 case 0: OfferDecision(); yield break;
                 case 1:
+                    bool restoreFirst=first;
+                    if(restoreFirst) ToggleCamera();
                     var adult=neighbours[2];
                     for(float t=0;t<1;t+=Time.deltaTime/1.56f)
                     {
@@ -197,6 +199,7 @@ namespace GrowingStreet
                         yield return null;
                     }
                     hamza.ResetPose();
+                    if(restoreFirst) ToggleCamera();
                     adultSurvey=0;
                     Checkpoint(TaskId.Pump,2);
                     break;

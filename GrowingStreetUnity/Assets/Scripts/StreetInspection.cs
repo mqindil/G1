@@ -12,7 +12,9 @@ namespace GrowingStreet
         {
             Off, LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge,
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
-            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom
+            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
+            PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
+            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry
         }
 
         Inspection inspect;
@@ -85,6 +87,10 @@ namespace GrowingStreet
                 Inspection.Cleaning or Inspection.Resume=>TaskId.Pickup,
                 Inspection.Sorting=>TaskId.Sort,
                 Inspection.PumpDemo=>TaskId.Pool,
+                Inspection.PumpChoice or Inspection.AdultRoute or Inspection.PumpRun or Inspection.WaterRetry=>TaskId.Pump,
+                Inspection.FirstDelivery or Inspection.RetryDelivery=>TaskId.Travel,
+                Inspection.DisposalCards or Inspection.PendingReview or Inspection.AirFilm or
+                    Inspection.BottleFilm or Inspection.DrainFilm or Inspection.ClinicFilm=>TaskId.Choose,
                 Inspection.PlantingDemo=>TaskId.PlantKit,
                 Inspection.Fill=>TaskId.Fill,
                 Inspection.Water=>TaskId.Irrigate,
@@ -92,6 +98,11 @@ namespace GrowingStreet
             };
             var seed=new Restoration {task=task,sorted=task>=TaskId.Pool?63:0,carried=task==TaskId.Sort?1:-1};
             if(inspect==Inspection.Onboarding) seed.guide=1;
+            if(inspect==Inspection.AdultRoute) seed.waterPlan=1;
+            if(inspect==Inspection.PumpRun) seed.waterPlan=3;
+            if(inspect==Inspection.WaterRetry) seed.waterPlan=2;
+            if(task==TaskId.Travel) seed.choice=inspect==Inspection.FirstDelivery?0:1;
+            if(inspect==Inspection.PendingReview) seed.pendingReview=seed.delivered=1;
             if(task==TaskId.Done)
             {
                 seed.delivered=4;
@@ -228,7 +239,31 @@ namespace GrowingStreet
                     StartStory();
                     switch(inspect)
                     {
-                        case Inspection.Onboarding: break;
+                        case Inspection.Onboarding:
+                        case Inspection.AdultRoute: break;
+                        case Inspection.PumpChoice:
+                        case Inspection.DisposalCards:
+                            SetInspectionPose(Goal+Vector3.up*.04f,0);
+                            UseStory();
+                            if(mode!=ScreenMode.Decision) throw new System.InvalidOperationException("Decision missing");
+                            break;
+                        case Inspection.AirFilm:
+                        case Inspection.BottleFilm:
+                        case Inspection.DrainFilm:
+                        case Inspection.ClinicFilm:
+                            busy=true;
+                            string beforeFilm=JsonUtility.ToJson(story);
+                            StartCoroutine(ProbeFilm((int)inspect-(int)Inspection.AirFilm,beforeFilm));
+                            int wait=inspect==Inspection.ClinicFilm?515:inspect==Inspection.AirFilm?481:145;
+                            for(int i=0;i<wait;i++) yield return null;
+                            break;
+                        case Inspection.PumpRun:
+                        case Inspection.FirstDelivery:
+                        case Inspection.RetryDelivery:
+                        case Inspection.WaterRetry:
+                        case Inspection.PendingReview:
+                            yield return DecisionProbe();
+                            break;
                         case Inspection.BrothersBalcony: SetInspectionPose(Bedroom.Upstairs+new Vector3(-1.42f,.035f,5.09f),180); break;
                         case Inspection.GrandparentsRoom: SetInspectionPose(Bedroom.Upstairs+new Vector3(1.42f,.035f,1.07f),0); break;
                         case Inspection.StairRun:
@@ -314,6 +349,49 @@ namespace GrowingStreet
             finally { EndCapture(); }
         }
 
+        IEnumerator ProbeFilm(int kind,string snapshot)
+        {
+            yield return Simulation(kind);
+            storyCamera=busy=false;
+            if(snapshot!=JsonUtility.ToJson(story) || snapshot!=PlayerPrefs.GetString(StoryKey))
+                throw new System.InvalidOperationException("What If affected a real checkpoint");
+            Debug.Log("[Street] Film left the checkpoint intact");
+        }
+
+        IEnumerator DecisionProbe()
+        {
+            bool water=inspect is Inspection.PumpRun or Inspection.WaterRetry;
+            bool retry=inspect is Inspection.RetryDelivery or Inspection.WaterRetry;
+            if(inspect==Inspection.PumpRun)
+            {
+                SetInspectionPose(Observer+Vector3.up*.042f,-90);
+                adultSurvey=0;
+                for(int i=0;i<1350 && !AdultReady;i++)
+                {
+                    MoveAdult();
+                    yield return null;
+                }
+                if(!AdultReady) throw new System.InvalidOperationException("Grandpa could not reach pump");
+            }
+            if(inspect!=Inspection.PendingReview)
+            {
+                SetInspectionPose(Goal+Vector3.up*.039f,180);
+                UseStory();
+            }
+            for(int i=0;i<1800 && (retry?mode!=ScreenMode.Decision:comparing<0);i++)
+                yield return null;
+            var saved=LoadStory();
+            if(retry)
+            {
+                if(mode!=ScreenMode.Decision || !saved.Watched(water?4:0) || !AtGoal || saved.delivered!=0 ||
+                    saved.sorted!=63 || saved.Points!=(water?0:50) || saved.waterPlan!=0 || saved.choice!=-1)
+                    throw new System.InvalidOperationException("Unsafe retry");
+            }
+            else if(comparing!=(water?4:0) || saved.pendingReview!=comparing+1 ||
+                saved.Points!=(water?0:65) || !saved.TankFull)
+                throw new System.InvalidOperationException("Review checkpoint missing");
+        }
+
         void SetInspectionStep(LessonSequence sequence)
         {
             inspectStep=Mathf.Clamp(inspectStep,1,sequence.Count);
@@ -331,6 +409,8 @@ namespace GrowingStreet
 #if UNITY_EDITOR
             render=$" draws={UnityEditor.UnityStats.drawCalls} triangles={UnityEditor.UnityStats.triangles}";
 #endif
+            Debug.Log($"[Street] guide={Guide} groundGPS={routeVisible} plan={story.waterPlan} " +
+                $"seen={story.seen} pending={story.pendingReview} comparison={comparing} points={story.Points}");
             Debug.Log($"[Street] {inspect} scene={gameObject.scene.name} screen={mode} page={page} "+
                 $"mission={(story.Restored?2:1)} objective={Step} player={hero.position:F3} target={target:F3} "+
                 $"marker={marker} camera={view.transform.position:F3} animation={action} tool={tool} "+

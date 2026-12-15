@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** Exercise the new inspection entries, run multirate motion traces and verify collisions, cards and safe-area layouts. Consolidate handover for manual build.
+
 **15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** Extend pollution storyboards with the household, clinic, handler and animals. Play-test escort, offscreen renders and retries on device.
 
 **15 Dec 2026 • F • Object lessons • base d92545a** Add equivalent choice presentations, adult-assisted pump route, hypothetical outcomes and recovery. Check all CleaningDemo steps and labels in Play Mode.

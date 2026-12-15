@@ -1,5 +1,7 @@
 # Verification ledger
 
+**15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** RuntimeCheck Android, WebGL and development variants compiled outside Unity. 33 lesson clips and decision tests passed. Added runtime assertions comparing the live and saved state before and after each film. These assertions await Play Mode. External checks only. Unity and Android acceptance pending.
+
 **15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** RuntimeCheck Android and development, Space and StoryTest passed, including both orders of five choices, shared water film, interrupted comparisons, 21 invalid records and duplicate-award rejection. External checks only. Unity and Android acceptance pending.
 
 **15 Dec 2026 • F • Object lessons • base d92545a** Android and development RuntimeCheck, 7 lessons, 33 clips, category order, pause, replay, manual progression, recap and mission binding passed. External checks only. Unity and Android acceptance pending.

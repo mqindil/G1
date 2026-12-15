@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** Reused skinned characters with private poses for street collection, distant smoke, a retreating dove, possible untreated-water illness and clinic care. Added isolated inspection scenarios for both first choices, pump escort, review resume, all four films and water retry. Exercise the new inspection entries, run multirate motion traces and verify collisions, cards and safe-area layouts. Consolidate handover for manual build.
+
 **15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** Added neutral in-engine choice stills, explicit selection and travel, a trusted-adult request and escorted pump interaction. Existing four handoffs share the consequence player, review cards and retry. The v1 extension saves film history and resumes pending comparisons after successful actions. Extend pollution storyboards with the household, clinic, handler and animals. Play-test escort, offscreen renders and retries on device.
 
 **15 Dec 2026 • F • Object lessons • base d92545a** Each paper, plastic bottle and residual wrapper gets its own pickup and matching tray demonstration using the mission props. Added projected object labels, a shape match and a timed correction cue. Extended the inspection window to eight steps. Add equivalent choice presentations, adult-assisted pump route, hypothetical outcomes and recovery. Check all CleaningDemo steps and labels in Play Mode.

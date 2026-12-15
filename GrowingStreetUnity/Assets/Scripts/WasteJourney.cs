@@ -72,7 +72,6 @@ namespace GrowingStreet
             int kind=story.delivered;
             bool accepted=story.ServiceRoute;
             if(!accepted) { yield return WrongTurn(kind); yield break; }
-            else
             {
                 bool wasFirst=first;
                 if(first) ToggleCamera();
@@ -169,10 +168,14 @@ namespace GrowingStreet
 
         IEnumerator Simulation(int kind,bool still=false)
         {
+            outcomeLabel=null;
             filmKind=kind;
             bool river=kind==1 || kind==3;
             Vector3 anchor=river?new Vector3(-23.54f,-.09f,1.42f):
                 kind==2?Lookouts[2]+Vector3.right*1.63f:new Vector3(-1.44f,.032f,-14.27f);
+            negative=!still;
+            if(kind==0 && !still) yield return StreetCollection(anchor);
+            if(kind==0) anchor=new Vector3(-1.21f,.032f,-14.16f);
             var root=Group(transform,"What if",anchor);
             var moving=new Transform[12];
             for(int i=0;i<moving.Length;i++)
@@ -182,6 +185,14 @@ namespace GrowingStreet
                 else moving[i]=Scrap(root,kind);
             }
             Transform fish=null,backwater=null;
+            AirScene air=kind==0?new AirScene(root,walks[3].rig):null;
+            if(kind==3)
+                for(int i=0;i<4;i++)
+                {
+                    var drop=moving[i];
+                    drop.localPosition=new Vector3(1.73f,0,-.1f);
+                    drop.localScale=Vector3.zero;
+                }
             if(river)
             {
                 fish=Group(root,"Tilapia",Vector3.zero);
@@ -190,9 +201,8 @@ namespace GrowingStreet
                 Ball(fish,"Eye",new(.081f,.059f,.144f),Vector3.one*.039f,"203C44");
             }
             if(kind==2) backwater=Ball(root,"Backed up water",Vector3.zero,Vector3.one,"608C97");
-            for(float t=still?.82f:0;t<1;t+=Time.deltaTime/4.91f)
+            for(float t=still?.82f:0;t<1;t+=Time.deltaTime/(kind==0?6.55f:4.91f))
             {
-                negative=!still;
                 if(river)
                 {
                     Shot(anchor+new Vector3(3.44f-1.02f*t,1.91f+.84f*t,-1.17f),anchor,53);
@@ -200,7 +210,13 @@ namespace GrowingStreet
                     fish.localPosition=new(.63f+.12f*Mathf.Sin(t*11),.012f,-.88f+1.21f*t-2.68f*escape);
                     fish.localRotation=Quaternion.Euler(0,Mathf.Sin(t*42)*11+180*Ease(t,.40f,.58f),0);
                 }
-                else if(kind==0) Shot(anchor+new Vector3(-3.78f,2.49f,-1.74f),anchor+Vector3.up*(1.21f+t*1.82f),58);
+                else if(kind==0)
+                {
+                    if(t>.38f) outcomeLabel=null;
+                    air.Pose(t);
+                    var watch=anchor+new Vector3(.68f+1.03f*t,1.26f,0);
+                    Shot(watch+new Vector3(-.78f,1.06f,4.65f-1.66f*t),watch,51);
+                }
                 else
                 {
                     Shot(anchor+new Vector3(-1.21f,1.63f,-1.19f+t*.59f),anchor,55);
@@ -213,13 +229,14 @@ namespace GrowingStreet
                     Vector3 radial=new(Mathf.Sin(i*2.4f),0,Mathf.Cos(i*2.4f));
                     if(kind==0)
                     {
-                        obj.localScale=Vector3.one*f*(.51f+.73f*t);
-                        obj.localPosition=radial*f*.56f+new Vector3(t*f*1.35f,.51f+f*(1.24f+i*.25f)+t*.56f,0);
+                        obj.localScale=Vector3.one*f*(.31f+.58f*t);
+                        obj.localPosition=radial*f*.39f+new Vector3(t*f*2.08f,.18f+f*(.92f+i*.219f)+t*.42f,0);
                     }
                     else if(kind==3)
                     {
                         obj.localScale=new Vector3(1.34f,.056f,1.23f)*f;
-                        obj.localPosition=radial*f*(.28f+.088f*i);
+                        obj.localPosition=radial*f*(.28f+.088f*i)+Vector3.right*1.72f*(1-f);
+                        obj.localRotation=Quaternion.Euler(0,t*39+i*41,0);
                     }
                     else
                     {
@@ -233,6 +250,8 @@ namespace GrowingStreet
                 yield return null;
             }
             yield return Photograph(1,eye,subject,lens);
+            if(kind==3 && !still) yield return CareCutaway(root);
+            outcomeLabel=null;
             negative=false;
             root.gameObject.SetActive(false);
             Destroy(root.gameObject);

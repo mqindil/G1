@@ -28,6 +28,29 @@ namespace GrowingStreet
         public Transform LeftHand => joints[5];
         public Transform RightHand => joints[8];
 
+        // The cutaway borrows immutable skin data only. Its poses, bones and
+        // lifetime are independent from the actor following a street route.
+        public FamilyRig(Transform parent,FamilyRig source)
+        {
+            model=parent;
+            child=source.child;
+            var src=source.Skin;
+            Skin=parent.gameObject.AddComponent<SkinnedMeshRenderer>();
+            Skin.sharedMesh=src.sharedMesh;
+            Skin.sharedMaterial=src.sharedMaterial;
+            Skin.quality=src.quality;
+            Skin.localBounds=src.localBounds;
+            var bind=src.sharedMesh.bindposes;
+            for(int i=0;i<joints.Length;i++)
+            {
+                joints[i]=Group(i==0?parent:joints[Parents[i]],Names[i],Vector3.zero);
+                joints[i].position=parent.TransformPoint(bind[i].inverse.MultiplyPoint3x4(Vector3.zero));
+            }
+            Skin.bones=joints;
+            Skin.rootBone=joints[0];
+            ResetPose();
+        }
+
         public FamilyRig(Transform parent, string name)
         {
             model = parent;

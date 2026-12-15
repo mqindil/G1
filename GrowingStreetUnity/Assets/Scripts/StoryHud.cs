@@ -48,7 +48,7 @@ namespace GrowingStreet
             }
             }
             Rect map=new(r.x+d*1.06f,r.y,h*.315f,h*.282f);
-            bool indoors=!full && (Step==TaskId.Door || Step==TaskId.Sleep &&
+            bool indoors=!full && (Step==TaskId.Door || (houseCount>0 || Step==TaskId.Sleep) &&
                 Mathf.Abs(hero.position.x-Bedroom.Origin.x)<3 && Mathf.Abs(hero.position.z-Bedroom.Origin.z)<5.9f);
             float scale=h*(indoors?.0315f:.0075f);
             Vector2 Radar(Vector3 p)=>full?ProjectMap(p):map.center+(indoors?
@@ -57,12 +57,12 @@ namespace GrowingStreet
             {
                 Plate(map,Panel,Edge,.022f*h);
                 if(!teaching) Hit(map,4,OpenPlan);
-                void Block(float x,float z,float w,float depth)=>
-                    Fill(new Rect(Radar(new Vector3(x-w/2,0,z+depth/2)),new Vector2(w,depth)*scale),Edge,h*.004f);
+                void Block(float x,float z,float w,float depth,bool floor=false)=>
+                    Fill(new Rect(Radar(new Vector3(x-w/2,0,z+depth/2)),new Vector2(w,depth)*scale),floor?new Color(.12f,.21f,.23f,.94f):Edge,h*.004f);
                 if(indoors)
                 {
                     var o=Bedroom.Origin;
-                    Block(o.x,o.z+1.85f,5.6f,7.66f);
+                    Block(o.x,o.z+1.85f,5.6f,7.66f,true);
                     Block(o.x,o.z+Bedroom.FlightZ,3.6f,1.26f);
                     for(int i=0;i<Bedroom.Treads;i++)
                         Block(o.x-Bedroom.HalfRun+(i+.5f)*2*Bedroom.HalfRun/Bedroom.Treads,
