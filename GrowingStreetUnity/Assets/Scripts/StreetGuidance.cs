@@ -201,7 +201,7 @@ namespace GrowingStreet
             if(Step==TaskId.Sleep && course.Count>0 && Flat(course[course.Count-1],hallExit)<.28f)
             {
                 for(int i=HouseLinks.Length-1;i>=0;i--) course.Add(HouseLinks[i]);
-                course.Add(Bedroom.Upstairs+Vector3.left*1.625f);
+                course.Add(Bedroom.Upstairs+new Vector3(-1.76f,0,-.38f));
                 course.Add(Bedroom.Bedside);
                 return;
             }

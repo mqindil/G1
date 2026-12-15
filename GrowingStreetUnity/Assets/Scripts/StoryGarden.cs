@@ -160,7 +160,7 @@ namespace GrowingStreet
                 for(float t=0;t<.45f && Flat(hero.position,target)<.69f;t+=Time.deltaTime)
                 {
                     Vector3 before=hero.position;
-                    body.Move((back*1.72f-Vector3.up*4)*Time.deltaTime);
+                    MovePlayer((back*1.72f-Vector3.up*4)*Time.deltaTime);
                     hamza.Travel(hero.position-before,0,false);
                     yield return null;
                 }

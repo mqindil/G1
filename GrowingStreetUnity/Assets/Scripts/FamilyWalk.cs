@@ -164,7 +164,8 @@ namespace GrowingStreet
                     float Support(Vector3 p,float fallback)
                     {
                         if(Physics.Raycast(p+Vector3.up*.19f,Vector3.down,out var hit,.46f,
-                            1,QueryTriggerInteraction.Ignore) && hit.normal.y>.68f)
+                            1,QueryTriggerInteraction.Ignore) && hit.normal.y>=.707f &&
+                            hit.point.y>=model.position.y-.182f && hit.point.y<=model.position.y+.18f)
                             return hit.point.y;
                         return fallback;
                     }
@@ -184,7 +185,8 @@ namespace GrowingStreet
                 float heel=Stride.AnkleHeight(pitch,child)-.091f;
                 // Solve available leg reach for this foot before bending the knees.
                 float reach=Mathf.Sqrt(Mathf.Max(.18f,.625f*.625f-distance*distance));
-                float floorOffset=Mathf.Min(0,(floor-model.position.y)/scale-baseOffset);
+                // Never pull the hips down to a different storey on a rim miss.
+                float floorOffset=Mathf.Clamp((floor-model.position.y)/scale-baseOffset,stair?-.28f:-.18f,0);
                 clearance=Mathf.Min(clearance,floorOffset+lift+heel+reach-.623f);
             }
             float target=Stride.LoadHeight(phase,halfStride,run,effort,(left.rise+right.rise)*.5f);

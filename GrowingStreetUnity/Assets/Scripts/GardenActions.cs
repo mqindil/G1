@@ -152,7 +152,7 @@ namespace GrowingStreet
                 if(bareGround && next.magnitude<length)
                     step=-Mathf.Min(length-next.magnitude,1.22f*Time.deltaTime);
                 step*=Ease(Vector3.Dot(hero.forward,next.normalized),0,.85f);
-                body.Move(next.normalized*step-Vector3.up*(4*Time.deltaTime));
+                MovePlayer(next.normalized*step-Vector3.up*(4*Time.deltaTime));
                 Vector3 shift=hero.position-before;
                 shift.y=0;
                 hamza.Travel(shift,Mathf.DeltaAngle(lastAngle,hero.eulerAngles.y)/Mathf.Max(.001f,Time.deltaTime),carrying);

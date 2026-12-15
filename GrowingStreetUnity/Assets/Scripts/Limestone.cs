@@ -81,7 +81,7 @@ namespace GrowingStreet
                 float centre=(i-cols*.5f+.5f)*w;
                 // First terrace row crosses the villa's floor by 58 cm.
                 // Trim it to the entry instead of drawing two equal-depth planes.
-                float start=!market && j==0 && centre< -3.08f && centre> -10.44f ?
+                float start=!market && j==0 && centre< -2.89f && centre> -10.56f ?
                     StreetDetails.VillaZ+2.02f*1.09f:z0+j*d;
                 bool lawn=!market && !(Mathf.Abs(centre)<.91f && j<9 ||
                     j<=1 && centre< -5.25f && centre> -8.15f ||

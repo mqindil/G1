@@ -15,7 +15,7 @@ namespace GrowingStreet
             PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
             PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
-            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume
+            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront
         }
 
         Inspection inspect;
@@ -146,7 +146,7 @@ namespace GrowingStreet
         // frame times. Keep file IO and formatting out of the sampling loop.
         IEnumerator WalkProbe(bool flight)
         {
-            if(flight) SetInspectionPose(Bedroom.Upstairs+new Vector3(2.22f,.04f,Bedroom.FlightZ),-90,23);
+            if(flight) SetInspectionPose(Bedroom.Upstairs+new Vector3(2.56f,.04f,Bedroom.FlightZ),-90,23);
             else SetInspectionPose(new Vector3(-2.7f,.06f,-2.4f),0,22);
             var samples=new Sample[12000];
             int n=0;
@@ -162,7 +162,9 @@ namespace GrowingStreet
                     for(float t=0;t<10 && n<samples.Length;t+=Time.deltaTime)
                     {
                         float axis=flight?-(hero.position.x-Bedroom.Origin.x):hero.position.z+1.15f;
-                        if(sign*axis>(flight?2.11f:pass==0?.17f:1.6f)) break;
+                        if(!flight && (hero.position.z>-.91f || hero.position.y>.125f))
+                            throw new System.InvalidOperationException("Capsule climbed a raised bed");
+                        if(sign*axis>(flight?2.11f:pass==0?.17f:1.6f) || (!flight && pass==0 && t>2.2f)) break;
                         testStick=Vector2.up*sign*(t<.7f?.68f:1);
                         yield return frame;
                         Record();
@@ -281,7 +283,7 @@ namespace GrowingStreet
                             SetInspectionPose(Bedroom.Origin+new Vector3(0,.042f,3.42f),180,21);
                             break;
                         case Inspection.GrandparentsBalcony:
-                            SetInspectionPose(Bedroom.Upstairs+new Vector3(1.625f,.035f,5.09f),180);
+                            SetInspectionPose(Bedroom.Upstairs+new Vector3(1.76f,.035f,5.09f),180);
                             break;
                         case Inspection.PumpTransit:
                             SetInspectionPose(Observer+Vector3.up*.042f,-130,21);
@@ -372,9 +374,11 @@ namespace GrowingStreet
                         case Inspection.PendingReview:
                             yield return DecisionProbe();
                             break;
-                        case Inspection.BrothersBalcony: SetInspectionPose(Bedroom.Upstairs+new Vector3(-1.625f,.035f,5.09f),180); break;
-                        case Inspection.GrandparentsRoom: SetInspectionPose(Bedroom.Upstairs+new Vector3(1.625f,.035f,1.07f),0); break;
+                        case Inspection.BrothersBalcony: SetInspectionPose(Bedroom.Upstairs+new Vector3(-1.76f,.035f,5.09f),180); break;
+                        case Inspection.GrandparentsRoom: SetInspectionPose(Bedroom.Upstairs+new Vector3(1.76f,.035f,1.07f),0); break;
                         case Inspection.StairRun:
+                        case Inspection.PatioSide:
+                        case Inspection.PatioFront:
                         case Inspection.PatioRun:
                             yield return WalkProbe(inspect==Inspection.StairRun);
                             break;

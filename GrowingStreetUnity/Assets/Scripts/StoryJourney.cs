@@ -333,11 +333,11 @@ namespace GrowingStreet
 
         // The 2D courtyard grid cannot represent two floors at the same X/Z.
         // Connect its hall entrance to the two landings in walking order.
-        static readonly Vector3 hallExit=Bedroom.Origin+new Vector3(-2.27f,0,-.06f);
+        static readonly Vector3 hallExit=Bedroom.Origin+new Vector3(-2.56f,0,-.06f);
         static readonly Vector3[] HouseLinks={
-            Bedroom.Upstairs+new Vector3(2.27f,0,0),
-            Bedroom.Upstairs+new Vector3(2.27f,0,Bedroom.FlightZ),
-            Bedroom.Origin+new Vector3(-2.27f,0,Bedroom.FlightZ),
+            Bedroom.Upstairs+new Vector3(2.56f,0,-.38f),
+            Bedroom.Upstairs+new Vector3(2.56f,0,Bedroom.FlightZ),
+            Bedroom.Origin+new Vector3(-2.56f,0,Bedroom.FlightZ),
             hallExit
         };
         readonly Vector3[] housePath=new Vector3[14];
@@ -348,7 +348,7 @@ namespace GrowingStreet
             houseCount=0;
             var pos=hero.position-Bedroom.Origin;
             bool upstairs=pos.y>Bedroom.Rise*.5f;
-            bool inStairwell=pos.z<Bedroom.FlightZ+.69f && pos.z>Bedroom.FlightZ-.68f && Mathf.Abs(pos.x)<3.26f;
+            bool inStairwell=pos.z<Bedroom.FlightZ+.78f && pos.z>Bedroom.FlightZ-.78f && Mathf.Abs(pos.x)<3.55f;
             bool ascending=Step==TaskId.Sleep;
             void Upper(float x,float z)=>housePath[houseCount++]=Bedroom.Upstairs+new Vector3(x,0,z);
             if(upstairs && !inStairwell)
@@ -357,32 +357,33 @@ namespace GrowingStreet
                 // either door to reach the unobstructed cross landing.
                 if(pos.z>.18f && pos.x>0)
                 {
+                    float aisle=pos.x<.71f && pos.z<3.96f?.398f:3.15f;
                     if(pos.z>3.77f)
                     {
-                        if(pos.z>4.55f) Upper(1.625f,5.06f);
-                        if(pos.z>4.14f) Upper(1.625f,4.04f);
-                        Upper(2.72f,4.04f);
+                        if(pos.z>4.55f) Upper(1.76f,5.06f);
+                        if(pos.z>4.14f) Upper(1.76f,4.09f);
+                        Upper(aisle,4.09f);
                     }
-                    if(pos.z>1.32f) Upper(2.72f,1.164f);
-                    Upper(1.625f,1.164f);
-                    Upper(1.625f,0);
+                    if(pos.z>1.32f) Upper(aisle,1.258f);
+                    Upper(1.76f,1.258f);
+                    Upper(1.76f,-.38f);
                 }
                 if(ascending)
                 {
-                    if(pos.x>=0 || pos.z<.3f) Upper(-1.625f,0);
-                    else if(pos.z>4.55f) Upper(-1.625f,5.06f);
+                    if(pos.x>=0 || pos.z<.3f) Upper(-1.76f,-.38f);
+                    else if(pos.z>4.55f) Upper(-1.76f,5.06f);
                     housePath[houseCount++]=Bedroom.Bedside;
                     return;
                 }
                 if(pos.z>.18f && pos.x<=0)
                 {
-                    if(pos.z>4.55f) Upper(-1.625f,5.06f);
-                    Upper(-1.625f,0);
+                    if(pos.z>4.55f) Upper(-1.76f,5.06f);
+                    Upper(-1.76f,-.38f);
                 }
             }
             if(!upstairs && !inStairwell && !ascending) return;
             if(ascending && !inStairwell && !upstairs && Flat(hero.position,hallExit)>.51f &&
-                !(Mathf.Abs(pos.x+2.27f)<.25f && pos.z<0))
+                !(Mathf.Abs(pos.x+2.56f)<.25f && pos.z<0))
                 return;
             int begin=ascending?3:0;
             if(inStairwell)
@@ -396,7 +397,7 @@ namespace GrowingStreet
             else if(Mathf.Abs(hero.position.x-HouseLinks[begin].x)<.21f && pos.z<.21f) begin+=ascending?-1:1;
             for(int i=begin;i>=0 && i<4;i+=ascending?-1:1)
                 housePath[houseCount++]=HouseLinks[i];
-            if(ascending) { Upper(-1.625f,0); housePath[houseCount++]=Bedroom.Bedside; }
+            if(ascending) { Upper(-1.76f,-.38f); housePath[houseCount++]=Bedroom.Bedside; }
             else housePath[houseCount++]=Bedroom.Door;
         }
 

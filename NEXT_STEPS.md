@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**V2 • HOME-01, HOME-02, MOTION-01 • from 51f3de1** Inspect StairRun and all three Patio probes on device. Fit an ergonomic grabber to the measured wrist.
+
 **V2 • STATE-01 • from ba6729d** Expand the stairwell and both bedrooms, then test the reported planter edge and grip.
 
 ## بعد [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622)

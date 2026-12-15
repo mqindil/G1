@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**V2 • HOME-01, HOME-02, MOTION-01 • from 51f3de1** Align both rear walls behind the staircase. Expand the house, guard and landing, reshape bedding and redirect both aisles. Keep crop beds non-walkable with a 319 mm boundary and tangent-limited controller requests. Add PatioSide and PatioFront. Device open.
+
 **V2 • STATE-01 • from ba6729d** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief. Device open.
 
 ## التحديث التصحيحي على [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration)

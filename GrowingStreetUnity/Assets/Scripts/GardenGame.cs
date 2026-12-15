@@ -141,6 +141,19 @@ namespace GrowingStreet
                 herbPots[i].SetActive(!duel && harvest > i);
         }
 
+        void MovePlayer(Vector3 displacement)
+        {
+            var start=hero.position;
+            if(start.y<.54f && Mathf.Abs(start.z)<1.65f)
+                foreach(var bed in Beds)
+                {
+                    var local=start-bed;
+                    if(Mathf.Abs(local.x)<1.77f)
+                        GardenReach.AlongRim(local.x,local.z,ref displacement.x,ref displacement.z);
+                }
+            body.Move(displacement);
+        }
+
         internal static Vector3 ClearPlanters(Vector3 sole,Vector3 forward,float scale)
         {
             float pad=.19f*scale;
@@ -508,7 +521,7 @@ namespace GrowingStreet
             float span=Mathf.Min(dt,.12f);
             int sweeps=Mathf.Max(1,Mathf.CeilToInt(velocity.magnitude*span/.132f));
             var step=(velocity+Vector3.down*4)*(span/sweeps);
-            for(int i=0;i<sweeps;i++) body.Move(step);
+            for(int i=0;i<sweeps;i++) MovePlayer(step);
             travel=hero.position-before;
             travel.y=0;
             // PoseWalk consumes and clears this delta in LateUpdate. Observe
@@ -665,6 +678,14 @@ namespace GrowingStreet
             if(!busy && mode==ScreenMode.Play && (tool==Tool.Can || tool==Tool.Trowel || tool==Tool.Grabber)) GuardTool();
             if (!first && (!busy || timeLapse) && tool != Tool.Hand) FitTool();
             FrameWrist();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if(driveTest && (inspect==Inspection.PatioSide || inspect==Inspection.PatioFront))
+            {
+                var aim=hero.position+Vector3.up*.58f;
+                var at=aim+(inspect==Inspection.PatioSide?Vector3.right*2.13f:Vector3.forward*2.36f)+Vector3.up*.58f;
+                view.transform.SetPositionAndRotation(at,Quaternion.LookRotation(aim-at));
+            }
+#endif
         }
 
         void ReadInput()

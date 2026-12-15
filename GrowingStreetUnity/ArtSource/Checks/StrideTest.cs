@@ -37,6 +37,25 @@ class Verify
     static void ApproachTests()
     {
         const float w=GardenReach.HalfWidth,d=GardenReach.HalfDepth;
+        int edges=0;
+        foreach(int rate in new[]{24,30,60,90,120})
+        for(int a=0;a<360;a++)
+        {
+            float angle=a*MathF.PI/180;
+            float x=MathF.Sin(angle)*1.64f,z=MathF.Cos(angle)*1.64f;
+            for(int i=0;i<rate;i++)
+            {
+                float dx=-MathF.Sin(angle)*3.22f/rate,dz=-MathF.Cos(angle)*3.22f/rate;
+                float before=dx*dx+dz*dz;
+                GardenReach.AlongRim(x,z,ref dx,ref dz);
+                x+=dx; z+=dz;
+                float rx=Math.Max(0,Math.Abs(x)-w),rz=Math.Max(0,Math.Abs(z)-d);
+                if(rx*rx+rz*rz<.2859f*.2859f || dx*dx+dz*dz>before+.00001f)
+                    throw new Exception("Crossed planter rim or injected motion");
+                edges++;
+            }
+        }
+        Console.WriteLine($"{edges} planter approach sweeps passed from 360 directions at five rates");
         if(!GardenReach.InReach(0,d+.278f,false) || !GardenReach.InReach(w+.278f,0,false) ||
             GardenReach.InReach(w+.31f,d+.31f,false) || GardenReach.InReach(0,1.15f,false) ||
             !GardenReach.InReach(0,.49f,true) || GardenReach.InReach(0,-.49f,true) ||

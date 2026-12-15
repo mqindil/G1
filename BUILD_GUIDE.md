@@ -71,6 +71,7 @@ Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspec
 | MeetOmar, MeetGrandma, MeetGrandpa | Look at face, shoulders and feet. Names and arrows must stay clear of the actor |
 | GrandparentsBalcony, GateRoute, NileRoute, SleepRoute | Inspect railing, pedestrian crossing, safe deck and path up to the bed. Walk the routes in both directions in normal play |
 | PumpTransit | Observe the moving trolley before the hose connects. Compare the docked sequence in PumpRun. Check the wheel path and both grips |
+| PatioSide, PatioFront | Record the same continuous approach and reversal beside the western bean bed from the side and front. Compare with PatioRun from behind. Each rejects a raised capsule and logs knee, ankle, grounding and timing |
 | StairRun, PatioRun | Live controller input with real frame timing. Inspect both CSV files under StreetChecks. Compare ankle and knee movement, planted state, support, hip height, grounding and frame duration. PatioRun approaches the planter rim, then reverses |
 | GripView, GrabberView, CanView, FigView | First-person trowel, grabber, can and young fig. Turn against a wall, toggle views and repeat each action |
 | FirstWalk | In a fresh profile, idle for five frames, walk at least 18 cm with the live controller, open the bag, reload the temporary save and check the destination prompt. Verify the arrow before pressing Next |

@@ -1,5 +1,7 @@
 # Project state • 15 December 2026
 
+**V2 • HOME-01, HOME-02, MOTION-01 • from 51f3de1** Align both rear walls behind the staircase. Expand the house, guard and landing, reshape bedding and redirect both aisles. Keep crop beds non-walkable with a 319 mm boundary and tangent-limited controller requests. Add PatioSide and PatioFront. External compile, 1,300 route pairs, 116,640 rim sweeps and stair envelopes passed. Blender proxy inspection of furnished rooms and both flight directions led to smaller nightstands and another clearance check. Canopy harness sampled 52,758 triangles and 246 wood axes. Unity pending.
+
 **V2 • STATE-01 • from ba6729d** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief. External development compile and story suite passed, including 90 seconds of user wait, exception, timeout, double disposal, repeated releases and v1 restore. Unity pending.
 
 ## Corrective source • [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622)

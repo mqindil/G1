@@ -15,6 +15,25 @@ namespace GrowingStreet
         public const float GroundLean=67, GroundDrop=.085f, GroundTilt=51;
         public const float PlantReach=.52f, StemGrip=.216f, GroundReach=.64f;
 
+        public const float BedTop=.319f;
+        // A rounded capsule can roll over a lip even above stepOffset. Restrict
+        // the requested displacement to the bed's near tangent plane before
+        // the controller sweep. Keep tangential motion and all vertical motion.
+        public static void AlongRim(float x,float z,ref float dx,ref float dz)
+        {
+            const float radius=ControllerRadius+.008f;
+            float nx=x-Math.Clamp(x,-HalfWidth,HalfWidth);
+            float nz=z-Math.Clamp(z,-HalfDepth,HalfDepth);
+            float normal=nx*dx+nz*dz;
+            if(normal>=0) return;
+            float length=MathF.Sqrt(nx*nx+nz*nz);
+            float excess=normal+length*Math.Max(0,length-radius);
+            if(excess>=0 || length<.0001f) return;
+            float scale=excess/(length*length);
+            dx-=nx*scale;
+            dz-=nz*scale;
+        }
+
         // Optical centre to hand, in metres. A tall sapling needs a deeper
         // frame than a trowel. Insets are fractions of the whole display.
         public static (float x,float y,float depth) ViewGrip(float fov,float aspect,float inset,float fold,

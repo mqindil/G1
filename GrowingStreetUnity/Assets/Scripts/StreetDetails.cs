@@ -134,7 +134,7 @@ namespace GrowingStreet
                     if(i!=0) Box(root,"Road marking",3*i,.016f,side*StreetZ,1.15f,.008f,.087f,"DECEAC");
                 for(int i=0;i<3;i++)
                 {
-                    Vector3 pos=new(side*10.27f,0,-9.8f+i*8.48f);
+                    Vector3 pos=new(side*10.27f,0,side<0 && i==0?-4.74f:-9.8f+i*8.48f);
                     var lamp=Group(root,"Promenade lantern",pos);
                     Shape(lamp,"Post",PrimitiveType.Cylinder,Vector3.up*1.7f,new Vector3(.106f,1.7f,.106f),Iron,true);
                     Shape(lamp,"Foot",PrimitiveType.Cylinder,Vector3.up*.24f,new Vector3(.24f,.24f,.24f),Iron);

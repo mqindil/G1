@@ -202,9 +202,9 @@ namespace GrowingStreet
             {
                 Box(gate, "Sandstone pier", side * 1.37f, 1.07f, 0, .43f, 2.14f, .65f,
                     "B68C67", true, true);
-                Box(gate, "Low garden wall", side * 2.39f, .64f, 0, 1.56f, 1.28f, .45f,
+                Box(gate, "Low garden wall", side<0?-2.25f:2.39f, .64f, 0, side<0?1.28f:1.56f, 1.28f, .45f,
                     "BF9976", true, true);
-                Box(gate, "Stone coping", side * 2.39f, 1.28f, 0, 1.59f, .12f, .57f, "CFAA87");
+                Box(gate, "Stone coping", side<0?-2.25f:2.39f, 1.28f, 0, side<0?1.31f:1.59f, .12f, .57f, "CFAA87");
             }
             Boulevard.Put(gate,"Gate");
             foreach(int side in new[]{-1,1})
@@ -269,7 +269,7 @@ namespace GrowingStreet
             bool home=x==-StreetDetails.VillaX && z==StreetDetails.VillaZ;
             if(home)
             {
-                house.localScale=new Vector3(1.30f,1.18f,1.09f);
+                house.localScale=new Vector3(1.42f,1.18f,1.09f);
                 plaster="ECD4AF";
                 green="367066";
                 Bedroom.Shell(house,plaster,h);
@@ -280,7 +280,7 @@ namespace GrowingStreet
                         tile%3==0?"C56844":"BB5E3C").localRotation=Quaternion.Euler(8,0,0);
             }
             else Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
-            Box(house, "Cornice", 0, h, home?.8625f:0, 5.56f, .22f, home?7.015f:4.26f, "EEDDCA");
+            Box(house, "Cornice", 0, h, home?.74f:0, 5.56f, .22f, home?7.28f:4.26f, "EEDDCA");
             if(!home) canopy.Balcony(house,floors,variant);
             StreetDetails.Facade(house,h,variant,home);
             if(z==StreetDetails.VillaZ || variant%3==1)

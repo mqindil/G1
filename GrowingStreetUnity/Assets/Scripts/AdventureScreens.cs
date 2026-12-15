@@ -117,9 +117,11 @@ namespace GrowingStreet
         void BuildPlanter(Vector3 p)
         {
             var planter = Group(transform, "Sandstone planter", p);
-            Box(planter, "Planter collision", 0, .112f, 0, 1.67f, .224f, 1.22f, "AA8062", true)
-                .GetComponent<BoxCollider>().size=new Vector3(2*GardenReach.HalfWidth/1.67f,
-                    1,2*GardenReach.HalfDepth/1.22f);
+            Box(planter, "Planter base",0,.112f,0,1.67f,.224f,1.22f,"AA8062");
+            // Continuous boundary up to the actual soil top, including recessed stages.
+            var boundary=planter.gameObject.AddComponent<BoxCollider>();
+            boundary.center=Vector3.up*(GardenReach.BedTop*.5f);
+            boundary.size=new Vector3(2*GardenReach.HalfWidth,GardenReach.BedTop,2*GardenReach.HalfDepth);
             string[] stone = { "B88D6C", "A67C5D", "CBA381" };
             for (int row = 0; row < 2; row++)
             {
