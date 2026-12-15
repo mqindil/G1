@@ -1,20 +1,11 @@
 # نقطة الاستكمال
 
-**15 Dec 2026 • J • Integrated clearance, review and first-person checks • base a51f1be** Check a fresh tree and update the handover. In Unity verify close-up tool clearance, the porch turn, delivery retry, adult grip, film restoration and a resumed comparison.
+## استكمال [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7)
 
-**15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** Exercise the new inspection entries, run multirate motion traces and verify collisions, cards and safe-area layouts. Consolidate handover for manual build.
-
-**15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** Extend pollution storyboards with the household, clinic, handler and animals. Play-test escort, offscreen renders and retries on device.
-
-**15 Dec 2026 • F • Object lessons • base d92545a** Add equivalent choice presentations, adult-assisted pump route, hypothetical outcomes and recovery. Check all CleaningDemo steps and labels in Play Mode.
-
-**15 Dec 2026 • D–E • Guidance and first walk • base 2460ef4** Expand cleaning examples. Run Onboarding, BrothersBalcony and GrandparentsRoom in Play Mode to assess framing, approach angles and route recovery.
-
-**15 Dec 2026 • C • Home and restoration ground • base 68e0606** Align house routing and radar to the new indoor aisles. Check real camera, depth precision, shader compilation, lighting and adult path in Unity.
-
-**15 Dec 2026 • B • Family portraits • base 14fb7be** Extend the upstairs rooms and outdoor restoration area. Check facial shading, sleeves and grip in Unity close-ups.
-
-**15 Dec 2026 • A • Grounding and grip • base 397d779** Refine the family meshes. In Play Mode compare StairRun, PatioRun and GripView against 397d779. Check stop, turn, toe clearance and wall fold.
+1. اسحب آخر نسخة من [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration). افتح GrowingStreetUnity بإصدار 6000.0.58f2 وتأكد من استيراد URP وظهور Courtyard من غير أخطاء. البناء يدوي عند صاحب المشروع.
+2. من Growing Street → Inspect Courtyard ابدأ بـ StairRun ثم PatioRun. شغّل FirstWalk وتأكد من إن خطوة الحركة بتفتح إرشاد الشنطة وإن الحفظ بيرجّع لنفس الخطوة. راجع زمن الفريم والركبة والكاحل ودعم القدم في ملف CSV مع الفيديو. اختبر النزول والطلوع والوقوف واللف وزوايا الأدوات الأربعة.
+3. نفّذ [مصفوفة الفحص](BUILD_GUIDE.md). جرّب البداية الجديدة والرجوع بحفظ قديم، البلكونتين والسلم وممر البرندة، الفرز، الجد والمضخة، اختيار صح من البداية ثم اختيار غلط وتصحيح، وإغلاق اللعبة عند شاشة المقارنة. جرّب FinalReview عند ١١٠ نقطة وتأكد إن الفيديو مش بيتكرر تلقائي.
+4. سجّل صور من Unity ونتيجة تجربة جهاز Android متوسط بالعرض وزمن الفريم والحرارة والذاكرة. راجع اللوبي والتحدي والزرع والحصاد والوجبة بعد التحديث. أي مشكلة مؤكدة تتصلح وتتراجع قبل اعتماد النسخة.
 
 ## اختبار نسخة [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1) • ١٥ ديسمبر
 

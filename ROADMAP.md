@@ -1,18 +1,22 @@
 # Delivery roadmap
 
+## Current acceptance gate
+
+The combined update is implemented in source. The next gate is a Unity import, the motion probes, both player journeys and a landscape device run. The owner handles the Android build separately. Keep the remaining village stops provisional.
+
 ## Current milestones
 
 | Priority | Work and status | Exit test |
 | --- | --- | --- |
-| Recovery | Fresh checkout of f46a9ad validated. Repeat Recovery.py after changes. | Fresh clone at the remote SHA, complete metadata, no credentials, reproducible checks |
+| Recovery | Fetched source b10e331 passed a clean checkout. Repeat Recovery.py after changes. | Fresh clone at the remote SHA, complete metadata, no credentials, reproducible checks |
 | Teaching | Seven animated previews with a numbered cursor, pause and practice | Confirm visual comprehension, object contact, old saves and no rewards from previews |
 | Lobby | Five live previews, second-tap confirmation, movable equipment and isolated inspection entries in source | Check landscape cutouts, feet, equipment, cancel and return on a phone |
 | A | Upstairs bedroom, stair flight, hall, door, camera, state and fixed destination in source | Walk out in both views, leave the route, recover around a person and return through the doorway |
 | B | Cleaning and supervised water collection in source | All six pickups in arbitrary order, wrong tray retained, interrupted carry restored, tank sealed |
 | C | Tree actions, animated lessons, dusk, sleep and weeks in source | Require each tool and clean dose. Check first-person framing, body-to-bed contact and continuing care |
-| D | Four decisions, destinations and simulations in source | Try both routes for every material, check no remote reward, no forced replay or accidental second delivery |
+| D | Adult assistance and four disposal decisions with shared simulations in source | Try both routes for every material, check no remote reward, no forced replay or accidental second delivery |
 | E | Stateful world, scoring, legacy profiles and progression in source | Restart at each transition, restore previous good state after corrupt input, verify later effects and isolated duel |
-| F | External geometry, compile and model tests passed at baseline. Unity player and release validation pending | Inspect Android 12 already submitted. Record resolved revision, size, dashboard result, phone performance and corrections |
+| F | External geometry, compile and model tests passed at baseline. Unity player and release validation pending | Compare with the earlier package and record device performance, upgrade and visual results |
 | Classroom | Pending teacher review | Check comprehension without adult hints, accessibility for younger readers, local disposal assumptions, and the optional seven-day observation |
 
 ## Following the first level

@@ -44,6 +44,8 @@ The optional RuntimeCheck project needs NuGet access for the first restore of Un
 
 ## Unity Build Automation
 
+The owner handles any upload or build manually for this update. The historical workflow below is for reference only.
+
 Use the authorized Growing Street organization. Inspect [history](https://cloud.unity.com/organizations/11270747576388/projects/f754caa4-1a05-48ec-b318-5cb525c166dc/cloud-build/history) and [included minutes](https://cloud.unity.com/organizations/11270747576388/settings/usage). Check for a queued or completed copy of the same candidate. Confirm the cache and sufficient free allowance. Never upgrade a plan or enable paid overage without explicit approval.
 
 Choose Build → Default Android only → Overrides → feature/maadi-restoration. Pin the tested commit when available. Use the cached Build action once. Keep the saved target on its original branch. Verify the run number and actual source in the new run's Source section. Check Logs on failure. Resolve the first actionable error. Record status, size, identity, revision and device results separately. Link the dashboard build page without storing temporary download tokens.
@@ -59,16 +61,24 @@ Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspec
 
 | Entry | Check |
 | --- | --- |
+| StairRun, PatioRun | Live controller input with real frame timing. Inspect both CSV files under StreetChecks. Compare ankle and knee movement, planted state, support, hip height, grounding and frame duration. PatioRun approaches the planter rim, then reverses |
+| GripView, GrabberView, CanView, FigView | First-person trowel, grabber, can and young fig. Turn against a wall, toggle views and repeat each action |
+| FirstWalk | In a fresh profile, idle for five frames, walk at least 18 cm with the live controller, open the bag, reload the temporary save and check the destination prompt. Verify the arrow before pressing Next |
+| FinalReview | Reopen the last comparison at 110 points. An already seen water film must play only on Replay. Confirm completion after Continue |
+| Onboarding, BrothersBalcony, GrandparentsRoom | Walk through movement and bag prompts, the landing and balcony routes. Check the amber pin, optional trail and family introductions |
+| PumpChoice, AdultRoute, PumpRun | Compare neutral card stills, approach Grandpa and verify adult arrival before operation. PumpRun advances to the actual review assertion |
+| DisposalCards, FirstDelivery, RetryDelivery, WaterRetry, PendingReview | Inspect both cards, correct-first comparison, restored objects after incorrect routes, saved points and the interrupted review |
+| AirFilm, BottleFilm, DrainFilm, ClinicFilm | Capture the temporary scene. Continue through playback and verify the final checkpoint equality log |
 | FullMap, FullInventory, LocalReady | Confirm no lobby cards and Back restores the original selection |
 | LunchDemo | Steps 1–3. Count, pack, reopen. Check both portion puzzles still require a choice. |
 | BeanDemo, HarvestDemo | Steps 1–6 or 1–3. Pause, resume, replay, go back and watch the final summary. Start Task must preserve the bed, stock and scores |
 | LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge | Test a swipe, a cancelled drag, either arrow and a repeat tap on every card. Check district zoom, inventory orbit, journal, local ready and Back. Confirm no bottom strip in full views. |
 | LobbyProfile, LobbyBack | Check the side seam, swept fringe, hood, pack and shoe contact |
 | Bedroom, Staircase, Hall, Kitchen, Arrival | Door anchor with player offsets and camera turns, landing turns, furniture, route and camera clearance |
-| CleaningDemo 1–4, PumpDemo 1–3, PlantingDemo 1–6, WasteDemo 1–4 | Gloves, carry and tray, supervised pump, young fig, clean tap and shutoff, unrelated examples |
+| CleaningDemo 1–8, PumpDemo 1–3, PlantingDemo 1–6, WasteDemo 1–4 | Gloves, paper, bottle and wrapper with matching trays, supervised pump, young fig, clean tap and shutoff, unrelated examples |
 | Cleaning, Sorting, Dig, Fill, Water | Grabber, retry, trowel, clean source and measured dose |
 | Resume | Advance to a carried bottle, reject an invalid primary, read the previous task, restore the good primary and re-enter |
 
-Named runs start with isolated in-memory preferences. A fixture holds input until its camera settles. The first capture uses a 60 Hz simulation step, 45 settling frames and 58% of a selected lesson step (93% for results). F8 logs another sample and captures the current view after control returns. The Console reports scene, task, mission, position, target, marker, camera, pose, tool, checkpoint, frame interval and allocated memory. Editor logs add draw and triangle counts. Fixed-step timing is unsuitable for benchmarking. Profile a normal run separately.
+Named runs start with isolated in-memory preferences. A fixture holds input until its camera settles. Except for the live motion probes, the first capture uses a 60 Hz simulation step, 45 settling frames and 58% of a selected lesson step (93% for results). F8 logs another sample and captures the current view after control returns. The Console reports scene, task, mission, position, target, marker, camera, pose, tool, checkpoint, frame interval and allocated memory. Editor logs add draw and triangle counts. Fixed-step timing is unsuitable for benchmarking. Profile a normal run separately.
 
 Find the uncompressed TGA under the logged Application.persistentDataPath/StreetChecks directory. Compare at matching resolutions and aspect ratios. No export is uploaded. Verify force-close and persistence separately on a disposable device profile. The Resume scenario exercises the serializer and state loader in memory only.

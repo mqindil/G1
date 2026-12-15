@@ -1,5 +1,21 @@
 # Verification ledger
 
+## Clean source check • [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7)
+
+A fresh detached clone of the fetched commit used independent Git objects and the existing offline .NET package cache. Project tree `1808c9c400ca4bb96aff9104302dabd2abd4f41e`. Git integrity, diff whitespace and a clean post-test worktree passed. No Unity session was available.
+
+| Check | Observed result |
+| --- | --- |
+| Recovery.py | 398 tracked files, 14 records, 179 unique GUIDs, 115 Resources paths |
+| RuntimeCheck | UNITY_ANDROID, UNITY_WEBGL and DEVELOPMENT_BUILD against UnityEngine.Modules 2021.3.33. Zero errors and warnings in each. Editor scripts, URP shaders and platform packaging require Unity |
+| First walk | At 24, 30, 60, 90 and 120 Hz the distance threshold advanced once. Idle, blocked, short, legacy and already advanced cases stayed put. Sampling now follows the movement sweep in Update because LateUpdate clears travel before the next Update. The controller and bag reload still require FirstWalk |
+| Motion | 12,003 ankle positions, five step envelope rates between 24 and 120 Hz, 2,364 packed shoe angles, 10,500 paired pose samples, 129,600 placements and 240 grip/tip projections. Mathematical coverage only |
+| Space.py | 76 broad-phase footprints, both balcony paths, 17 steps, porch turn, 64 soil boundary samples, all six pieces, fig and pool, Grandpa and pump access, 23 destinations, 4,835 reachable cells and four landscape lobby projections |
+| StoryTest | 21 invalid records rejected. Both first choices for five decisions, reload before and after viewing, shared water consequence, 12 retry loops, 4 handoffs and 110 points. All 720 collection orders, 7 lessons, 33 clips, 155 carousel assertions, delayed rewards and 9 lunch paths passed |
+| Blender | Inspected four pairs of packed family meshes and generated room geometry. Rechecked the double bed after opening a side aisle. These inspections omit Unity camera collision, runtime materials and animation |
+
+Still required in Unity 6 and on Android are input, comfort, reach, foot contacts, arm/can alignment, camera and lighting, floor depth, GPU timings, marker stability, live card rendering and PlayerPrefs persistence. The [inspection entries](BUILD_GUIDE.md) are prepared, not executed. No APK or cloud status was produced.
+
 **15 Dec 2026 • J • Integrated clearance, review and first-person checks • base a51f1be** RuntimeCheck Android, WebGL and development compiled externally. Passed 240 projected grip/tip samples, 12,003 stair samples, 33 clips, 720 pickup orders, 21 invalid profiles and both orders of all five decisions. Space verifies both balcony approaches, the porch turn, the adult and pump approach, 4,835 grid cells and 23 targets. External checks only. Unity and Android acceptance pending.
 
 **15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** RuntimeCheck Android, WebGL and development variants compiled outside Unity. 33 lesson clips and decision tests passed. Added runtime assertions comparing the live and saved state before and after each film. These assertions await Play Mode. External checks only. Unity and Android acceptance pending.

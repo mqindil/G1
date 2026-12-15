@@ -1,22 +1,14 @@
 # Project state • 15 December 2026
 
-**15 Dec 2026 • J • Integrated clearance, review and first-person checks • base a51f1be** Moved the pump switch to the adult’s side, added dining seating, adjusted stair return routing and delayed new-profile tool access. Persist viewing before Continue so an interruption on the comparison cannot replay a required film. Added first-person camera probes.
+## Latest source • combined update
 
-**15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** Reused skinned characters with private poses for street collection, distant smoke, a retreating dove, possible untreated-water illness and clinic care. Added isolated inspection scenarios for both first choices, pump escort, review resume, all four films and water retry.
+The development branch [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration) carries [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7). [The source checkpoints](HANDOVER.md) extend the same Courtyard scene, original controller and URP project. All previously tracked metadata, scene, package and project setting files match 397d779. Four family meshes were refined in place. Three new partial scripts have their own metadata.
 
-**15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** Added neutral in-engine choice stills, explicit selection and travel, a trusted-adult request and escorted pump interaction. Existing four handoffs share the consequence player, review cards and retry. The v1 extension saves film history and resumes pending comparisons after successful actions.
+New players start in the shared bedroom. The landing connects to the other bedroom, both balconies and the existing stairs. A single restoration patch contains all six pieces, the pool and the fig site. Onboarding, optional ground GPS, individual sorting demonstrations, adult help and the four disposal choices share the existing save. Successful decisions lead to comparisons. Failed choices restore the relevant action without reducing previous progress.
 
-**15 Dec 2026 • F • Object lessons • base d92545a** Each paper, plastic bottle and residual wrapper gets its own pickup and matching tray demonstration using the mission props. Added projected object labels, a shape match and a timed correction cue. Extended the inspection window to eight steps.
+[Source checks](TEST_REPORT.md) passed. Device, shader, performance and visual acceptance remain open. Owner-only manual packaging. No live cloud status or new build is asserted by this checkpoint.
 
-**15 Dec 2026 • D–E • Guidance and first walk • base 2460ef4** Five reusable ground chevrons share the survey and landing waypoints with the expanded radar. Added a GPS switch, separate points, warm target and family pins. New saves introduce movement, the backpack, destination, radar, route and individual relatives. Old v1 records retain the previous entry.
-
-**15 Dec 2026 • C • Home and restoration ground • base 68e0606** Two upper rooms, furnished study and sleeping spaces, open garden doors with balcony guards over a shaded porch. Trimmed overlapping limestone at the entry. Reused the terrace shader for lawn and paths. Co-located all litter, pool and fig site. Added far-bank strips and inexpensive view-dependent water tint.
-
-**15 Dec 2026 • B • Family portraits • base 14fb7be** Reused Hamza’s fitted eyelids, brows, smile and sculpted hand profiles across the family, preserving glasses, scarf, cap, clothing, rig and existing identifiers. Adjusted gaze, straps, grip and idle attention.
-
-**15 Dec 2026 • A • Grounding and grip • base 397d779** Updated shoe support, controlled descent (0.650 to 0.706 m/s), uneven-ground hip reach and near-hand framing. StairRun and PatioRun record real frame times, knee, ankle, support and grounding in StreetChecks. GripView frames the trowel. Full approved update in MASTER_PROMPT.
-
-## Current source
+## Previous adventure source
 
 [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1) on feature/maadi-restoration passed a clean checkout of the remote project. The five previews, updated character, shared family villa, fixed marker and seven numbered object lessons are implemented in source. Existing scene, package, settings and asset metadata match 0846e99. Only Hamza was regenerated. The new BedLessons script has its own metadata. Save version 1 and the existing stage and garden keys remain unchanged. New viewing flags never award items.
 

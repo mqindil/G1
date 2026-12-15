@@ -1,5 +1,12 @@
 # Issues and limitations
 
+## Combined update • remaining verification
+
+- The 17 cm discontinuity and overlapping entry surfaces were identified in source. Confirm visible effects on the device. Check stair edges and sideways turns with StairRun, then verify both balconies, the landing, seating and early camera compression.
+- Confirm the day and night passes of Limestone and Distance under the installed URP version. Inspect the canopy, sight line past the tank and the lobby silhouette. Check whether radar symbols obscure the route on a narrow screen.
+- Test temporary 384 × 240 choice cameras on the actual renderer. Inspect contact during Grandpa’s approach and pumping, service collection, caption anchors, smoke and clinic cuts. Check that a nearby moving person cannot stall the escort. Measure memory, frame times and thermal behaviour during repeated reviews.
+- Use real process restarts for both v1 migration and pending comparisons. Verify that stored legacy garden progression and equipment remain usable. New English labels fall back to English in Arabic mode. User and classroom review remain pending.
+
 ## Release checks
 
 - The restored checkout has no licensed Unity Editor or connected Android test device. A clean compile against external module references only covers C# types. Obtain real build evidence, run both languages on a mid-range phone and record frame times, memory, terrain contact and camera motion. Use NEXT_STEPS.md for the route.

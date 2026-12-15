@@ -1,5 +1,11 @@
 # Change history
 
+## Combined update • clean checkpoint [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7)
+
+Reviewed the fetched game tree against 397d779. Nine incremental source commits are linked in [handover](HANDOVER.md). No cloud build or upload. Next gate is Unity import and the recorded movement probes.
+
+**15 Dec 2026 • First walk and review • base e1a75c9** Sample motion between the controller sweep and the pose reset. Restore the bag on an interrupted introduction. Reset the background to the real result after a temporary scene. Frame cleared ground after tank removal. Wait for nested choice coroutines before checking a neutral selection. Added FirstWalk and FinalReview to the existing Play Mode inspector.
+
 **15 Dec 2026 • J • Integrated clearance, review and first-person checks • base a51f1be** Moved the pump switch to the adult’s side, added dining seating, adjusted stair return routing and delayed new-profile tool access. Persist viewing before Continue so an interruption on the comparison cannot replay a required film. Added first-person camera probes.
 
 **15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** Reused skinned characters with private poses for street collection, distant smoke, a retreating dove, possible untreated-water illness and clinic care. Added isolated inspection scenarios for both first choices, pump escort, review resume, all four films and water retry.

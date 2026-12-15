@@ -1,5 +1,11 @@
 # Decision record
 
+## 15 December 2026 • combined owner brief
+
+The final execution override allows movement changes supported by code and geometry while recording open gameplay checks. The owner will build manually. Preserve the lobby, asset identities, existing two-mission level and later educational results.
+
+Implementation choices include a 0.706 m/s downhill limit, an extended upper deck over a porch, a shared patch for the pool and fig, and five short route arrows. Omar is Hamza’s brother. The existing four disposal handoffs keep their order. The new adult decision shares its river film with later tank disposal. Completing that film persists the viewing flag independently of dismissing the comparison. The first completed delivery awards 15 points, never the initial selection.
+
 ## Owner requirements and inherited direction
 
 - Continue G1 in Unity 6 URP. Preserve the lobby, Egyptian world, family, existing kit, camera options, controller, maps, diary, local duel, farm and lunch loops. Mobile landscape is the first target. The prior Three.js visual workflow informs art review only. Do not maintain another implementation.

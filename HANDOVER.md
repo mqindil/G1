@@ -1,24 +1,28 @@
 # Resume Our Growing Street
 
-**15 Dec 2026 • J • Integrated clearance, review and first-person checks • base a51f1be** Moved the pump switch to the adult’s side, added dining seating, adjusted stair return routing and delayed new-profile tool access. Persist viewing before Continue so an interruption on the comparison cannot replay a required film. Added first-person camera probes. Check a fresh tree and update the handover. In Unity verify close-up tool clearance, the porch turn, delivery retry, adult grip, film restoration and a resumed comparison.
+## Two-part update • 15 December 2026
 
-**15 Dec 2026 • H–J • Consequence scenes and probes • base 5faedb3** Reused skinned characters with private poses for street collection, distant smoke, a retreating dove, possible untreated-water illness and clinic care. Added isolated inspection scenarios for both first choices, pump escort, review resume, all four films and water retry. Exercise the new inspection entries, run multirate motion traces and verify collisions, cards and safe-area layouts. Consolidate handover for manual build.
+Fetch [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration) before editing. Last verified game source [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7), project tree `1808c9c400ca4bb96aff9104302dabd2abd4f41e`. The handover commit changes documentation only. Resolve newer code with `git log -1 --format=%H -- GrowingStreetUnity`. Compare against 397d779 in a separate checkout when investigating regressions.
 
-**15 Dec 2026 • G–I • Decisions, recovery and What If • base 503ddc9** Added neutral in-engine choice stills, explicit selection and travel, a trusted-adult request and escorted pump interaction. Existing four handoffs share the consequence player, review cards and retry. The v1 extension saves film history and resumes pending comparisons after successful actions. Extend pollution storyboards with the household, clinic, handler and animals. Play-test escort, offscreen renders and retries on device.
+| Commit | Source checkpoint |
+| --- | --- |
+| [14fb7be](https://github.com/mqindil/G1/commit/14fb7be5ecf5933549033cf6f8b93580f02f70b1) | Stair support, descent, camera grip and live probes |
+| [68e0606](https://github.com/mqindil/G1/commit/68e06069669991b1b9c28aca98bf1fbe6e706fc5) | Family meshes, posture and idle gaze |
+| [2460ef4](https://github.com/mqindil/G1/commit/2460ef42d5c62d606e8840ea56da24622e138e56) | Home, balcony access, lawn, single restoration area and river |
+| [d92545a](https://github.com/mqindil/G1/commit/d92545a558c6e1bb1f31ee7bbd863a20c7bc1ca9) | Route, precise marker, HUD and first walk |
+| [503ddc9](https://github.com/mqindil/G1/commit/503ddc931be11a6aed4bc53ab6b2ab25fbee6a18) | Individual object lessons and matching trays |
+| [5faedb3](https://github.com/mqindil/G1/commit/5faedb3be1dd1dc5a52fc6ed187ea875c206664a) | Five decisions, adult escort, What If and retry |
+| [a51f1be](https://github.com/mqindil/G1/commit/a51f1be138fc3a696793038455aa7b19e0208c39) | Air and water cutaways, isolated Play Mode checks |
+| [e1a75c9](https://github.com/mqindil/G1/commit/e1a75c99e97dcc8b0618ab10f01f08e5bb6592ba) | Viewing persistence, adult contact, grip and clearance tests |
+| [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7) | First movement sampling, backpack resume, restored comparison camera and two runtime probes |
 
-**15 Dec 2026 • F • Object lessons • base d92545a** Each paper, plastic bottle and residual wrapper gets its own pickup and matching tray demonstration using the mission props. Added projected object labels, a shape match and a timed correction cue. Extended the inspection window to eight steps. Add equivalent choice presentations, adult-assisted pump route, hypothetical outcomes and recovery. Check all CleaningDemo steps and labels in Play Mode.
+GitHub writes and fetches worked. A clean local clone of the fetched commit passed [the external suite](TEST_REPORT.md) using Git, Python and .NET 8. Blender was used for mesh and room inspection. There was no Unity Editor, Play Mode, shader compile or Android device run. No cloud build was triggered. The owner handles packaging.
 
-**15 Dec 2026 • D–E • Guidance and first walk • base 2460ef4** Five reusable ground chevrons share the survey and landing waypoints with the expanded radar. Added a GPS switch, separate points, warm target and family pins. New saves introduce movement, the backpack, destination, radar, route and individual relatives. Old v1 records retain the previous entry. Expand cleaning examples. Run Onboarding, BrothersBalcony and GrandparentsRoom in Play Mode to assess framing, approach angles and route recovery.
+**Resume here** Open GrowingStreetUnity in Unity 6000.0.58f2, wait for URP import, check Console and run Growing Street → Inspect Courtyard → StairRun. Compare the CSV with the animation. Run PatioRun and FirstWalk, then follow [the new checks](BUILD_GUIDE.md) and [remaining risks](KNOWN_ISSUES.md). Use direct Play on a separate test profile to verify progression across application restarts. No child or account data is needed.
 
-**15 Dec 2026 • C • Home and restoration ground • base 68e0606** Two upper rooms, furnished study and sleeping spaces, open garden doors with balcony guards over a shaded porch. Trimmed overlapping limestone at the entry. Reused the terrace shader for lawn and paths. Co-located all litter, pool and fig site. Added far-bank strips and inexpensive view-dependent water tint. Align house routing and radar to the new indoor aisles. Check real camera, depth precision, shader compilation, lighting and adult path in Unity.
+## Previous adventure baseline • 15 December 2026
 
-**15 Dec 2026 • B • Family portraits • base 14fb7be** Reused Hamza’s fitted eyelids, brows, smile and sculpted hand profiles across the family, preserving glasses, scarf, cap, clothing, rig and existing identifiers. Adjusted gaze, straps, grip and idle attention. Extend the upstairs rooms and outdoor restoration area. Check facial shading, sleeves and grip in Unity close-ups.
-
-**15 Dec 2026 • A • Grounding and grip • base 397d779** Updated shoe support, controlled descent (0.650 to 0.706 m/s), uneven-ground hip reach and near-hand framing. StairRun and PatioRun record real frame times, knee, ankle, support and grounding in StreetChecks. GripView frames the trowel. Full approved update in MASTER_PROMPT. Refine the family meshes. In Play Mode compare StairRun, PatioRun and GripView against 397d779. Check stop, turn, toe clearance and wall fold.
-
-## Verified source • 15 December 2026
-
-Fetch feature/maadi-restoration. The latest tested project is [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1), with GrowingStreetUnity tree `8f4e7731ee59402a2a0f761e6f647e887366ce18`. This documentation checkpoint leaves that tree intact. Resolve the latest source after fetching with `git log -1 --format=%H -- GrowingStreetUnity`.
+Fetch feature/maadi-restoration. The preceding tested project was [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1), with GrowingStreetUnity tree `8f4e7731ee59402a2a0f761e6f647e887366ce18`. This documentation checkpoint leaves that tree intact. Resolve the latest source after fetching with `git log -1 --format=%H -- GrowingStreetUnity`.
 
 | Source | Change |
 | --- | --- |

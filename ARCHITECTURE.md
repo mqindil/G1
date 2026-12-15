@@ -20,13 +20,18 @@ All paths below are in Assets/Scripts. The partial GardenGame MonoBehaviour is l
 | AdventureScreens, MaadiLobby, StreetInterface, GardenGuide, GardenOverview, DistrictMap | Profile, screens, menus, controls, bag, radar, live camera overview and ten-stop illustration |
 | Restoration, StoryJourney, PatioRoute | Pure serializable progress, guarded transitions, save/checkpoint orchestration, goal and 25 cm routing grid |
 | StoryGarden, StoryFilm, StoryHud, StoryArabic | Tutorial camera, overlays, actions and shaped Arabic atlas lookups |
-| WasteJourney | Choice presentation, route handoff, simulated consequences and service worker |
+| StreetGuidance | First walk, family introductions, projected labels and pooled directional arrows on the current patio and house route |
+| StreetDecisions, WasteJourney, StreetOutcomes | Neutral destination stills, supervised pump, service handoffs, review, isolated stand-ins, film history and safe return |
 | GardenAtmosphere, DayCycle, GardenBean | Ambient sound, changing sky, windows and plant growth |
 | LunchRound, MarketTrip | Two-lunch choices, gate and market access |
 
 The controller operates in metres with Y up. The Nile is west, nursery north-west, blue tap east and market south. Patrols are defined in StreetWalks. New colliders must be included in the path survey and tested with stride and camera clearance. Cache reusable effects. Batch only static objects. Keep moving props, interactive models and changing materials outside static groups.
 
 ## Save contract
+
+The December extension retains version 1 and all task numbers. The field guide defaults to zero for old profiles. A fresh start enters 1, family introductions use 8–10 and 11 means finished. The separate street.gps preference controls ground markers. The waterPlan field is valid only during Pump. Zero requests a decision, 1 targets Grandpa, 2 targets the lookout and 3 requires Grandpa at the equipment.
+
+The pendingReview field is one-based. Values 1–4 record completed deliveries and 5 records completed pumping. The seen mask uses four bits shared by the five decisions. The two contaminated-water choices address bit 3. The review checkpoint gates the next action. Loading an interrupted comparison restores the summary after a recorded film. A voluntary replay operates on temporary scene objects. A failed route returns the player to the station or observer position and reconstructs props from saved state.
 
 PlayerPrefs uses street.maadi.v1 and street.maadi.v1.previous. The serializable world stores version, task, sorted bit mask, carried ID, delivered count and current choice. TaskId values must keep their serialized numbers. Add explicit migrations before changing their interpretation. One six-bit mask retains item identity. Delivery order is paper, bottles, film, then tank. Awards are derived from irreversible progress. Rebuild visual objects after a completed transition. The in-flight action is replayable. Camera pose and exact footsteps are transient.
 

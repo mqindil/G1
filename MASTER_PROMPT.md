@@ -1,6 +1,6 @@
 # Our Growing Street • Master instructions
 
-This file preserves the two full owner briefs for this continuation in order. The second supplements the first. Keep future approved amendments dated and append-only. Related inherited design choices and implementation assumptions are distinguished in DECISIONS.md. Internal tools, private data, account credentials and session metadata are outside the project brief.
+This file preserves the owner briefs in order. The latest two-part development update and its execution override are at the end. They take precedence on the points they change. Keep future approved amendments dated and append-only. Related inherited design choices and implementation assumptions are distinguished in DECISIONS.md. Internal tools, private data, account credentials and session metadata are outside the project brief.
 
 ## Original continuation brief
 
