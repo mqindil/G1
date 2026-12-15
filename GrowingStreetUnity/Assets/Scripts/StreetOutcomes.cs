@@ -50,9 +50,44 @@ namespace GrowingStreet
             cutFade=0;
         }
 
+        // Replay shares the same small mesh. The plume stays connected to the
+        // bank and spreads downstream, away from the real drinking-water tap.
+        Mesh suspendedSilt,drainWater;
+        Transform[] RiverLife(Transform root)
+        {
+            var shoal=new Transform[3];
+            for(int i=0;i<shoal.Length;i++)
+            {
+                var fish=shoal[i]=Group(root,"Tilapia",Vector3.zero);
+                fish.localScale=Vector3.one*(1-.17f*i);
+                Ball(fish,"Body",Vector3.zero,new(.24f,.18f,.55f),i==0?"DB9245":"C2AC77");
+                Ball(fish,"Dorsal",new(0,.071f,-.045f),new(.041f,.082f,.253f),"A2673F");
+                foreach(int side in new[]{-1,1})
+                {
+                    Ball(fish,"Tail",new(.066f*side,.008f,-.31f),new(.11f,.115f,.19f),"B66B3C")
+                        .localRotation=Quaternion.Euler(0,-side*33,0);
+                    Ball(fish,"Eye",new(.081f*side,.056f,.147f),Vector3.one*.038f,"203C44");
+                }
+            }
+            return shoal;
+        }
+
+        static void SwimAway(Transform[] fish,float t)
+        {
+            for(int i=0;i<fish.Length;i++)
+            {
+                float u=t-.039f*i, turn=Ease(u,.35f,.62f), swim=Ease(u,.39f,.98f);
+                float wave=Mathf.Sin(u*46);
+                fish[i].localPosition=new(.26f-.54f*i+.054f*wave-.52f*swim,
+                    .036f+.012f*Mathf.Sin(26*u),-.97f+.39f*i+1.31f*u-2.13f*swim);
+                fish[i].localRotation=Quaternion.Euler(0,8*wave-158*turn,7*wave);
+            }
+        }
+
         sealed class AirScene
         {
             readonly Transform bird,leaves;
+            readonly Transform[] embers=new Transform[5];
             readonly Transform[] wings=new Transform[2];
             readonly FamilyRig passer;
             public AirScene(Transform root,FamilyRig resident)
@@ -63,8 +98,13 @@ namespace GrowingStreet
                 // A charred patch and dispersing smoke, with no source of ignition.
                 Ball(root,"Ash",new(0,.019f,0),new(.89f,.055f,.58f),"55534D");
                 for(int i=0;i<5;i++)
-                    Box(root,"Scorched paper",.11f*i-.22f,.051f,.12f*Mathf.Cos(i),.17f,.009f,.13f,"756F63")
+                {
+                    float x=.11f*i-.22f, z=.12f*Mathf.Cos(i);
+                    Box(root,"Scorched paper",x,.051f,z,.17f,.009f,.13f,"756F63")
                         .localRotation=Quaternion.Euler(0,i*78,0);
+                    embers[i]=Ball(root,"Cooling ember",new(x,.068f,z),Vector3.one,
+                        i%2==0?"D76331":"E99B42");
+                }
                 var pot=Group(root,"Planter",new(1.44f,0,-.47f));
                 Shape(pot,"Terracotta",PrimitiveType.Cylinder,new(0,.23f,0),new(.5f,.23f,.5f),"B56747");
                 leaves=Group(pot,"Shrub",Vector3.up*.42f);
@@ -85,6 +125,11 @@ namespace GrowingStreet
 
             public void Pose(float t)
             {
+                for(int i=0;i<embers.Length;i++)
+                {
+                    var heat=(1-Ease(t,.13f,.71f))*(.87f+.12f*Mathf.Cos(t*56+3*i));
+                    embers[i].localScale=new Vector3(.14f,.117f+.058f*Mathf.Sin(32*t+i),.125f)*heat;
+                }
                 float gust=Ease(t,.31f,.78f);
                 float cough=gust*(.5f+.5f*Mathf.Sin(50*t));
                 passer.Idle(6*t,0);

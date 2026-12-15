@@ -389,7 +389,7 @@ namespace GrowingStreet
 
         void ShowResults()=>nurseryResults.gameObject.SetActive(!duel && story.NurseryResults);
 
-        void SyncYard()
+        void SyncYard(bool preview=false)
         {
             DressHands();
             kitRack.gameObject.SetActive(!story.HasGrabber);
@@ -420,7 +420,7 @@ namespace GrowingStreet
                 cartMoving=false;
                 cartParked=Step>TaskId.Pump;
             }
-            bool connected=cartParked || Step==TaskId.Pool && busy;
+            bool connected=cartParked || preview;
             if(!cartMoving)
                 tank.SetPositionAndRotation((connected?TankBase:TankStore)+TrolleyFloor,
                     connected?Quaternion.identity:CartHeading);
@@ -429,7 +429,7 @@ namespace GrowingStreet
             pipe.gameObject.SetActive(wet);
             puddle.gameObject.SetActive(wet);
             tank.gameObject.SetActive(!story.Complete);
-            attendant.gameObject.SetActive(onMission && Step==TaskId.Pool && busy);
+            attendant.gameObject.SetActive(onMission && preview);
             if(attendant.gameObject.activeSelf)
                 attendant.SetPositionAndRotation(PumpSide,Quaternion.Euler(0,65,0));
             Fluid(wet?0:1);

@@ -14,10 +14,10 @@ Section numbers follow the final brief in MASTER_PROMPT. Checked boxes indicate 
 - [x] 8. Garden restructuring
 - [x] 9. Village identity and distant environment
 - [x] 10. Gate, street and exterior destinations
-- [ ] 11. What If and environmental choice system
-- [ ] 12. Specific consequence scenarios
+- [x] 11. What If and environmental choice system
+- [x] 12. Specific consequence scenarios
 - [x] 13. Grandpa assistance and pump interaction
-- [ ] 14. Cutscenes and animation-first educational quality
+- [x] 14. Cutscenes and animation-first educational quality
 - [x] 15. Hand, tool and first-person interaction fixes
 - [x] 16. Planting and soil visual logic
 - [x] 17. Critical What If freeze and progression blocker

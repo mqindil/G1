@@ -10,7 +10,7 @@ namespace GrowingStreet
         IEnumerator Lesson(int id,float duration)
         {
             lesson=id;
-            for(float t=0;t<1;t+=Time.deltaTime/duration)
+            for(float t=0;t<1;t+=FilmDelta/duration)
             {
                 filmTime=t;
                 yield return null;
@@ -42,7 +42,7 @@ namespace GrowingStreet
                 if(negative)
                 {
                     Fill(Full,new Color(.21f,.17f,.49f,.116f));
-                    float pulse=.004f*Mathf.Sin(Time.time*4);
+                    float pulse=.004f*Mathf.Sin(Time.unscaledTime*4);
                     for(int i=0;i<3;i++)
                     {
                         float size=h*(.023f+i*.021f+pulse);

@@ -13,10 +13,16 @@ namespace GrowingStreet
         {
             var d=demonstration;
             float h=r.height;
-            var title=Area(r,.244f,.012f,.512f,.15f);
+            var title=Area(r,.224f,.012f,.552f,.15f);
             Plate(title,Panel,Edge,h*.027f);
-            DrawText(Area(title,.04f,0,.92f,.70f),null,
-                (d.Recapping?"Review   "+Numbers[d.ShotIndex]:d.Result?"Result":Numbers[d.Index])+"   "+d.Current.label,.054f*h,Ivory,true);
+            int index=d.Recapping?d.ShotIndex:d.Index;
+            bool result=d.Result && !d.Recapping;
+            var number=new Rect(title.x+.015f*h,title.y+.011f*h,h*.091f,h*.091f);
+            Fill(number,result?Mint:Sand,.046f*h);
+            if(result) Icon(Inset(number,h*.016f),Glyph.Check,Ink);
+            else DrawText(number,null,Numbers[index],.062f*h,Ink,true);
+            var action=Rect.MinMaxRect(number.xMax+.008f*h,number.y,title.xMax-.018f*h,number.yMax);
+            DrawText(action,null,d.Current.label,.057f*h,Ivory,true);
             if(d.Current.motion==Clip.Mornings)
             {
                 var day=Area(r,.385f,.177f,.23f,.087f);
@@ -25,12 +31,18 @@ namespace GrowingStreet
                 DrawText(Area(day,.29f,0,.66f,1),null,d.MotionTime<.5f?"Day 1":"Day 2",h*.049f,Ivory,true);
             }
             if(!d.Recapping) LessonFocus(r,d.Current,d.MotionTime);
+            else
+            {
+                var recap=Area(r,.035f,.036f,.144f,.083f);
+                Plate(recap,Panel,Edge,.021f*h);
+                DrawText(recap,null,"Review",.045f*h,Mint,true);
+            }
             float slot=.88f/d.Count;
             for(int i=0;i<d.Count;i++)
             {
                 var bar=Area(title,.06f+i*slot,.76f,slot*.91f,.085f);
-                Fill(bar,i<d.Index?Mint:Edge,.005f*h);
-                if(i==d.Index) Fill(Area(bar,0,0,d.Phase,1),Sand,.005f*h);
+                Fill(bar,i<index?Mint:Edge,.005f*h);
+                if(i==index) Fill(Area(bar,0,0,d.MotionTime,1),Sand,.005f*h);
             }
             if(d.Index>0) Button(Area(r,.027f,.834f,.218f,.15f),820,null,"Previous",()=>LessonInput(-1));
             Button(Area(r,.26f,.834f,.205f,.15f),821,null,"Replay",()=>LessonInput(0));
@@ -136,13 +148,14 @@ namespace GrowingStreet
                     else if(bed) BedShot(clip,t);
                     else if(activity==Practice.Lunch) LunchShot(clip,t);
                     else SampleShot(clip,t);
-                    lens=sequence.Current.fieldOfView;
+                    // Ease the approach, then hold the final focal distance.
+                    lens=sequence.Current.fieldOfView+2.6f*(1-Ease(t,0,.27f));
                     hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
                     yield return null;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                     if(capturePending) continue;
 #endif
-                    sequence.Tick(Time.deltaTime);
+                    sequence.Tick(FilmDelta);
                 }
             }
             finally

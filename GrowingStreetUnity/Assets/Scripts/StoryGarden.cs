@@ -232,7 +232,7 @@ namespace GrowingStreet
 
         IEnumerator PumpView(bool run)
         {
-            if(!run) SyncYard();
+            if(!run) SyncYard(true);
             if(run && pour) gardenAudio.PlayOneShot(pour,.36f);
             for(float t=0;t<1;t+=FilmDelta/(run?4.44f:1.37f))
             {

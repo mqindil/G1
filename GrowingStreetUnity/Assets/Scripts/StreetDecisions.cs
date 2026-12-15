@@ -34,6 +34,7 @@ namespace GrowingStreet
                 cards[slot]=new RenderTexture(384,240,16){name="Destination "+slot};
                 cards[slot].Create();
             }
+            if(!cards[slot].IsCreated()) cards[slot].Create();
             var cameraObject=new GameObject("Choice still");
             cameraObject.transform.SetParent(transform,false);
             var cam=cameraObject.AddComponent<Camera>();
@@ -353,7 +354,7 @@ namespace GrowingStreet
                 }
             }
             if(!story.Watched(decision)) yield return WatchOnce(decision);
-            for(float t=0;t<1;t+=Time.deltaTime*3) { cutFade=t; yield return null; }
+            for(float t=0;t<1;t+=FilmDelta*3) { cutFade=t; yield return null; }
             cutFade=1;
             storyCamera=false;
             bool water=decision==4;
@@ -365,7 +366,7 @@ namespace GrowingStreet
             ResetBoom();
             Physics.SyncTransforms();
             Checkpoint(water?TaskId.Pump:TaskId.Travel,water?4:-1);
-            for(float t=0;t<1;t+=Time.deltaTime*3) { cutFade=1-t; yield return null; }
+            for(float t=0;t<1;t+=FilmDelta*3) { cutFade=1-t; yield return null; }
             cutFade=0;
             yield return Lesson(8,1.36f);
             OfferDecision();

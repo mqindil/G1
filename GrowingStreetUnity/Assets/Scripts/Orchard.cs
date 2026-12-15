@@ -15,6 +15,11 @@ namespace GrowingStreet
         static Transform Patch(Transform parent,string name,float y,float x,float z,float relief,
                                string centre,string edge)
         {
+            return StreetMesh.Place(parent,Contour(name,x,z,relief,centre,edge),Vector3.up*y);
+        }
+
+        static Mesh Contour(string name,float x,float z,float relief,string centre,string edge)
+        {
             const int sides=44;
             var mesh=new StreetMesh();
             mesh.Vertex(Vector3.up*relief,ColorOf(centre));
@@ -30,7 +35,7 @@ namespace GrowingStreet
                 if(band==0) mesh.Face(0,k,next);
                 else mesh.Quad(k-sides,k,next,next-sides);
             }
-            return StreetMesh.Place(parent,mesh.Finish(name),Vector3.up*y);
+            return mesh.Finish(name);
         }
         static Mesh FigTree()
         {

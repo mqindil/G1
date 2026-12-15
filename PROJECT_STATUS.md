@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**Corrective • Responsive teaching and outcomes • from c5ca179** Reframed numbered lesson steps and recap feedback. Added a spreading current from the bank, three fleeing fish and rising drain water, distant cooling embers and a two-sided river comparison frame. Kept supervised pumping, protected lookouts, the clinic cutaway, shared film history and real-choice checkpoints. Unity and device verification pending.
+
 **Corrective • Grip fit • from 637440f** Took the floating glove off the grabber. Protected hands now use Hamza's existing wrist geometry and packed finger weights in both views. Corrected socket, shaft, carry bar and scoop width, hand roll and near cuff. Stock gloves remain on the rack. Unity and device verification pending.
 
 **Corrective • Outside and adult assistance • from 166cc01** Added a pedestrian crossing, residual-bin pavement, stall detail and protected west deck. Extended distant fields and lowered the skyline. Grandpa retrieves, turns and docks the existing trolley before pumping. The service operator uses its handle and reverses the cleared path. Resume restages an unfinished request. Unity and device verification pending.

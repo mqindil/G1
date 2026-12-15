@@ -174,38 +174,33 @@ namespace GrowingStreet
             if(kind==0 && !still) yield return StreetCollection(anchor);
             if(kind==0) anchor=new Vector3(-1.21f,.032f,-14.16f);
             var root=imaginarySet=Group(transform,"What if",anchor);
-            var moving=new Transform[12];
+            var moving=new Transform[kind==3?3:12];
+            if(kind==3 && !suspendedSilt)
+                suspendedSilt=Contour("River plume",1,1,.003f,"776744","509290");
             for(int i=0;i<moving.Length;i++)
             {
-                if(kind==0 || kind==3)
-                    moving[i]=Ball(root,"Pollution",Vector3.zero,Vector3.one,i%2==0?"676F71":kind==0?"898482":"706343");
-                else moving[i]=Scrap(root,kind);
+                moving[i]=kind switch {
+                    0=>Ball(root,"Drifting smoke",Vector3.zero,Vector3.one,i%2==0?"676F71":"898482"),
+                    3=>StreetMesh.Place(root,suspendedSilt,Vector3.zero),
+                    _=>Scrap(root,kind)
+                };
             }
-            Transform fish=null,backwater=null;
+            Transform backwater=null;
+            var fish=river?RiverLife(root):null;
             AirScene air=kind==0?new AirScene(root,walks[3].rig):null;
-            if(kind==3)
-                for(int i=0;i<4;i++)
-                {
-                    var drop=moving[i];
-                    drop.localPosition=new Vector3(1.73f,0,-.1f);
-                    drop.localScale=Vector3.zero;
-                }
-            if(river)
+            if(kind==2)
             {
-                fish=Group(root,"Tilapia",Vector3.zero);
-                Ball(fish,"Fish",Vector3.zero,new(.25f,.18f,.59f),"DF934B");
-                Ball(fish,"Fin",new(0,0,-.3f),new(.24f,.16f,.12f),"CC7047");
-                Ball(fish,"Eye",new(.081f,.059f,.144f),Vector3.one*.039f,"203C44");
+                if(!drainWater) drainWater=Contour("Trapped rain",1.33f,1.04f,.045f,"587580","829691");
+                backwater=StreetMesh.Place(root,drainWater,Vector3.up*.006f);
             }
-            if(kind==2) backwater=Ball(root,"Backed up water",Vector3.zero,Vector3.one,"608C97");
-            for(float t=still?.82f:0;t<1;t+=FilmDelta/(kind==0?6.55f:4.91f))
+            for(float t=still?.73f:0;t<1;t+=FilmDelta/(kind==0?6.55f:kind==3?5.68f:4.91f))
             {
                 if(river)
                 {
-                    Shot(anchor+new Vector3(3.44f-1.02f*t,1.91f+.84f*t,-1.17f),anchor,53);
-                    float escape=Ease(t,.43f,.91f);
-                    fish.localPosition=new(.63f+.12f*Mathf.Sin(t*11),.012f,-.88f+1.21f*t-2.68f*escape);
-                    fish.localRotation=Quaternion.Euler(0,Mathf.Sin(t*42)*11+180*Ease(t,.40f,.58f),0);
+                    float wide=Ease(t,.04f,.82f);
+                    var focus=anchor+Vector3.right*(kind==3?Mathf.Lerp(2.01f,.32f,wide):0);
+                    Shot(focus+new Vector3(.85f+1.08f*wide,2.32f+1.07f*wide,-2.61f),focus,54);
+                    SwimAway(fish,t);
                 }
                 else if(kind==0)
                 {
@@ -217,7 +212,8 @@ namespace GrowingStreet
                 else
                 {
                     Shot(anchor+new Vector3(-1.21f,1.63f,-1.19f+t*.59f),anchor,55);
-                    backwater.localScale=new Vector3(1.54f,.092f,1.82f)*Ease(t,.41f,.89f);
+                    float level=Ease(t,.41f,.89f);
+                    backwater.localScale=new Vector3(level,level,level);
                 }
                 for(int i=0;i<moving.Length;i++)
                 {
@@ -231,9 +227,15 @@ namespace GrowingStreet
                     }
                     else if(kind==3)
                     {
-                        obj.localScale=new Vector3(1.34f,.056f,1.23f)*f;
-                        obj.localPosition=radial*f*(.28f+.088f*i)+Vector3.right*1.72f*(1-f);
-                        obj.localRotation=Quaternion.Euler(0,t*39+i*41,0);
+                        // Three overlapping lobes share one mesh. Lead with
+                        // the source and let the wider edge follow the current.
+                        float extent=Ease(t,.033f+i*.123f,.72f+i*.124f);
+                        float width=Ease(t,.11f+i*.139f,.79f+i*.094f);
+                        float distance=3.12f-.82f*i;
+                        float radius=(i==0?1.18f:1.09f)*extent;
+                        obj.localPosition=new(distance-radius,.022f+i*.004f,
+                            .15f*Mathf.Sin(t*5+i)*width+.15f*i);
+                        obj.localScale=new(radius,1,width*(.61f+.342f*i));
                     }
                     else
                     {
@@ -245,6 +247,12 @@ namespace GrowingStreet
                 }
                 if(still) break;
                 yield return null;
+            }
+            // Keep the school and the spreading edge together in the summary.
+            if(river)
+            {
+                SwimAway(fish,.66f);
+                Shot(anchor+new Vector3(1.19f,3.91f,-2.32f),anchor+new Vector3(.35f,0,-.24f),51);
             }
             yield return Photograph(1,eye,subject,lens);
             if(kind==3 && !still) yield return CareCutaway(root);
