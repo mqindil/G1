@@ -21,9 +21,9 @@ Section numbers follow the final brief in MASTER_PROMPT. Checked boxes indicate 
 - [x] 15. Hand, tool and first-person interaction fixes
 - [x] 16. Planting and soil visual logic
 - [x] 17. Critical What If freeze and progression blocker
-- [ ] 18. Coherent mission flow
+- [x] 18. Coherent mission flow
 - [ ] 19. Focused QA and acceptance criteria
-- [ ] 20. Execution order, resource efficiency and persistent progress
+- [x] 20. Execution order, resource efficiency and persistent progress
 
 ## Current acceptance gate
 

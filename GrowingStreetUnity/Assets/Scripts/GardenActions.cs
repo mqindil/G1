@@ -10,7 +10,7 @@ namespace GrowingStreet
         readonly Transform[] flecks=new Transform[18];
         readonly LineRenderer[] streams=new LineRenderer[3];
         float workCamera;
-        static readonly Vector3 ScoopTip=new(0,0,.433f), CanRose=new(0,-.081f,.40f);
+        static readonly Vector3 ScoopTip=new(0,0,GardenReach.ScoopLength), CanRose=new(0,-.081f,.40f);
         static Vector3 TapOutlet=>Tap+new Vector3(0,1.175f,.292f);
 
         // Only deliberate player changes pass through the pack. Cutscenes,
@@ -132,11 +132,13 @@ namespace GrowingStreet
             var toward=aim-start;
             var facing=toward.sqrMagnitude>.001f?Quaternion.LookRotation(toward):hero.rotation;
             float length=fill?.49f:workDistance;
+            bool bareGround=onMission && !fill && target==Plot;
             Quaternion from=hero.rotation;
             float initialYaw=yaw;
             hand.localPosition=GripOffset;
             float pivot=Quaternion.Angle(from,facing)/650;
             float duration=Mathf.Clamp((toward.magnitude-length)/1.94f+.17f+(.54f*pivot),.26f,.98f);
+            if(bareGround) duration=Mathf.Max(.59f,duration+.26f);
             for(float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
             {
                 float t=elapsed/duration;
@@ -147,6 +149,8 @@ namespace GrowingStreet
                 next.y=0;
                 float speed=GardenReach.ApproachSpeed(next.magnitude,fill,workDistance);
                 float step=Mathf.Min(Mathf.Max(0,next.magnitude-length),Time.deltaTime*speed*Ease(elapsed,0,.11f));
+                if(bareGround && next.magnitude<length)
+                    step=-Mathf.Min(length-next.magnitude,1.22f*Time.deltaTime);
                 step*=Ease(Vector3.Dot(hero.forward,next.normalized),0,.85f);
                 body.Move(next.normalized*step-Vector3.up*(4*Time.deltaTime));
                 Vector3 shift=hero.position-before;
@@ -162,6 +166,13 @@ namespace GrowingStreet
             hero.rotation=finalDirection.sqrMagnitude>.0001f?Quaternion.LookRotation(finalDirection):facing;
             desiredYaw=yaw=hero.eulerAngles.y;
             hamza.ResetSteps();
+        }
+
+        void ReachGround(float bend)
+        {
+            hamza.Crouch(bend,true);
+            hamza.Chest.localRotation=Quaternion.Euler(GardenReach.GroundLean*bend,-15*bend,-4*bend);
+            hamza.Head.localRotation=Quaternion.Euler(-24*bend,0,0);
         }
 
         IEnumerator ActOut(Act action,Vector3 target)
@@ -198,15 +209,19 @@ namespace GrowingStreet
                 float streamTime=Ease(f,.27f,.38f)*(1-Ease(f,.69f,.79f));
                 float bend=liquid?.28f:action==Act.Harvest?.72f:1;
                 workCamera=reach;
-                hamza.Crouch(reach*bend);
-                hamza.Chest.localRotation=Quaternion.Euler((liquid?17:45)*reach,-15*reach,-4*reach);
+                if(soil && onMission) ReachGround(reach);
+                else
+                {
+                    hamza.Crouch(reach*bend);
+                    hamza.Chest.localRotation=Quaternion.Euler((liquid?17:45)*reach,-15*reach,-4*reach);
+                }
                 if(!carrying)
                     hamza.LeftArm.localRotation=Quaternion.Euler(-18*reach,0,-5-17*reach);
                 Vector3 aim;
                 float tilt=0;
                 if(soil)
                 {
-                    tilt=Mathf.Lerp(8,40,stroke);
+                    tilt=Mathf.Lerp(8,onMission?GardenReach.GroundTilt:40,stroke);
                     float lateral=action==Act.Dig?.034f:.21f*(1-sweep);
                     var tip=center+hero.right*lateral+Vector3.up*(.17f-.204f*stroke)
                         -hero.forward*(.017f+.105f*(action==Act.Dig?sweep:1-sweep));
@@ -296,6 +311,7 @@ namespace GrowingStreet
             hand.localPosition=GripOffset;
             hand.localRotation=Quaternion.identity;
             hamza.Crouch(0);
+            if(soil && onMission) hamza.Head.localRotation=Quaternion.identity;
             hamza.Chest.localRotation=Quaternion.identity;
         }
 

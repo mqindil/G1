@@ -136,6 +136,7 @@ namespace GrowingStreet
 
         void StartStory()
         {
+            framedGuide=-1;
             cartParked=cartMoving=returningAdult=false;
             adultSurvey=0;
             Tool? selected=lobbyChoice;

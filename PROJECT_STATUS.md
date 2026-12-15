@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**Corrective • Route and planting integration • from fb8c2fa** Extended the return guide from the garden up the staircase, selected clearer family introduction angles and fitted the stance, shoulder and tool pitch to the ground-level fig. Added map return, both outside routes, balcony, trolley, sleep and hands-on fig probes. Unity and device verification pending.
+
 **Corrective • Responsive teaching and outcomes • from c5ca179** Reframed numbered lesson steps and recap feedback. Added a spreading current from the bank, three fleeing fish and rising drain water, distant cooling embers and a two-sided river comparison frame. Kept supervised pumping, protected lookouts, the clinic cutaway, shared film history and real-choice checkpoints. Unity and device verification pending.
 
 **Corrective • Grip fit • from 637440f** Took the floating glove off the grabber. Protected hands now use Hamza's existing wrist geometry and packed finger weights in both views. Corrected socket, shaft, carry bar and scoop width, hand roll and near cuff. Stock gloves remain on the rack. Unity and device verification pending.

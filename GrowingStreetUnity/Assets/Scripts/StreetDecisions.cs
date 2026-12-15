@@ -389,8 +389,9 @@ namespace GrowingStreet
             // The attendant has already removed the tank at decision 3.
             // Frame the cleared garden rather than photographing an empty trolley socket.
             Vector3 aim=decision==4?Pool:decision==3?Vector3.Lerp(Plot,Pool,.45f)+Vector3.up*.42f:Desk(decision)+Vector3.up*.56f;
-            Vector3 offset=decision==3?new Vector3(2.4f,3.1f,-4.2f):decision==4?new Vector3(1.6f,2.3f,-2.2f):
-                (decision==2?Vector3.left:Vector3.forward)*2.21f+Vector3.up*.8f;
+            if(decision==4) aim=Vector3.Lerp(Pool,TankBase,.40f)+Vector3.up*.23f;
+            Vector3 offset=decision==3?new Vector3(2.4f,3.1f,-4.2f):decision==4?new Vector3(3.28f,2.82f,-.57f):
+                (decision==2?new Vector3(-1.31f,1.43f,1.18f):new Vector3(1.08f,1.29f,1.32f));
             Shot(aim+offset,aim,48);
             yield return Photograph(0,eye,subject,lens);
             for(float t=0;t<1.18f;t+=FilmDelta) yield return null;

@@ -11,6 +11,9 @@ namespace GrowingStreet
         // Packed wrist 8, centre of the finger arc and shaft (metres).
         public const float SocketX=-.0395f, SocketY=-.0535f, SocketZ=.009f, GrabRadius=.0125f;
         public const float NearRoll=-112;
+        public const float FigHeight=.058f, ScoopLength=.433f, ScoopScale=.88f;
+        public const float GroundLean=67, GroundDrop=.085f, GroundTilt=51;
+        public const float PlantReach=.52f, StemGrip=.216f, GroundReach=.64f;
 
         // Optical centre to hand, in metres. A tall sapling needs a deeper
         // frame than a trowel. Insets are fractions of the whole display.

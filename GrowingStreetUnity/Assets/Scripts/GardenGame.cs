@@ -364,10 +364,10 @@ namespace GrowingStreet
             held = Group(hand, next.ToString(), Vector3.zero);
             equipment[(int)next] = held;
             // All work endpoints and contact probes descend from this same socket.
-            held.localScale=Vector3.one*(next==Tool.Can?.84f:next==Tool.Trowel?.88f:next==Tool.Seed?.76f:1);
+            held.localScale=Vector3.one*(next==Tool.Can?.84f:next==Tool.Trowel?GardenReach.ScoopScale:next==Tool.Seed?.76f:1);
             if(tool==Tool.Sapling)
             {
-                var sapling=Group(held,"Sapling",Vector3.down*.09f);
+                var sapling=Group(held,"Sapling",Vector3.down*GardenReach.StemGrip);
                 StreetMesh.Place(sapling,youngTree,Vector3.zero).localScale=Vector3.one*.334f;
                 Ball(sapling,"Root ball",Vector3.down*.064f,new(.24f,.15f,.24f),"4F392A");
             }
@@ -626,7 +626,8 @@ namespace GrowingStreet
             viewLead=Vector3.Lerp(viewLead,lookAhead,1-Mathf.Exp(-Time.deltaTime*6.4f));
             float skyView=timeLapse?Mathf.Clamp01(night+.55f*sunset):0;
             float shot=workCamera*workCamera*(3-2*workCamera);
-            float actionPitch=Mathf.Lerp(pitch,first?(chosen==3?24:44):(chosen==3?14:26),shot);
+            bool groundWork=onMission && (Step is TaskId.Dig or TaskId.Place or TaskId.Cover);
+            float actionPitch=Mathf.Lerp(pitch,first?(chosen==3?24:groundWork?52:44):(chosen==3?14:26),shot);
             var rotation=Quaternion.Euler(Mathf.Lerp(actionPitch,first?-27:-9,skyView),yaw-(first?0:27*shot),0);
 
             Vector3 target = hero.position + Vector3.up * (first ? 1.32f : .99f);

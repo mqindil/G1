@@ -4,10 +4,11 @@ intended shared supports, overhangs and planting. No Unity physics required."""
 from math import hypot,cos,sin,pi
 from itertools import combinations
 from pathlib import Path
+import sys,json
 import re
 s=Path('Assets/Scripts/StreetDetails.cs').read_text()
-def var(n):return float(re.search(n+r'=(-?[.\d]+)f',s)[1])
-def pt(n): return tuple(map(float,re.search(n+r'=new\(([-.\d]+)f,0,([-.\d]+)f',s).groups()))
+def var(n,s=s):return float(re.search(n+r'=(-?[.\d]+)f',s)[1])
+def pt(n,s=s): return tuple(map(float,re.search(n+r'=new\(([-.\d]+)f,0,([-.\d]+)f',s).groups()))
 x,z=map(var,['VillaX','VillaZ'])
 edge,end=map(var,['EdgeX','EdgeZ'])
 street,streetz=map(var,['StreetX','StreetZ'])
@@ -79,10 +80,10 @@ for line in [s for s in walk.splitlines() if 'Patio(' in s and 'static' not in s
 walker=min(gap(8.84+.3*(z/100+5.12)/10.97,z/100) for z in range(-512,586))
 assert walker[0]>.34,walker
 routes=Path('Assets/Scripts/StreetWalks.cs').read_text()
-dx,dz,span=row(routes,r'seller=Resident.*?Vector3\(([-.0-9]+)f,.032f,([-.0-9]+)f\).*?Vector3.right\*([.0-9]+)f'.replace('.*?',r'[\s\S]*?'))
-seller=min(gap(sx+dx+span*i/100,sz+dz) for i in range(101))
+dx,dz,seller_span=row(routes,r'seller=Resident.*?Vector3\(([-.0-9]+)f,.032f,([-.0-9]+)f\).*?Vector3.right\*([.0-9]+)f'.replace('.*?',r'[\s\S]*?'))
+seller=min(gap(sx+dx+seller_span*i/100,sz+dz) for i in range(101))
 assert 'Shop return' in s and abs(sz-1.99+var('kerb'))<.001
-assert abs(dx+span*.5)<.001 and abs(dx)+.42<1.29
+assert abs(dx+seller_span*.5)<.001 and abs(dx)+.42<1.29
 print('seller minimum clearance',seller)
 assert seller[0]>.42
 route=[(0,-3.32),(0,-7.4),(0,-12.54),(sx,sz+1.25)]
@@ -257,6 +258,21 @@ for x,z in spots+[adult,(-4.5,-1.7)]:
 assert gap(*adult)[0]>.34 and hypot(adult[0]-px,adult[1]-pz)>.96
 print('Grandpa and pump-side support reachable, fig and pool share restoration area')
 print('Story destinations',len(spots),'reachable cells',len(walked),'including door, tank, both recycling desks and river lookout')
+
+# Optional integration fixture for the production C# PatioRoute.
+# This shares the measured footprints and goals, not the Python flood result.
+if len(sys.argv)>1:
+    assert len(sys.argv)==3 and sys.argv[1]=='--routes'
+    fixtures=[[x,z,w,d] for label,x,z,w,d in b if label!='tank']
+    for sign in [-1,1]:
+        fixtures.append([sign*span,var('GateZ')-.48,.056,.49])
+    cases=[]
+    for parked in [False,True]:
+        trolley=tank if parked else store
+        base=fixtures+[[*trolley,.38,.38]]
+        targets=spots+[adult,(store[0]-gap_to_bar,store[1]),(pt("Stand")[0],pt("Stand")[1]+1.25)]
+        cases.append([base,targets])
+    Path(sys.argv[2]).write_text(json.dumps(cases))
 
 # Project the packed Hamza silhouette into the same padded landscape safe area.
 # Static bind pose only. Animation and occlusion require an actual Game view.

@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**Corrective • Route and planting integration • from fb8c2fa** Import in 6000.0.58f2 and run ReviewTouch, RetryToPlant and FigPractice in Inspect Courtyard. Then inspect the routes, movement CSVs and phone views. Unity and device verification pending.
+
 **Corrective • Responsive teaching and outcomes • from c5ca179** Inspect ClinicFilm and AirFilm. Confirm the untreated-water link, drain, smoke, play/pause and eye-level composition visually. Next work covers integration probes and handover. Unity and device verification pending.
 
 **Corrective • Grip fit • from 637440f** Inspect GrabberView, GripView and CanView at rest and in motion. Check tool reach after crouch. Next source work covers alternative outcomes. Unity and device verification pending.

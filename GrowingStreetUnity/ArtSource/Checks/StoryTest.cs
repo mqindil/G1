@@ -45,6 +45,61 @@ static class StoryTest
         Console.WriteLine($"Rejected {invalid.Length} invalid checkpoint states");
     }
 
+    public static void Routes(string file)
+    {
+        var layouts=JsonSerializer.Deserialize<float[][][][]>(System.IO.File.ReadAllText(file));
+        int paths=0,links=0;
+        var grid=new PatioRoute();
+        foreach(var layout in layouts)
+        {
+            var fixtures=layout[0];
+            var points=layout[1];
+            grid.Reset();
+            foreach(var box in fixtures) grid.Block(box[0],box[1],box[2],box[3]);
+            float Error(int i,float[] at)
+            {
+                var dx=PatioRoute.X(i)-at[0];
+                var dz=PatioRoute.Z(i)-at[1];
+                return MathF.Sqrt(dx*dx+dz*dz);
+            }
+            foreach(var to in points)
+            {
+                grid.Plan(to[0],to[1]);
+                foreach(var from in points)
+                {
+                    if(from==to) continue;
+                    int i=grid.Start(from[0],from[1]);
+                    Check(i>=0 && Error(i,from)<.32f,$"No local route from {from[0]},{from[1]} to {to[0]},{to[1]}");
+                    bool crossed=false;
+                    for(int length=0;;length++)
+                    {
+                        int next=grid.Next(i);
+                        Check(next>=0 && length<1024,"Broken survey or loop");
+                        if(next==i) break;
+                        float x=PatioRoute.X(i),z=PatioRoute.Z(i);
+                        float dx=PatioRoute.X(next)-x,dz=PatioRoute.Z(next)-z;
+                        Check(Math.Abs(dx)<=.25f && Math.Abs(dz)<=.25f,"GPS jump");
+                        if(Math.Abs(z+6.85f)<.16f && Math.Abs(x)<.65f) crossed=true;
+                        foreach(var f in fixtures)
+                        {
+                            float u=Math.Max(0,Math.Abs(x+dx*.5f-f[0])-f[2]);
+                            float v=Math.Max(0,Math.Abs(z+dz*.5f-f[1])-f[3]);
+                            Check(u*u+v*v>GardenReach.ControllerRadius*GardenReach.ControllerRadius,
+                                "Controller intersects fixture between cells");
+                        }
+                        i=next;
+                        links++;
+                    }
+                    Check(Error(i,to)<.32f,$"Unreachable endpoint {to[0]},{to[1]}");
+                    if(from[1]>-6 && to[1]<-13) Check(crossed,"Route bypassed market gate");
+                    paths++;
+                }
+            }
+        }
+        Check(layouts.Length==2 && paths==2*26*25,"Incomplete reachability matrix");
+        Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, both trolley locations");
+    }
+
     public static void Run()
     {
         var review=new ReviewInput();

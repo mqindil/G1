@@ -8,7 +8,7 @@ namespace GrowingStreet
     {
         Transform tree,rootBall,earthCap,moisture,plotMarker;
         Mesh youngTree;
-        const float FigHeight=.058f, BulbHeight=.042f, SoilHeight=.034f;
+        const float FigHeight=GardenReach.FigHeight, BulbHeight=.042f, SoilHeight=.034f;
         static readonly Vector3 RootPoint=Plot+Vector3.up*FigHeight;
 
         // Uneven feathered contours for soil, pooled water and spreading silt.
@@ -124,9 +124,11 @@ namespace GrowingStreet
             bool fill=step==TaskId.Fill;
             Vector3 target=fill?Tap:Plot;
             chosen=fill?3:1;
-            yield return SettleAt(target,fill,.64f);
+            float distance=step==TaskId.Place?GardenReach.PlantReach:GardenReach.GroundReach;
+            yield return SettleAt(target,fill,distance);
+            float gap=Flat(hero.position,target);
             // Test the front of the blue fountain, never the sealed trolley.
-            if(fill?!ClearToWork(target,true):Flat(hero.position,target)>1.09f)
+            if(fill?!ClearToWork(target,true):gap<.46f || gap>distance+(step==TaskId.Place?.04f:.08f))
             {
                 RouteToGoal(true);
                 yield break;
@@ -139,17 +141,16 @@ namespace GrowingStreet
                     float f=Ease(t,.04f,.72f);
                     float bend=f*(1-Ease(t,.74f,1));
                     workCamera=bend;
-                    hamza.Crouch(bend);
-                    hamza.Chest.localRotation=Quaternion.Euler(42*bend,-13*bend,0);
+                    ReachGround(bend);
                     var rest=first?FirstGrip():hero.TransformPoint(GripOffset);
-                    hand.SetPositionAndRotation(Vector3.Lerp(rest,RootPoint+Vector3.up*.13f-hero.forward*.09f,bend),hero.rotation);
+                    hand.SetPositionAndRotation(Vector3.Lerp(rest,RootPoint+Vector3.up*GardenReach.StemGrip,bend),hero.rotation);
                     if(!first) FitTool();
-                    cutting.position=Vector3.Lerp(hand.position-Vector3.up*.09f,RootPoint,f*f)+Vector3.up*(.09f*Mathf.Sin(f*Mathf.PI));
+                    // Keep the trunk in the grip until planted, then release it as the arm rises.
+                    if(f>=1) cutting.position=RootPoint;
                     yield return null;
                 }
-                cutting.localPosition=Vector3.down*.09f;
-                hamza.Crouch(0);
-                hamza.Chest.localRotation=Quaternion.identity;
+                cutting.localPosition=Vector3.down*GardenReach.StemGrip;
+                ReachGround(0);
                 workCamera=0;
             }
             else
@@ -212,7 +213,7 @@ namespace GrowingStreet
         {
             bool wasFirst=first;
             if(first) ToggleCamera();
-            yield return SettleAt(Plot,false);
+            yield return SettleAt(Plot,false,GardenReach.GroundReach);
             CreateEffects();
             Equip(Tool.Can);
             // Keep the grip under the same reach solver as interactive watering.

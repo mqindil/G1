@@ -286,7 +286,7 @@ namespace GrowingStreet
                     p+Vector3.up*(set?.37f:work?.12f:.25f));
             if(work)
             {
-                var rot=Quaternion.Euler(24+19*stroke,-16,0);
+                var rot=Quaternion.Euler(Mathf.Lerp(24,GardenReach.GroundTilt,stroke),-16,0);
                 var tip=p+new Vector3(cover?.31f-.225f*travel:.05f,.159f-.20f*stroke,
                     -.07f-.12f*(dig?travel:1-travel));
                 DemoGrip(tip-rot*(ScoopTip*held.localScale.z),rot);

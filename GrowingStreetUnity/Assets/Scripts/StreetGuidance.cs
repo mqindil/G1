@@ -43,6 +43,8 @@ namespace GrowingStreet
             PlayerPrefs.Save();
         }
 
+        int framedGuide=-1;
+        Vector3 introductionOffset;
         bool GuideUpdate()
         {
             if(Guide==3 && mode==ScreenMode.Play) ForwardGuide();
@@ -53,10 +55,26 @@ namespace GrowingStreet
             {
                 var person=neighbours[Guide-8];
                 Vector3 aim=person.position+Vector3.up*.88f;
-                Vector3 offset=person.forward*2.48f+Vector3.up*.39f;
-                if(Physics.SphereCast(aim,.14f,offset.normalized,out var hit,offset.magnitude,1,
-                     QueryTriggerInteraction.Ignore)) offset=offset.normalized*Mathf.Max(.66f,hit.distance-.17f);
-                Shot(aim+offset,aim,52);
+                if(framedGuide!=Guide)
+                {
+                    // Prefer the face-on view. Try the other front angles once
+                    // when a railing, tree or another walker would crop the shot.
+                    float best=0;
+                    for(int i=0;i<5;i++)
+                    {
+                        float yawOffset=((i+1)/2)*(i%2==0?1:-1)*29;
+                        Vector3 offset=Quaternion.Euler(0,yawOffset,0)*person.forward*2.68f+Vector3.up*.39f;
+                        float length=offset.magnitude;
+                        if(Physics.SphereCast(aim,.19f,offset.normalized,out var hit,length,1,
+                            QueryTriggerInteraction.Ignore)) length=Mathf.Max(.73f,hit.distance-.19f);
+                        if(length<=best) continue;
+                        best=length;
+                        introductionOffset=offset.normalized*length;
+                        if(length>2.54f) break;
+                    }
+                    framedGuide=Guide;
+                }
+                Shot(aim+introductionOffset,aim,53);
                 return true;
             }
             if(Guide is >=2 and <=6) { velocity=travel=Vector3.zero; turnRate=0; return true; }
@@ -177,6 +195,15 @@ namespace GrowingStreet
                 if(next==n) break;
                 lastDir=next-n;
                 n=next;
+            }
+            // Continue the outdoor return through the ground-floor survey,
+            // up the flight and through the brothers' door on the upper deck.
+            if(Step==TaskId.Sleep && course.Count>0 && Flat(course[course.Count-1],hallExit)<.28f)
+            {
+                for(int i=HouseLinks.Length-1;i>=0;i--) course.Add(HouseLinks[i]);
+                course.Add(Bedroom.Upstairs+Vector3.left*1.625f);
+                course.Add(Bedroom.Bedside);
+                return;
             }
             // Stop at the interaction side of a solid target, never inside it.
             if(course.Count!=0 && Flat(course[course.Count-1],Goal)<.21f && Step!=TaskId.Sleep)

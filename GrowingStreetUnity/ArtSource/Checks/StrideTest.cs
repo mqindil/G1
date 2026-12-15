@@ -2,8 +2,38 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using GrowingStreet;
+using V3=System.Numerics.Vector3;
+using Q=System.Numerics.Quaternion;
 class Verify
 {
+    // Replay full-depth dig, cover and release in body space from the packed
+    // rig. Unity still owns the collision sweep, limb solver and interpolation.
+    static void GroundContact(V3[] rig)
+    {
+        const float rad=MathF.PI/180;
+        var lean=Q.CreateFromYawPitchRoll(-15*rad,GardenReach.GroundLean*rad,-4*rad);
+        var shoulder=rig[1]+new V3(-.021f,.024f+.001f-.187f-GardenReach.GroundDrop,-.045f)
+            +V3.Transform(rig[6]-rig[1],lean);
+        var arm=V3.Distance(rig[6],rig[7])+V3.Distance(rig[7],rig[8]);
+        var wrist=new V3(-GardenReach.SocketX,-GardenReach.SocketY,-GardenReach.SocketZ);
+        var tilt=Q.CreateFromAxisAngle(V3.UnitX,GardenReach.GroundTilt*rad);
+        var lever=V3.Transform(wrist-V3.UnitZ*(GardenReach.ScoopLength*GardenReach.ScoopScale),tilt);
+        float longest=0;
+        foreach(float distance in new[]{.46f,GardenReach.GroundReach,GardenReach.GroundReach+.08f})
+        foreach(bool dig in new[]{true,false})
+        for(int i=0;i<=100;i++)
+        {
+            float t=i*.01f;
+            var tip=new V3(dig?.034f:.21f*(1-t),GardenReach.FigHeight-.034f,
+                distance-.017f-.105f*(dig?t:1-t));
+            longest=MathF.Max(longest,V3.Distance(shoulder,tip+lever));
+        }
+        var stem=new V3(0,GardenReach.FigHeight+GardenReach.StemGrip,GardenReach.PlantReach+.04f);
+        var place=V3.Distance(shoulder,stem+wrist);
+        Console.WriteLine($"Ground reach • 606 strokes {longest:F4} m max, release {place:F4} m, arm {arm:F4} m");
+        if(MathF.Max(longest,place)>arm-.001f) throw new Exception("Ground work exceeds right arm");
+    }
+
     static void ApproachTests()
     {
         const float w=GardenReach.HalfWidth,d=GardenReach.HalfDepth;
@@ -122,12 +152,15 @@ class Verify
         using var reader=new BinaryReader(new BufferedStream(zip));
         if(reader.ReadUInt32()!=0x3153474f || reader.ReadUInt16()!=15) throw new Exception("Hand rig");
         int n=reader.ReadUInt16(), indices=reader.ReadInt32();
-        var pivot=System.Numerics.Vector3.Zero;
+        var joints=new V3[15];
+        var pivot=V3.Zero;
         for(int bone=0;bone<15;bone++)
         {
             var point=new System.Numerics.Vector3(reader.ReadSingle(),reader.ReadSingle(),reader.ReadSingle());
+            joints[bone]=point;
             if(bone==8) pivot=point;
         }
+        GroundContact(joints);
         var points=new System.Numerics.Vector3[n];
         var rigid=new bool[n];
         for(int i=0;i<n;i++)
@@ -241,6 +274,7 @@ class Verify
     static void Main(string[] args)
     {
         StoryTest.Run();
+        if(args.Length>1) StoryTest.Routes(args[1]);
         int frames=0;
         foreach(float aspect in new[]{4f/3,16f/9,2f,20f/9})
         foreach(float cutout in new[]{0f,.06f,.11f})

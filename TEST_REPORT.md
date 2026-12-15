@@ -1,5 +1,7 @@
 # Verification ledger
 
+**Corrective • Route and planting integration • from fb8c2fa** All three RuntimeCheck defines compiled externally. Space and the production PatioRoute solver passed 1,300 directed trips with 57,886 checked links across two cart layouts. In 606 full-depth dig and cover samples the furthest wrist was 0.4071 m from the shoulder. Release needed 0.4313 m of a 0.4428 m arm. The pure story and movement suite passed. Unity and device verification pending.
+
 **Corrective • Responsive teaching and outcomes • from c5ca179** External development and Android-symbol compiles passed. Seven lessons, 33 clips, all five responsible-first and retry branches, interrupted reviews, score and later consequences passed model tests. The latest landscape and stride regressions passed. Unity and device verification pending.
 
 **Corrective • Grip fit • from 637440f** Inspected two Blender bind-pose crops. GripTest sampled 10,200 points on 680 triangles. Inside-shaft samples fell from 7,116 to 103 with all 8 sectors contacting. External compilation, 240 projections and regression suite passed. Unity and device verification pending.

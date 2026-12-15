@@ -207,14 +207,15 @@ namespace GrowingStreet
             return contact;
         }
 
-        public void Crouch(float down)
+        public void Crouch(float down,bool groundWork=false)
         {
             float offset=0;
             if(Physics.Raycast(model.position+Vector3.up*.14f,Vector3.down,out var floor,.36f,1,QueryTriggerInteraction.Ignore))
                 offset=Mathf.Clamp(floor.point.y-model.position.y,-.10f,.10f);
             down=Mathf.Clamp01(down);
             float deep=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.45f,1,down));
-            SetHipHeight(offset+.001f-down*.143f-deep*.044f);
+            // Lower before solving the legs so both feet use their real support.
+            SetHipHeight(offset+.001f-down*.143f-deep*.044f-(groundWork?GardenReach.GroundDrop*down:0));
             joints[0].localRotation=Quaternion.identity;
             joints[0].localPosition+=new Vector3(-.021f*deep,0,-.045f*down);
             for(int i=0;i<2;i++)

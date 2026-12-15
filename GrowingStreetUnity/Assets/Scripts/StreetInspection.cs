@@ -14,7 +14,8 @@ namespace GrowingStreet
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
             PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
-            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa
+            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
+            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit
         }
 
         Inspection inspect;
@@ -88,7 +89,10 @@ namespace GrowingStreet
                 Inspection.Sorting=>TaskId.Sort,
                 Inspection.PumpDemo=>TaskId.Pool,
                 Inspection.PumpChoice or Inspection.AdultRoute or Inspection.PumpRun or Inspection.WaterRetry or Inspection.RetryToPlant=>TaskId.Pump,
-                Inspection.FirstDelivery or Inspection.RetryDelivery=>TaskId.Travel,
+                Inspection.FirstDelivery or Inspection.RetryDelivery or Inspection.GateRoute=>TaskId.Travel,
+                Inspection.NileRoute or Inspection.PumpTransit=>TaskId.Pump,
+                Inspection.SleepRoute=>TaskId.Sleep,
+                Inspection.FigPractice=>TaskId.Dig,
                 Inspection.DisposalCards or Inspection.PendingReview or Inspection.AirFilm or
                     Inspection.BottleFilm or Inspection.DrainFilm or Inspection.ClinicFilm=>TaskId.Choose,
                 Inspection.PlantingDemo or Inspection.ReviewTouch=>TaskId.PlantKit,
@@ -102,10 +106,10 @@ namespace GrowingStreet
             if(inspect is Inspection.MeetOmar or Inspection.MeetGrandma or Inspection.MeetGrandpa)
                 seed.guide=8+(int)inspect-(int)Inspection.MeetOmar;
             if(inspect==Inspection.AdultRoute) seed.waterPlan=1;
-            if(inspect==Inspection.PumpRun) seed.waterPlan=3;
-            if(inspect is Inspection.WaterRetry or Inspection.RetryToPlant) seed.waterPlan=2;
+            if(inspect is Inspection.PumpRun or Inspection.PumpTransit) seed.waterPlan=3;
+            if(inspect is Inspection.WaterRetry or Inspection.RetryToPlant or Inspection.NileRoute) seed.waterPlan=2;
             if(inspect==Inspection.ReviewTouch) seed.pendingReview=5;
-            if(task==TaskId.Travel) seed.choice=inspect==Inspection.FirstDelivery?0:1;
+            if(task==TaskId.Travel) seed.choice=inspect is Inspection.FirstDelivery or Inspection.GateRoute?0:1;
             if(inspect==Inspection.PendingReview) seed.pendingReview=seed.delivered=1;
             if(task==TaskId.Done)
             {
@@ -214,6 +218,29 @@ namespace GrowingStreet
                 {
                     SelectPage((LobbyPage)((int)inspect-(int)Inspection.LobbyPlay));
                 }
+                else if(inspect==Inspection.MapReturn)
+                {
+                    SelectPage(LobbyPage.Play);
+                    var card=LobbyCard(CardStrip(Layout),1).center;
+                    void TapPoint(Vector2 point)
+                    {
+                        Pointer(703,point,TouchPhase.Began);
+                        Pointer(703,point,TouchPhase.Ended);
+                    }
+                    string initial=JsonUtility.ToJson(story);
+                    TapPoint(card);
+                    if(mode!=ScreenMode.Home || page!=LobbyPage.Map)
+                        throw new System.InvalidOperationException("First Map tap skipped the preview");
+                    yield return null;
+                    TapPoint(card);
+                    yield return new WaitForEndOfFrame();
+                    if(mode!=ScreenMode.Map || !district || Board!=Full || !buttons.Exists(b=>b.Target==1))
+                        throw new System.InvalidOperationException("Full map or Back missing");
+                    TapPoint(buttons.Find(b=>b.Target==1).Rect.center);
+                    if(onMission || !inLobby || mode!=ScreenMode.Home || page!=LobbyPage.Map ||
+                        initial!=JsonUtility.ToJson(story))
+                        throw new System.InvalidOperationException("Back lost the Map preview or changed the save");
+                }
                 else if(inspect is Inspection.LobbyProfile or Inspection.LobbyBack)
                 {
                     SelectPage(LobbyPage.Play);
@@ -244,6 +271,30 @@ namespace GrowingStreet
                     StartStory();
                     switch(inspect)
                     {
+                        case Inspection.GateRoute:
+                            SetInspectionPose(new Vector3(0,.06f,-4.92f),180,26);
+                            gateOpen=0;
+                            break;
+                        case Inspection.NileRoute:
+                            SetInspectionPose(new Vector3(-8.88f,.062f,.96f),-146,16);
+                            break;
+                        case Inspection.SleepRoute:
+                            SetInspectionPose(Bedroom.Origin+new Vector3(0,.042f,3.42f),180,21);
+                            break;
+                        case Inspection.GrandparentsBalcony:
+                            SetInspectionPose(Bedroom.Upstairs+new Vector3(1.625f,.035f,5.09f),180);
+                            break;
+                        case Inspection.PumpTransit:
+                            SetInspectionPose(Observer+Vector3.up*.042f,-130,21);
+                            for(int i=0;i<1300 && (!cartMoving || Flat(tank.position,TankStore)<1.22f);i++)
+                            { MoveAdult(); yield return null; }
+                            if(!cartMoving || cartParked || deliveryHose.gameObject.activeSelf || story.TankFull)
+                                throw new System.InvalidOperationException("Equipment not collected or prematurely filled");
+                            Shot(tank.position+new Vector3(1.57f,1.65f,2.57f),tank.position+new Vector3(-.41f,.89f,0),52);
+                            break;
+                        case Inspection.FigPractice:
+                            yield return FigProbe();
+                            break;
                         case Inspection.RetryToPlant:
                             yield return DecisionProbe();
                             ChooseRoute(0);
@@ -358,7 +409,11 @@ namespace GrowingStreet
                     for(int i=0;i<480 && demonstration==null;i++) yield return null;
                     if(demonstration==null) throw new System.InvalidOperationException("Lesson entry failed");
                 }
-                for(int i=0;i<45;i++) yield return null;
+                for(int i=0;i<45;i++)
+                {
+                    if(inspect==Inspection.GateRoute) SlideGate();
+                    yield return null;
+                }
                 if(inspect==Inspection.Sorting && mode!=ScreenMode.Sorting)
                     throw new System.InvalidOperationException("Sorting entry failed");
                 if(onMission && destination && destination.gameObject.activeSelf)
@@ -393,6 +448,15 @@ namespace GrowingStreet
                        mode!=ScreenMode.Map || !district || Board!=Full:mode!=ScreenMode.Home))
                         throw new System.InvalidOperationException("Map viewport or preview changed");
                 }
+                if(inspect is Inspection.GateRoute or Inspection.SleepRoute or Inspection.NileRoute)
+                {
+                    if(!trail || !trail.gameObject.activeSelf || course.Count<2 ||
+                        Flat(course[course.Count-1],Goal)>.28f ||
+                        !destination || Flat(destination.position,MarkerAnchor)>.002f)
+                        throw new System.InvalidOperationException("Missing route, endpoint or fixed target");
+                    if(inspect==Inspection.GateRoute && (gateOpen<.99f || !course.Exists(point=>point.z< -12.54f)))
+                        throw new System.InvalidOperationException("Route never crosses the gate");
+                }
                 if(inspect==Inspection.LobbyPlay && (tank.gameObject.activeSelf || pipe.gameObject.activeSelf))
                     throw new System.InvalidOperationException("Equipment visible on the lobby stage");
                 ReportInspection();
@@ -400,6 +464,29 @@ namespace GrowingStreet
                 yield return SaveFrame();
             }
             finally { EndCapture(); }
+        }
+
+        // Drive the real interaction coroutine at each legal work position.
+        // Teleport only in this isolated fixture, never set task or score here.
+        IEnumerator FigProbe()
+        {
+            for(var task=TaskId.Dig;task<=TaskId.Irrigate;task++)
+            {
+                if(Step!=task || tree.gameObject.activeSelf!=(task>=TaskId.Cover) ||
+                    moisture.gameObject.activeSelf || puddle.gameObject.activeSelf || !story.TankFull)
+                    throw new System.InvalidOperationException("Early plant or water result at "+task);
+                SetInspectionPose(Goal+Vector3.up*.036f,Step==TaskId.Fill?180:0,24);
+                Equip(Needed);
+                UseStory();
+                for(int i=0;i<680 && busy;i++) yield return null;
+                if(busy || (int)Step!=(int)task+1 || LoadStory().task!=Step)
+                    throw new System.InvalidOperationException("Task did not persist at "+task);
+            }
+            if(!moisture.gameObject.activeSelf || !figGuard.enabled || tree.localScale.x>.35f ||
+                story.Deposits!=6 || story.Points!=0 || story.pendingReview!=0)
+                throw new System.InvalidOperationException("Fig, reward or restoration state changed early");
+            SetInspectionPose(Plot+new Vector3(0,.062f,-1.54f),0,28);
+            Debug.Log("[Street] Ground fig and clean irrigation persisted through dusk");
         }
 
         IEnumerator ProbeFilm(int kind,string snapshot)
