@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**Corrective • Grip fit • from 637440f** Took the floating glove off the grabber. Protected hands now use Hamza's existing wrist geometry and packed finger weights in both views. Corrected socket, shaft, carry bar and scoop width, hand roll and near cuff. Stock gloves remain on the rack. Unity and device verification pending.
+
 **Corrective • Outside and adult assistance • from 166cc01** Added a pedestrian crossing, residual-bin pavement, stall detail and protected west deck. Extended distant fields and lowered the skyline. Grandpa retrieves, turns and docks the existing trolley before pumping. The service operator uses its handle and reverses the cleared path. Resume restages an unfinished request. Unity and device verification pending.
 
 **Corrective • Home and garden • from 6cbd4da** Widened the house, rebuilt bed details and clearances, excluded canopy faces and moved the stray flower spray. Added heel and toe support, 0.716 m/s descent cap and aligned the fig lessons, tool target and wet soil with the cleaned patch. Kept bean beds. Unity and device verification pending.

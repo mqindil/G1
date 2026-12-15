@@ -113,6 +113,54 @@ class Verify
 
     // Read the installed family meshes, independent of any Blender dependencies.
     // Find the lowest sole vertex around its actual ankle at each test angle.
+    // Sample the production triangles in right wrist bind space. Small
+    // contacts are desirable, a shaft passing through the palm is not.
+    static void GripTest(string directory)
+    {
+        using var raw=File.OpenRead(Path.Combine(directory,"Hamza.bytes"));
+        using var zip=new GZipStream(raw,CompressionMode.Decompress);
+        using var reader=new BinaryReader(new BufferedStream(zip));
+        if(reader.ReadUInt32()!=0x3153474f || reader.ReadUInt16()!=15) throw new Exception("Hand rig");
+        int n=reader.ReadUInt16(), indices=reader.ReadInt32();
+        var pivot=System.Numerics.Vector3.Zero;
+        for(int bone=0;bone<15;bone++)
+        {
+            var point=new System.Numerics.Vector3(reader.ReadSingle(),reader.ReadSingle(),reader.ReadSingle());
+            if(bone==8) pivot=point;
+        }
+        var points=new System.Numerics.Vector3[n];
+        var rigid=new bool[n];
+        for(int i=0;i<n;i++)
+        {
+            points[i]=new System.Numerics.Vector3(reader.ReadInt16(),reader.ReadInt16(),reader.ReadInt16())/16000-pivot;
+            for(int j=0;j<11;j++) reader.ReadByte();
+            int a=reader.ReadByte(),b=reader.ReadByte(),weight=reader.ReadByte();
+            rigid[i]=a==8 && weight==0 || b==8 && weight==255;
+        }
+        int total=0,touch=0,old=0,sectors=0;
+        for(int i=0;i<indices;i+=3)
+        {
+            int a=reader.ReadUInt16(),b=reader.ReadUInt16(),c=reader.ReadUInt16();
+            if(!rigid[a] || !rigid[b] || !rigid[c]) continue;
+            for(int u=0;u<=4;u++)
+            for(int v=0;v<=4-u;v++)
+            {
+                var pos=(points[a]*u+points[b]*v+points[c]*(4-u-v))*.25f;
+                float x=pos.X-GardenReach.SocketX,y=pos.Y-GardenReach.SocketY;
+                float r=MathF.Sqrt(x*x+y*y);
+                if(r<GardenReach.GrabRadius-.0025f) throw new Exception("Shaft penetrates palm");
+                if(r<GardenReach.GrabRadius) touch++;
+                if(r<GardenReach.GrabRadius+.0035f)
+                    sectors|=1<<(int)((MathF.Atan2(y,x)+MathF.PI)*4/MathF.PI);
+                if((pos.X+.031f)*(pos.X+.031f)+(pos.Y+.056f)*(pos.Y+.056f)<.033f*.033f) old++;
+                total++;
+            }
+        }
+        if(total<5000 || touch==0 || touch>total*.03f || (sectors&255)!=255)
+            throw new Exception("Missing finger contact or poor shaft fit");
+        Console.WriteLine($"Packed grip samples inside shaft {old} before, {touch} after / {total}, 8 contact sectors");
+    }
+
     static void FootwearTests(string directory)
     {
         int cases=0;
@@ -228,7 +276,7 @@ class Verify
             frames++;
         }
         Console.WriteLine($"{frames} landscape first-person grip and tip projections passed");
-        if(args.Length>0) FootwearTests(args[0]);
+        if(args.Length>0) { FootwearTests(args[0]); GripTest(args[0]); }
         ResponseTests();
         GaitTests();
         LunchTests();

@@ -17,7 +17,7 @@ namespace GrowingStreet
         Transform deliveryHose;
         bool cartMoving,cartParked;
         static readonly Vector3 PumpSide=new(-1.73f,.024f,3.14f);
-        Transform tank,gauge,puddle,attendant,pipe,grabber,leftGlove,rightGlove,kitRack,trowelRack;
+        Transform tank,gauge,puddle,attendant,pipe,grabber,kitRack,trowelRack;
         FamilyRig caretaker;
         BoxCollider poolEdge;
         static Vector3 Bay(int i)=>Station+new Vector3((i%3-1)*.71f,0,.86f);
@@ -61,7 +61,7 @@ namespace GrowingStreet
                 .localRotation=Quaternion.FromToRotation(Vector3.up,v);
         }
 
-        Transform jawLeft,jawRight,workGlove;
+        Transform jawLeft,jawRight;
         void OpenClaw(float amount)
         {
             if(!jawLeft) return;
@@ -69,7 +69,7 @@ namespace GrowingStreet
             jawRight.localRotation=Quaternion.Euler(0,25*amount,0);
         }
 
-        static Transform GardenGlove(Transform parent,int side,bool curled)
+        static Transform GardenGlove(Transform parent,int side)
         {
             var glove=Group(parent,"Garden glove",Vector3.zero);
             Ball(glove,"Knitted palm",new(0,-.041f,0),new(.109f,.11f,.061f),"358669");
@@ -79,7 +79,7 @@ namespace GrowingStreet
             {
                 float length=finger==3?.057f:finger==1?.08f:.071f;
                 var baseAt=new Vector3(side*(finger-1.5f)*.024f,-.075f,0);
-                var end=baseAt+new Vector3(0,-length*(curled?.36f:.91f),curled?.05f:0);
+                var end=baseAt+new Vector3(0,-length*.91f,0);
                 var digit=Ball(glove,"Rubber finger",(baseAt+end)*.5f,new(.026f,(end-baseAt).magnitude+.026f,.031f),"266956");
                 digit.localRotation=Quaternion.FromToRotation(Vector3.up,end-baseAt);
             }
@@ -92,7 +92,7 @@ namespace GrowingStreet
         {
             for(int side=-1;side<=1;side+=2)
             {
-                var glove=GardenGlove(kitRack,side,false);
+                var glove=GardenGlove(kitRack,side);
                 glove.localPosition=new(.215f+side*.074f,.017f,-.121f);
                 glove.localRotation=Quaternion.Euler(90,side*9,0);
             }
@@ -104,8 +104,10 @@ namespace GrowingStreet
         Transform MakeGrabber(Transform grip,bool live=false)
         {
             var tool=Group(grip,"Litter grabber",Vector3.zero);
-            Rod(tool,Vector3.back*.075f,Vector3.forward*.127f,.033f,"27957F");
-            Rod(tool,Vector3.forward*.12f,Vector3.forward*.588f,.016f,"C1CBC7");
+            Rod(tool,Vector3.back*.075f,Vector3.forward*.127f,GardenReach.GrabRadius,"287763");
+            Rod(tool,Vector3.back*.076f,Vector3.back*.059f,.016f,"214C4C");
+            Rod(tool,Vector3.forward*.087f,Vector3.forward*.108f,.017f,"358669");
+            Rod(tool,Vector3.forward*.127f,Vector3.forward*.588f,.012f,"C1CBC7");
             foreach(int s in new[]{-1,1})
             {
                 Vector3 hinge=new(s*.083f,0,.69f);
@@ -113,12 +115,6 @@ namespace GrowingStreet
                 if(live) { if(s<0) jawLeft=pivot; else jawRight=pivot; }
                 Rod(pivot,Vector3.zero,hinge-pivot.localPosition,.013f,"314850");
                 Rod(pivot,hinge-pivot.localPosition,new(s*.054f,0,.203f),.019f,"E69A46");
-            }
-            if(live)
-            {
-                workGlove=GardenGlove(tool,1,true);
-                workGlove.localPosition=new(-.018f,.077f,0);
-                workGlove.localRotation=Quaternion.Euler(0,90,0);
             }
             return tool;
         }
@@ -316,9 +312,6 @@ namespace GrowingStreet
                 litter[i]=Scrap(transform,i%3);
                 BuildDebris(i);
             }
-            leftGlove=GardenGlove(hamza.LeftHand,-1,true);
-            rightGlove=GardenGlove(hamza.RightHand,1,true);
-
             puddle=Group(transform,"Standing water",Pool);
             var surface=Patch(puddle,"Silt and still water",.033f,.683f,.657f,.018f,"717B58","9D935F");
             for(int i=0;i<9;i++)
@@ -398,9 +391,7 @@ namespace GrowingStreet
 
         void SyncYard()
         {
-            bool gloves=onMission && Step is TaskId.Pickup or TaskId.Sort;
-            leftGlove.gameObject.SetActive(gloves);
-            rightGlove.gameObject.SetActive(gloves && tool!=Tool.Grabber);
+            DressHands();
             kitRack.gameObject.SetActive(!story.HasGrabber);
             trowelRack.gameObject.SetActive(!story.HasKit);
             for(int i=0;i<litter.Length;i++)

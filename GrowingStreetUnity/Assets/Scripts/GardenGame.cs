@@ -344,9 +344,13 @@ namespace GrowingStreet
 
         readonly Transform[] equipment = new Transform[6];
 
+        void DressHands()=>hamza.ProtectHands(tool==Tool.Grabber ||
+            onMission && Step is TaskId.Pickup or TaskId.Sort);
+
         void Equip(Tool next)
         {
             tool = next;
+            DressHands();
             wristFold=0;
             if(next==Tool.Can) ShowCan(CanLevel);
             if (held) held.gameObject.SetActive(false);
@@ -384,7 +388,7 @@ namespace GrowingStreet
                 ShowCan(CanLevel);
                 for (int side = -1; side <= 1; side += 2)
                     Box(held, "Handle upright", 0, -.05f, .053f + side * .095f, .026f,.114f,.027f,"558981");
-                Box(held, "Carry grip", 0,0,.053f,.032f,.032f,.215f,"B3A071");
+                Rod(held,new(0,0,-.055f),new(0,0,.161f),.015f,"B3A071");
                 // Brace welded to the left side of the can, under the supporting palm.
                 Rod(held,new(-.121f,-.164f,.015f),new(-.187f,-.088f,.015f),.017f,"558981");
                 Rod(held,new(-.121f,-.164f,.121f),new(-.187f,-.088f,.121f),.017f,"558981");
@@ -582,7 +586,8 @@ namespace GrowingStreet
 
         void FitTool()
         {
-            hand.position=hamza.Grip(hand.position,hand.rotation);
+            var grip=tool==Tool.Grabber?hand.rotation*Quaternion.Euler(0,0,-18):hand.rotation;
+            hand.position=hamza.Grip(hand.position,grip);
         }
 
         void LateUpdate()

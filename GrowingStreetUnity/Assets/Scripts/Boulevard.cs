@@ -36,6 +36,14 @@ namespace GrowingStreet
                 for(int i=0;i<size;i++)
                 {
                     vertices[i]=new Vector3(reader.ReadInt16(),reader.ReadInt16(),reader.ReadInt16())*.00025f;
+                    // Thin only the old wood grip, tapering into the original
+                    // ferrule. The working end, material and scoop tip stay put.
+                    if(name=="Scoop" && vertices[i].z<.147f)
+                    {
+                        float width=Mathf.Lerp(.49f,1,Mathf.InverseLerp(.069f,.147f,vertices[i].z));
+                        vertices[i].x*=width;
+                        vertices[i].y*=width;
+                    }
                     normals[i]=new Vector3(reader.ReadSByte(),reader.ReadSByte(),reader.ReadSByte()).normalized;
                     colors[i]=new Color32(reader.ReadByte(),reader.ReadByte(),reader.ReadByte(),255);
                 }

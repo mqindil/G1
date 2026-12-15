@@ -54,7 +54,6 @@ namespace GrowingStreet
             {
                 Equip(lobbyChoice ?? Tool.Hand);
                 UpdateHeroVisibility();
-                if(workGlove) workGlove.gameObject.SetActive(true);
             }
         }
 
@@ -254,7 +253,6 @@ namespace GrowingStreet
             // Use the existing live tool, without the player or grip proxy.
             foreach(var renderer in hero.GetComponentsInChildren<Renderer>())
                 renderer.enabled=item==Tool.Hand || renderer.transform.IsChildOf(hand);
-            if(workGlove) workGlove.gameObject.SetActive(false);
         }
 
         void ConfirmTool()

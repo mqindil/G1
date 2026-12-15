@@ -47,7 +47,14 @@ namespace GrowingStreet
             if(!visible && !nearHand) return;
             EnsureWrist();
             if(nearHand.gameObject.activeSelf!=visible) nearHand.gameObject.SetActive(visible);
-            if(visible) PositionArm(view.transform.TransformPoint(new Vector3(.31f,-.382f,.161f)));
+            if(visible)
+            {
+                // Roll the fingers around the longitudinal shaft independently
+                // of the jaws. Keep the cuff aligned to the actual wrist.
+                nearHand.localRotation=Quaternion.Euler(0,0,
+                    tool==Tool.Grabber?GardenReach.NearRoll:tool is Tool.Trowel or Tool.Can?-88:0);
+                PositionArm(view.transform.TransformPoint(new Vector3(.44f,-.39f,.161f)));
+            }
         }
 
         void EnsureWrist()
@@ -56,7 +63,7 @@ namespace GrowingStreet
             {
                 nearHand=hamza.MakeNearHand(hand);
                 nearArm=CourtyardCharacter.Garment(nearHand,"Jacket cuff","832C40",
-                    new(.028f,0,.028f),new(.031f,.08f,.032f),
+                    new(.034f,0,.034f),new(.035f,.08f,.035f),
                     new(.034f,.35f,.035f),new(.045f,.73f,.044f),new(.041f,1,.041f));
                 foreach(var r in nearHand.GetComponentsInChildren<Renderer>())
                     r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;

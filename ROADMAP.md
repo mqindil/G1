@@ -18,7 +18,7 @@ Section numbers follow the final brief in MASTER_PROMPT. Checked boxes indicate 
 - [ ] 12. Specific consequence scenarios
 - [x] 13. Grandpa assistance and pump interaction
 - [ ] 14. Cutscenes and animation-first educational quality
-- [ ] 15. Hand, tool and first-person interaction fixes
+- [x] 15. Hand, tool and first-person interaction fixes
 - [x] 16. Planting and soil visual logic
 - [x] 17. Critical What If freeze and progression blocker
 - [ ] 18. Coherent mission flow

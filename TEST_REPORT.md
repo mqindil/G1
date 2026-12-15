@@ -1,5 +1,7 @@
 # Verification ledger
 
+**Corrective • Grip fit • from 637440f** Inspected two Blender bind-pose crops. GripTest sampled 10,200 points on 680 triangles. Inside-shaft samples fell from 7,116 to 103 with all 8 sectors contacting. External compilation, 240 projections and regression suite passed. Unity and device verification pending.
+
 **Corrective • Outside and adult assistance • from 166cc01** Space.py passed 101 paired positions and arc samples, disposal and stall approaches, gate and traffic checks. External Android-symbol and development compiles passed. PumpRun now requires visible transport and connection. Unity and device verification pending.
 
 **Corrective • Home and garden • from 6cbd4da** Inspected four isolated Blender layout views. External development compile, model suite including 12,003 stair samples, 5 rates, 17 steps, balcony routes and 23 destinations passed. Unity and device verification pending.

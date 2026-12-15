@@ -129,7 +129,6 @@ namespace GrowingStreet
                             _=>Tool.Hand
                         });
                     }
-                    if(workGlove) workGlove.gameObject.SetActive(false);
                     float t=sequence.MotionTime;
                     if(task==TaskId.Garden) CollectShot(clip,t);
                     else if(task==TaskId.Pool) PumpShot(clip,t);
@@ -152,7 +151,6 @@ namespace GrowingStreet
                 buttons.Clear();
                 touchButtons.Clear();
                 if(nearHand) nearHand.gameObject.SetActive(false);
-                if(workGlove) workGlove.gameObject.SetActive(true);
                 if(waterEffects) ResetWaterShot();
                 if(bed) bedRoots[demoIndex].gameObject.SetActive(true);
                 if(samples) { samples.gameObject.SetActive(false); Destroy(samples.gameObject); }
@@ -163,7 +161,7 @@ namespace GrowingStreet
                     earthCap.localPosition=Vector3.up*SoilHeight;
                     Dampen(0);
                 }
-                if(task==TaskId.Garden && workGlove)
+                if(task==TaskId.Garden && grabber)
                 {
                     OpenClaw(0);
                 }

@@ -97,6 +97,20 @@ namespace GrowingStreet
                 }
                 weights[i] = new BoneWeight {boneIndex0=a, boneIndex1=other, weight0=1-amount, weight1=amount};
             }
+            if(name=="Hamza")
+            {
+                bare=colors;
+                coated=(Color32[])bare.Clone();
+                for(int i=0;i<count;i++)
+                {
+                    int joint=weights[i].boneIndex0;
+                    if(joint!=5 && joint!=8) continue;
+                    float tone=Mathf.Clamp(colors[i].r/218f,.64f,1);
+                    bool palm=positions[i].y>.671f;
+                    coated[i]=new Color32((byte)(41*tone),(byte)((palm?132:105)*tone),
+                        (byte)((palm?100:86)*tone),255);
+                }
+            }
             var indices = new int[indexCount];
             for (int i = 0; i < indices.Length; i++) indices[i] = reader.ReadUInt16();
             var mesh = new Mesh {name=name, vertices=positions, normals=normals, colors32=colors,
@@ -158,6 +172,19 @@ namespace GrowingStreet
             LeftHand.localRotation = RightHand.localRotation = Quaternion.identity;
         }
 
+        // Keep the original skinning and individual fingers. A second solid
+        // glove around this mesh used to expose skin through the grip.
+        Color32[] bare,coated,nearBare,nearCoated;
+        Mesh closeGrip;
+        bool protectedHands;
+        public void ProtectHands(bool wear)
+        {
+            if(wear==protectedHands || bare==null) return;
+            protectedHands=wear;
+            Skin.sharedMesh.colors32=wear?coated:bare;
+            if(closeGrip) closeGrip.colors32=wear?nearCoated:nearBare;
+        }
+
         // Use the same closed fingers in the near view. Extract the rigid
         // wrist island once on first use, excluding the weighted sleeve.
         public Transform MakeNearHand(Transform socket)
@@ -166,7 +193,7 @@ namespace GrowingStreet
             var weights=src.boneWeights;
             var vertices=src.vertices;
             var normals=src.normals;
-            var colors=src.colors32;
+            var lining=new List<Color32>(384);
             var indices=src.triangles;
             var bind=src.bindposes[8];
             var remap=new Dictionary<int,int>();
@@ -181,7 +208,8 @@ namespace GrowingStreet
                 remap.Add(id,points.Count);
                 points.Add(bind.MultiplyPoint3x4(vertices[id])-HandleSocket);
                 ns.Add(normals[id]);
-                shades.Add(colors[id]);
+                shades.Add(bare[id]);
+                lining.Add(coated[id]);
                 return points.Count-1;
             }
             for(int i=0;i<indices.Length;i+=3)
@@ -193,9 +221,12 @@ namespace GrowingStreet
             var grip=new Mesh {name="Hamza near grip"};
             grip.SetVertices(points);
             grip.SetNormals(ns);
-            grip.SetColors(shades);
+            nearBare=shades.ToArray();
+            nearCoated=lining.ToArray();
+            closeGrip=grip;
+            grip.colors32=protectedHands?nearCoated:nearBare;
             grip.SetTriangles(faces,0);
-            grip.UploadMeshData(true);
+            grip.UploadMeshData(false);
             return StreetMesh.Place(socket,grip,Vector3.zero);
         }
 
@@ -234,7 +265,7 @@ namespace GrowingStreet
         }
 
         // Centre of Hamza's curled fingers in the packed right-wrist bind space.
-        static readonly Vector3 HandleSocket=new(-.031f,-.056f,.009f);
+        static readonly Vector3 HandleSocket=new(GardenReach.SocketX,GardenReach.SocketY,GardenReach.SocketZ);
 
         public void SupportCan(Vector3 brace,Quaternion tilt,float weight)
         {
