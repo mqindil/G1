@@ -109,6 +109,15 @@ namespace GrowingStreet
                         new(cx+1.16f,cy,z),green*.82f);
                 }
             }
+            // Patchwork fields and a towpath continue between the villages.
+            // Batched in the existing distant mesh, without scene colliders.
+            for(int i=0;i<12;i++)
+            {
+                float x=-33+i*6;
+                Solid(x,-.115f,across+2.5f,5.98f,.19f,12,ColorOf(i%3==0?"9EA45D":i%3==1?"798E51":"AF975E"));
+                Solid(x,.08f,across+2,6,.04f,.47f,ColorOf("BCAC85"));
+                if(i%3==0) Solid(x,.04f,across+4,2.6f,2.8f,2.3f,ivory);
+            }
             Solid(-6.7f,.25f,shore,2.22f,.14f,4.95f,ColorOf("85573C"));
             foreach(int side in new[]{-1,1})
                 for(int i=0;i<3;i++) Solid(-6.7f+side*.99f,y,21+i*2,.16f,.88f,.15f,shade);

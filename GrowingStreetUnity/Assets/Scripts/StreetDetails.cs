@@ -10,15 +10,15 @@ namespace GrowingStreet
         {
             foreach(int side in new[]{-1,1})
             {
-                Box(house,"Pilaster",side*2.48f,height*.5f,2.048f,.245f,height,.125f,Trim);
+                Box(house,"Pilaster",side*2.48f,home?1.14f:height*.5f,2.048f,.245f,home?2.28f:height,.125f,Trim);
                 if(!home) Box(house,"Raised door panel",side*.225f,1.05f,2.106f,.35f,1.42f,.045f,"275952");
                 Box(house,"Door surround",side*.58f,1.05f,2.085f,.112f,2.1f,.14f,Trim);
                 Box(house,"Stone base",side*1.615f,.18f,2.04f,1.97f,.36f,.13f,"C0A384");
-                Box(house,"Roof parapet",side*2.56f,height+.22f,0,.15f,.40f,4,Trim);
+                Box(house,"Roof parapet",side*2.56f,height+.22f,home?1.12f:0,.15f,.40f,home?6.24f:4,Trim);
             }
             Box(house,"Lintel",0,2.08f,2.1f,1.35f,.14f,.22f,Trim);
-            Box(house,"Roof parapet",0,height+.21f,1.92f,5.15f,.34f,.14f,Trim);
-            Box(house,"Roof lip",0,height+.41f,1.92f,5.25f,.07f,.21f,"D7C29E");
+            Box(house,"Roof parapet",0,height+.21f,home?4.16f:1.92f,5.15f,.34f,.14f,Trim);
+            Box(house,"Roof lip",0,height+.41f,home?4.16f:1.92f,5.25f,.07f,.21f,"D7C29E");
             if(!home) Ball(house,"Door knob",new Vector3(.32f,1.06f,2.156f),Vector3.one*.086f,"D7A65B");
             Box(house,"Street number",-.796f,1.54f,2.045f,.255f,.225f,.095f,"30777A");
             Box(house,"Lantern bracket",.77f,1.93f,2.16f,.035f,.05f,.32f,Iron);

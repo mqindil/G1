@@ -37,6 +37,13 @@ Shader "GrowingStreet/Distance"
                 half water=1-step(.10h,color.a);
                 half glint=sin(world.x*2.81+world.z*.84+_Time.y*1.28);
                 half shimmer=glint*glint;
+                if(water>0)
+                {
+                    half horizon=1-saturate(abs(normalize(GetWorldSpaceViewDir(world)).y));
+                    half ripple=sin(world.z*2.3-world.x*1.42+_Time.y*.87);
+                    half reflection=horizon*horizon*(.13h+.05h*ripple);
+                    color.rgb=lerp(color.rgb,half3(.71,.86,.94),reflection);
+                }
                 color.rgb*=1+water*(.069h*glint+.095h*shimmer*shimmer);
                 color.rgb+=half3(.095,.052,.016)*water*shimmer*_StreetDusk;
                 haze*=1-water*.68h;

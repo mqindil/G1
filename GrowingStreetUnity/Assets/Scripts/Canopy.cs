@@ -275,7 +275,7 @@ namespace GrowingStreet
         }
 
         public static readonly Vector3[] PatioTrees={
-            new(-4.1f,0,-4.31f), new(5.5f,0,-4.2f), new(-7.62f,0,3.18f),
+            new(-3.13f,0,-5.11f), new(5.5f,0,-4.2f), new(-7.62f,0,3.18f),
             new(7.81f,0,-.8f), new(-8.29f,0,-2.73f)
         };
         static readonly float[] TrunkScale={1.13f,1.20f,1.31f,1.02f,1.15f};

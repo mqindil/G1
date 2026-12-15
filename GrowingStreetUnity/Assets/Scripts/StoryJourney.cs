@@ -11,14 +11,14 @@ namespace GrowingStreet
         bool onMission;
         TaskId Step=>story.task;
         Transform bedroomDoor;
-        static readonly Vector3 Arrival=new(-2.05f,.024f,2.86f);
+        static readonly Vector3 Arrival=new(-2.87f,.024f,2.27f);
         static readonly Vector3 Kiosk=new(-5.15f,.024f,5.92f);
-        static readonly Vector3 Plot=new(4.49f,0,8.38f);
-        static readonly Vector3 Station=new(-2.84f,.024f,5.34f);
-        static readonly Vector3 Pool=new(-2.62f,0,8.55f);
+        static readonly Vector3 Plot=new(1.85f,0,4.25f);
+        static readonly Vector3 Station=new(-3.14f,.024f,5.71f);
+        static readonly Vector3 Pool=new(-1.05f,0,4.35f);
         static readonly Vector3[] Pieces={
-            new(-2.71f,.024f,3.62f),new(.29f,.024f,4.42f),new(2.58f,.024f,3.38f),
-            new(-4.48f,.024f,2.09f),new(-.67f,.024f,1.57f),new(1.03f,.024f,2.91f)
+            new(-2.88f,.034f,3.54f),new(.45f,.034f,4.72f),new(3.12f,.034f,4.07f),
+            new(-2.55f,.034f,4.61f),new(.18f,.034f,2.84f),new(1.31f,.034f,5.41f)
         };
         static readonly Vector3[] Services={
             new(-1.52f,.032f,-14.29f),new(-.57f,.032f,-14.29f),
@@ -143,8 +143,8 @@ namespace GrowingStreet
                 _=>new Vector3(0,.05f,2.08f)
             };
             body.enabled=true;
-            yaw=desiredYaw=0;
-            hero.rotation=Quaternion.identity;
+            yaw=desiredYaw=Step is TaskId.Door or TaskId.Visit?180:0;
+            hero.rotation=Quaternion.Euler(0,yaw,0);
             Equip(selected.HasValue && CanEquip(selected.Value) ? selected.Value :
                 Step is TaskId.Pickup or TaskId.Sort ? Tool.Grabber : Tool.Hand);
             SyncStory();

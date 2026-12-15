@@ -8,8 +8,8 @@ namespace GrowingStreet
         readonly Transform[] litter=new Transform[Restoration.Count];
         static readonly string[] BinPaint={"E2A54B","4196AF","AB5A48"};
         static readonly string[] Materials={"Paper","Bottles","Wrappers","Collected water"};
-        static readonly Vector3 TankBase=new(-2.72f,0,6.92f);
-        static readonly Vector3 PumpSide=new(-2.62f,0,9.98f);
+        static readonly Vector3 TankBase=new(-1.05f,0,1.90f);
+        static readonly Vector3 PumpSide=new(-2.02f,.024f,3.22f);
         Transform tank,gauge,puddle,attendant,pipe,grabber,leftGlove,rightGlove,kitRack,trowelRack;
         FamilyRig caretaker;
         BoxCollider poolEdge;
@@ -186,7 +186,7 @@ namespace GrowingStreet
             var vertices=new Vector3[1+sides*rings];
             var uv=new Vector2[vertices.Length];
             var faces=new int[3*sides*(2*rings-1)];
-            Vector3 middle=new(-.17f,.027f,3.67f);
+            Vector3 middle=new(-.15f,.027f,4.11f);
             vertices[0]=middle;
             var grass=new StreetMesh();
             int n=0;
@@ -194,7 +194,7 @@ namespace GrowingStreet
             {
                 float a=i*(2*Mathf.PI/sides);
                 float edge=1+.054f*Mathf.Sin(5*a)+.035f*Mathf.Sin(11*a);
-                var radius=new Vector3(3.68f*Mathf.Sin(a),0,1.114f*Mathf.Cos(a))*edge;
+                var radius=new Vector3(3.83f*Mathf.Sin(a),0,1.79f*Mathf.Cos(a))*edge;
                 for(int ring=1;ring<=rings;ring++)
                 {
                     int k=1+(ring-1)*sides+i;
@@ -307,10 +307,10 @@ namespace GrowingStreet
             rightGlove=GardenGlove(hamza.RightHand,1,true);
 
             puddle=Group(transform,"Standing water",Pool);
-            Ball(puddle,"Pool",new(0,.032f,0),new(1.42f,.085f,1.49f),"668B87");
-            Ball(puddle,"Puddle edge",new(.27f,.017f,.22f),new(.99f,.052f,.963f),"84A19B");
+            Ball(puddle,"Pool",new(0,.032f,0),new(1.42f,.085f,1.49f),"737749");
+            Ball(puddle,"Puddle edge",new(.27f,.017f,.22f),new(.99f,.052f,.963f),"919058");
             for(int i=0;i<5;i++)
-                Ball(puddle,"Reflection",new(-.22f+.082f*i,.074f,.15f-.058f*i),new(.15f,.006f,.018f),"BBC8A7");
+                Ball(puddle,"Reflection",new(-.22f+.082f*i,.074f,.15f-.058f*i),new(.15f,.006f,.018f),"BCB879");
             poolEdge=puddle.gameObject.AddComponent<BoxCollider>();
             poolEdge.size=new(1.46f,.72f,1.48f);
             poolEdge.center=Vector3.up*.36f;

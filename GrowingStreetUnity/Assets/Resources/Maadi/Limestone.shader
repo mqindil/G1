@@ -42,12 +42,14 @@ Shader "GrowingStreet/Limestone"
             }
             half4 Frag(Paving i):SV_Target
             {
-                half3 stone=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,i.uv).rgb*i.color.rgb;
+                half lawn=1-step(.1h,abs(i.color.a-.5h));
+                float2 groundUV=lerp(i.uv,i.world.xz*1.7,lawn);
+                half3 stone=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,groundUV).rgb*i.color.rgb;
                 // Brass and blue-green diamonds at the entrance and on the market edge.
                 half2 q=abs(i.uv-.5);
                 half diamond=q.x+q.y;
                 half aa=max(.005h,fwidth(diamond));
-                half inset=(1-smoothstep(.204h-aa,.204h+aa,diamond))*i.color.a;
+                half inset=(1-smoothstep(.204h-aa,.204h+aa,diamond))*step(.9h,i.color.a);
                 half3 motif=lerp(half3(.12,.50,.57),half3(1,.76,.31),
                     1-smoothstep(.084h-aa,.084h+aa,diamond));
                 stone*=lerp(half3(1,1,1),motif,inset);

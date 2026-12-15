@@ -273,14 +273,14 @@ namespace GrowingStreet
                 green="367066";
                 Bedroom.Shell(house,plaster,h);
                 // Terracotta coping and short overhang above the two original bays.
-                Box(house,"Terracotta coping",0,h+.471f,1.94f,5.43f,.074f,.317f,"AF573A");
+                Box(house,"Terracotta coping",0,h+.471f,4.19f,5.43f,.074f,.317f,"AF573A");
                 for(int tile=-17;tile<=17;tile++)
-                    Box(house,"Clay edge",tile*.155f,h+.514f,1.968f,.143f,.047f,.351f,
+                    Box(house,"Clay edge",tile*.155f,h+.514f,4.218f,.143f,.047f,.351f,
                         tile%3==0?"C56844":"BB5E3C").localRotation=Quaternion.Euler(8,0,0);
             }
             else Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
-            Box(house, "Cornice", 0, h, 0, 5.56f, .22f, 4.26f, "EEDDCA");
-            canopy.Balcony(house,floors,variant);
+            Box(house, "Cornice", 0, h, home?1.12f:0, 5.56f, .22f, home?6.50f:4.26f, "EEDDCA");
+            if(!home) canopy.Balcony(house,floors,variant);
             StreetDetails.Facade(house,h,variant,home);
             if(z==StreetDetails.VillaZ || variant%3==1)
             {
@@ -293,7 +293,7 @@ namespace GrowingStreet
                     Box(house,"Stone foot",sign*.58f,.31f,2.182f,.21f,.25f,.24f,"C0A384");
                 }
             }
-            StreetDetails.SideWindows(house,floors,green);
+            StreetDetails.SideWindows(house,home?1:floors,green);
             if(!home) Box(house, "Door", 0, .99f, 2.04f, 1.02f, 1.98f, .09f, green);
             if(!home) Box(house, "Step", 0, .09f, 2.3f, 1.42f, .18f, .65f, "D0BB9D", true);
             // Window awnings share the market canvas palette and are batched
@@ -309,7 +309,7 @@ namespace GrowingStreet
                     Box(house,"Valance",awningX+.196f*strip,1.924f,2.82f,.196f,.126f,.032f,canvas);
                 }
             }
-            for (int f = 0; f < floors; f++)
+            for (int f = 0; f < (home?1:floors); f++)
             {
                 float y = f * 2.45f;
                 if (f > 0) Box(house, "Storey trim", 0, y, 2.03f, 5.35f, .13f, .16f, "EEDDCA");

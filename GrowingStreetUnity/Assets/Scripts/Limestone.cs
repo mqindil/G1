@@ -77,6 +77,15 @@ namespace GrowingStreet
             for(int j=0;j<rows;j++)
             for(int i=0;i<cols;i++)
             {
+                float centre=(i-cols*.5f+.5f)*w;
+                // First terrace row crosses the villa's floor by 58 cm.
+                // Trim it to the entry instead of drawing two equal-depth planes.
+                float start=!market && j==0 && centre< -3.6f && centre> -9.68f ?
+                    StreetDetails.VillaZ+2.02f*1.09f:z0+j*d;
+                bool lawn=!market && !(Mathf.Abs(centre)<.91f && j<9 ||
+                    j<=1 && centre< -3.6f || j==5 || j==9 ||
+                    Mathf.Abs(Mathf.Abs(centre)-4.84f)<.65f && j>=5 ||
+                    j>=14 && centre< -1.8f);
                 int col=Mathf.Abs(2*i-cols+1);
                 Color tone=tones[rng.Next(tones.Length)];
                 int turn=rng.Next(4);
@@ -85,11 +94,13 @@ namespace GrowingStreet
                 for(int u=0;u<n;u++)
                 {
                     float a=samples[u], b=samples[v];
-                    float x=(i-cols*.5f+a)*w, z=z0+(j+b)*d;
+                    float x=(i-cols*.5f+a)*w, z=Mathf.Lerp(start,z0+(j+1)*d,b);
                     bool edge=u==0 || v==0 || u==n-1 || v==n-1;
-                    Color tint=tone*Shade(x,z,market)*(edge?.56f:1);
+                    if(lawn) tone=Color.Lerp(ColorOf("79984D"),ColorOf("A2B964"),
+                        .5f+.26f*Mathf.Sin(1.1f*x+.84f*z)+.21f*Mathf.Cos(2.2f*z-x));
+                    Color tint=tone*Shade(x,z,market)*(edge && !lawn?.56f:1);
                     // Alpha identifies the inlay and UV.xy remains tile-local.
-                    tint.a=border?1:0;
+                    tint.a=lawn?.5f:border?1:0;
                     int k=pos.Count;
                     pos.Add(new Vector3(x,edge?height-.006f:height,z));
                     colors.Add(tint);

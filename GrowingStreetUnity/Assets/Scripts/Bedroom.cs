@@ -10,25 +10,30 @@ namespace GrowingStreet
         public const float Rise=2.891f, HalfRun=1.80f, FlightZ=-1.34f;
         public const int Treads=17;
         public static readonly Vector3 Upstairs=Origin+Vector3.up*Rise;
-        public static readonly Vector3 Bed=Upstairs+new Vector3(-1.88f,0,.56f);
-        public static readonly Vector3 Bedside=Bed+Vector3.right*1.06f;
-        public static readonly Vector3 Wake=Upstairs+new Vector3(-.29f,.028f,.35f);
+        public static readonly Vector3 Bed=Upstairs+new Vector3(-2.285f,0,1.999f);
+        public static readonly Vector3 Bedside=Bed+Vector3.right*.865f;
+        public static readonly Vector3 Wake=Upstairs+new Vector3(-1.42f,.028f,1.42f);
 
         // Local villa units. The opening matches the lintel and raised jambs.
         public static void Shell(Transform h,string plaster,float height)
         {
             Box(h,"Upper rear wall",0,3.625f,-1.91f,5.30f,2.55f,.18f,plaster,true,true);
-            Box(h,"Upper facade",0,3.625f,1.91f,5.30f,2.55f,.18f,plaster,true,true);
+            // Upper rooms span a shaded veranda. Openings are built in
+            // metres in Furnish so their thresholds share the walkable deck.
+            Box(h,"Porch roof",0,height-.042f,3.12f,5.3f,.084f,2.24f,plaster,true);
             Box(h,"Ceiling",0,height-.042f,0,5.30f,.084f,4,plaster,true);
             Box(h,"Rear wall",0,1.175f,-1.91f,5.3f,2.35f,.18f,plaster,true,true);
             Box(h,"Header",0,2.18f,1.91f,1.08f,.34f,.18f,plaster,true,true);
             foreach(int side in new[]{-1,1})
             {
                 Box(h,"Room wall",side*2.56f,height/2,0,.18f,height,3.64f,plaster,true,true);
+                Box(h,"Upper return",side*2.56f,3.625f,3.03f,.18f,2.55f,2.42f,plaster,true,true);
+                Box(h,"Veranda pier",side*2.24f,1.158f,3.97f,.202f,2.316f,.202f,"F1DFC8",true);
+                Box(h,"Pier base",side*2.24f,.23f,3.97f,.27f,.46f,.27f,"C99972");
                 Box(h,"Entry wall",side*1.595f,1.175f,1.91f,2.11f,2.35f,.18f,plaster,true,true);
             }
             // World floor and patio meet at y=.024.
-            Box(h,"Room floor",0,.01017f,0,5.12f,.02034f,3.86f,"DBB487",true);
+            Box(h,"Room floor",0,.01017f,0,5.12f,.02034f,4.04f,"DBB487",true);
         }
 
         // The ramp is continuous for the controller. Foot IK uses the visible oak treads.
@@ -97,7 +102,7 @@ namespace GrowingStreet
         {
             var hall=Group(world,"Garden hall",Origin);
             const string oak="B27A50", trim="F2DFC0", blue="326B68";
-            Box(hall,"Upper deck",0,Rise-.075f,.64f,5.59f,.15f,2.68f,trim,true);
+            Box(hall,"Upper deck",0,Rise-.075f,2.53f,5.59f,.15f,6.46f,trim,true);
             Box(hall,"Upper landing",2.295f,Rise-.075f,FlightZ,.99f,.15f,1.28f,trim,true);
             float run=2*HalfRun, depth=run/Treads, step=Rise/Treads;
             for(int i=0;i<Treads;i++)
@@ -149,43 +154,103 @@ namespace GrowingStreet
             BakeBlocks(hall);
         }
 
+        static void MakeBed(Transform room,Vector3 position,float width,string cover,bool shared)
+        {
+            const string wood="875538",cream="FFEDDB";
+            var bed=Group(room,shared?"Double bed":"Single bed",position);
+            Box(bed,"Frame",0,.20f,0,width,.4f,1.96f,wood,true);
+            Box(bed,"Headboard",0,.515f,-.982f,width,1.03f,.07f,wood,true);
+            Box(bed,"Mattress",0,.475f,0,width-.02f,.15f,1.91f,cream,true);
+            Box(bed,"Quilt",0,.54f,.24f,width,.103f,1.414f,cover);
+            for(int n=0;n<(shared?2:1);n++)
+                Ball(bed,"Cotton pillow",new(shared?(n-.5f)*.682f:0,.574f,-.681f),new(.634f,.185f,.422f),cream);
+            for(int i=0;i<3;i++) Box(bed,"Linen band",0,.596f,.496f+.13f*i,width,.009f,.046f,cream);
+        }
+
+        static void Study(Transform room,float x,int sign)
+        {
+            const string oak="AB734D",teal="287872";
+            var desk=Group(room,"Study",new(x,0,4.115f));
+            Box(desk,"Desk",0,.75f,0,.838f,.084f,.55f,oak,true);
+            foreach(int s in new[]{-1,1})
+            {
+                Box(desk,"Desk trestle",s*.354f,.353f,0,.06f,.706f,.49f,oak,true);
+                Box(desk,"Chair leg",s*.163f,.21f,-.587f,.044f,.42f,.31f,oak);
+            }
+            Box(desk,"Chair seat",0,.426f,-.587f,.42f,.063f,.402f,teal,true);
+            Box(desk,"Chair back",0,.634f,-.765f,.411f,.425f,.058f,teal,true);
+            for(int j=0;j<3;j++) Box(desk,"School book",sign*(.301f-.061f*j),.923f,.107f,.056f,.26f,.171f,j==0?teal:"ECA84E");
+            Box(desk,"Sketchbook",-sign*.087f,.81f,-.076f,.342f,.032f,.241f,sign<0?"F3E1B4":"BBD9E9");
+        }
+
         public static Transform Furnish(Transform world)
         {
             Hall(world);
             var room=Group(world,"Hamza's room",Upstairs);
             const string wood="875538", teal="287872", cream="FFEBC4";
-            for(int i=0;i<18;i++)
-                Box(room,"Oak plank",(i-8.5f)*.305f,.001f,.64f,.303f,.002f,2.657f,i%3==1?"DFB17B":"E1BB92");
-            Box(room,"Kilim",.12f,.004f,.32f,2.43f,.005f,1.78f,"B85138");
-            for(int i=-3;i<=3;i++)
+            // A single wood surface replaces nearly coplanar plank and rug layers.
+            Box(room,"Oak plank",0,.003f,1.93f,5.57f,.006f,5.25f,"DFB17B");
+            Box(room,"Kilim",0,.012f,-.102f,4.62f,.009f,.65f,"B85138");
+            for(int i=-4;i<=4;i++)
+                Box(room,"Diamond",i*.51f,.02f,-.102f,.165f,.006f,.165f,cream)
+                    .localRotation=Quaternion.Euler(0,45,0);
+            Box(room,"Bedroom partition",0,1.382f,2.47f,.116f,2.764f,4.16f,cream,true,true);
+            foreach(int side in new[]{-1,1})
             {
-                Box(room,"Woven stripe",.12f,.007f,.32f+i*.265f,2.4f,.002f,.038f,cream);
-                for(int j=-2;j<=2;j++)
-                    Box(room,"Diamond",.12f+j*.43f,.009f,.32f+i*.257f,.135f,.003f,.135f,teal)
-                        .localRotation=Quaternion.Euler(0,45,0);
-            }
-            var bed=Group(room,"Bed",Bed-Upstairs);
-            Box(bed,"Frame",0,.20f,0,1.16f,.4f,2.14f,wood,true);
-            Box(bed,"Headboard",0,.55f,-1.064f,1.2f,1.1f,.074f,wood,true);
-            Box(bed,"Mattress",0,.475f,0,1.14f,.15f,2.07f,cream,true);
-            Box(bed,"Quilt",0,.54f,.28f,1.15f,.103f,1.506f,teal);
-            Ball(bed,"Cotton pillow",new(0,.573f,-.736f),new(.84f,.185f,.42f),"FFEDDB");
-            for(int i=0;i<3;i++) Box(bed,"Linen band",0,.594f,.57f+.13f*i,1.152f,.008f,.054f,cream);
-            Box(room,"Desk",1.02f,.75f,1.244f,1.79f,.084f,.598f,wood,true);
-            foreach(int s in new[]{-1,1})
-            {
-                Box(room,"Desk trestle",1.02f+s*.76f,.353f,1.244f,.08f,.706f,.538f,wood,true);
-                Box(room,"Curtain",s*2.718f,1.45f,0,.078f,1.99f,2.86f,teal);
-                for(int j=-1;j<=1;j+=2)
+                float x=1.42f*side;
+                var bay=Group(room,side<0?"Brothers":"Grandparents",new(x,0,0));
+                foreach(int j in new[]{-1,1})
                 {
-                    Box(room,"Interior window",s*2.658f,1.47f,j*.92f,.042f,1.39f,.95f,"A4CCCD");
-                    Box(room,"Sash",s*2.621f,1.47f,j*.92f,.042f,1.39f,.047f,cream);
-                    Box(room,"Sash",s*2.621f,1.47f,j*.92f,.042f,.047f,.95f,cream);
+                    float dx=j*.923f;
+                    Box(bay,"Entry jamb",dx,1.38f,.426f,.88f,2.76f,.115f,cream,true,true);
+                    Box(bay,"Door trim",j*.514f,1.094f,.355f,.063f,2.188f,.045f,wood);
+                    // Real open garden windows with a safety bar and invisible glass collider.
+                    Box(bay,"Apron",dx,.436f,4.545f,.89f,.872f,.148f,cream,true);
+                    Box(bay,"Sill",dx,.895f,4.545f,.887f,.055f,.223f,wood);
+                    var pane=Group(bay,"Fixed glass",new(dx,1.526f,4.545f));
+                    pane.gameObject.AddComponent<BoxCollider>().size=new(.89f,1.24f,.053f);
+                    Box(bay,"Sash",dx,1.526f,4.545f,.041f,1.24f,.06f,teal);
+                    Box(bay,"Transom",dx,1.84f,4.545f,.88f,.038f,.06f,teal);
+                    Box(bay,"Door stile",j*.485f,1.08f,4.545f,.07f,2.16f,.15f,teal,true);
+                    Box(bay,"Curtain",j*1.284f,1.566f,4.398f,.149f,1.36f,.087f,side<0?teal:"CE8750");
+                    Box(bay,"Sliding track",0,2.18f,j<0?.426f:4.545f,2.74f,.06f,.17f,wood);
+                    Box(bay,"Lintel",0,2.48f,j<0?.426f:4.545f,2.74f,.56f,.14f,cream,true,true);
+                    if(side<0) Study(bay,dx,j);
+                    else
+                    {
+                        dx=-.345f+j*.841f;
+                        Box(bay,"Nightstand",dx,.28f,1.87f,.317f,.56f,.432f,wood,true);
+                        Box(bay,"Drawer",dx,.389f,2.096f,.27f,.18f,.028f,"D59963");
+                        Ball(bay,"Brass pull",new(dx,.39f,2.125f),new(.064f,.064f,.047f),"E8C479");
+                        Shape(bay,"Lamp shade",PrimitiveType.Cylinder,new(dx,.785f,1.87f),new(.244f,.10f,.244f),cream);
+                        Box(bay,"Lamp stem",dx,.636f,1.87f,.049f,.162f,.049f,teal);
+                    }
                 }
+                float closet=side<0?.892f:-.89f;
+                Box(bay,"Wardrobe",closet,1.01f,.719f,.747f,2.02f,.446f,wood,true);
+                foreach(int j in new[]{-1,1})
+                {
+                    Box(bay,"Door panel",closet+.18f*j,1.04f,.954f,.346f,1.86f,.027f,"B88052");
+                    Box(bay,"Pull",closet+.047f*j,1.11f,.985f,.024f,.22f,.034f,cream);
+                }
+                Box(bay,"Balcony fascia",0,-.105f,5.726f,2.82f,.209f,.123f,cream);
+                var rail=Group(bay,"Balcony",new(0,.553f,5.664f));
+                rail.gameObject.AddComponent<BoxCollider>().size=new(2.84f,1.106f,.092f);
+                Box(rail,"Oak rail",0,.542f,0,2.84f,.072f,.093f,wood);
+                for(int j=-11;j<=11;j++) Box(rail,"Baluster",j*.122f,0,0,.037f,1.09f,.037f,teal);
+                Box(bay,"Ceiling plate",0,2.69f,2.45f,.217f,.089f,.217f,wood);
+                Shape(bay,"Lamp",PrimitiveType.Cylinder,new(0,2.577f,2.45f),new(.394f,.095f,.394f),"FFE6AD");
             }
-            for(int i=0;i<6;i++)
-                Box(room,"School book",.42f+i*.076f,.93f,1.409f,.07f,.276f,.206f,i%2==0?teal:"E49A4D");
-            Box(room,"Open sketchbook",1.25f,.81f,1.132f,.49f,.034f,.32f,cream);
+            for(int i=-1;i<=1;i++)
+            {
+                var end=Group(room,"Balcony return",new(i*2.742f,.55f,5.106f));
+                end.gameObject.AddComponent<BoxCollider>().size=new(.095f,1.10f,1.16f);
+                Box(end,"Return",0,.54f,0,.085f,.074f,1.16f,wood);
+                for(int j=-4;j<=4;j++) Box(end,"Spindle",0,0,j*.124f,.037f,1.09f,.037f,teal);
+            }
+            MakeBed(room,Bed-Upstairs,.842f,teal,false);
+            MakeBed(room,new(-.538f,0,1.999f),.842f,"537FA0",false);
+            MakeBed(room,new(1.075f,0,2.591f),1.34f,"AD644D",true);
             Box(room,"Picture frame",0,1.65f,-1.94f,1.53f,1.04f,.07f,wood);
             Box(room,"Nile sky",0,1.65f,-1.895f,1.39f,.90f,.026f,"89CBD9");
             Box(room,"Nile",0,1.328f,-1.87f,1.39f,.25f,.026f,teal);
@@ -201,7 +266,7 @@ namespace GrowingStreet
                 Box(windows,"Side sash",x-side*.023f,1.605f,1.046f,.026f,1.291f,.048f,cream);
                 Box(windows,"Side sash",x-side*.027f,1.809f,1.046f,.026f,.047f,.991f,cream);
             }
-            foreach(var floor in new[]{room,windows})
+            var floor=windows;
             foreach(int side in new[]{-1,1})
             {
                 float x=side*1.808f;
@@ -209,7 +274,7 @@ namespace GrowingStreet
                 Box(floor,"Sunlit glass",x,1.61f,1.761f,1.20f,1.45f,.021f,"A4CCCD");
                 Box(floor,"Window bar",x,1.61f,1.742f,.046f,1.47f,.024f,cream);
                 Box(floor,"Window bar",x,1.90f,1.741f,1.21f,.047f,.025f,cream);
-                if(floor==windows && side<0)
+                if(side<0)
                 {
                     Box(floor,"Rolled blind",x,2.417f,1.684f,1.435f,.132f,.094f,teal);
                     Box(floor,"Blind binding",x,2.353f,1.663f,1.438f,.032f,.104f,wood);
@@ -220,18 +285,7 @@ namespace GrowingStreet
                 for(int j=0;j<6;j++)
                     Box(floor,"Pleat",x+side*(.33f+j*.062f),1.69f,1.657f-.025f*(j%2),.081f,1.51f,.06f,j%2==0?"D69253":"F4BF77");
             }
-            Box(room,"Landing window",0,1.67f,1.944f,1.13f,1.41f,.048f,"A4CCCD");
-            Box(room,"Sash",0,1.67f,1.901f,.054f,1.41f,.039f,cream);
-            for(int i=0;i<3;i++)
-            {
-                float x=-2.12f+.31f*i;
-                Shape(room,"Terracotta pot",PrimitiveType.Cylinder,new(x,.939f,1.659f),new(.214f,.087f,.185f),"BB714C");
-                for(int j=-2;j<=2;j++) Ball(room,"Basil",new(x+.033f*j,1.09f-.017f*Mathf.Abs(j),1.656f),
-                    new(.071f,.172f,.081f),j%2==0?"629A49":"43764C").localRotation=Quaternion.Euler(0,0,-j*22);
-            }
-            Box(room,"Ceiling plate",0,2.718f,0,.215f,.09f,.215f,wood);
-            Shape(room,"Lamp",PrimitiveType.Cylinder,new(0,2.59f,0),new(.496f,.102f,.496f),"FFE6AD");
-            var lamp=Group(room,"Warm reading light",new(0,2.41f,0)).gameObject.AddComponent<Light>();
+            var lamp=Group(room,"Warm reading light",new(-1.42f,2.41f,2.45f)).gameObject.AddComponent<Light>();
             lamp.type=LightType.Point;
             lamp.range=4.1f;
             lamp.intensity=1.75f;

@@ -1,5 +1,7 @@
 # Verification ledger
 
+**15 Dec 2026 • C • Home and restoration ground • base 68e0606** Blender geometry inspection identified a tight grandparents’ entry, corrected in source. Space passes two balcony paths, 17 treads, all six waste centres, 23 destinations and 4 lobby projections. RuntimeCheck Android and development, StoryTest and stride checks pass. External checks only. Unity and Android acceptance pending.
+
 **15 Dec 2026 • B • Family portraits • base 14fb7be** Blender side-by-side review of all four packed meshes against 14fb7be, Android RuntimeCheck, StrideTest, Space and 4 lobby projections passed. External checks only. Unity and Android acceptance pending.
 
 **15 Dec 2026 • A • Grounding and grip • base 397d779** RuntimeCheck Android and development compile, StrideTest including 12,003 ankle positions, envelope tests at five rates and StoryTest passed. External checks only. Unity and Android acceptance pending.

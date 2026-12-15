@@ -169,7 +169,7 @@ namespace GrowingStreet
                 hero.rotation=Quaternion.Slerp(Quaternion.Slerp(initial,Quaternion.Euler(0,90,0),sit),
                     Quaternion.Euler(-90,0,0),rest);
                 hamza.Crouch(.67f*sit*(1-rest));
-                Shot(Bedroom.Bed+new Vector3(2.12f,1.90f,.72f),Bedroom.Bed+Vector3.up*.81f,57);
+                Shot(Bedroom.Bed+new Vector3(1.23f,1.99f,1.051f),Bedroom.Bed+Vector3.up*.81f,57);
                 cutFade=Ease(t,.48f,.62f)*(1-Ease(t,.81f,1));
                 SetDaylight(.5f+.5f*Ease(t,.62f,.94f));
                 yield return null;
