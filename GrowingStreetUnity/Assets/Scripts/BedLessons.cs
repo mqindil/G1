@@ -24,7 +24,7 @@ namespace GrowingStreet
             StopMoving();
             try
             {
-                yield return Demonstrate(TaskId.Done,harvestDemo);
+                yield return Demonstrate(TaskId.Done,harvestDemo?Practice.Harvest:Practice.Beans);
                 // Remember only the introduction. Interact still checks the usual
                 // approach, equipment, seed, moisture and growth requirements.
                 PlayerPrefs.SetInt(seen,1);
@@ -65,7 +65,7 @@ namespace GrowingStreet
         void BedShot(Clip clip,float t)
         {
             var p=samples.position+Vector3.up*.319f;
-            if(demonstration.Harvest)
+            if(demonstration.activity==Practice.Harvest)
             {
                 bool days=clip==Clip.Mornings;
                 youngPlant.gameObject.SetActive(days && t<.5f);

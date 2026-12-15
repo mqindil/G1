@@ -60,6 +60,7 @@ Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspec
 | Entry | Check |
 | --- | --- |
 | FullMap, FullInventory, LocalReady | Confirm no lobby cards and Back restores the original selection |
+| LunchDemo | Steps 1–3. Count, pack, reopen. Check both portion puzzles still require a choice. |
 | BeanDemo, HarvestDemo | Steps 1–6 or 1–3. Pause, resume, replay, go back and watch the final summary. Start Task must preserve the bed, stock and scores |
 | LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge | Test a swipe, a cancelled drag, either arrow and a repeat tap on every card. Check district zoom, inventory orbit, journal, local ready and Back. Confirm no bottom strip in full views. |
 | LobbyProfile, LobbyBack | Check the side seam, swept fringe, hood, pack and shoe contact |

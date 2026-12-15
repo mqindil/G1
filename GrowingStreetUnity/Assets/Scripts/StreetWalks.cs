@@ -64,7 +64,6 @@ namespace GrowingStreet
                 // radius. Pause stock work and face them before they reach it.
                 bool serving=actor==seller && !inLobby && toPlayer.z>1.03f &&
                     toPlayer.z<4.94f && Mathf.Abs(hero.position.x-StreetDetails.Stand.x)<2.64f;
-                bool talk=serving;
                 Vector3 toward=w.path[w.next]-actor.position;
                 toward.y=0;
                 float d=toward.magnitude;
@@ -77,19 +76,19 @@ namespace GrowingStreet
                     w.rest=family?1.6f+Mathf.Repeat(i*1.24f+w.next*.7f,2.8f):.7f;
                 }
                 bool close=toPlayer.sqrMagnitude<(family?1.7161f:1.0816f);
-                bool halt=w.rest>0 || talk || close || timeLapse;
-                Vector3 heading=close || talk?toPlayer:toward;
+                bool halt=w.rest>0 || serving || close || timeLapse;
+                Vector3 heading=close || serving?toPlayer:toward;
                 float oldYaw=actor.eulerAngles.y;
                 bool atCounter=actor==seller && w.rest>0;
                 if(atCounter && !close && !serving) heading=Vector3.forward;
-                if((close || talk || !halt || atCounter) && heading.sqrMagnitude>.001f)
+                if((close || serving || !halt || atCounter) && heading.sqrMagnitude>.001f)
                     actor.rotation=Quaternion.RotateTowards(actor.rotation,Quaternion.LookRotation(heading),dt*(family?137:165));
                 if(Vector3.Dot(actor.forward,toward.normalized)<.86f) halt=true;
                 Vector3 ahead=actor.position+toward.normalized*.44f;
                 if(!carrying && (basket.position-ahead).sqrMagnitude<.68f) halt=true;
                 for(int j=0;j<walks.Count;j++)
                     if(i!=j && (walks[j].actor.position-ahead).sqrMagnitude<.63f) halt=true;
-                if(halt && !timeLapse && !close && !talk && w.rest<=0 && d>.3f &&
+                if(halt && !timeLapse && !close && !serving && w.rest<=0 && d>.3f &&
                     Vector3.Dot(actor.forward,toward.normalized)>.87f)
                 {
                     w.direction=-w.direction;
@@ -114,7 +113,7 @@ namespace GrowingStreet
                 Vector3 local=actor.InverseTransformDirection(toPlayer);
                 float look=local.sqrMagnitude<12 && local.z>0?
                     Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-32,32):Mathf.Sin(now*.72f+i)*8;
-                float nod=serving?2+Mathf.Sin(now*3.1f)*1.8f:talk?Mathf.Sin(now*6)*3:Mathf.Sin(now*1.8f+i)*1.3f;
+                float nod=serving?2+Mathf.Sin(now*3.1f)*1.8f:Mathf.Sin(now*1.8f+i)*1.3f;
                 head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler(2+nod,look,0),1-Mathf.Exp(-dt*5));
             }
         }

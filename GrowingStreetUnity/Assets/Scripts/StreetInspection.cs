@@ -12,7 +12,7 @@ namespace GrowingStreet
         {
             Off, LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge,
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
-            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack
+            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo
         }
 
         Inspection inspect;
@@ -78,7 +78,7 @@ namespace GrowingStreet
                 return;
             }
             var task=inspect switch {
-                Inspection.BeanDemo or Inspection.HarvestDemo=>TaskId.Done,
+                Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo=>TaskId.Done,
                 Inspection.LobbyInventory or Inspection.FullInventory or Inspection.Dig=>TaskId.Dig,
                 Inspection.LobbyProgress or Inspection.WasteDemo=>TaskId.Collection,
                 Inspection.Arrival or Inspection.CleaningDemo=>TaskId.Garden,
@@ -94,6 +94,7 @@ namespace GrowingStreet
             if(task==TaskId.Done)
             {
                 seed.delivered=4;
+                if(inspect==Inspection.LunchDemo) PlayerPrefs.SetInt(CompletedKey,2);
                 if(inspect==Inspection.HarvestDemo) PlayerPrefs.SetInt("bed1",6);
             }
             if(!seed.Valid()) throw new System.InvalidOperationException("Invalid inspection state");
@@ -131,7 +132,7 @@ namespace GrowingStreet
             try
             {
                 bool demo=inspect is Inspection.CleaningDemo or Inspection.PlantingDemo
-                    or Inspection.PumpDemo or Inspection.WasteDemo or Inspection.BeanDemo or Inspection.HarvestDemo;
+                    or Inspection.PumpDemo or Inspection.WasteDemo or Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo;
                 if(inspect<=Inspection.LobbyChallenge)
                 {
                     SelectPage((LobbyPage)((int)inspect-(int)Inspection.LobbyPlay));
@@ -146,6 +147,15 @@ namespace GrowingStreet
                     SelectPage(inspect==Inspection.FullMap?LobbyPage.Map:
                         inspect==Inspection.FullInventory?LobbyPage.Inventory:LobbyPage.Challenge);
                     OpenCategory();
+                }
+                else if(inspect==Inspection.LunchDemo)
+                {
+                    StartMarket();
+                    body.enabled=false;
+                    hero.position=StreetDetails.Stand+new Vector3(0,.035f,1.41f);
+                    body.enabled=true;
+                    Physics.SyncTransforms();
+                    WatchLunch();
                 }
                 else if(inspect is Inspection.BeanDemo or Inspection.HarvestDemo)
                 {

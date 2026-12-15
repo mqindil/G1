@@ -398,6 +398,7 @@ namespace GrowingStreet
             if(!full) Button(action,5,"inventory","Open inventory",OpenCategory,true,Glyph.Bag);
             else if(ready) Button(action,5,"equip_tool","Equip",ConfirmTool,true,Glyph.Check);
             else DrawText(action,null,"Locked for this task",.037f*h,Sand);
+            if(inspected==Tool.Hand) return;
             var hint=Area(r,.39f,full?.865f:.684f,.22f,.092f);
             Plate(hint,Glass,Rim,.024f*h);
             DrawText(hint,null,"Drag to rotate",.036f*h,Ivory);

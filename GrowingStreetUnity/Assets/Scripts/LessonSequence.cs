@@ -7,8 +7,11 @@ namespace GrowingStreet
     {
         Gloves, Lift, Sort, Clear, StandBack, Supervise, Sealed,
         Dig, Set, Cover, Fill, Pour, Moist, Reuse, Recycle, Dispose, Separate,
-        Sow, Mornings, Pick, Basket
+        Sow, Mornings, Pick, Basket, Portion, PackLunch, Reopen
     }
+
+    // Independent of the serialized story. Post-restoration practice never adds a task ID.
+    enum Practice { Story, Beans, Harvest, Lunch }
 
     readonly struct LessonStep
     {
@@ -33,7 +36,7 @@ namespace GrowingStreet
         public float Phase { get; private set; }
         public int Count=>shots.Length;
         public bool Paused { get; private set; }
-        public bool Harvest { get; }
+        public readonly Practice activity;
         public int ShotIndex { get; private set; }
         public float MotionTime { get; private set; }
         public LessonStep Current=>shots[ShotIndex];
@@ -41,10 +44,10 @@ namespace GrowingStreet
         public bool Result=>Index==Count-1;
         public bool Finished { get; private set; }
 
-        public LessonSequence(TaskId task,bool harvest=false)
+        public LessonSequence(TaskId task,Practice practice=Practice.Story)
         {
-            if(harvest && task!=TaskId.Done) throw new ArgumentException(nameof(harvest));
-            Harvest=harvest;
+            if((task==TaskId.Done)!=(practice!=Practice.Story)) throw new ArgumentException(nameof(practice));
+            activity=practice;
             objective=task;
             shots=task switch
             {
@@ -69,7 +72,11 @@ namespace GrowingStreet
                     new(Clip.Recycle,"Recycle",3),
                     new(Clip.Dispose,"Dispose safely",2.6f),
                     new(Clip.Separate,"Keep separate",1.7f)},
-                TaskId.Done when harvest=>new LessonStep[]{
+                TaskId.Done when activity==Practice.Lunch=>new LessonStep[]{
+                    new(Clip.Portion,"Take two",3.1f),
+                    new(Clip.PackLunch,"Pack",3.6f),
+                    new(Clip.Reopen,"Use again",3.3f)},
+                TaskId.Done when activity==Practice.Harvest=>new LessonStep[]{
                     new(Clip.Mornings,"Two mornings",4.6f,43),
                     new(Clip.Pick,"Pick a ripe bean",3.6f,41),
                     new(Clip.Basket,"Collected",2.1f)},
@@ -120,6 +127,7 @@ namespace GrowingStreet
             if(Result) Finished=true;
             else { Index++; Replay(); }
         }
-        public bool Ready(TaskId current)=>current==objective && Finished;
+        public bool Ready(TaskId current,Practice currentActivity=Practice.Story) =>
+            current==objective && currentActivity==activity && Finished;
     }
 }

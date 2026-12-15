@@ -56,12 +56,14 @@ namespace GrowingStreet
 
         // While the controller is stopped, borrow the real garden, tool socket and
         // props. Always reconstruct props from the unchanged checkpoint on exit.
-        IEnumerator Demonstrate(TaskId task,bool harvestDemo=false)
+        IEnumerator Demonstrate(TaskId task,Practice activity=Practice.Story)
         {
             if(Step!=task) yield break;
             Tool before=tool;
             var shadows=hamza.Skin.shadowCastingMode;
-            var sequence=new LessonSequence(task,harvestDemo);
+            var sequence=new LessonSequence(task,activity);
+            bool bed=activity is Practice.Beans or Practice.Harvest;
+            bool waterEffects=task==TaskId.PlantKit || activity==Practice.Beans;
             buttons.Clear();
             touchButtons.Clear();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -71,16 +73,17 @@ namespace GrowingStreet
             int last=-1;
             try
             {
-                if(task==TaskId.PlantKit || task==TaskId.Done) CreateEffects();
-                if(task==TaskId.Done) SetUpBedDemo(harvestDemo);
+                if(waterEffects) CreateEffects();
+                if(bed) SetUpBedDemo(activity==Practice.Harvest);
+                if(activity==Practice.Lunch) SetUpLunchDemo();
                 if(task==TaskId.Collection) BuildSamples();
-                while(!sequence.Ready(Step) && Step==task)
+                while(!sequence.Ready(Step,activity) && Step==task)
                 {
                     var clip=sequence.Current.motion;
                     if(last!=sequence.ShotIndex)
                     {
                         last=sequence.ShotIndex;
-                        if(task==TaskId.PlantKit || task==TaskId.Done) ResetWaterShot();
+                        if(waterEffects) ResetWaterShot();
                         Equip(clip switch {
                             Clip.Lift or Clip.Sort=>Tool.Grabber,
                             Clip.Sow=>Tool.Seed,
@@ -94,7 +97,8 @@ namespace GrowingStreet
                     if(task==TaskId.Garden) CollectShot(clip,t);
                     else if(task==TaskId.Pool) PumpShot(clip,t);
                     else if(task==TaskId.PlantKit) FigShot(clip,t);
-                    else if(task==TaskId.Done) BedShot(clip,t);
+                    else if(bed) BedShot(clip,t);
+                    else if(activity==Practice.Lunch) LunchShot(clip,t);
                     else SampleShot(clip,t);
                     lens=sequence.Current.fieldOfView;
                     hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
@@ -112,15 +116,11 @@ namespace GrowingStreet
                 touchButtons.Clear();
                 if(nearHand) nearHand.gameObject.SetActive(false);
                 if(workGlove) workGlove.gameObject.SetActive(true);
-                if(task==TaskId.Done)
-                {
-                    ResetWaterShot();
-                    bedRoots[demoIndex].gameObject.SetActive(true);
-                }
+                if(waterEffects) ResetWaterShot();
+                if(bed) bedRoots[demoIndex].gameObject.SetActive(true);
                 if(samples) { samples.gameObject.SetActive(false); Destroy(samples.gameObject); }
                 if(task==TaskId.PlantKit)
                 {
-                    ResetWaterShot();
                     tree.localPosition=Vector3.up*.298f;
                     rootBall.localPosition=Vector3.up*.226f;
                     earthCap.localPosition=Vector3.up*.221f;

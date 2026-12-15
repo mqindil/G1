@@ -81,7 +81,8 @@ static class StoryTest
         int clips=0;
         foreach(var sequence in new[]{new LessonSequence(TaskId.Garden),new LessonSequence(TaskId.Pool),
             new LessonSequence(TaskId.PlantKit),new LessonSequence(TaskId.Collection),
-            new LessonSequence(TaskId.Done),new LessonSequence(TaskId.Done,true)})
+            new LessonSequence(TaskId.Done,Practice.Beans),new LessonSequence(TaskId.Done,Practice.Harvest),
+            new LessonSequence(TaskId.Done,Practice.Lunch)})
         {
             var task=sequence.objective;
             for(int i=0;i<sequence.Count;i++)
@@ -118,10 +119,12 @@ static class StoryTest
                 sequence.Next();
                 clips++;
             }
-            Check(sequence.Ready(task) && !sequence.Ready(TaskId.Door),"objective binding");
+            Check(sequence.Ready(task,sequence.activity) && !sequence.Ready(TaskId.Door,sequence.activity),"objective binding");
+            foreach(Practice kind in Enum.GetValues<Practice>())
+                Check(sequence.Ready(task,kind)==(kind==sequence.activity),"wrong practice activity");
         }
-        Check(clips==26,"lesson coverage");
-        Console.WriteLine("6 lessons and 26 clips passed pause, recap, replay, back, early skip and result checks");
+        Check(clips==29,"lesson coverage");
+        Console.WriteLine("7 lessons and 29 clips passed pause, recap, replay, back, early skip and result checks");
         var save=new JsonSerializerOptions{IncludeFields=true};
         var s=new Restoration();
         void Do(TaskId task,int value=-1)

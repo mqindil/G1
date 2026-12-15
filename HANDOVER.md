@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## 15 December 2026 • M5 • Packing and equipment • from 16543d4
+
+Added a silent lunchbox demonstration at the stall and visual portion prompts. Added a timed pack exchange, paused lessons on focus loss, and aligned the radar target and indoor footprints with the world. Run LunchDemo, try both portions, switch tools by bag and belt while moving, interrupt a recap, check map return and resume an older save. The owner handles Unity uploads manually.
+
 ## 15 December 2026 • M4 • Shared home • from 81fa20a
 
 Retained the two-storey villa and garden. Added a kitchen, dining area, side glazing, pendant, warm plaster, coping and trailing balcony blooms. Adjusted lobby sun and camera. Inspect LobbyPlay, LobbyProfile, LobbyBack and Kitchen. Walk past the stool and return upstairs at night. Compare indoor camera clearance and GPU time. The owner handles Unity uploads manually.

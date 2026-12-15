@@ -1,5 +1,9 @@
 # Verification ledger
 
+## 15 December 2026 • M5 • Packing and equipment • from 16543d4
+
+All three RuntimeCheck configurations compiled against 2021.3.33 modules with zero errors or warnings. Seven lesson bindings and 29 steps passed, alongside all nine lunch paths, the 155 carousel checks, saves, walking and geometry tests. Unity Editor, packaging and phone acceptance remain unverified.
+
 ## 15 December 2026 • M4 • Shared home • from 81fa20a
 
 Blender geometry check of the hall and kitchen from Bedroom.cs. Space checked 17 steps, kitchen and dining approaches, 23 destinations, and the packed silhouette at eight angles for each of four landscape safe areas. External script checks, movement tests and story rules passed. Unity Editor, packaging and phone acceptance remain unverified.

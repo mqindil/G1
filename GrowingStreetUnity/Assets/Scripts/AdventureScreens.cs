@@ -72,8 +72,8 @@ namespace GrowingStreet
 
         void EquipFromBag()
         {
-            Equip(bagChoice);
             CloseInventory();
+            ChangeEquipment(bagChoice);
         }
 
         void CloseInventory() => mode = ScreenMode.Play;

@@ -94,7 +94,7 @@ namespace GrowingStreet
                 Tool item=(Tool)i;
                 Rect tile=new(r.center.x-total*.5f+i*(width+gap),r.yMax-belt*h,width,belt*h);
                 bool active=tool==item;
-                bool pressed=Hit(tile,10+i,()=>Equip(item));
+                bool pressed=Hit(tile,10+i,()=>ChangeEquipment(item));
                 if(active) Fill(Inset(tile,-h*.004f),Sand,h*.036f);
                 Plate(tile,pressed ? Ink : Panel,active ? Sand : Edge,.032f*h);
                 DrawTool(Area(tile,.085f,.045f,.83f,.656f),item);
@@ -135,7 +135,7 @@ namespace GrowingStreet
                 visibleHint=message;
                 hintUntil=Time.unscaledTime+4.5f;
             }
-            if(atMarket && GardenComplete) LunchQuestion(r);
+            if(atMarket && GardenComplete) LunchPreviewButton(r);
             else if(!atMarket && Time.unscaledTime<hintUntil)
             {
                 Rect hint=Area(r,.257f,first?.173f:.67f,.486f,.096f);

@@ -5,7 +5,8 @@
 | Priority | Work and status | Exit test |
 | --- | --- | --- |
 | Recovery | Fresh checkout of f46a9ad validated. Repeat Recovery.py after changes. | Fresh clone at the remote SHA, complete metadata, no credentials, reproducible checks |
-| Lobby | Five live previews and isolated inspection entries in source | Check landscape cutouts, feet, equipment, cancel and return on a phone |
+| Teaching | Seven animated previews with a numbered cursor, pause and practice | Confirm visual comprehension, object contact, old saves and no rewards from previews |
+| Lobby | Five live previews, second-tap confirmation, movable equipment and isolated inspection entries in source | Check landscape cutouts, feet, equipment, cancel and return on a phone |
 | A | Upstairs bedroom, stair flight, hall, door, camera, state and fixed destination in source | Walk out in both views, leave the route, recover around a person and return through the doorway |
 | B | Cleaning and supervised water collection in source | All six pickups in arbitrary order, wrong tray retained, interrupted carry restored, tank sealed |
 | C | Tree actions, animated lessons, dusk, sleep and weeks in source | Require each tool and clean dose. Check first-person framing, body-to-bed contact and continuing care |

@@ -725,7 +725,13 @@ namespace GrowingStreet
 
         void OnApplicationFocus(bool focused)
         {
-            if (!focused) { velocity=viewLead=travel=Vector3.zero; cardFinger = turnFinger = -1; turnSpeed = 0; ResetStick(); lookFinger = -1; touchButtons.Clear(); }
+            if(focused) return;
+            if(demonstration!=null && !demonstration.Paused) demonstration.TogglePause();
+            velocity=viewLead=travel=Vector3.zero;
+            cardFinger=turnFinger=mapFinger=lookFinger=-1;
+            turnSpeed=0;
+            ResetStick();
+            touchButtons.Clear();
         }
 
         void ToggleCamera()

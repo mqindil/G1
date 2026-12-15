@@ -13,6 +13,72 @@ namespace GrowingStreet
         static readonly Vector3 ScoopTip=new(0,0,.433f), CanRose=new(0,-.081f,.40f);
         static Vector3 TapOutlet=>Tap+new Vector3(0,1.175f,.292f);
 
+        // Only deliberate player changes pass through the pack. Cutscenes,
+        // previews and restored checkpoints own their own socket poses.
+        void ChangeEquipment(Tool item)
+        {
+            if(busy || mode!=ScreenMode.Play || tool==item || (onMission && !CanEquip(item))) return;
+            StartCoroutine(ReachForKit(item));
+        }
+
+        IEnumerator ReachForKit(Tool item)
+        {
+            busy=true;
+            StopMoving();
+            touchButtons.Clear();
+            buttons.Clear();
+            bool exchanged=false;
+            var start=tool==Tool.Hand?hamza.RightHand.position:hand.position;
+            var facing=tool==Tool.Hand?hero.rotation:hand.rotation;
+            var pouch=hero.TransformPoint(new Vector3(.245f,.954f,-.114f));
+            var angle=hero.rotation*Quaternion.Euler(38,35,-14);
+            try
+            {
+                for(float elapsed=0;elapsed<.49f;elapsed+=Time.deltaTime)
+                {
+                    float t=elapsed/.49f;
+                    if(t>=.5f && !exchanged)
+                    {
+                        Equip(item);
+                        if(onMission) SyncProps();
+                        exchanged=true;
+                    }
+                    float fold=Ease(t,0,.5f)*(1-Ease(t,.5f,1));
+                    if(first)
+                    {
+                        hand.SetPositionAndRotation(FirstGrip()-view.transform.up*(.39f*fold),
+                            FirstAngle()*Quaternion.Euler(0,0,18*fold));
+                    }
+                    else
+                    {
+                        hamza.Chest.localRotation=Quaternion.Euler(3*fold,12*fold,3*fold);
+                        if(exchanged)
+                        {
+                            CarryTool();
+                            start=hand.position;
+                            facing=hand.rotation;
+                        }
+                        hand.SetPositionAndRotation(Vector3.Lerp(start,pouch,fold)+hero.right*(.074f*Mathf.Sin(fold*Mathf.PI)),
+                            Quaternion.Slerp(facing,angle,fold));
+                        if(tool==Tool.Can || tool==Tool.Trowel || tool==Tool.Grabber) GuardTool();
+                        FitTool();
+                    }
+                    yield return null;
+                }
+                if(!exchanged)
+                {
+                    Equip(item);
+                    if(onMission) SyncProps();
+                }
+            }
+            finally
+            {
+                hamza.RelaxArms();
+                CarryTool();
+                busy=false;
+            }
+        }
+
         void CreateEffects()
         {
             if(flecks[0]) return;

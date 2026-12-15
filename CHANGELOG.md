@@ -1,5 +1,9 @@
 # Change history
 
+## 15 December 2026 • M5 • Packing and equipment • from 16543d4
+
+Added a silent lunchbox demonstration at the stall and visual portion prompts. Added a timed pack exchange, paused lessons on focus loss, and aligned the radar target and indoor footprints with the world.
+
 ## 15 December 2026 • M4 • Shared home • from 81fa20a
 
 Retained the two-storey villa and garden. Added a kitchen, dining area, side glazing, pendant, warm plaster, coping and trailing balcony blooms. Adjusted lobby sun and camera.

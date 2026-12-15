@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## M5 • Packing and equipment • 15 December
+
+Run LunchDemo, try both portions, switch tools by bag and belt while moving, interrupt a recap, check map return and resume an older save.
+
 ## M4 • Shared home • 15 December
 
 Inspect LobbyPlay, LobbyProfile, LobbyBack and Kitchen. Walk past the stool and return upstairs at night. Compare indoor camera clearance and GPU time.

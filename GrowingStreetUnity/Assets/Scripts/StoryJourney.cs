@@ -41,9 +41,6 @@ namespace GrowingStreet
             TaskId.Travel=>story.ServiceRoute?Services[story.delivered]:Lookouts[story.delivered],
             _=>Plot+Vector3.back*1.16f
         };
-        // The pin shows the garden from the start. The nearby action and
-        // physical barrier stay on the door until the player opens it.
-        Vector3 MapGoal=>Step==TaskId.Door?Arrival:Goal;
         static float Flat(Vector3 a,Vector3 b)
         {
             a.y=b.y=0;
@@ -254,7 +251,7 @@ namespace GrowingStreet
                     piece=i; min=d;
                 }
             }
-            Vector3 goal=MapGoal;
+            Vector3 goal=Goal;
             UpdateHouseRoute();
             if(houseCount>0 || Step==TaskId.Sleep)
             {

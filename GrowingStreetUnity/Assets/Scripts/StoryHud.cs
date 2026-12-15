@@ -37,7 +37,8 @@ namespace GrowingStreet
             DrawText(Area(title,.04f,0,.92f,.425f),null,storyHeading,h*.041f,Mint,true);
             DrawText(Area(title,.03f,.395f,.94f,.53f),null,Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.046f,Ivory);
             Rect map=new(r.x+d*1.08f,r.y,h*.27f,h*.232f);
-            bool indoors=!full && Step==TaskId.Door;
+            bool indoors=!full && (Step==TaskId.Door || Step==TaskId.Sleep &&
+                Mathf.Abs(hero.position.x-Bedroom.Origin.x)<3 && Mathf.Abs(hero.position.z-Bedroom.Origin.z)<2.5f);
             float scale=h*(indoors?.037f:.00645f);
             Vector2 Radar(Vector3 p)=>full?ProjectMap(p):map.center+(indoors?
                 new Vector2(p.x-Bedroom.Origin.x,Bedroom.Origin.z-p.z):new Vector2(p.x,-p.z-3.3f))*scale;
@@ -60,7 +61,13 @@ namespace GrowingStreet
                         Block(Bedroom.Bed.x,Bedroom.Bed.z,1.16f,2.14f);
                         Block(o.x+1.02f,o.z+1.244f,1.79f,.598f);
                     }
-                    else Block(o.x+2.32f,o.z+.53f,.79f,1.86f);
+                    else
+                    {
+                        Block(o.x+2.32f,o.z+.53f,.79f,1.86f);
+                        Block(o.x-1.91f,o.z+1.47f,1.64f,.59f);
+                        Block(o.x+1.473f,o.z+.525f,.739f,1.079f);
+                        Block(o.x+.838f,o.z+.542f,.39f,.409f);
+                    }
                 }
                 else
                 {
@@ -89,7 +96,7 @@ namespace GrowingStreet
                 previous=end;
             }
             var p=Radar(hero.position);
-            var target=Around(Radar(indoors?MarkerAnchor:MapGoal),dot*6.3f);
+            var target=Around(Radar(MarkerAnchor),dot*6.3f);
             Fill(target,Sand,target.width/2);
             DrawText(target,null,"X",target.height*.77f,Ink,true);
             if(!full) DrawText(Area(map,.81f,.02f,.17f,.18f),null,"N",.028f*h,Ivory,true);
@@ -153,7 +160,7 @@ namespace GrowingStreet
                 else if(entry==Tool.Grabber) DrawGrabber(icon.center+Vector2.up*(h*.073f),h*.143f,.42f);
                 else DrawTool(icon,entry);
                 DrawText(Area(slot,.04f,.63f,.92f,.315f),null,StoryNames[i],h*.039f,ready?Ivory:Edge);
-                if(ready) Hit(slot,10+i,()=>{bagChoice=entry;EquipFromBag();SyncProps();});
+                if(ready) Hit(slot,10+i,()=>{bagChoice=entry;EquipFromBag();});
             }
             DrawText(Area(r,.15f,.693f,.7f,.098f),null,!story.HasGrabber?"Collect tools at the nursery":
                 Step<=TaskId.Sort?"Gloves on":Step==TaskId.Irrigate?"Clean water   1 / 1":"Clean water   0 / 1",h*.043f,Mint);

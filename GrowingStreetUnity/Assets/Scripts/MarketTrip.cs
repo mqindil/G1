@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using static GrowingStreet.CourtyardArt;
 
@@ -132,9 +133,39 @@ namespace GrowingStreet
             focusUntil=Time.unscaledTime+4;
         }
 
+        const string WatchedLunch="street.watchLunch";
+        readonly Transform[] oranges=new Transform[2];
+        Transform lunchLid;
+
         void OpenLunch()
         {
             if(busy || mode!=ScreenMode.Play || !AtStand || !MarketReady) return;
+            if(story.Complete && PlayerPrefs.GetInt(WatchedLunch)==0) { WatchLunch(); return; }
+            StartPacking();
+        }
+
+        void WatchLunch()
+        {
+            if(busy || !MarketReady || !AtStand || mode!=ScreenMode.Play || !story.Complete) return;
+            StartCoroutine(ShowLunchLesson());
+        }
+
+        IEnumerator ShowLunchLesson()
+        {
+            busy=true;
+            StopMoving();
+            try
+            {
+                yield return Demonstrate(TaskId.Done,Practice.Lunch);
+                PlayerPrefs.SetInt(WatchedLunch,1);
+                PlayerPrefs.Save();
+            }
+            finally { busy=false; }
+            StartPacking();
+        }
+
+        void StartPacking()
+        {
             marketTrip=true;
             Overlay(ScreenMode.Lunch);
             Equip(Tool.Hand);
@@ -146,12 +177,61 @@ namespace GrowingStreet
             lunch=new LunchRound();
         }
 
-        void LunchQuestion(Rect r)
+        // Temporary packing board bridges the crate rails at the real stall.
+        // No choice or score is recorded by this demonstration.
+        void SetUpLunchDemo()
         {
-            var ask=Area(r,.256f,.175f,.49f,.099f);
-            Plate(ask,Panel,Edge,.027f*r.height);
-            MarketText(Area(ask,.03f,0,.94f,1),30,
-                "Teta asks, “We worked hard to grow food. How much will you eat?”",.037f*r.height,Mint);
+            samples=Group(transform,"Packing board",StreetDetails.Stand+new Vector3(0,1.196f,.038f));
+            Box(samples,"Board",0,-.017f,0,.907f,.034f,.547f,"E1B984");
+            foreach(int sign in new[]{-1,1})
+            {
+                foreach(int edge in new[]{-1,1})
+                    Box(samples,"Foot",sign*.438f,-.207f,edge*.211f,.016f,.348f,.047f,"8C6143");
+            }
+            var lunchbox=Group(samples,"Reusable box",new(.17f,0,.026f));
+            Box(lunchbox,"Base",0,.012f,0,.352f,.024f,.225f,"356962");
+            for(int s=-1;s<=1;s+=2)
+            {
+                Box(lunchbox,"Short side",s*.169f,.081f,0,.014f,.148f,.225f,"3A9186");
+                Box(lunchbox,"Long side",0,.081f,s*.105f,.33f,.148f,.015f,"489E90");
+            }
+            lunchLid=Group(lunchbox,"Hinge",new(0,.16f,-.113f));
+            Box(lunchLid,"Lid",0,.013f,.113f,.371f,.026f,.233f,"ECC17A");
+            Box(lunchLid,"Seal",0,-.001f,.113f,.332f,.008f,.197f,"F9E6C3");
+            Box(lunchLid,"Clip",0,.001f,.237f,.096f,.036f,.014f,"237469");
+            for(int i=0;i<oranges.Length;i++)
+            {
+                var orange=Group(samples,"Orange",Vector3.zero);
+                Ball(orange,"Peel",Vector3.zero,new(.117f,.106f,.114f),"F39822");
+                Ball(orange,"Leaf",new(.017f,.052f,0),new(.045f,.011f,.022f),"528235")
+                    .localRotation=Quaternion.Euler(0,0,16);
+                oranges[i]=orange;
+            }
+        }
+
+        void LunchShot(Clip clip,float t)
+        {
+            bool pack=clip==Clip.PackLunch, open=clip==Clip.Reopen;
+            float angle=pack?Ease(t,.66f,.95f):open?1-Ease(t,.05f,.34f):0;
+            lunchLid.localRotation=Quaternion.Euler(-110*(1-angle),0,0);
+            for(int i=0;i<oranges.Length;i++)
+            {
+                float move=pack?Ease(t,.06f+i*.285f,.355f+i*.285f):open?1:0;
+                float eaten=open?Ease(t,.36f+i*.25f,.61f+i*.25f):0;
+                float pick=clip==Clip.Portion?Ease(t,.04f+i*.43f,.45f+i*.43f):1;
+                var start=new Vector3(-.194f,.055f,.088f-i*.184f);
+                var end=new Vector3(.09f+i*.159f,.078f,.026f);
+                oranges[i].localPosition=Vector3.Lerp(start,end,move)+Vector3.up*(
+                    .20f*Mathf.Sin(move*Mathf.PI)+.063f*Mathf.Sin(pick*Mathf.PI)+.23f*eaten);
+                oranges[i].localScale=Vector3.one*(1-eaten);
+            }
+            Vector3 centre=samples.position+new Vector3(open?.12f:0,.09f,0);
+            Shot(centre+new Vector3(-.09f,.63f,.72f),centre);
+        }
+
+        void LunchPreviewButton(Rect r)
+        {
+            if(MarketReady) Button(Area(r,.397f,.175f,.206f,.116f),27,null,"Watch",WatchLunch,false,Glyph.Play);
         }
 
         void DrawTrip(Rect r)
@@ -169,7 +249,7 @@ namespace GrowingStreet
             MarketText(Area(board,.04f,.41f,.92f,.52f),AtStand?2:inside?0:1,
                 AtStand?"Pack your lunch":inside?"Walk through the gate":"Go to the fruit stall",.048f*h,Ivory);
             Hit(board,5,FocusMarket);
-            if(AtStand) LunchQuestion(r);
+            if(AtStand) LunchPreviewButton(r);
             MarketButton(Area(r,.776f,.83f,.218f,.157f),25,AtStand?2:3,
                 AtStand?"Pack lunch":"Find stall",AtStand?OpenLunch:FocusMarket,true);
             MarketButton(Area(r,.797f,.17f,.197f,.092f),26,4,"Garden tools",()=>marketTrip=false,false);
@@ -242,8 +322,10 @@ namespace GrowingStreet
             if(!lunch.AtBreak)
             {
                 MarketText(title,27,"03   /   NO-WASTE LUNCH      "+(lunch.Trip+1)+" / 2",h*.047f,Mint);
-                MarketText(Area(r,.065f,.10f,.87f,.106f),6+lunch.Trip,
-                    lunch.Trip==0?"I'll eat 2 oranges. Pack a waste-free lunch.":"I'll eat 1 apple. Pack a waste-free lunch.",h*.055f,Ivory);
+                var need=Area(r,.36f,.098f,.28f,.133f);
+                for(int i=0;i<lunch.Need;i++)
+                    Sprite(Around(need.center+Vector2.right*((i-.5f*(lunch.Need-1))*.117f*h),.119f*h),
+                        fruitArt,2+lunch.Trip,2,Color.white);
                 for(int i=0;i<3;i++)
                 {
                     int choice=i;
@@ -282,7 +364,7 @@ namespace GrowingStreet
                 MarketText(Area(r,.09f,.626f,.82f,.074f),19,"CLASS CHALLENGE",h*.041f,Mint);
                 MarketText(Area(r,.08f,.70f,.84f,.079f),20,"Tomorrow try a lunch with no leftovers or throwaway bags.",h*.043f,Ivory);
                 MarketButton(Area(r,.18f,.821f,.30f,.146f),65,23,"Back to garden",StartGarden,false);
-                MarketButton(Area(r,.52f,.821f,.30f,.146f),66,18,"Street map",()=>{ Home(); OpenMap(); },true);
+                MarketButton(Area(r,.52f,.821f,.30f,.146f),66,18,"Street map",()=>{ Home(); SelectPage(LobbyPage.Map); OpenMap(); },true);
             }
             else MarketButton(Area(r,.32f,.818f,.36f,.148f),67,lunch.Clean?17:16,
                 lunch.Clean?"Tomorrow's lunch":"Try again",lunch.Next,true);
