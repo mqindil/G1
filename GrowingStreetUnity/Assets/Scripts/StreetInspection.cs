@@ -12,7 +12,7 @@ namespace GrowingStreet
         {
             Off, LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge,
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
-            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo
+            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView
         }
 
         Inspection inspect;
@@ -79,7 +79,7 @@ namespace GrowingStreet
             }
             var task=inspect switch {
                 Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo=>TaskId.Done,
-                Inspection.LobbyInventory or Inspection.FullInventory or Inspection.Dig=>TaskId.Dig,
+                Inspection.LobbyInventory or Inspection.FullInventory or Inspection.Dig or Inspection.GripView=>TaskId.Dig,
                 Inspection.LobbyProgress or Inspection.WasteDemo=>TaskId.Collection,
                 Inspection.Arrival or Inspection.CleaningDemo=>TaskId.Garden,
                 Inspection.Cleaning or Inspection.Resume=>TaskId.Pickup,
@@ -112,6 +112,66 @@ namespace GrowingStreet
         }
 
         void OnDisable()=>EndCapture();
+
+        bool driveTest;
+        Vector2 testStick;
+        struct Sample
+        {
+            public float dt, floor, clock;
+            public Vector3 foot, knee, hips, player;
+            public bool planted, grounded;
+        }
+
+        // Exercise Update, CharacterController.Move and LateUpdate, with real
+        // frame times. Keep file IO and formatting out of the sampling loop.
+        IEnumerator WalkProbe(bool flight)
+        {
+            if(flight) SetInspectionPose(Bedroom.Upstairs+new Vector3(2.22f,.04f,Bedroom.FlightZ),-90,23);
+            else SetInspectionPose(new Vector3(-2.7f,.06f,-2.4f),0,22);
+            var samples=new Sample[12000];
+            int n=0;
+            Time.captureDeltaTime=previousDelta;
+            driveTest=true;
+            try
+            {
+                float clock=0;
+                var frame=new WaitForEndOfFrame();
+                for(int pass=0;pass<2;pass++)
+                {
+                    float sign=pass==0?1:-1;
+                    for(float t=0;t<10 && n<samples.Length;t+=Time.deltaTime)
+                    {
+                        float axis=flight?-(hero.position.x-Bedroom.Origin.x):hero.position.z+1.15f;
+                        if(sign*axis>(flight?2.11f:.74f)) break;
+                        testStick=Vector2.up*sign*(t<.7f?.68f:1);
+                        yield return frame;
+                        Record();
+                    }
+                    testStick=Vector2.zero;
+                    for(float t=0;t<.55f && n<samples.Length;t+=Time.deltaTime)
+                    { yield return frame; Record(); }
+                }
+                void Record()
+                {
+                    clock+=Time.unscaledDeltaTime;
+                    for(int i=0;i<2;i++) samples[n++]=new Sample {
+                        clock=clock,dt=Time.unscaledDeltaTime,player=hero.position,hips=hamza.Joint(0),
+                        knee=hamza.Joint(10+i*3),foot=hamza.Joint(11+i*3),grounded=body.isGrounded,
+                        planted=hamza.Planted(i),floor=hamza.Support(i)};
+                }
+            }
+            finally { driveTest=false; testStick=move=Vector2.zero; }
+            var folder=Path.Combine(Application.persistentDataPath,"StreetChecks");
+            Directory.CreateDirectory(folder);
+            using var csv=new StreamWriter(Path.Combine(folder,inspect+".csv"));
+            csv.WriteLine("sec,ms,leg,rootX,rootY,rootZ,hipY,kneeX,kneeY,kneeZ,ankleX,ankleY,ankleZ,supportY,stance,grounded");
+            for(int i=0;i<n;i++)
+            {
+                var v=samples[i];
+                csv.WriteLine(System.FormattableString.Invariant($"{v.clock},{1000*v.dt},{i%2},{v.player.x},{v.player.y},{v.player.z},{v.hips.y},{v.knee.x},{v.knee.y},{v.knee.z},{v.foot.x},{v.foot.y},{v.foot.z},{v.floor},{v.planted},{v.grounded}"));
+            }
+            Debug.Log($"[Street] {n/2} live frames in {folder}/{inspect}.csv, inspect stalls and contact deltas separately");
+        }
 
         void SetInspectionPose(Vector3 at,float angle,float tilt=17)
         {
@@ -167,6 +227,15 @@ namespace GrowingStreet
                     StartStory();
                     switch(inspect)
                     {
+                        case Inspection.StairRun:
+                        case Inspection.PatioRun:
+                            yield return WalkProbe(inspect==Inspection.StairRun);
+                            break;
+                        case Inspection.GripView:
+                            SetInspectionPose(Plot+Vector3.back*.85f+Vector3.up*.03f,0,21);
+                            first=true;
+                            Equip(Tool.Trowel);
+                            break;
                         case Inspection.Bedroom: SetInspectionPose(Bedroom.Wake,90); break;
                         case Inspection.Staircase:
                             SetInspectionPose(Bedroom.Origin+new Vector3(0,Bedroom.Rise*.5f+.036f,Bedroom.FlightZ),-90,27);

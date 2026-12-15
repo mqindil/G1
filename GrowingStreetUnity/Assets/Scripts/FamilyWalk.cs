@@ -5,12 +5,18 @@ namespace GrowingStreet
     sealed partial class FamilyRig
     {
         readonly Vector3[] contacts=new Vector3[2];
+        readonly bool[] supported=new bool[2];
         readonly bool[] planted=new bool[2];
         readonly float[] lifts=new float[2], pitches=new float[2], floors=new float[2];
         float stairs, phase=.25f, effort, lean, rate, turnStep, push, hipHeight, hipVelocity;
         Vector3 path;
         public float Sway { get; private set; }
         public float Pace => effort;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public Vector3 Joint(int index)=>joints[index].position;
+        public bool Planted(int leg)=>planted[leg];
+        public float Support(int leg)=>floors[leg];
+#endif
         public void GroundShade()
         {
             var offset=model.forward*.042f;
@@ -19,7 +25,7 @@ namespace GrowingStreet
 
         public void ResetSteps()
         {
-            planted[0]=planted[1]=false;
+            supported[0]=supported[1]=planted[0]=planted[1]=false;
             phase=.25f;
             stairs=rate=lean=turnStep=push=effort=Sway=hipHeight=hipVelocity=0;
             path=model.forward;
@@ -136,7 +142,7 @@ namespace GrowingStreet
                 Vector3 hip=model.position+model.right*((.085f*side-.012f*weight)*scale);
                 // Pelvis yaw advances the hip on the same side as the foot.
                 hip-=model.forward*(side*.0083f*Sway*scale);
-                float distance=(sole-hip).magnitude/scale;
+                float distance=Vector3.ProjectOnPlane(sole-hip,Vector3.up).magnitude/scale;
                 var clip=leg==0?left:right;
                 float lift=effort*Stride.Lift(swingTime,clip.lift,run)+turnStep*.036f*arcHeight*arcHeight;
                 float pitch=effort*(p<stance ? -6*(1-Mathf.SmoothStep(0,1,p*9))+
@@ -146,20 +152,25 @@ namespace GrowingStreet
                 bool stair=!levelPatio && Bedroom.OnFlight(sole);
                 if(stair)
                 {
-                    floor=Bedroom.Origin.y+Stride.StairSupport(sole.x-Bedroom.Origin.x,
-                        model.forward.x,scale,2*Bedroom.HalfRun,Bedroom.Rise,Bedroom.Treads);
-                    lift+=.104f*effort*arcHeight*arcHeight;
+                    floor=Bedroom.Origin.y+Stride.StepEnvelope(sole.x-Bedroom.Origin.x,
+                        model.forward.x,scale,2*Bedroom.HalfRun,Bedroom.Rise,Bedroom.Treads,Mathf.Clamp01(arcHeight*2.4f)*effort);
+                    lift+=.073f*effort*arcHeight*arcHeight;
                     pitch*=.23f;
                 }
-                else if(!levelPatio && Physics.Raycast(sole+Vector3.up*.17f,Vector3.down,out RaycastHit hit,.38f,
+                else if(!levelPatio && Physics.Raycast(sole+Vector3.up*.21f,Vector3.down,out RaycastHit hit,.49f,
                     1,QueryTriggerInteraction.Ignore) && hit.normal.y>.68f) floor=hit.point.y;
+                // A descending support can drop 17 cm in one sample. Do not
+                // drive the shin and pelvis through that entire distance in one frame.
+                if(supported[leg] && Mathf.Abs(floors[leg]-floor)<.39f)
+                    floor=Stride.Settle(floors[leg],floor,dt);
+                supported[leg]=true;
                 floors[leg]=floor;
                 lifts[leg]=lift;
                 pitches[leg]=pitch;
                 float heel=Stride.AnkleHeight(pitch,child)-.091f;
                 // Solve available leg reach for this foot before bending the knees.
                 float reach=Mathf.Sqrt(Mathf.Max(.18f,.625f*.625f-distance*distance));
-                float floorOffset=stair?Mathf.Min(0,(floor-model.position.y)/scale-baseOffset):0;
+                float floorOffset=Mathf.Min(0,(floor-model.position.y)/scale-baseOffset);
                 clearance=Mathf.Min(clearance,floorOffset+lift+heel+reach-.623f);
             }
             float target=Stride.LoadHeight(phase,halfStride,run,effort,(left.rise+right.rise)*.5f);

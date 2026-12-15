@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**15 Dec 2026 • A • Grounding and grip • base 397d779** Updated shoe support, controlled descent (0.650 to 0.706 m/s), uneven-ground hip reach and near-hand framing. StairRun and PatioRun record real frame times, knee, ankle, support and grounding in StreetChecks. GripView frames the trowel. Full approved update in MASTER_PROMPT. Refine the family meshes. In Play Mode compare StairRun, PatioRun and GripView against 397d779. Check stop, turn, toe clearance and wall fold.
+
 ## Verified source • 15 December 2026
 
 Fetch feature/maadi-restoration. The latest tested project is [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1), with GrowingStreetUnity tree `8f4e7731ee59402a2a0f761e6f647e887366ce18`. This documentation checkpoint leaves that tree intact. Resolve the latest source after fetching with `git log -1 --format=%H -- GrowingStreetUnity`.

@@ -217,6 +217,24 @@ class Verify
             }
         }
         Console.WriteLine("12003 ankle positions checked against both shoe endpoints on stairs");
+        foreach(int fps in new[]{24,30,60,90,120})
+        foreach(int direction in new[]{-1,1})
+        {
+            float dt=1f/fps, level=direction>0?0:2.891f;
+            float speed=Stride.StairLimit(direction);
+            if(direction<0 ? speed<=.65f || speed>.72f : speed!=.65f) throw new Exception("Stair limit");
+            for(float d=-2.2f;d<2.2f;d+=speed*dt)
+            {
+                float x=d*direction;
+                float hard=Stride.StairSupport(x,direction,1,3.6f,2.891f,17);
+                float smooth=Stride.StepEnvelope(x,direction,1,3.6f,2.891f,17,1);
+                float next=Stride.Settle(level,smooth,dt);
+                if(next<hard-.0001f || level-next>1.56f*dt || next-level>1.6f*dt)
+                    throw new Exception("Step support discontinuity");
+                level=next;
+            }
+        }
+        Console.WriteLine("Ascent and descent support envelopes passed at 24/30/60/90/120 Hz");
         ApproachTests();
         if(Stride.Stick(.07f)!=0 || Stride.Stick(2)!=1 || Stride.Speed(Stride.Stick(Stride.WalkRing),false)>1.49f)
             throw new Exception("Walking range");

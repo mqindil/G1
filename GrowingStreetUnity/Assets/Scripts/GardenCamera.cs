@@ -7,23 +7,22 @@ namespace GrowingStreet
         float boomLift, cameraFloor;
         bool floorSet;
 
-        // Keep the near tool above the bottom controls across landscape aspect
-        // ratios. Use camera space even when aiming high or folding near a wall.
+        // Frame from the eye to the curled grip. Allow for a phone cutout
+        // without stretching the wrist on ultrawide screens.
         Vector3 FirstGrip(float fold=0)
         {
             bool can=tool==Tool.Can;
-            float depth=Mathf.Lerp(can?.804f:.61f,can?.551f:.344f,fold);
+            float depth=Mathf.Lerp(can?.69f:.52f,can?.49f:.32f,fold);
             float half=depth*Mathf.Tan(view.fieldOfView*.5f*Mathf.Deg2Rad);
-            float x=Mathf.Min(.92f,view.aspect*.43f)-.15f*fold;
-            float y=can?.131f+.168f*fold:-.278f+.10f*fold;
-            if(tool==Tool.Grabber) y+=.09f;
-            if(tool==Tool.Sapling) y-=.084f;
-            return view.transform.TransformPoint(new Vector3(x*half,y*half,depth));
+            float inset=Mathf.Clamp01(1-Screen.safeArea.xMax/Mathf.Max(1,Screen.width));
+            float x=Mathf.Min(.245f,half*view.aspect*(.48f-2*inset));
+            float y=tool switch { Tool.Can=>-.058f, Tool.Sapling=>-.63f, Tool.Grabber=>-.44f, _=>-.54f };
+            return view.transform.TransformPoint(new Vector3(x*(1-.24f*fold),half*(y+.16f*fold),depth));
         }
 
         Quaternion FirstAngle(float fold=0) => view.transform.rotation*Quaternion.Euler(
-            tool==Tool.Can?-23*fold:tool==Tool.Trowel?9-25*fold:-12-23*fold,
-            -29-17*fold,tool==Tool.Trowel?-57:0);
+            (tool==Tool.Can?1:tool==Tool.Sapling?0:tool==Tool.Grabber?-9:-13)-20*fold,
+            -19-13*fold,tool==Tool.Trowel?-16:tool==Tool.Can?0:-5);
 
         void CarryTool()
         {
@@ -51,7 +50,7 @@ namespace GrowingStreet
             if(!visible && !nearHand) return;
             EnsureWrist();
             if(nearHand.gameObject.activeSelf!=visible) nearHand.gameObject.SetActive(visible);
-            if(visible) PositionArm(view.transform.TransformPoint(new Vector3(.39f,-.386f,.21f)));
+            if(visible) PositionArm(view.transform.TransformPoint(new Vector3(.31f,-.382f,.161f)));
         }
 
         void EnsureWrist()
@@ -59,8 +58,8 @@ namespace GrowingStreet
             if(!nearHand)
             {
                 nearHand=hamza.MakeNearHand(hand);
-                nearArm=CourtyardCharacter.Garment(nearHand,"Forearm","DA996D",
-                    new(.021f,0,.023f),new(.027f,.10f,.029f),
+                nearArm=CourtyardCharacter.Garment(nearHand,"Jacket cuff","832C40",
+                    new(.028f,0,.028f),new(.031f,.08f,.032f),
                     new(.034f,.35f,.035f),new(.045f,.73f,.044f),new(.041f,1,.041f));
                 foreach(var r in nearHand.GetComponentsInChildren<Renderer>())
                     r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;

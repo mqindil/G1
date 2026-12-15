@@ -1,5 +1,7 @@
 # Verification ledger
 
+**15 Dec 2026 • A • Grounding and grip • base 397d779** RuntimeCheck Android and development compile, StrideTest including 12,003 ankle positions, envelope tests at five rates and StoryTest passed. External checks only. Unity and Android acceptance pending.
+
 ## Clean checkout • 15 December 2026 • [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1)
 
 The fetched GitHub revision and staged tree matched. A new local clone from that commit was checked out detached. Tests left the checkout clean. A comparison against 0846e99 found no change to existing metadata, the scene, packages or project settings.

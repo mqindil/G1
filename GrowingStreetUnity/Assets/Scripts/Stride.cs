@@ -135,6 +135,25 @@ namespace GrowingStreet
             return MathF.Ceiling(Math.Clamp(.5f+high/run,0,1)*steps)*(rise/steps);
         }
 
+        // Bridge the vertical discontinuity *before* the toe meets the
+        // next riser. The envelope always contains the measured support.
+        public static float StepEnvelope(float ankle,float facingX,float scale,float run,float rise,int steps,float swing)
+        {
+            float side=.049f*MathF.Sqrt(Math.Max(0,1-facingX*facingX))*scale;
+            float x=ankle+side;
+            float hard=StairSupport(x,facingX,scale,run,rise,steps);
+            float d=run/steps;
+            float ahead=StairSupport(x+.63f*d,facingX,scale,run,rise,steps);
+            float edge=(hard/rise-.5f)*run;
+            float toe=x+Math.Max(.13f*facingX,-.059f*facingX)*scale;
+            float t=Math.Clamp(1-(edge-toe)/(.63f*d),0,1);
+            return hard+(ahead-hard)*t*t*(3-2*t)*swing;
+        }
+
+        public static float StairLimit(float headingX) => .65f+.056f*Math.Clamp(-headingX,0,1);
+        public static float Settle(float previous,float support,float dt) =>
+            Math.Max(support,previous-1.55f*dt);
+
         public static float Lift(float swing,float clip,float run)
         {
             if(swing<=0 || swing>=1) return 0;

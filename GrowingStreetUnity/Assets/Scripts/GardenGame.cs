@@ -436,7 +436,7 @@ namespace GrowingStreet
                 ReportInspection();
                 StartCoroutine(SaveFrame());
             }
-            if(capturePending) return;
+            if(capturePending && !driveTest) return;
 #endif
             if(!busy || demonstration!=null) ReadButtons();
             if (mode == ScreenMode.Map && district) ReadMapGesture();
@@ -444,6 +444,10 @@ namespace GrowingStreet
             SlideGate();
             if (Input.GetKeyDown(KeyCode.Escape) && !busy) NavigateBack();
             if (mode != ScreenMode.Play || busy) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if(driveTest) move=testStick;
+            else
+#endif
             ReadInput();
             yaw = Mathf.LerpAngle(yaw, desiredYaw, 1-Mathf.Exp(-20f*Time.deltaTime));
             pitch = Mathf.Lerp(pitch, desiredPitch, 1-Mathf.Exp(-20f*Time.deltaTime));
@@ -471,7 +475,7 @@ namespace GrowingStreet
             float input=motion.magnitude;
             float angle=hero.eulerAngles.y;
             float speed=Stride.Speed(input,carrying);
-            if(Bedroom.OnFlight(hero.position)) speed=Mathf.Min(speed,.65f);
+            if(Bedroom.OnFlight(hero.position)) speed=Mathf.Min(speed,Stride.StairLimit(motion.normalized.x));
             Vector3 heading=motion.normalized;
             if(first) hero.rotation=Quaternion.Euler(0,yaw,0);
             else if(input>.015f)

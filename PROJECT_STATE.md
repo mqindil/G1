@@ -1,5 +1,7 @@
 # Project state • 15 December 2026
 
+**15 Dec 2026 • A • Grounding and grip • base 397d779** Updated shoe support, controlled descent (0.650 to 0.706 m/s), uneven-ground hip reach and near-hand framing. StairRun and PatioRun record real frame times, knee, ankle, support and grounding in StreetChecks. GripView frames the trowel. Full approved update in MASTER_PROMPT.
+
 ## Current source
 
 [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1) on feature/maadi-restoration passed a clean checkout of the remote project. The five previews, updated character, shared family villa, fixed marker and seven numbered object lessons are implemented in source. Existing scene, package, settings and asset metadata match 0846e99. Only Hamza was regenerated. The new BedLessons script has its own metadata. Save version 1 and the existing stage and garden keys remain unchanged. New viewing flags never award items.

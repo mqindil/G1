@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**15 Dec 2026 • A • Grounding and grip • base 397d779** Refine the family meshes. In Play Mode compare StairRun, PatioRun and GripView against 397d779. Check stop, turn, toe clearance and wall fold.
+
 ## اختبار نسخة [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1) • ١٥ ديسمبر
 
 1. افتح GrowingStreetUnity في Unity 6000.0.58f2. ابدأ من Growing Street → Inspect Courtyard → LobbyPlay. جرّب 4:3 و16:9 و20:9. راجع تدوير حمزة والعتاد، السحب والإلغاء، الضغطة التانية والرجوع لكل معاينة. جرّب فتح التحدي وتمرير الموبايل بين اللاعبين.
