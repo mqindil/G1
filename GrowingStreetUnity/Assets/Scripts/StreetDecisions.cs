@@ -13,8 +13,17 @@ namespace GrowingStreet
         static readonly string[] Healthy={"Paper collected","Bottles collected","Clear drain","Tank collected","Clean ground"};
         static readonly string[] Risks={"Smoke","Plastic in water","Blocked drain","Dirty water"};
         readonly RenderTexture[] cards=new RenderTexture[2];
-        int selectedOption=-1, comparing=-1, filmKind;
-        bool reviewNext,replayFilm;
+        int selectedOption=-1, filmKind;
+        readonly ReviewInput review=new();
+        int comparing=>review.Decision;
+        bool ButtonsActive=>review.AllowsButtons(busy,demonstration!=null);
+
+        void AnswerReview(bool replay)
+        {
+            if(!review.Release(replay)) return;
+            buttons.Clear();
+            touchButtons.Clear();
+        }
 
         // Render a pair of views through URP for one frame only. No synchronous
         // readback, continuous minimap cameras or duplicated destination assets.
@@ -105,8 +114,8 @@ namespace GrowingStreet
             }
             if(comparison)
             {
-                Button(Area(r,.177f,.797f,.29f,.146f),890,null,"Replay",()=>replayFilm=true);
-                Button(Area(r,.537f,.797f,.29f,.146f),891,null,"Continue",()=>reviewNext=true,true);
+                Button(Area(r,.177f,.797f,.29f,.146f),890,null,"Replay",()=>AnswerReview(true));
+                Button(Area(r,.537f,.797f,.29f,.146f),891,null,"Continue",()=>AnswerReview(false),true);
             }
             else
             {
@@ -223,6 +232,58 @@ namespace GrowingStreet
             }
         }
 
+        static float FilmDelta=>Mathf.Min(.1f,Time.unscaledDeltaTime);
+        Transform imaginarySet;
+
+        // Unity normally schedules nested yields independently. Keep decision
+        // children together so an exception cannot strand the parent in busy.
+        // The timer excludes a child reading the comparison or a suspended app.
+        IEnumerator DecisionRun(IEnumerator action)
+        {
+            var stack=new System.Collections.Generic.Stack<IEnumerator>();
+            stack.Push(action);
+            float elapsed=0;
+            while(stack.Count!=0)
+            {
+                object frame=null;
+                try
+                {
+                    elapsed=review.Waiting?0:elapsed+FilmDelta;
+                    if(elapsed>45) throw new System.TimeoutException("Decision animation stalled");
+                    var current=stack.Peek();
+                    if(!current.MoveNext())
+                    {
+                        (stack.Pop() as System.IDisposable)?.Dispose();
+                        continue;
+                    }
+                    frame=current.Current;
+                    if(frame is IEnumerator child) { stack.Push(child); continue; }
+                }
+                catch(System.Exception error)
+                {
+                    Debug.LogException(error);
+                    foreach(var part in stack) (part as System.IDisposable)?.Dispose();
+                    if(imaginarySet)
+                    {
+                        imaginarySet.gameObject.SetActive(false);
+                        Destroy(imaginarySet.gameObject);
+                    }
+                    review.Reset();
+                    buttons.Clear();
+                    touchButtons.Clear();
+                    negative=storyCamera=busy=false;
+                    outcomeLabel=null;
+                    cutFade=lesson=0;
+                    story=LoadStory();
+                    StopMoving();
+                    ResetBoom();
+                    Home();
+                    yield break;
+                }
+                yield return frame;
+            }
+        }
+
         IEnumerator WatchOnce(int decision)
         {
             yield return Simulation(Restoration.Film(decision));
@@ -273,25 +334,26 @@ namespace GrowingStreet
                 (decision==2?Vector3.left:Vector3.forward)*2.21f+Vector3.up*.8f;
             Shot(aim+offset,aim,48);
             yield return Photograph(0,eye,subject,lens);
-            yield return new WaitForSeconds(1.18f);
+            for(float t=0;t<1.18f;t+=FilmDelta) yield return null;
             if(!story.Watched(decision)) yield return WatchOnce(decision);
             else yield return RiskStill(film);
-            do
+            while(true)
             {
-                // Temporary sets are destroyed after playback. Return the live
-                // background to the real result before displaying either card.
                 Shot(aim+offset,aim,48);
-                reviewNext=replayFilm=false;
-                comparing=decision;
-                touchButtons.Clear();
-                while(!reviewNext && !replayFilm) yield return null;
-                comparing=-1;
                 buttons.Clear();
                 touchButtons.Clear();
-                if(replayFilm) yield return Simulation(film);
-            } while(replayFilm);
+                review.Open(decision);
+                while(review.Waiting) yield return null;
+                bool replay=review.Replay;
+                review.Reset();
+                if(!replay) break;
+                yield return Simulation(film);
+            }
             string before=JsonUtility.ToJson(story);
-            if(story.CloseReview(decision)) { PersistStory(before); PlayerPrefs.Save(); }
+            if(!story.CloseReview(decision))
+                throw new System.InvalidOperationException("Comparison has no matching viewed checkpoint");
+            PersistStory(before);
+            PlayerPrefs.Save();
             storyCamera=false;
             ResetBoom();
         }

@@ -1,5 +1,11 @@
 # Delivery roadmap
 
+## Corrective checklist • baseline 61e6098
+
+Section numbers follow the final brief in MASTER_PROMPT. Checked boxes indicate implemented source with external checks. Visual acceptance, URP import and Android are tracked separately.
+
+
+
 ## Current acceptance gate
 
 The combined update is implemented in source. The next gate is a Unity import, the motion probes, both player journeys and a landscape device run. The owner handles the Android build separately. Keep the remaining village stops provisional.

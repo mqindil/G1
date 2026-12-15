@@ -1,5 +1,7 @@
 # Change history
 
+**Corrective • Comparison controls • from 61e6098** Unified the pointer and frame input gates. Replay and Continue consume one release. A bounded decision runner restores the last saved state and returns to the lobby on a film exception or timeout. Unity and device verification pending.
+
 ## Combined update • clean checkpoint [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7)
 
 Reviewed the fetched game tree against 397d779. Nine incremental source commits are linked in [handover](HANDOVER.md). No cloud build or upload. Next gate is Unity import and the recorded movement probes.

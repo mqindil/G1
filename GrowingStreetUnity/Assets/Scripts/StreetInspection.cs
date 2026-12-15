@@ -14,7 +14,7 @@ namespace GrowingStreet
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
             PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
-            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview
+            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant
         }
 
         Inspection inspect;
@@ -87,11 +87,11 @@ namespace GrowingStreet
                 Inspection.Cleaning or Inspection.Resume or Inspection.GrabberView=>TaskId.Pickup,
                 Inspection.Sorting=>TaskId.Sort,
                 Inspection.PumpDemo=>TaskId.Pool,
-                Inspection.PumpChoice or Inspection.AdultRoute or Inspection.PumpRun or Inspection.WaterRetry=>TaskId.Pump,
+                Inspection.PumpChoice or Inspection.AdultRoute or Inspection.PumpRun or Inspection.WaterRetry or Inspection.RetryToPlant=>TaskId.Pump,
                 Inspection.FirstDelivery or Inspection.RetryDelivery=>TaskId.Travel,
                 Inspection.DisposalCards or Inspection.PendingReview or Inspection.AirFilm or
                     Inspection.BottleFilm or Inspection.DrainFilm or Inspection.ClinicFilm=>TaskId.Choose,
-                Inspection.PlantingDemo=>TaskId.PlantKit,
+                Inspection.PlantingDemo or Inspection.ReviewTouch=>TaskId.PlantKit,
                 Inspection.Fill=>TaskId.Fill,
                 Inspection.Water or Inspection.CanView=>TaskId.Irrigate,
                 Inspection.FigView=>TaskId.Place,
@@ -101,7 +101,8 @@ namespace GrowingStreet
             if(inspect is Inspection.Onboarding or Inspection.FirstWalk) seed.guide=1;
             if(inspect==Inspection.AdultRoute) seed.waterPlan=1;
             if(inspect==Inspection.PumpRun) seed.waterPlan=3;
-            if(inspect==Inspection.WaterRetry) seed.waterPlan=2;
+            if(inspect is Inspection.WaterRetry or Inspection.RetryToPlant) seed.waterPlan=2;
+            if(inspect==Inspection.ReviewTouch) seed.pendingReview=5;
             if(task==TaskId.Travel) seed.choice=inspect==Inspection.FirstDelivery?0:1;
             if(inspect==Inspection.PendingReview) seed.pendingReview=seed.delivered=1;
             if(task==TaskId.Done)
@@ -241,6 +242,23 @@ namespace GrowingStreet
                     StartStory();
                     switch(inspect)
                     {
+                        case Inspection.RetryToPlant:
+                            yield return DecisionProbe();
+                            ChooseRoute(0);
+                            var adult=neighbours[2];
+                            SetInspectionPose(adult.position+adult.forward*.94f+Vector3.up*.04f,180);
+                            UseStory();
+                            for(int i=0;i<210 && busy;i++) yield return null;
+                            if(story.waterPlan!=3) throw new System.InvalidOperationException("Request failed");
+                            SetInspectionPose(Observer+Vector3.up*.042f,-90);
+                            for(int i=0;i<1500 && !AdultReady;i++) { MoveAdult(); yield return null; }
+                            if(!AdultReady) throw new System.InvalidOperationException("Escort stalled");
+                            UseStory();
+                            yield return TouchProbe(false);
+                            break;
+                        case Inspection.ReviewTouch:
+                            yield return TouchProbe(true);
+                            break;
                         case Inspection.FirstWalk:
                             yield return OnboardingProbe();
                             break;
@@ -405,10 +423,48 @@ namespace GrowingStreet
             finally { driveTest=false; testStick=move=Vector2.zero; }
         }
 
+        // Tap the real IMGUI hit areas through the same dispatch as Android.
+        // Two simultaneous releases must produce a single transition.
+        IEnumerator TouchProbe(bool replay)
+        {
+            for(int pass=replay?0:1;pass<2;pass++)
+            {
+                bool played=false;
+                for(int i=0;i<1350 && !review.Waiting;i++)
+                {
+                    played|=negative;
+                    yield return null;
+                }
+                yield return new WaitForEndOfFrame();
+                if(!review.Waiting || comparing!=4 || !busy || replay!=played)
+                    throw new System.InvalidOperationException("Review playback or wait mismatch");
+                int target=pass==0?890:891;
+                var hit=buttons.Find(b=>b.Target==target);
+                var pt=hit.Rect.center;
+                Pointer(701,pt,TouchPhase.Began);
+                Pointer(702,pt,TouchPhase.Began);
+                Pointer(701,pt,TouchPhase.Ended);
+                Pointer(702,pt,TouchPhase.Ended);
+                if(review.Waiting || review.Replay!=(pass==0) || touchButtons.Count!=0)
+                    throw new System.InvalidOperationException("Comparison input blocked");
+                yield return null;
+            }
+            for(int i=0;i<60 && busy;i++) yield return null;
+            var saved=LoadStory();
+            if(busy || storyCamera || mode!=ScreenMode.Play || saved.pendingReview!=0 ||
+                !saved.Watched(4) || saved.sorted!=63 || !saved.TankFull || Step!=TaskId.PlantKit)
+                throw new System.InvalidOperationException("Player not released for planting");
+            SetInspectionPose(Goal+Vector3.up*.035f,0);
+            UseStory();
+            for(int i=0;i<240 && demonstration==null;i++) yield return null;
+            if(demonstration?.objective!=TaskId.PlantKit || LoadStory().task!=TaskId.PlantKit)
+                throw new System.InvalidOperationException("Planting preview blocked after comparison");
+        }
+
         IEnumerator DecisionProbe()
         {
-            bool water=inspect is Inspection.PumpRun or Inspection.WaterRetry;
-            bool retry=inspect is Inspection.RetryDelivery or Inspection.WaterRetry;
+            bool water=inspect is Inspection.PumpRun or Inspection.WaterRetry or Inspection.RetryToPlant;
+            bool retry=inspect is Inspection.RetryDelivery or Inspection.WaterRetry or Inspection.RetryToPlant;
             if(inspect==Inspection.PumpRun)
             {
                 SetInspectionPose(Observer+Vector3.up*.042f,-90);

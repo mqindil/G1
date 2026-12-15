@@ -176,7 +176,7 @@ namespace GrowingStreet
             negative=!still;
             if(kind==0 && !still) yield return StreetCollection(anchor);
             if(kind==0) anchor=new Vector3(-1.21f,.032f,-14.16f);
-            var root=Group(transform,"What if",anchor);
+            var root=imaginarySet=Group(transform,"What if",anchor);
             var moving=new Transform[12];
             for(int i=0;i<moving.Length;i++)
             {
@@ -201,7 +201,7 @@ namespace GrowingStreet
                 Ball(fish,"Eye",new(.081f,.059f,.144f),Vector3.one*.039f,"203C44");
             }
             if(kind==2) backwater=Ball(root,"Backed up water",Vector3.zero,Vector3.one,"608C97");
-            for(float t=still?.82f:0;t<1;t+=Time.deltaTime/(kind==0?6.55f:4.91f))
+            for(float t=still?.82f:0;t<1;t+=FilmDelta/(kind==0?6.55f:4.91f))
             {
                 if(river)
                 {

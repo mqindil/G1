@@ -1,5 +1,7 @@
 # Verification ledger
 
+**Corrective • Comparison controls • from 61e6098** The busy state rejected all comparison pointer events after Update admitted them. No timescale write was found. External development C# succeeded. Five comparison gates passed replay twice, Continue and duplicate-release tests. StoryTest and StrideTest passed. Unity and device verification pending.
+
 ## Clean source check • [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7)
 
 A fresh detached clone of the fetched commit used independent Git objects and the existing offline .NET package cache. Project tree `1808c9c400ca4bb96aff9104302dabd2abd4f41e`. Git integrity, diff whitespace and a clean post-test worktree passed. No Unity session was available.

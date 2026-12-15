@@ -1,6 +1,6 @@
 # Our Growing Street • Master instructions
 
-This file preserves the owner briefs in order. The latest two-part development update and its execution override are at the end. They take precedence on the points they change. Keep future approved amendments dated and append-only. Related inherited design choices and implementation assumptions are distinguished in DECISIONS.md. Internal tools, private data, account credentials and session metadata are outside the project brief.
+This file preserves the owner briefs in order. The latest corrective brief and its verification limits are at the end. They take precedence on the points they change. Keep future approved amendments dated and append-only. Related inherited design choices and implementation assumptions are distinguished in DECISIONS.md. Internal tools, private data, account credentials and session metadata are outside the project brief.
 
 ## Original continuation brief
 
@@ -2089,3 +2089,260 @@ Communicate progress concisely in Egyptian Arabic.
 ## Execution override • 15 December 2026
 
 Use source, geometry, animation and diagnostic evidence for targeted corrections, including movement. Record pending Play Mode checks. Continue independent work without the editor. No cloud builds. The owner handles packaging.
+
+
+## Corrective brief • after 61e6098
+
+# OUR GROWING STREET
+## Corrective Visual, UX, Navigation, Environment and Gameplay Update
+
+**Project:** Existing Unity 6 URP Android game
+**Repository:** https://github.com/mqindil/G1
+**Previously established development branch:** `feature/maadi-restoration` (verify the current active branch and latest remote revision before editing).
+
+Read this entire document before implementation. Both parts form one continuous corrective update based on the latest actual screenshots and user feedback. All earlier approved requirements remain applicable unless explicitly superseded here. This is an incremental update, not a new project.
+
+**Mandatory principle:** Preserve → Reuse → Refine → Replace only when necessary.
+
+## PART 1 — Visual design, UX, navigation and environment
+
+### 1. Lobby improvements
+
+- Remove or reposition the large pump/container obstructing the lobby foreground. Preserve its gameplay functionality and correct mission location; use a dedicated lobby camera or presentation state if necessary.
+- Keep Hamza clearly visible and improve camera composition, spacing, visual balance, lighting and overall polish.
+- Retain the approved five straight bottom navigation cards: Play, Map, Inventory, Progress and Challenge. Improve their icon alignment, padding, proportions, typography and selected-state feedback.
+- Refine the mission panel and player information, using actual saved data only. Maintain English as the primary interface language and preserve existing localization support.
+- Preserve interactive character rotation, equipment previews and all existing working functionality. Do not add unsupported currencies, online systems or duplicate menus.
+- Make targeted refinements rather than redesigning the entire lobby.
+
+### 2. Lobby map preview and full-screen map
+
+- First tap on Map or swipe to Map: replace the central lobby content with a large, clear preview of the actual map, retaining the bottom navigation bar.
+- Second tap on the selected Map card or explicit confirmation: open a true full-screen map occupying the available display; hide the lobby navigation and unrelated HUD.
+- Eliminate dark masked areas, partial dimming, split visibility, inappropriate overlays and incorrect viewport or canvas sizing.
+- Provide a clear Back action that restores the Map preview. Preserve existing map interactions and saved progression.
+- Apply the same preview/confirmation principle to the other lobby categories. Do not automatically enter a mission when swiping.
+- Do not finalize or invent the ten-station layout before the dedicated story review.
+
+### 3. Navigation guidance, arrows and mini-map
+
+Distinguish three different navigation elements. Improve each independently while keeping their targets synchronized.
+
+**Tutorial callout arrow**
+- Use a clean literal arrow with a recognizable shaft and arrowhead, optionally a restrained curved doodle-style pointer.
+- Point precisely to the object, interface button or person being introduced. Use simple labels and strong contrast.
+- Avoid the current bulky block-like arrows and labels covering important objects or faces.
+
+**Fixed world-space destination marker**
+- Use a clean, high-contrast marker inspired by the readability of GTA and Red Dead Redemption, without copying their assets.
+- Keep the marker anchored above the actual active target, not attached to the player or camera. If the target is a moving NPC, follow that NPC only.
+- Use a restrained pulse, clear silhouette and appropriate distance scaling. Avoid giant opaque 3D arrows obstructing gameplay.
+- Update or hide the marker only when the objective changes or completes.
+
+**Continuous ground GPS**
+- Replace disconnected, randomly appearing chevrons with a visually continuous route that leads all the way to the active destination, using a restrained connected path with directional indicators.
+- Follow genuinely walkable routes through doors, corridors, stairs, gates and streets. Never route through furniture, walls, water or blocked terrain.
+- Recalculate after deviations and mission changes. Keep the route anchored to the traversable world and avoid flickering or z-fighting.
+- Preserve an option to disable ground guidance. Avoid excessive effects and expensive rendering.
+
+**Mini-map**
+- Substantially improve the current small, low-contrast and unclear mini-map. Use recognizable building outlines, paths, roads, floor-aware navigation and clear visual hierarchy.
+- Show the player's position and facing direction, the destination X or equivalent symbol, relevant NPCs after introduction, and a continuous GPS route.
+- Increase usable map size without obstructing the gameplay view. Maintain a readable mobile layout and clear GPS status.
+- During onboarding, use a literal callout arrow pointing at the actual mini-map and a simple label such as Map. Demonstrate how the player follows the route.
+- Ensure the mini-map, world target and ground route always refer to the same objective.
+
+### 4. Progressive onboarding
+
+- Introduce mechanics individually, not all at once. Preserve the existing progressive onboarding and improve its sequencing and presentation.
+- Begin in the shared bedroom. Introduce movement, Backpack, the relevant item, Destination, Map and GPS in a logical order as needed.
+- Introduce the family members naturally, then guide the player to the garden and the first relevant task.
+- Use short labels, visual demonstrations and opportunities for practice. Do not reveal unrelated tools and controls prematurely.
+- Preserve completed onboarding flags for returning players.
+
+### 5. Character and NPC introductions
+
+- When introducing Grandpa, Grandma and the brother, use clear camera framing that shows their faces and bodies appropriately.
+- Place name labels beside or above the character with sufficient separation. Never place a rectangle over the face or eyes.
+- Use a clean arrow pointing to the character without intersecting their head or body.
+- Improve NPC presentation and minor visual defects while preserving their established identities and existing rigging.
+
+### 6. Text and instructional UI
+
+- Improve the current rectangular panels through better typography, alignment, spacing, contrast, restrained corners and visual hierarchy.
+- Use concise English labels that Grade 1 children can recognize alongside visuals.
+- Keep the current useful objective panel and separate compact points display, refining rather than replacing them unnecessarily.
+- Avoid lengthy instructional text, redundant overlays and clutter.
+- Respect landscape mobile safe areas and ensure comfortably sized touch targets.
+
+### 7. House interior and architecture
+
+The house must look and function like a spacious, believable two-story family home beside the Nile. Reuse current architecture, materials and furniture wherever appropriate.
+
+**Upper floor**
+- Widen rooms and circulation areas. Ensure the exterior dimensions match the interior.
+- Shared bedroom: two properly modeled single beds, two study desks, chairs, appropriate storage, a window overlooking the garden and accessible balcony.
+- Grandparents' bedroom: one believable double bed, two bedside tables, wardrobe, appropriate simple furniture, window and accessible balcony.
+- Fix crude or malformed bed meshes, proportions, mattresses and placement. Leave enough space to walk around furniture.
+- Connect both rooms through a logical landing and staircase.
+- Both balconies must be accessible and have appropriate railings and doors.
+- Reposition or prune the existing trees so no branches or leaves penetrate either balcony, bedroom, roof, or other interior spaces. Verify actual geometry and camera views, not merely the tree trunks.
+
+**Ground floor**
+- Enlarge and organize the living area, dining space, kitchen, staircase, entrance and garden access.
+- Keep furniture simple but believable. Do not overcrowd the house or build unnecessary rooms.
+- Fix clipping, intersecting geometry, blocked paths, floor flicker, camera clearance and mismatched door/window placements.
+- Preserve natural movement between floors and slightly faster, believable stair descent. Address previously reported foot/leg glitches on raised surfaces through targeted corrections and documented verification.
+
+### 8. Garden restructuring
+
+- Retain the attractive existing vegetation, materials and environmental assets, but make the space clearly read as an organized private family garden rather than a random courtyard.
+- Use connected lawn areas, intentional flower beds, paths, seating and equipment storage. Reduce excessive paving and unnecessary clutter.
+- Make the central neglected restoration area look like natural ground containing the approved waste, weeds and stagnant water.
+- Remove the premature circular raised planting surround at the tree location. The sapling should initially be planted directly in the restored ground. A protective surround may be added later only if justified by the approved growth stage.
+- Preserve later planting-bed functionality; relocate or redesign the existing raised beds if needed rather than deleting working activities.
+- The actual area cleaned and drained must logically connect to the soil restored and planted. Reflect the saved mission state in its visual appearance.
+- Improve stagnant-water appearance, pump placement and equipment storage. Avoid random scattered machinery or objects without a gameplay purpose.
+
+## PART 2 — Gameplay, consequences, world structure and stability
+
+### 9. Village identity and distant environment
+
+- Preserve the current successful architecture and visual assets. Make the setting more convincingly read as a contemporary village beside the Nile, not an isolated courtyard or generic city.
+- Improve the spatial organization of houses, roads, riverbanks, vegetation and agricultural areas.
+- Fill visibly empty horizon and corner views, including land beyond roads and across the Nile, using low-cost distant houses, fields, trees and terrain.
+- Reuse meshes, materials, instancing and LODs. Do not build expensive accessible locations without a gameplay requirement.
+- Maintain cheerful natural lighting and improve water appearance where needed with lightweight URP-compatible techniques.
+- Inspect representative camera angles for empty terrain, floating scenery and illogical arrangements.
+
+### 10. Gate, street and exterior destinations
+
+- Make the family gate physically lead to a coherent outside street with safe traversable paths and a clear connection to the opposite side.
+- Provide actual walkable routes to approved waste disposal destinations and a safe Nile observation area.
+- Organize the vendor into a believable small shop or roadside stall situated beside the street, not randomly placed inside the garden or blocking the gate.
+- Preserve existing vendor and later market functionality.
+- Ensure navigation, colliders, objectives and camera behavior work when leaving and returning to the property. Keep crossings safe and avoid unnecessary traffic systems.
+
+### 11. What If and environmental choice system
+
+Preserve the previously approved animation-first and counterfactual learning design. Do not replace it with a static comparison screen alone.
+
+Every significant environmental decision must teach both outcomes, even when the player chooses correctly first.
+
+**Correct route:** choice → player-controlled travel → responsible interaction → actual positive result → short hypothetical What If animation showing the alternative negative result → return to the real completed world → next objective.
+
+**Incorrect route:** choice → player-controlled travel along the selected branch → safe contextual confirmation → negative consequence cutscene → restore decision checkpoint → reactivate choice and guidance → allow the player to perform the correct route.
+
+- Present both options neutrally before selection, without revealing the correct answer through color, checkmarks or rewards.
+- Do not award points merely for choosing an option or for harmful choices.
+- Preserve completed tasks and legitimate rewards when retrying. Restore relevant inventory, objects, NPCs, active objective and GPS.
+- Track viewed consequences; reuse the same cinematic and avoid forcing the child to watch a previously completed negative consequence again after correcting the choice.
+- Make hypothetical scenes visually distinct from actual world state. Allow voluntary replay.
+- Keep the player involved through movement and safe interactions rather than merely selecting a card and watching an unrelated clip.
+
+### 12. Specific consequence scenarios
+
+**Dirty water**
+- Preserve the correct adult-assisted removal route.
+- For the incorrect alternative, allow Hamza to navigate toward the safe riverfront destination and confirm the hypothetical disposal choice. A nonfunctional symbolic carried prop may be used to preserve the gameplay feel without allowing realistic contaminated-water handling or teaching a dumping procedure.
+- Show a clear animated causal sequence: polluted water entering the Nile in a simulation, pollution spreading, possible effects on aquatic life and water quality, and possible illness from consuming untreated contaminated water.
+- Where appropriate, show a brief age-appropriate clinic scene without graphic suffering. Avoid implying that every incident causes immediate illness.
+- Restore the relevant decision checkpoint after the incorrect route. If the player originally chose correctly, return to the correctly restored garden without losing progress.
+
+**Wrong waste disposal**
+- Give the child a meaningful choice between appropriate collection/recycling and leaving waste in an unsuitable outdoor location.
+- Allow travel through the gate and street to the corresponding destination and a safe contextual interaction.
+- Show the possible negative result through a short non-interactive cinematic: improperly discarded waste, an irresponsible handler, subsequent burning shown from a distance without ignition methods, smoke spreading, possible discomfort to people and effects on animals and vegetation.
+- Use a neutral NPC design; do not associate irresponsible behavior with poverty or appearance.
+- Reuse existing waste-category consequence scenes and preserve documented paper, plastic, mixed waste and drainage lessons. Do not falsely imply all waste is recyclable.
+- On retry, restore the waste and relevant mission state without duplicating items or rewards.
+
+### 13. Grandpa assistance and pump interaction
+
+- Teach the name Pump through a literal arrow and simple label. Show that potentially hazardous equipment requires adult assistance.
+- Guide Hamza to Grandpa using the fixed marker and GPS. Use a simple request gesture rather than an instructional dialogue.
+- Grandpa should visibly retrieve or move the existing wheeled pump/collection equipment, position it at the stagnant-water area, and perform the assisted removal in a believable animated sequence.
+- Hamza observes from a safe position. Show the water level falling and the sealed collection container filling in a synchronized way.
+- Keep the correct disposal process separate from clean irrigation water. Never use the contaminated water to irrigate the tree.
+- Preserve player agency through safe movement and request interactions. Reuse existing machinery, NPC movement, animation and mission infrastructure.
+
+### 14. Cutscenes and animation-first educational quality
+
+- Improve all existing instructional and consequence cutscenes: staging, camera composition, pacing, animation, object visibility, lighting and cause-and-effect clarity.
+- Educational presentations must not become Grandpa/Grandma lectures or text-heavy conversations.
+- Use recognizable 3D objects, one numbered step at a time, literal callout arrows, simple labels and clear animated demonstrations.
+- Use object-only demonstrations or a properly animated complete character when necessary; never a disconnected floating arm.
+- Provide Previous, Replay, Next and Start Task as appropriate. Give children enough time to understand before independent practice.
+- Show the expected immediate result through animation. Preserve realistic plant growth over elapsed time.
+- A static two-image What If comparison can serve as a brief summary only, not a substitute for the animated causal sequence.
+- Reuse the same models, environments and cinematic components across teaching and gameplay.
+
+### 15. Hand, tool and first-person interaction fixes
+
+- Correct the visibly broken-looking hand and tool grip in the current gameplay screenshots.
+- Inspect first-person tool offsets, wrist rotation, finger placement, grip sockets, handle scale, elbow posture and camera framing. Remove obsolete positioning adjustments made for the former HUD where applicable.
+- Ensure fingers wrap naturally around handles and the working end of the tool is correctly oriented.
+- Keep third-person interactions consistent, with natural posture and synchronized contact with the target object.
+- Prevent floating tools, disconnected limbs, body clipping and awkward rotations. Preserve inventory and equipment bindings.
+
+### 16. Planting and soil visual logic
+
+- Remove the premature circular surround and other visually unexplained shapes from the early planting stage.
+- Plant the approved sapling in the actual restored central ground area, using the existing mission sequence.
+- Preserve the approved planting, covering, clean watering and gradual growth objectives.
+- Add any future protective border only at a justified later stage. Do not show an already mature tree or finished garden before the player completes the relevant work.
+
+### 17. Critical What If freeze and progression blocker
+
+Treat the reported What If hang/stop as a high-priority blocker, not merely a visual issue.
+
+- Inspect the existing mission state machine, UI button listeners, cutscene completion events, coroutine/Timeline lifecycle, time-scale and input locks, checkpoint serialization and transition guards.
+- Determine the actual cause using available evidence. Do not assume that any specific mechanism is responsible without inspection.
+- Ensure Replay, Continue and retry actions work reliably. Prevent duplicate listeners, overlapping transitions and callbacks that never complete.
+- Make consequence completion idempotent; restore input, HUD, camera and appropriate time-scale when leaving the cinematic.
+- Preserve the real mission state during hypothetical playback. Provide a recoverable fallback to the last valid checkpoint if a cinematic fails.
+- Test correct-first-choice → What If → Continue; wrong-choice → consequence → retry → correct action; Replay followed by Continue; repeated taps; save/resume during or after consequence; and subsequent planting progression.
+- Do not mark runtime behavior verified unless it was actually tested. If Unity is unavailable, use targeted source checks and prepare deterministic runtime regression cases, then continue other feasible work.
+
+### 18. Coherent mission flow
+
+- Verify the complete navigable route between bedroom, stairs, downstairs, garden, family members, gate, street, exterior disposal locations and the next task.
+- All active objectives must point to the actual relevant destination. Do not leave stale arrows, obsolete GPS routes or conflicting prompts.
+- Ensure the same restoration area and objects maintain coherent state across cleaning, water removal, planting, consequences, retry and save/resume.
+- Preserve previously approved educational content, local two-player challenge, progression and later missions.
+
+### 19. Focused QA and acceptance criteria
+
+Verify at meaningful checkpoints:
+
+- Lobby composition without foreground obstruction; five-category navigation and clear full-screen map behavior.
+- Readable mini-map, continuous ground GPS, fixed world marker and literal instructional arrows.
+- Character labels that never obscure faces; readable instructional UI and gradual onboarding.
+- Spacious coherent house, correct beds, both balconies, vegetation clearance, stairs, grounded feet, collision and camera behavior.
+- Organized garden, natural early planting ground, Nile village and populated distant scenery.
+- Gate-to-street access, roadside shop and safe exterior destinations.
+- Natural first-person and third-person tool grips.
+- Adult-assisted pump sequence, both decision routes, animated counterfactual learning, reliable What If transitions and retry.
+- Save compatibility, inventory and reward integrity, later planting progression and mobile performance.
+
+Use actual rendered screenshots and runtime tests where available. Clearly distinguish static checks, Unity runtime results and Android-device verification. Never represent concept images or untested code as verified gameplay.
+
+### 20. Execution order, resource efficiency and persistent progress
+
+1. Inspect the latest actual project state and relevant existing systems. Establish a persistent checklist of all requirements in this document.
+2. Prioritize the What If progression blocker and any reproducible critical regressions, then correct navigation and UI flow.
+3. Refine lobby, house, garden, village layout and outside routes using existing assets.
+4. Improve tools, character presentation, onboarding, pump interaction and animated educational consequences.
+5. Run targeted checks as work progresses and integration regression checks at meaningful milestones.
+
+- Reuse current meshes, textures, materials, prefabs, scripts, rigs, animations, mission logic, save systems, cameras, and existing consequence scenes.
+- Preserve Unity GUIDs, metadata, dependencies and valid working functionality. Avoid rebuilding the entire city or duplicating systems.
+- Avoid repeated full-repository scans, redundant downloads, unnecessary asset generation, excessive reports, unrelated experiments and repeated screenshots of unchanged scenes.
+- Unity Editor unavailability must not block the whole update. Implement justified targeted corrections, document individual runtime blockers and continue other feasible tasks. Revisit deferred work when the necessary capability becomes available.
+- Do not trigger Unity Cloud builds or upload builds to Unity. The user handles building separately. Do not incur paid external costs without permission.
+- Commit and push meaningful recoverable checkpoints to GitHub incrementally, verify remote persistence, and update existing project state, next steps, handover, decisions and test documentation. Never commit credentials or secrets.
+- Record completed, pending and blocked requirements, actual verification results and the exact next action. Do not wait until the entire update is finished to save progress.
+- Continue across all feasible remaining requirements, not just one task. Do not restart, reduce the approved scope, stop for routine confirmations or deliver only a plan.
+- Communicate concisely in Egyptian Arabic. Do not claim unverified completion.
+
+Begin actual implementation of both parts immediately, using the latest verified project state as the foundation.

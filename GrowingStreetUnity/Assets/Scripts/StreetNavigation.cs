@@ -20,6 +20,30 @@ namespace GrowingStreet
         }
     }
 
+    // A comparison pauses world commands but owns two explicit inputs.
+    // Consume the first release synchronously, before another contact can fire.
+    sealed class ReviewInput
+    {
+        public int Decision { get; private set; }=-1;
+        public bool Replay { get; private set; }
+        public bool Waiting { get; private set; }
+        public bool AllowsButtons(bool busy,bool lesson)=>!busy || lesson || Waiting;
+        public void Open(int decision)
+        {
+            Decision=decision;
+            Replay=false;
+            Waiting=true;
+        }
+        public bool Release(bool replay)
+        {
+            if(!Waiting) return false;
+            Waiting=false;
+            Replay=replay;
+            return true;
+        }
+        public void Reset() { Decision=-1; Waiting=Replay=false; }
+    }
+
     // Walking past another planter can make it usable. Only a deliberate
     // selection, a tool action or a change in water requirements retargets the pin.
     sealed class GardenFocus

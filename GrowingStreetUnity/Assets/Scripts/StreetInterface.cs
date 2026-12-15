@@ -110,7 +110,7 @@ namespace GrowingStreet
 
         void Pointer(int id, Vector2 point, TouchPhase phase)
         {
-            if(busy && demonstration==null) return;
+            if(!ButtonsActive) return;
             if(mode==ScreenMode.Home && CarouselInput(id,point,phase)) return;
             if (phase == TouchPhase.Began)
             {

@@ -47,6 +47,22 @@ static class StoryTest
 
     public static void Run()
     {
+        var review=new ReviewInput();
+        Check(review.AllowsButtons(false,false) && review.AllowsButtons(true,true)
+            && !review.AllowsButtons(true,false) && !review.Release(false),"motion input lock");
+        for(int id=0;id<=4;id++)
+        {
+            foreach(bool replay in new[]{true,true,false})
+            {
+                review.Open(id);
+                Check(review.AllowsButtons(true,false) && review.Decision==id,"comparison input while busy");
+                Check(review.Release(replay) && !review.Release(!replay) && review.Replay==replay &&
+                    !review.AllowsButtons(true,false),"single touch wins");
+                review.Reset();
+                Check(review.Decision==-1 && !review.Waiting && !review.Replay,"review closes");
+            }
+        }
+        Console.WriteLine("5 busy comparisons passed replay twice, continue, duplicate releases and reset");
         Check(Orders(0)==720,"all orderings");
         RejectInvalidSaves();
         for(int i=0;i<5;i++)

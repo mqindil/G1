@@ -13,13 +13,13 @@ namespace GrowingStreet
         IEnumerator StreetCollection(Vector3 site)
         {
             outcomeLabel="Left outside";
-            var root=Group(transform,"Outside the gate",site);
+            var root=imaginarySet=Group(transform,"Outside the gate",site);
             var actor=Group(root,"Collector",new(1.72f,0,.24f));
             var helper=new FamilyRig(actor,caretaker);
             var paper=Scrap(root,0);
             paper.localPosition=new(.036f,.018f,.05f);
             actor.localRotation=Quaternion.Euler(0,-92,0);
-            for(float t=0;t<1;t+=Time.deltaTime/4.15f)
+            for(float t=0;t<1;t+=FilmDelta/4.15f)
             {
                 var prior=actor.position;
                 float lift=Ease(t,.44f,.61f)*(1-Ease(t,.67f,.82f));
@@ -123,7 +123,7 @@ namespace GrowingStreet
             foreach(int sign in new[]{-1,1})
                 Box(warning,"Cross",0,0,0,.022f,.236f,.018f,"AC462B").localRotation=Quaternion.Euler(0,0,sign*45);
             outcomeLabel="Untreated water • possible illness";
-            for(float t=0;t<1;t+=Time.deltaTime/2.27f)
+            for(float t=0;t<1;t+=FilmDelta/2.27f)
             {
                 var aim=sample.position-Vector3.up*.041f;
                 warning.localScale=Vector3.one*Ease(t,.32f,.54f);
@@ -141,7 +141,7 @@ namespace GrowingStreet
             Box(nurse,"Care badge",-.074f,1.058f,.111f,.106f,.134f,.016f,white);
             Box(nurse,"Badge detail",-.074f,1.094f,.122f,.089f,.026f,.01f,green);
             outcomeLabel="Care at the clinic";
-            for(float t=0;t<1;t+=Time.deltaTime/3.19f)
+            for(float t=0;t<1;t+=FilmDelta/3.19f)
             {
                 cutFade=1-Ease(t,0,.13f);
                 guest.Idle(t*3,0);

@@ -157,7 +157,7 @@ namespace GrowingStreet
                 Step is TaskId.Pickup or TaskId.Sort ? Tool.Grabber : Tool.Hand);
             SyncStory();
             RouteToGoal(true);
-            if(story.pendingReview!=0) StartCoroutine(ResumeReview());
+            if(story.pendingReview!=0) StartCoroutine(DecisionRun(ResumeReview()));
             else if(Guide==3) OpenInventory();
         }
 
@@ -225,7 +225,8 @@ namespace GrowingStreet
             int nearby=NearbyScrap();
             if(nearby>=0) piece=nearby;
             if(!AtGoal) return;
-            StartCoroutine(StoryAction(Step));
+            var action=StoryAction(Step);
+            StartCoroutine(Step is TaskId.Pump or TaskId.Travel?DecisionRun(action):action);
         }
 
         IEnumerator StoryAction(TaskId step)

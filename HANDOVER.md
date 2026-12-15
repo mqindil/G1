@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**Corrective • Comparison controls • from 61e6098** Unified the pointer and frame input gates. Replay and Continue consume one release. A bounded decision runner restores the last saved state and returns to the lobby on a film exception or timeout. The busy state rejected all comparison pointer events after Update admitted them. No timescale write was found. External development C# succeeded. Five comparison gates passed replay twice, Continue and duplicate-release tests. StoryTest and StrideTest passed. Next step • Run ReviewTouch and RetryToPlant in Inspect Courtyard. Both should reach the fig lesson with six deposits, the tank filled and no pending review. Then test full map and Back. Unity and device verification pending.
+
 ## Two-part update • 15 December 2026
 
 Fetch [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration) before editing. Last verified game source [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7), project tree `1808c9c400ca4bb96aff9104302dabd2abd4f41e`. The handover commit changes documentation only. Resolve newer code with `git log -1 --format=%H -- GrowingStreetUnity`. Compare against 397d779 in a separate checkout when investigating regressions.

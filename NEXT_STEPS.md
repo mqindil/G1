@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**Corrective • Comparison controls • from 61e6098** Run ReviewTouch and RetryToPlant in Inspect Courtyard. Both should reach the fig lesson with six deposits, the tank filled and no pending review. Then test full map and Back. Unity and device verification pending.
+
 ## استكمال [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7)
 
 1. اسحب آخر نسخة من [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration). افتح GrowingStreetUnity بإصدار 6000.0.58f2 وتأكد من استيراد URP وظهور Courtyard من غير أخطاء. البناء يدوي عند صاحب المشروع.
