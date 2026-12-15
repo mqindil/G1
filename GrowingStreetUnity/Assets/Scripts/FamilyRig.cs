@@ -255,9 +255,23 @@ namespace GrowingStreet
             LeftHand.localRotation=Quaternion.Slerp(palm,LeftHand.localRotation,weight);
         }
 
+        public void PushBar(Transform trolley)
+        {
+            // The horizontal bar runs along the hands' curled finger axes.
+            Quaternion turn=trolley.rotation*Quaternion.Euler(0,180,0);
+            for(int side=-1;side<=1;side+=2)
+            {
+                Vector3 centre=trolley.TransformPoint(new Vector3(-side*.187f,.94f,.421f));
+                Quaternion wrist=turn*Quaternion.Euler(-43,90*side,0);
+                var socket=new Vector3(side*HandleSocket.x,HandleSocket.y,HandleSocket.z);
+                Reach(side==1?6:3,centre-wrist*(socket*model.lossyScale.y),
+                    model.right*(side*.61f)-model.forward*.54f-Vector3.up,wrist);
+            }
+        }
+
         public Vector3 Grip(Vector3 point, Quaternion rotation)
         {
-            Reach(6, point - rotation*HandleSocket,
+            Reach(6, point - rotation*(HandleSocket*model.lossyScale.y),
                 model.right*.36f-model.forward-Vector3.up*.46f, rotation);
             return RightHand.TransformPoint(HandleSocket);
         }

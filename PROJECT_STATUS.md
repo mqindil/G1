@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**Corrective • Outside and adult assistance • from 166cc01** Added a pedestrian crossing, residual-bin pavement, stall detail and protected west deck. Extended distant fields and lowered the skyline. Grandpa retrieves, turns and docks the existing trolley before pumping. The service operator uses its handle and reverses the cleared path. Resume restages an unfinished request. Unity and device verification pending.
+
 **Corrective • Home and garden • from 6cbd4da** Widened the house, rebuilt bed details and clearances, excluded canopy faces and moved the stray flower spray. Added heel and toe support, 0.716 m/s descent cap and aligned the fig lessons, tool target and wet soil with the cleaned patch. Kept bean beds. Unity and device verification pending.
 
 **Corrective • Lobby, map and directions • from 894e34e** Hide collection gear only during lobby presentation. Share the district transform across artwork and pins. Replace the five chevrons with one reusable survey ribbon and use its points on the floor-aware radar. Offset name badges and draw literal arrows. Capture MeetOmar, MeetGrandma and MeetGrandpa. Unity and device verification pending.

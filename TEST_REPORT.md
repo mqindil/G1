@@ -1,5 +1,7 @@
 # Verification ledger
 
+**Corrective • Outside and adult assistance • from 166cc01** Space.py passed 101 paired positions and arc samples, disposal and stall approaches, gate and traffic checks. External Android-symbol and development compiles passed. PumpRun now requires visible transport and connection. Unity and device verification pending.
+
 **Corrective • Home and garden • from 6cbd4da** Inspected four isolated Blender layout views. External development compile, model suite including 12,003 stair samples, 5 rates, 17 steps, balcony routes and 23 destinations passed. Unity and device verification pending.
 
 **Corrective • Lobby, map and directions • from 894e34e** External development compile, 155 carousel checks, all four lobby projections, Space, StoryTest and StrideTest passed. Unity and device verification pending.

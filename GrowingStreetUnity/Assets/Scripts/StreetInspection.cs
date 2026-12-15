@@ -484,12 +484,15 @@ namespace GrowingStreet
             {
                 SetInspectionPose(Observer+Vector3.up*.042f,-90);
                 adultSurvey=0;
+                bool rolling=false;
                 for(int i=0;i<1350 && !AdultReady;i++)
                 {
                     MoveAdult();
+                    rolling|=cartMoving && Flat(tank.position,TankStore)>.75f;
                     yield return null;
                 }
-                if(!AdultReady) throw new System.InvalidOperationException("Grandpa could not reach pump");
+                if(!AdultReady || !rolling || Flat(tank.position,TankBase)>.01f || !deliveryHose.gameObject.activeInHierarchy)
+                    throw new System.InvalidOperationException("Trolley or Grandpa did not reach pump");
             }
             if(inspect!=Inspection.PendingReview)
             {

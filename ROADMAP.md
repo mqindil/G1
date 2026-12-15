@@ -12,11 +12,11 @@ Section numbers follow the final brief in MASTER_PROMPT. Checked boxes indicate 
 - [x] 6. Text and instructional UI
 - [x] 7. House interior and architecture
 - [x] 8. Garden restructuring
-- [ ] 9. Village identity and distant environment
-- [ ] 10. Gate, street and exterior destinations
+- [x] 9. Village identity and distant environment
+- [x] 10. Gate, street and exterior destinations
 - [ ] 11. What If and environmental choice system
 - [ ] 12. Specific consequence scenarios
-- [ ] 13. Grandpa assistance and pump interaction
+- [x] 13. Grandpa assistance and pump interaction
 - [ ] 14. Cutscenes and animation-first educational quality
 - [ ] 15. Hand, tool and first-person interaction fixes
 - [x] 16. Planting and soil visual logic

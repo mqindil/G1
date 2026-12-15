@@ -194,6 +194,15 @@ namespace GrowingStreet
                     if(Mathf.Abs(i)>4) continue;
                     Box(root,"Crossing",i*.41f,.019f,lane*StreetZ,.245f,.006f,4.06f,"DCD5BF");
                 }
+            // The west rail separates the viewing terrace from moving traffic.
+            var overlook=Group(root,"Nile overlook",new(-9.71f,0,-.40f));
+            for(int i=-6;i<=6;i++)
+                Box(overlook,"Deck plank",0,.023f,i*.164f,1.842f,.024f,.159f,i%2==0?"B9875D":"B08057");
+            Box(overlook,"Viewing rail",-1.09f,.992f,0,.19f,.084f,2.14f,"804F38");
+            // Flush landing, below the controller step and outside the camera boom.
+            var deck=overlook.gameObject.AddComponent<BoxCollider>();
+            deck.center=Vector3.up*.0175f;
+            deck.size=new Vector3(1.842f,.035f,2.128f);
             Glasshouse(root);
             Promenade(root);
             // Both ends of each rope are embedded in masonry between side windows.
@@ -207,12 +216,30 @@ namespace GrowingStreet
             for(int row=0;row<rows;row++)
             {
                 float z=-(row+.5f)*depth;
+                if(row>=2 && row<=4) continue;
                 for(int j=-1;j<=1;j++)
                     Box(arch,"Terracotta paver",j*.73f,.011f,z,.715f,.026f,depth-.012f,
                         (row+j)%2==0?"E8B58B":"C88661");
                 for(int side=-1;side<=1;side+=2)
                     Box(arch,"Border trim",side*1.17f,.015f,z,.135f,.03f,depth-.009f,"397675");
             }
+            // A traffic-free residential lane between the gate and market.
+            // The bin on its eastern pavement used to sit beyond the tiled floor.
+            float laneZ=-3.5f*depth;
+            Box(arch,"Shared lane",0,.006f,laneZ,3.188f,.036f,3*depth,"656D71");
+            Box(arch,"Shop pavement",2.273f,.006f,laneZ,1.35f,.036f,3*depth,"CEB89F");
+            Box(arch,"Verge",-1.897f,.006f,laneZ,.6f,.036f,3*depth,"BEAC91");
+            for(int line=-2;line<=2;line++)
+                Box(arch,"Pedestrian crossing",line*.356f,.026f,laneZ,.203f,.004f,1.94f,"F2ECD4");
+            foreach(int direction in new[]{-1,1})
+            {
+                Box(arch,"Flush curb",direction*1.58f,.027f,laneZ,.062f,.008f,3*depth,"E0CFAB");
+                for(int i=-5;i<=5;i++)
+                    Box(arch,"Crossing strip",i*.132f,.027f,laneZ+direction*1.19f,.105f,.008f,.159f,"D6A85C");
+            }
+            var crossing=arch.gameObject.AddComponent<BoxCollider>();
+            crossing.center=new Vector3(.373f,.012f,laneZ);
+            crossing.size=new Vector3(5.14f,.024f,3*depth);
             var floor=arch.gameObject.AddComponent<BoxCollider>();
             floor.center=new Vector3(0,.012f,-2.5f);
             floor.size=new Vector3(2.20f,.024f,5f);
@@ -290,6 +317,9 @@ namespace GrowingStreet
             var stall=Group(root,"Produce stand",at);
             stall.localRotation=Quaternion.Euler(0,yaw,0);
             Box(stall,"Counter",0,.408f,0,2.76f,.816f,.92f,"A36943",true);
+            Box(stall,"Shutter trim",0,2.12f,-1.858f,2.84f,.11f,.072f,Iron);
+            for(int i=0;i<8;i++)
+                Box(stall,"Shutter slat",0,.51f+.189f*i,-1.858f,2.81f,.171f,.059f,i%2==0?"4C7D75":"478076");
             Box(stall,"Cedar beam",0,2.432f,-.31f,2.76f,.083f,.115f,"855236");
             for(int row=0;row<5;row++)
                 Box(stall,"Slat",0,.106f+.15f*row,.465f,2.69f,.128f,.034f,row%2==0?"BC8150":"AE7245");

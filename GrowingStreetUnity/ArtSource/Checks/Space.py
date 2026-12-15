@@ -188,6 +188,14 @@ rect('pump',px,pz-.912,.42,.37)
 yard=Path('Assets/Scripts/RecoveryYard.cs').read_text()
 tank=row(yard,r'TankBase=new\(([-.0-9]+)f,0,([.0-9]+)f')
 adult=row(yard,r'PumpSide=new\(([-.0-9]+)f,.024f,([.0-9]+)f')
+store=row(yard,r'TankStore=new\(([-.0-9]+)f,0,([.0-9]+)f')
+gap_to_bar=float(re.search(r'PusherGap=([.0-9]+)f',yard)[1])
+for i in range(101):
+    x=store[0]+(tank[0]-store[0])*i/100
+    assert gap(x,store[1])[0]>.56 and gap(x-gap_to_bar,store[1])[0]>.34
+    angle=pi*i/200
+    assert gap(tank[0]-gap_to_bar*cos(angle),tank[1]+gap_to_bar*sin(angle))[0]>.34
+print("101 paired trolley, operator and docking arc positions clear")
 rect('tank',*tank,.76,.75)
 ox,oz=loc('Plot')
 rect('planted trunk',ox,oz,.26,.26)
@@ -196,6 +204,16 @@ services=locations('Services')
 for i,(a,c) in enumerate(services):
     rect('service '+str(i),a+[0,0,.72,-.83][i],c-(.86 if i<2 else 0),[.854,.854,.654,.48][i],[.654,.654,.854,.65][i])
 rect('basket',2.25,2.05,.64,.49)
+for sign in [-1,1]:
+    rect('market pier',sign*1.48,-end,.32,.38)
+for path in [[(0,-6.05),(0,-10.23),services[2]],
+             [(0,-6.05),(0,-12.54),(0,-13.65),services[0]],
+             [(0,-6.05),(0,-12.54),(0,-13.65),services[1]],
+             [(0,-6.05),(0,-12.54),(0,-13.65),(1.45,-15.49)]]:
+    for (x,z),(u,v) in zip(path,path[1:]):
+        nearest=min(gap(x+(u-x)*t/100,z+(v-z)*t/100) for t in range(101))
+        assert nearest[0]>.34,nearest
+print("Gate, crossing, three disposal approaches and produce stall clear")
 # Check the uneven planting margin against the route to the tap, trays and basket.
 yard=Path('Assets/Scripts/RecoveryYard.cs').read_text()
 cx,cz=row(yard,r'middle=new\(([-.0-9]+)f,.027f,([.0-9]+)f')

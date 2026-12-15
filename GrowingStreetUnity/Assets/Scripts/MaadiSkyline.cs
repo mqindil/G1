@@ -40,8 +40,28 @@ namespace GrowingStreet
                     {
                         float x=(j-count/2)*spacing+Range(-.22f,.22f);
                         float z=row==0 ? Range(31.6f,33) : Range(49,52);
-                        int floors=row==0 ? random.Next(2,6) : random.Next(4,9);
+                        int floors=west ? random.Next(1,4) : row==0 ? random.Next(2,4) : random.Next(2,6);
+                        if(row==1 && j%3==1) z+=4.5f;
                         Apartment(x,z,spacing*Range(.74f,.86f),floors,row==0);
+                    }
+                }
+                // Continue the ground behind alleys and into oblique views.
+                // Solid starts at its front edge. Leave the river surface open.
+                Solid(0,-.46f-.013f*side,west?47:30.6f,116,.32f,west?19:40,ColorOf("93A15D"));
+                for(int sign=-1;sign<=1;sign+=2)
+                for(int strip=0;strip<5;strip++)
+                {
+                    float a=sign*(29.6f+3.85f*strip);
+                    float z=west?47.8f:32;
+                    Solid(a,-.16f-.015f*side,z,3.78f,.136f,14,ColorOf(strip%2==0?"A5AF68":"80975B"));
+                    Solid(a,-.036f,z+2.6f,3.83f,.073f,.38f,ColorOf("CCB58A"));
+                    float x=a+sign*1.26f, h=2.95f+.53f*(strip%3);
+                    Quad(x-.11f,0,x+.11f,h,z+1,shade);
+                    for(int j=-1;j<=1;j++)
+                    {
+                        float l=x+.79f*j, b=h-.65f*Mathf.Abs(j);
+                        Face(new(l-.91f,b,z+1),new(l-.52f,b+1.44f,z+1),
+                            new(l+.62f,b+1.38f,z+1),new(l+1,b,z+1),ColorOf(j==0?"668744":"527741"));
                     }
                 }
                 var mesh=new Mesh { name="Maadi rooftops" };

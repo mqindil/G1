@@ -143,17 +143,64 @@ namespace GrowingStreet
 
         readonly PatioRoute escort=new();
         float adultSurvey;
-        bool AdultReady=>Flat(neighbours[2].position,PumpSide)<.105f;
+        bool AdultReady=>cartParked && !cartMoving && Flat(neighbours[2].position,PumpSide)<.105f;
         bool returningAdult;
+
+        // Handle, palms, wheels and operator share the same transform during the turn.
+        void Transport(Transform actor,FamilyRig rig,Vector3 at,Quaternion facing)
+        {
+            Vector3 previous=actor.position;
+            float before=actor.eulerAngles.y;
+            tank.SetPositionAndRotation(at+TrolleyFloor,facing);
+            actor.SetPositionAndRotation(tank.position+tank.forward*PusherGap,
+                facing*Quaternion.Euler(0,180,0));
+            rig.Travel(actor.position-previous,Mathf.DeltaAngle(before,actor.eulerAngles.y)/
+                Mathf.Max(.001f,Time.deltaTime),levelPatio:true);
+            rig.PushBar(tank);
+        }
+
+        void PushToPump(Transform actor,FamilyRig rig)
+        {
+            var previous=tank.position-TrolleyFloor;
+            var next=Vector3.MoveTowards(previous,TankBase,.82f*Time.deltaTime);
+            var angle=tank.rotation;
+            if(Flat(next,TankBase)<.001f)
+                angle=Quaternion.RotateTowards(angle,Quaternion.identity,76*Time.deltaTime);
+            var behind=next+angle*Vector3.forward*PusherGap;
+            if(Flat(hero.position,next)<.85f || Flat(hero.position,behind)<.64f)
+            {
+                rig.Idle(Time.time,1);
+                rig.PushBar(tank);
+                return;
+            }
+            Transport(actor,rig,next,angle);
+            if(Flat(next,TankBase)>.001f || Quaternion.Angle(angle,Quaternion.identity)>.01f) return;
+            cartMoving=false;
+            cartParked=true;
+            deliveryHose.gameObject.SetActive(true);
+            adultSurvey=surveyAt=0;
+        }
 
         void MoveAdult()
         {
             var adult=neighbours[2];
             var rig=residents[2];
-            var end=returningAdult?walks[2].path[walks[2].next]:PumpSide;
+            if(cartMoving) { PushToPump(adult,rig); return; }
+            var end=returningAdult?walks[2].path[walks[2].next]:cartParked?PumpSide:PickupStand;
             if(Flat(adult.position,end)<.105f)
             {
                 if(returningAdult) { returningAdult=false; return; }
+                if(!cartParked)
+                {
+                    var face=Quaternion.Euler(0,90,0);
+                    var offset=Vector3.MoveTowards(adult.position,end,.51f*Time.deltaTime)-adult.position;
+                    adult.position+=offset;
+                    adult.rotation=Quaternion.RotateTowards(adult.rotation,face,Time.deltaTime*186);
+                    rig.Travel(offset,0,levelPatio:true);
+                    if(Flat(adult.position,end)<.002f && Quaternion.Angle(adult.rotation,face)<1)
+                        cartMoving=true;
+                    return;
+                }
                 adult.rotation=Quaternion.RotateTowards(adult.rotation,Quaternion.Euler(0,65,0),Time.deltaTime*166);
                 rig.Idle(Time.time,1);
                 return;
@@ -294,6 +341,17 @@ namespace GrowingStreet
 
         IEnumerator WrongTurn(int decision)
         {
+            // Establish the safe vantage before the imagined consequence.
+            if(Restoration.Film(decision) is 1 or 3)
+            {
+                for(float t=0;t<1;t+=FilmDelta/1.56f)
+                {
+                    float u=Ease(t,0,1);
+                    Shot(RiverView+new Vector3(.74f-1.17f*u,1.84f+1.16f*u,-.79f),
+                        new Vector3(-27.5f,0,-7.7f+4*u),55-7*u);
+                    yield return null;
+                }
+            }
             if(!story.Watched(decision)) yield return WatchOnce(decision);
             for(float t=0;t<1;t+=Time.deltaTime*3) { cutFade=t; yield return null; }
             cutFade=1;

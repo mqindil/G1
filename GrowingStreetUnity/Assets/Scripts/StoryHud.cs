@@ -95,6 +95,9 @@ namespace GrowingStreet
                     Block(0,-3.45f,StreetDetails.EdgeX*2,30.4f,true);
                     Block(0,-13.65f,6.45f,1.04f);
                     Block(0,-8.86f,1.15f,9.65f);
+                    Block(.373f,-10.245f,5.14f,2.14f);
+                    Block(-9.71f,-.40f,1.84f,2.13f);
+                    Block(2.49f,-10.23f,.65f,.85f);
                     Block(0,.48f,9.32f,.3f);
                     Block(home.x,home.z+.85f,6.89f,7.24f);
                     Block(6.68f,-9.16f,6,4.36f);
@@ -102,7 +105,7 @@ namespace GrowingStreet
                     Block(1.45f,-16.74f,2.76f,.92f);
                     if(Step>=TaskId.Cover) Block(Plot.x,Plot.z,.36f,.36f);
                     if(Step<=TaskId.Pump) Block(Pool.x,Pool.z,1.46f,1.48f);
-                    if(!story.Complete) Block(TankBase.x,TankBase.z,.76f,.75f);
+                    if(!story.Complete) Block(tank.position.x,tank.position.z,.76f,.75f);
                     foreach(var bed in Beds) Block(bed.x,0,1.74f,1.29f);
                     Block(-11.18f,0,.55f,24);
                     Block(11.18f,0,.55f,24);

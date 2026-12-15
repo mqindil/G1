@@ -232,19 +232,25 @@ namespace GrowingStreet
 
         IEnumerator PumpView(bool run)
         {
+            if(!run) SyncYard();
             if(run && pour) gardenAudio.PlayOneShot(pour,.36f);
-            for(float t=0;t<1;t+=Time.deltaTime/(run?3.88f:1.37f))
+            for(float t=0;t<1;t+=FilmDelta/(run?4.44f:1.37f))
             {
                 Shot(Pool+new Vector3(2.13f,2.48f,-2.47f+t*.69f),Pool+new Vector3(0,.41f,-.32f),58);
                 if(!run) caretaker.Idle(Time.time,1);
                 if(run)
                 {
-                    Fluid(Ease(t,.05f,.96f));
+                    Fluid(Ease(t,.20f,.93f));
                     var adult=residents[2];
                     adult.Crouch(Ease(t,0,.19f)*(1-Ease(t,.82f,1)));
                     adult.Chest.localRotation=Quaternion.Euler(32*Mathf.Sin(t*Mathf.PI),0,0);
-                    adult.Grip(Pool+new Vector3(-.205f,.426f,-.915f),neighbours[2].rotation);
-                    if(t>.57f) Shot(TankBase+new Vector3(1.8f,1.31f,-.54f),TankBase+Vector3.up*.627f);
+                    float reach=Ease(t,.02f,.19f)*(1-Ease(t,.76f,.98f));
+                    adult.Grip(Vector3.Lerp(neighbours[2].TransformPoint(new(.24f,.74f,.16f)),
+                        Pool+new Vector3(-.205f,.426f,-.915f),reach),neighbours[2].rotation);
+                    float look=Ease(t,.46f,.81f);
+                    Shot(Vector3.Lerp(Pool+new Vector3(2.83f,2.62f,-1.17f),
+                        TankBase+new Vector3(1.92f,1.31f,-.54f),look),
+                        Vector3.Lerp(Pool+new Vector3(0,.46f,-.93f),TankBase+Vector3.up*.627f,look),57-10*look);
                 }
                 yield return null;
             }

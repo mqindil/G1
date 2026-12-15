@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**Corrective • Outside and adult assistance • from 166cc01** Run PumpRun, RetryToPlant and check the hand grips, observer path, delivery and gate with NPCs. Next source work covers close grip and film detail. Unity and device verification pending.
+
 **Corrective • Home and garden • from 6cbd4da** Check room cameras, wind, hand contact and planting in Play Mode. Next source work covers the street and assisted pump. Unity and device verification pending.
 
 **Corrective • Lobby, map and directions • from 894e34e** Check LobbyPlay and FullMap with Back on 4:3 and a cutout phone. Walk from the balcony through the stairwell, turn GPS off, change objectives and inspect all three name callouts. Unity and device verification pending.

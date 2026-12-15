@@ -9,6 +9,13 @@ namespace GrowingStreet
         static readonly string[] BinPaint={"E2A54B","4196AF","AB5A48"};
         static readonly string[] Materials={"Paper","Bottles","Wrappers","Collected water"};
         static readonly Vector3 TankBase=new(-1.05f,0,1.90f);
+        static readonly Vector3 TankStore=new(-3.70f,0,1.90f);
+        static readonly Quaternion CartHeading=Quaternion.Euler(0,-90,0);
+        static readonly Vector3 TrolleyFloor=Vector3.up*.024f;
+        const float PusherGap=.788f;
+        static Vector3 PickupStand=>TankStore+TrolleyFloor+Vector3.left*PusherGap;
+        Transform deliveryHose;
+        bool cartMoving,cartParked;
         static readonly Vector3 PumpSide=new(-1.73f,.024f,3.14f);
         Transform tank,gauge,puddle,attendant,pipe,grabber,leftGlove,rightGlove,kitRack,trowelRack;
         FamilyRig caretaker;
@@ -327,7 +334,8 @@ namespace GrowingStreet
             poolEdge.center=Vector3.up*.36f;
             pipe=Group(transform,"Intake",Pool);
             Rod(pipe,new(0,.071f,0),new(0,.10f,-.85f),.035f,"283E4B");
-            Rod(pipe,new(0,.10f,-.85f),TankBase-Pool+Vector3.up*.56f,.035f,"283E4B");
+            deliveryHose=Group(pipe,"Sealed delivery line",Vector3.zero);
+            Rod(deliveryHose,new(0,.10f,-.85f),TankBase-Pool+Vector3.up*.56f,.035f,"283E4B");
             Box(pipe,"Pump",0,.205f,-.912f,.42f,.41f,.37f,"236966",true);
             Box(pipe,"Sealed switch",-.19f,.412f,-.91f,.09f,.163f,.23f,"FFB63F");
             tank=Group(transform,"Sealed service trolley",TankBase);
@@ -336,7 +344,10 @@ namespace GrowingStreet
                 Rod(tank,new(side*.264f,.18f,.306f),new(side*.264f,.94f,.421f),.024f,"284048");
             Rod(tank,new(-.277f,.94f,.421f),new(.277f,.94f,.421f),.028f,"284048");
             foreach(int s in new[]{-1,1}) foreach(int v in new[]{-1,1})
-                Ball(tank,"Wheel",new(s*.31f,.079f,v*.26f),new(.074f,.158f,.158f),"1C3537");
+            {
+                Rod(tank,new(s*.273f,.079f,v*.26f),new(s*.341f,.079f,v*.26f),.079f,"1C3537");
+                Rod(tank,new(s*.341f,.079f,v*.26f),new(s*.349f,.079f,v*.26f),.034f,"89AAA5");
+            }
             Shape(tank,"Closed tank",PrimitiveType.Cylinder,new(0,.685f,0),new(.688f,.469f,.688f),"325A71",true);
             Shape(tank,"Locking cap",PrimitiveType.Cylinder,new(0,1.17f,0),new(.719f,.048f,.719f),"E1A642");
             Box(tank,"Scale",.339f,.67f,0,.033f,.752f,.125f,"162C39");
@@ -411,11 +422,25 @@ namespace GrowingStreet
                     item.SetPositionAndRotation(sorted?SortedSlot(i):Pieces[i],Quaternion.Euler(0,sorted?0:i*71+19,0));
                 }
             }
+            // The preview borrows the same equipment. On exit, restore its
+            // real position. A resumed request starts at storage without credit.
+            if(story.waterPlan!=3)
+            {
+                cartMoving=false;
+                cartParked=Step>TaskId.Pump;
+            }
+            bool connected=cartParked || Step==TaskId.Pool && busy;
+            if(!cartMoving)
+                tank.SetPositionAndRotation((connected?TankBase:TankStore)+TrolleyFloor,
+                    connected?Quaternion.identity:CartHeading);
+            deliveryHose.gameObject.SetActive(connected);
             bool wet=Step<=TaskId.Pump;
             pipe.gameObject.SetActive(wet);
             puddle.gameObject.SetActive(wet);
             tank.gameObject.SetActive(!story.Complete);
-            attendant.gameObject.SetActive(onMission && (Step==TaskId.Pool || story.delivered==3));
+            attendant.gameObject.SetActive(onMission && Step==TaskId.Pool && busy);
+            if(attendant.gameObject.activeSelf)
+                attendant.SetPositionAndRotation(PumpSide,Quaternion.Euler(0,65,0));
             Fluid(wet?0:1);
         }
     }
