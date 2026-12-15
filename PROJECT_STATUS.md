@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**15 Dec 2026 • B • Family portraits • base 14fb7be** راجعت موديلات الأسرة الأربعة قبل وبعد في Blender. لسه محتاجين تجربة الإضاءة والحركة في Unity.
+
 **15 Dec 2026 • A • Grounding and grip • base 397d779** اتظبط دعم القدم ونزول السلم ومسكة الأدوات. فحص الحركة الفعلي لسه مطلوب.
 
 آخر تعديل في ملفات اللعبة على فرع feature/maadi-restoration هو [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1). اتطابق مع GitHub واتراجع من نسخة نظيفة. مفيش رفع على Unity. صاحب المشروع هيعمل البناء يدويًا.

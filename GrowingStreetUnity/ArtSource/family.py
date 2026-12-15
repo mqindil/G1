@@ -171,7 +171,7 @@ class Model:
             return (front+back)*.5+(front-back)*.5*sqrt(max(0,1-a*a))+.017*a*a
         for side in (-1,1):
             def lid(t,upper):
-                return .104+.0016*t+(.0113 if upper else -.0085)*max(0,1-t*t)**.77
+                return .104+.0016*t+((.0109,.0116,.0098,.0094)[self.id] if upper else -.0080)*max(0,1-t*t)**.77
             def surface(t,y,offset=0):
                 x=side*(.032+.019*t)
                 return vec(x,y,skin(x,y)+.0042+.0043*(1-t*t)-16*(y-.104)**2+offset)
@@ -190,24 +190,24 @@ class Model:
                    (.0082,"915029"),(.0086,"482622"),(.0092,"402421")]
             def iris(j,u,a):
                 radius,c=bands[j]
-                t=(-.001+radius*sin(a))/.019
+                t=(-.00045+radius*sin(a))/.019
                 y=min(lid(t,True)-.00055,max(lid(t,False)+.00044,.105+radius*cos(a)))
                 self.vertex(surface(t,y,.00088),HEAD,dye(c,.92-.24*cos(a)))
             self.grid(len(bands),24,iris,True,side<0)
             for x,y,r in [(-.0032,.108,.0021),(.0038,.101,.00082)]:
-                self.oval(HEAD,"fffaf2",surface((x*side-.001)/.019,y,.00142),(r,r,.00068),8,5)
+                self.oval(HEAD,"fffaf2",surface((x*side-.00045)/.019,y,.00142),(r,r,.00068),8,5)
             pts=[]
             for t in np.linspace(-1,1,13):
                 x=side*(.033+.023*t)
                 y=.127+.005*(1-t*t)-.0018*t+.0017*side
                 pts.append(vec(x,y,skin(x,y)+.005))
-            self.cord(HEAD,"48291e",pts,[.001,.0028,.0033,.0035,.0036,.0036,.0035,
+            self.cord(HEAD,["48291e","312122","684339","705746"][self.id],pts,[.001,.0028,.0033,.0035,.0036,.0036,.0035,
                       .0034,.0031,.0027,.0021,.0013,.00025],7)
             self.oval(HEAD,"a4654e",vec(.009*side,.064,.0908),(.0024,.00084,.0015),8,5)
         smile=[]
         for t in np.linspace(-1,1,19):
             x=.024*t
-            y=.0415+.006*t*t+.001*t
+            y=.0415+(.0075,.008,.0068,.005)[self.id]*t*t+.001*t
             smile.append(vec(x,y,skin(x,y)+.0036-.0015*t*t))
         self.cord(HEAD,"864236",smile,[.00055+.00114*(1-t*t) for t in np.linspace(-1,1,19)],7)
         self.cord(HEAD,"cf8164",[p+vec(0,-.0022,.00035) for p in smile[3:-3]],.00145,6)
@@ -298,7 +298,7 @@ class Model:
                       +.0023*bump(.006,smile+.004,.019,.004)+.003*bump(0,smile-.005,.018,.005)
                       -.0015*bump(0,smile,.024,.002)-.002*bump(.029,.049,.006,.006)
                       +.002*bump(0,.016,.024,.011))
-            if self.id==0:
+            if self.id<4:
                 relief+=.002*bump(0,.073,.012,.011)-.002*bump(.032,.105,.021,.014)
                 relief+=.0016*bump(.035,.118,.028,.008)+.002*bump(.025,.05,.009,.007)
             z += front*(relief+.017*sin(a)**2)
@@ -326,13 +326,19 @@ class Model:
             blush=bump(.045,.076,.019,.014)
             tone=dye(self.skin,1+.05*bump(0,.10,.054,.086))
             tone=tone+(np.array([243,132,100])-tone)*blush*.38
-            if self.id==0:
+            if self.id<4:
                 # The raised eyelids, brows and smile replace the flat atlas marks.
                 fade*=min(1,max(0,(abs(y-.11)-.033)/.011))*min(1,max(0,(abs(y-.043)-.012)/.009))
             self.vertex(vec(x,y,z),HEAD,tone,(*uv[:2],2+round(253*fade*min(1,detail))))
         self.grid(66 if self.id<4 else 39,96 if self.id<4 else 56,face)
-        if self.id==0:
+        if self.id<4:
             self.expression(shape)
+            if self.id==3:
+                # Soft split moustache follows the upper lip.
+                for side in (-1,1):
+                    self.cord(HEAD,"b5a08b",[vec(side*x,y,z) for x,y,z in [
+                        (.001,.055,.091),(.009,.055,.09),(.018,.054,.087),(.026,.052,.082),
+                        (.030,.049,.079)]],[.003,.005,.0044,.003,.0007],8)
         scarf = self.id in (2,5)
         for s in (-1,1):
             if scarf: continue
@@ -666,15 +672,19 @@ class Model:
                     y=.646+(.006,.002,.001,.004)[j]
                     self.cord(palm,self.skin,[(.221,.68,z),(.218,y+.011,z+.002),
                         (.201,y,z+.004),(.177,y+.002,z+.005),(.161,y+.015,z+.005),
-                        (.161,y+.026,z+.004)],[.011,.010,.009,.009,.008,.004],8)
+                        (.162,y+.026,z+.004),(.168,y+.029,z+.003)],[.011,.010,.009,.009,.008,.006,.003],8)
                 self.cord(palm,self.skin,[(.214,.708,.064),(.193,.698,.077),
-                    (.171,.692,.073),(.158,.68,.060),(.158,.673,.057)],[.015,.014,.012,.01,.005],9)
+                    (.171,.692,.073),(.158,.68,.060),(.159,.67,.054)],[.015,.014,.012,.01,.005],9)
                 continue
             if self.id==0:
                 self.loft(palm,self.skin,[(.65,.014,.033,.053,-.213),(.664,.019,.039,.05,-.215),
                     (.694,.024,.038,.046,-.217),(.716,.023,.03,.042,-.217),(.728,.021,.027,.038,-.216)],14)
             else:
-                self.oval(palm,self.skin,vec(side*.217,.692,.047),(.025,.053,.038))
+                self.loft(palm,self.skin,[(.648,.013,.031,.054,side*.214),(.66,.021,.037,.051,side*.216),
+                    (.689,.024,.039,.047,side*.217),(.716,.023,.032,.042,side*.217),(.73,.02,.028,.038,side*.216)],14)
+                if self.id<4:
+                    self.loft(shoulder,thread,[(.94,.053,.055,-.018,side*.202),
+                        (.946,.056,.057,-.018,side*.202),(.949,.056,.057,-.018,side*.202)],14)
             for j in range(4):
                 z=.023+j*.016
                 length=[.043,.054,.059,.053][j]
@@ -690,7 +700,7 @@ class Model:
     def rucksack(self):
         for s in (-1,1):
             path=[(.119,.836,.001),(.123,.872,.077),(.112,.93,.095),(.107,.975,.103),
-                  (.108,1.06,.111),(.117,1.126,.095),(.125,1.164,.062),
+                  (.108,1.06,.116),(.117,1.126,.105),(.125,1.164,.070),
                   (.122,1.181,.014),(.116,1.174,-.041),(.092,1.125,-.131),(.084,1.067,-.167)]
             strap=[(s*x,y,z) for x,y,z in path]
             self.cord(CHEST,"594438",strap,.021)

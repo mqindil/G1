@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**15 Dec 2026 • B • Family portraits • base 14fb7be** Reused Hamza’s fitted eyelids, brows, smile and sculpted hand profiles across the family, preserving glasses, scarf, cap, clothing, rig and existing identifiers. Adjusted gaze, straps, grip and idle attention. Extend the upstairs rooms and outdoor restoration area. Check facial shading, sleeves and grip in Unity close-ups.
+
 **15 Dec 2026 • A • Grounding and grip • base 397d779** Updated shoe support, controlled descent (0.650 to 0.706 m/s), uneven-ground hip reach and near-hand framing. StairRun and PatioRun record real frame times, knee, ankle, support and grounding in StreetChecks. GripView frames the trowel. Full approved update in MASTER_PROMPT. Refine the family meshes. In Play Mode compare StairRun, PatioRun and GripView against 397d779. Check stop, turn, toe clearance and wall fold.
 
 ## Verified source • 15 December 2026

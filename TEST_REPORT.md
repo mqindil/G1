@@ -1,5 +1,7 @@
 # Verification ledger
 
+**15 Dec 2026 • B • Family portraits • base 14fb7be** Blender side-by-side review of all four packed meshes against 14fb7be, Android RuntimeCheck, StrideTest, Space and 4 lobby projections passed. External checks only. Unity and Android acceptance pending.
+
 **15 Dec 2026 • A • Grounding and grip • base 397d779** RuntimeCheck Android and development compile, StrideTest including 12,003 ankle positions, envelope tests at five rates and StoryTest passed. External checks only. Unity and Android acceptance pending.
 
 ## Clean checkout • 15 December 2026 • [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1)

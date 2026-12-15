@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**15 Dec 2026 • B • Family portraits • base 14fb7be** Extend the upstairs rooms and outdoor restoration area. Check facial shading, sleeves and grip in Unity close-ups.
+
 **15 Dec 2026 • A • Grounding and grip • base 397d779** Refine the family meshes. In Play Mode compare StairRun, PatioRun and GripView against 397d779. Check stop, turn, toe clearance and wall fold.
 
 ## اختبار نسخة [6ef4385](https://github.com/mqindil/G1/commit/6ef4385aeb7856ba6fa1dc64fb91e58853a70fe1) • ١٥ ديسمبر

@@ -114,7 +114,10 @@ namespace GrowingStreet
                 float look=local.sqrMagnitude<12 && local.z>0?
                     Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-32,32):Mathf.Sin(now*.72f+i)*8;
                 float nod=serving?2+Mathf.Sin(now*3.1f)*1.8f:Mathf.Sin(now*1.8f+i)*1.3f;
-                head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler(2+nod,look,0),1-Mathf.Exp(-dt*5));
+                if(family && close) nod+=Mathf.Clamp((actor.localScale.y-1.045f)*56,-3,7)
+                    +2.6f*Mathf.Sin(now*3.4f+i);
+                float tilt=family && close?3.6f*Mathf.Sin(.84f*now+i):0;
+                head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler(2+nod,look,tilt),1-Mathf.Exp(-dt*5));
             }
         }
     }
