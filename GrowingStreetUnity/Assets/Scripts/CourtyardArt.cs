@@ -54,10 +54,10 @@ namespace GrowingStreet
             "Rear wall" or "Stair wall" or "Stair riser" or
             "Plaster volume" or "Garden wall" or "West boundary" or "East boundary" or "Far boundary" => "Plaster",
             "Soil" or "Soil shoulder" or "Soil rim" or "Recess base" or "Border earth" => "Loam",
-            "Oak plank" or "Oak tread" or "Oak rail" or "Handrail" or "Family shelf" or
+            "Dining top" or "Dining leg" or "Stool leg" or "Oak plank" or "Oak tread" or "Oak rail" or "Handrail" or "Family shelf" or
             "Cedar beam" or "Cedar post" or "Overhead trellis" or "Door" or "Cedar bench" or "Bark" or
             "Backrest" or "Seat" or "Handle" or "Counter" or "Woven side" or "Woven base" or "Crate" => "Cedar",
-            "Stone base" or "Limestone splashback" or "Left stone" or "Right stone" or "Front stone" or
+            "Stone counter" or "Stone base" or "Limestone splashback" or "Left stone" or "Right stone" or "Front stone" or
             "Back stone" or "Step" or "Terracotta paver" or "Earth foundation" => "Stone",
             _ => stone ? "Stone" : null
         };
@@ -267,7 +267,17 @@ namespace GrowingStreet
             float h = floors * 2.45f;
             string plaster = palette[variant % 4], green = shutters[variant % 4];
             bool home=x==-StreetDetails.VillaX && z==StreetDetails.VillaZ;
-            if(home) Bedroom.Shell(house,plaster,h);
+            if(home)
+            {
+                plaster="ECD4AF";
+                green="367066";
+                Bedroom.Shell(house,plaster,h);
+                // Terracotta coping and short overhang above the two original bays.
+                Box(house,"Terracotta coping",0,h+.471f,1.94f,5.43f,.074f,.317f,"AF573A");
+                for(int tile=-17;tile<=17;tile++)
+                    Box(house,"Clay edge",tile*.155f,h+.514f,1.968f,.143f,.047f,.351f,
+                        tile%3==0?"C56844":"BB5E3C").localRotation=Quaternion.Euler(8,0,0);
+            }
             else Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
             Box(house, "Cornice", 0, h, 0, 5.56f, .22f, 4.26f, "EEDDCA");
             canopy.Balcony(house,floors,variant);

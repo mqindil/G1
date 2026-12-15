@@ -38,10 +38,59 @@ namespace GrowingStreet
             return Mathf.Abs(local.z-FlightZ)<.655f && Mathf.Abs(local.x)<HalfRun+.21f;
         }
 
-        public static float TreadHeight(float x)
+        // The return from the flight stays clear along the centre of the hall.
+        // Put services under the left window, dining against the built-in settee.
+        static void FamilyRoom(Transform hall)
         {
-            float u=Mathf.Clamp01((x-Origin.x+HalfRun)/(2*HalfRun));
-            return Origin.y+Mathf.Ceil(u*Treads)*Rise/Treads;
+            const string wood="AD734C", linen="F1DFC8", paint="336E68", brass="DBAE62";
+            Box(hall,"Kitchen base",-1.91f,.39f,1.47f,1.58f,.78f,.54f,paint,true);
+            Box(hall,"Stone counter",-1.91f,.812f,1.47f,1.64f,.064f,.59f,linen,true);
+            Box(hall,"Plinth",-1.91f,.048f,1.191f,1.54f,.096f,.025f,"234C49");
+            for(int i=0;i<3;i++)
+            {
+                float x=-2.43f+i*.52f;
+                Box(hall,"Cabinet door",x,.436f,1.19f,.506f,.65f,.033f,i==0?"343F45":"49877F");
+                Box(hall,"Inset",x,.423f,1.168f,.428f,.522f,.017f,i==0?"182B33":paint);
+                Box(hall,"Handle",x,.642f,1.144f,.217f,.024f,.044f,brass);
+            }
+            Box(hall,"Cooktop",-2.39f,.852f,1.45f,.506f,.016f,.45f,"25363A");
+            Box(hall,"Basin lip",-1.565f,.854f,1.425f,.566f,.022f,.407f,"B3C2BC");
+            Box(hall,"Basin",-1.565f,.866f,1.425f,.512f,.006f,.365f,"516F71");
+            Shape(hall,"Drain",PrimitiveType.Cylinder,new(-1.55f,.87f,1.42f),new(.069f,.002f,.069f),"25363A");
+            Box(hall,"Tap riser",-1.565f,.99f,1.647f,.041f,.291f,.041f,"9FAEAA");
+            Box(hall,"Tap spout",-1.565f,1.124f,1.559f,.041f,.04f,.208f,"D2D9D6");
+            Box(hall,"Aerator",-1.565f,1.088f,1.474f,.044f,.053f,.044f,"9FAEAA");
+            Box(hall,"Dining top",1.473f,.709f,.525f,.739f,.072f,1.079f,wood,true);
+            Box(hall,"Woven runner",1.44f,.748f,.525f,.282f,.006f,1.075f,"C75E43");
+            Box(hall,"Stool seat",.838f,.431f,.542f,.39f,.065f,.409f,paint,true);
+            foreach(int side in new[]{-1,1})
+            {
+                float x=-2.39f+.118f*side;
+                Shape(hall,"Hob ring",PrimitiveType.Cylinder,new(x,.862f,1.45f),new(.193f,.003f,.193f),"819492");
+                Shape(hall,"Hob",PrimitiveType.Cylinder,new(x,.866f,1.45f),new(.161f,.003f,.161f),"263437");
+                foreach(int end in new[]{-1,1})
+                {
+                    Box(hall,"Dining leg",1.473f+.292f*side,.337f,.525f+.452f*end,.072f,.674f,.072f,wood,true);
+                    Box(hall,"Stool leg",.838f+.15f*side,.2f,.542f+.149f*end,.056f,.4f,.056f,wood,true);
+                }
+                var at=new Vector3(1.478f,.76f,.524f+.305f*side);
+                Shape(hall,"Plate",PrimitiveType.Cylinder,at,new(.243f,.009f,.243f),linen);
+                Shape(hall,"Painted rim",PrimitiveType.Cylinder,at+Vector3.up*.01f,new(.212f,.002f,.212f),paint);
+                Shape(hall,"Glaze",PrimitiveType.Cylinder,at+Vector3.up*.012f,new(.196f,.002f,.196f),linen);
+            }
+            Shape(hall,"Fruit bowl",PrimitiveType.Cylinder,new(1.466f,.786f,.525f),new(.298f,.037f,.247f),paint);
+            for(int i=-1;i<=1;i++)
+                Ball(hall,"Fruit",new(1.473f+i*.087f,.852f,.53f+i*i*.016f),new(.093f,.092f,.091f),i==0?"99AB44":"E79437");
+            var fixture=Group(hall,"Dining pendant",new(1.47f,2.29f,.527f));
+            Box(fixture,"Flex",0,.253f,0,.018f,.403f,.018f,"344647");
+            Shape(fixture,"Shade",PrimitiveType.Cylinder,Vector3.zero,new(.41f,.103f,.41f),paint);
+            Shape(fixture,"Diffuser",PrimitiveType.Cylinder,Vector3.down*.105f,new(.377f,.006f,.377f),"FFE6AD");
+            var lamp=Group(fixture,"Warm fill",Vector3.down*.19f).gameObject.AddComponent<Light>();
+            lamp.type=LightType.Point;
+            lamp.color=ColorOf("FFEDCE");
+            lamp.intensity=1.22f;
+            lamp.range=4.45f;
+            lamp.shadows=LightShadows.None;
         }
 
         static void Hall(Transform world)
@@ -96,6 +145,7 @@ namespace GrowingStreet
                 Box(hall,"Landscape",-.47f+.57f*i,1.54f,-.583f,.4f,.425f,.011f,i==1?blue:"94C8CC");
                 Ball(hall,"Sun",new(-.53f+.57f*i,1.598f,-.57f),new(.132f,.132f,.018f),"FFCC77");
             }
+            FamilyRoom(hall);
             BakeBlocks(hall);
         }
 
@@ -143,6 +193,14 @@ namespace GrowingStreet
             Box(room,"Sail",-.22f,1.66f,-1.84f,.21f,.35f,.03f,cream).localRotation=Quaternion.Euler(0,0,-21);
             Box(room,"Felucca",-.21f,1.46f,-1.82f,.49f,.071f,.03f,wood);
             var windows=Group(world,"Front room windows",Origin);
+            foreach(int side in new[]{-1,1})
+            {
+                float x=side*2.766f;
+                Box(windows,"Side frame",x+side*.016f,1.605f,1.046f,.019f,1.381f,1.07f,cream);
+                Box(windows,"Side light",x,1.605f,1.046f,.033f,1.282f,.976f,"A4CCCD");
+                Box(windows,"Side sash",x-side*.023f,1.605f,1.046f,.026f,1.291f,.048f,cream);
+                Box(windows,"Side sash",x-side*.027f,1.809f,1.046f,.026f,.047f,.991f,cream);
+            }
             foreach(var floor in new[]{room,windows})
             foreach(int side in new[]{-1,1})
             {
@@ -151,6 +209,12 @@ namespace GrowingStreet
                 Box(floor,"Sunlit glass",x,1.61f,1.761f,1.20f,1.45f,.021f,"A4CCCD");
                 Box(floor,"Window bar",x,1.61f,1.742f,.046f,1.47f,.024f,cream);
                 Box(floor,"Window bar",x,1.90f,1.741f,1.21f,.047f,.025f,cream);
+                if(floor==windows && side<0)
+                {
+                    Box(floor,"Rolled blind",x,2.417f,1.684f,1.435f,.132f,.094f,teal);
+                    Box(floor,"Blind binding",x,2.353f,1.663f,1.438f,.032f,.104f,wood);
+                    continue;
+                }
                 Box(floor,"Sill",x,.804f,1.679f,1.41f,.095f,.246f,wood);
                 Box(floor,"Curtain rail",x,2.453f,1.686f,1.607f,.042f,.044f,wood);
                 for(int j=0;j<6;j++)

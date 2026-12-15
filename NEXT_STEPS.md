@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## M4 • Shared home • 15 December
+
+Inspect LobbyPlay, LobbyProfile, LobbyBack and Kitchen. Walk past the stool and return upstairs at night. Compare indoor camera clearance and GPU time.
+
 ## M3 • Hamza • 15 December
 
 Check LobbyPlay and a moving third-person camera, then test stair pivots, crouch and both hands on the can. Profile skinning cost on Android.

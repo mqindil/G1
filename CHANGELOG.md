@@ -1,5 +1,9 @@
 # Change history
 
+## 15 December 2026 • M4 • Shared home • from 81fa20a
+
+Retained the two-storey villa and garden. Added a kitchen, dining area, side glazing, pendant, warm plaster, coping and trailing balcony blooms. Adjusted lobby sun and camera.
+
 ## 15 December 2026 • M3 • Hamza • from 970b286
 
 Remodelled the eyes, eyelids, brows, smile, hair, hoodie and undershirt, cargo pockets, hand, shoes and pack straps. Updated idle, stair pace, crouch and can support.

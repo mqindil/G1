@@ -150,6 +150,30 @@ namespace GrowingStreet
                     Leaf(foliage,blossom,Quaternion.Euler(0,j*60,0)*new Vector3(.054f,.035f,0),
                         .021f,ColorOf(i%2==0?"F8C368":"FFF2D9"));
             }
+            // Fan stems from the existing balcony planter, over the outside
+            // of the railing. Keep the arch and the cleaning strip untouched.
+            Vector3 Facade(float x,float y,float z)=>Bedroom.Origin-Vector3.up*.024f+
+                new Vector3(x*1.13f,y*1.18f,z*1.09f);
+            for(int strand=0;strand<6;strand++)
+            {
+                float start=.26f+.095f*strand, length=.45f+.17f*(strand%3);
+                var prev=Facade(start,2.94f,2.66f);
+                for(int i=0;i<=10;i++)
+                {
+                    float t=i*.1f;
+                    var point=Facade(start+(.14f*strand-.58f)*t+.035f*Mathf.Sin(i+strand),
+                        2.95f+.14f*Mathf.Sin(t*Mathf.PI)-length*t*t,2.68f+.28f*Mathf.Min(1,t*2.7f));
+                    Leaf(foliage,prev,point-prev,.008f,ColorOf("5A7134"));
+                    for(int j=0;j<3;j++)
+                        Leaf(foliage,point,Quaternion.Euler(0,91*i+j*120,0)*new Vector3(.114f,.06f-.072f*t,0),
+                            .047f,ColorOf((i+j)%2==0?"578335":"416A3A"));
+                    if((strand+i)%3==1)
+                        for(int petal=0;petal<5;petal++)
+                            Leaf(foliage,point,Quaternion.Euler(0,petal*72,0)*new Vector3(.071f,.042f,.04f),
+                                .034f,ColorOf(petal%2==0?"CE3968":"EC6691"));
+                    prev=point;
+                }
+            }
             StreetMesh.Place(yard,foliage.Finish("Flowering edges"),Vector3.zero);
         }
 

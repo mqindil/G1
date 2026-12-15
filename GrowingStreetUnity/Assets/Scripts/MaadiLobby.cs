@@ -14,7 +14,7 @@ namespace GrowingStreet
 
         bool inLobby;
         int turnFinger = -1;
-        float turnX, turnSpeed, stageAngle = -5;
+        float turnX, turnSpeed, stageAngle = 9;
         enum LobbyPage { Play, Map, Inventory, Progress, Challenge }
         static readonly string[] PageNames = { "Play", "Map", "Inventory", "Progress", "Challenge" };
         static readonly Glyph[] PageIcons = { Glyph.Play, Glyph.Map, Glyph.Bag, Glyph.Leaf, Glyph.Duo };
@@ -107,7 +107,11 @@ namespace GrowingStreet
         void EnterLobby()
         {
             view.cullingMask = ~0;
-            view.fieldOfView = 37;
+            view.fieldOfView = 43;
+            // Soft front-quarter light across Hamza and the shared family facade.
+            // StartTurn restores the normal day/night arc through SyncStory.
+            RenderSettings.sun.transform.rotation=Quaternion.Euler(39,149,0);
+            Shader.SetGlobalVector(SunId,-RenderSettings.sun.transform.forward);
             cardFinger = turnFinger = -1;
             turnSpeed = 0;
             if (inLobby) { PoseLobby(); return; }
@@ -145,7 +149,7 @@ namespace GrowingStreet
             hamza.Present(time);
             // At the default three-quarter stance the camera is to Hamza's
             // left and below his eye line. Keep the gaze relaxed on rotation.
-            float gaze=Mathf.Cos((stageAngle+5)*Mathf.Deg2Rad);
+            float gaze=Mathf.Cos((stageAngle-9)*Mathf.Deg2Rad);
             heroHead.localRotation = Quaternion.Euler(6.5f+1.3f*Mathf.Sin(time*1.5f),
                 4*gaze+3.4f*Mathf.Sin(time*.82f),-2.3f);
             if (!Inspecting && tool != Tool.Hand)
@@ -159,8 +163,8 @@ namespace GrowingStreet
             var safe = Layout;
             float stageHeight=2.39f*Screen.height/safe.height;
             float distance=.5f*stageHeight/Mathf.Tan(.5f*view.fieldOfView*Mathf.Deg2Rad);
-            var aim=hero.position+Vector3.up*.805f;
-            var orbit=Quaternion.Euler(5,195,0);
+            var aim=hero.position+Vector3.up*.77f;
+            var orbit=Quaternion.Euler(1.5f,212,0);
             float dx=(safe.center.x/Screen.width-.5f)*stageHeight*view.aspect;
             float dy=((safe.y+.406f*safe.height)/Screen.height-.5f)*stageHeight;
             view.transform.SetPositionAndRotation(aim+orbit*new Vector3(-dx,dy,-distance),orbit);

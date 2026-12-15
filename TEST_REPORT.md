@@ -1,5 +1,9 @@
 # Verification ledger
 
+## 15 December 2026 • M4 • Shared home • from 81fa20a
+
+Blender geometry check of the hall and kitchen from Bedroom.cs. Space checked 17 steps, kitchen and dining approaches, 23 destinations, and the packed silhouette at eight angles for each of four landscape safe areas. External script checks, movement tests and story rules passed. Unity Editor, packaging and phone acceptance remain unverified.
+
 ## 15 December 2026 • M3 • Hamza • from 970b286
 
 Blender comparison of packed front, oblique and rear views plus face detail. Corrected separated hair and shoe trim. 19,665 vertices and 35,836 triangles (previously 18,598 and 33,352), 15 unchanged bind points. 2,364 packed sole angles and 12,003 stair positions passed. Three external script compilations, stride, story and space passed. Unity Editor, packaging and phone acceptance remain unverified.

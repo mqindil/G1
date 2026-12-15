@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## 15 December 2026 • M4 • Shared home • from 81fa20a
+
+Retained the two-storey villa and garden. Added a kitchen, dining area, side glazing, pendant, warm plaster, coping and trailing balcony blooms. Adjusted lobby sun and camera. Inspect LobbyPlay, LobbyProfile, LobbyBack and Kitchen. Walk past the stool and return upstairs at night. Compare indoor camera clearance and GPU time. The owner handles Unity uploads manually.
+
 ## 15 December 2026 • M3 • Hamza • from 970b286
 
 Remodelled the eyes, eyelids, brows, smile, hair, hoodie and undershirt, cargo pockets, hand, shoes and pack straps. Updated idle, stair pace, crouch and can support. Check LobbyPlay and a moving third-person camera, then test stair pivots, crouch and both hands on the can. Profile skinning cost on Android. The owner handles Unity uploads manually.

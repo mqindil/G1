@@ -12,7 +12,7 @@ namespace GrowingStreet
         {
             Off, LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge,
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
-            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady
+            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack
         }
 
         Inspection inspect;
@@ -136,6 +136,11 @@ namespace GrowingStreet
                 {
                     SelectPage((LobbyPage)((int)inspect-(int)Inspection.LobbyPlay));
                 }
+                else if(inspect is Inspection.LobbyProfile or Inspection.LobbyBack)
+                {
+                    SelectPage(LobbyPage.Play);
+                    stageAngle=inspect==Inspection.LobbyBack?212:122;
+                }
                 else if(inspect is Inspection.FullMap or Inspection.FullInventory or Inspection.LocalReady)
                 {
                     SelectPage(inspect==Inspection.FullMap?LobbyPage.Map:
@@ -155,6 +160,9 @@ namespace GrowingStreet
                         case Inspection.Bedroom: SetInspectionPose(Bedroom.Wake,90); break;
                         case Inspection.Staircase:
                             SetInspectionPose(Bedroom.Origin+new Vector3(0,Bedroom.Rise*.5f+.036f,Bedroom.FlightZ),-90,27);
+                            break;
+                        case Inspection.Kitchen:
+                            SetInspectionPose(Bedroom.Origin+new Vector3(.12f,.035f,-.12f),-51,14);
                             break;
                         case Inspection.Hall: SetInspectionPose(hallExit+Vector3.up*.035f,59); break;
                         case Inspection.Arrival: SetInspectionPose(Arrival+Vector3.back*2.15f,0); break;

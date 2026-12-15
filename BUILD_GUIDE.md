@@ -62,7 +62,8 @@ Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspec
 | FullMap, FullInventory, LocalReady | Confirm no lobby cards and Back restores the original selection |
 | BeanDemo, HarvestDemo | Steps 1–6 or 1–3. Pause, resume, replay, go back and watch the final summary. Start Task must preserve the bed, stock and scores |
 | LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge | Test a swipe, a cancelled drag, either arrow and a repeat tap on every card. Check district zoom, inventory orbit, journal, local ready and Back. Confirm no bottom strip in full views. |
-| Bedroom, Staircase, Hall, Arrival | Door anchor from three poses, landing turns, route, arrival and camera clearance |
+| LobbyProfile, LobbyBack | Check the side seam, swept fringe, hood, pack and shoe contact |
+| Bedroom, Staircase, Hall, Kitchen, Arrival | Door anchor with player offsets and camera turns, landing turns, furniture, route and camera clearance |
 | CleaningDemo 1–4, PumpDemo 1–3, PlantingDemo 1–6, WasteDemo 1–4 | Gloves, carry and tray, supervised pump, young fig, clean tap and shutoff, unrelated examples |
 | Cleaning, Sorting, Dig, Fill, Water | Grabber, retry, trowel, clean source and measured dose |
 | Resume | Advance to a carried bottle, reject an invalid primary, read the previous task, restore the good primary and re-enter |

@@ -144,6 +144,13 @@ check_path([(-.82,.56),(-.29,.35),(2.27,0),(2.27,flight),(-2.27,flight)])
 b[:]=outer
 rect('sofa',hx+2.32,hz+.53,.79,1.86)
 rect('stair wall',hx+.48,hz-.697,4.62,.094)
+# Use the actual generated fixture footprints, including the counter overhang.
+for label in ['Stone counter','Dining top','Stool seat']:
+    x,y,z,w,h,d=row(room,r'Box\(hall,"'+label+'",'+','.join(['([-.0-9]+)f']*6))
+    assert -.65<z-d/2 and z+d/2<1.98 and abs(x)+w/2<2.79
+    rect(label,hx+x,hz+z,w,d)
+check_path([(-2.27,-.06),(-1.74,.61),(-.18,.43),(.26,.48),(.02,1.32)])
+print('Kitchen and dining approaches clear')
 check_path([(-2.27,flight),(-2.27,-.06),(0,1.32),(0,2.98)])
 rect('stairs',hx+.49,hz+flight,4.58,1.28)
 print('Upstairs, landing,',count,'treads, lower return and open doorway pass')
@@ -206,3 +213,38 @@ while todo:
 for x,z in spots:
     assert min(hypot(a/4-x,c/4-z) for a,c in walked)<.31,(x,z)
 print('Story destinations',len(spots),'reachable cells',len(walked),'including door, tank, both recycling desks and river lookout')
+
+# Project the packed Hamza silhouette into the same padded landscape safe area.
+# Static bind pose only. Animation and occlusion require an actual Game view.
+import gzip,struct
+from math import tan,radians
+lobby=Path('Assets/Scripts/MaadiLobby.cs').read_text()
+fov=float(re.search(r'view.fieldOfView = ([0-9]+);',lobby)[1])
+tilt,yaw=row(lobby,r'var orbit=Quaternion.Euler\(([.0-9]+)f,([0-9]+),0\)')
+height=float(re.search(r'stageHeight=([.0-9]+)f',lobby)[1])
+aim=float(re.search(r'var aim=hero.position\+Vector3.up\*([.0-9]+)f',lobby)[1])
+centre=float(re.search(r'safe.y\+([.0-9]+)f\*safe.height',lobby)[1])
+top=float(re.search(r'CardStrip\(Rect r\) => Area\(r,[.0-9]+f,([.0-9]+)f',lobby)[1])
+data=gzip.decompress(Path('Assets/Resources/Maadi/Hamza.bytes').read_bytes())
+_,joints,vertices,_=struct.unpack_from('<4sHHI',data)
+coords=list(struct.iter_unpack('<3h14x',data[12+12*joints:12+12*joints+20*vertices]))
+pitch=radians(tilt)
+for width,screen_h,cutout in [(1024,768,0),(1280,720,0),(2400,1080,102),(2160,1080,-94)]:
+    pad=max(8,min(24,screen_h*.027))
+    scale=(screen_h-2*pad)/height
+    safe_w=width-2*pad-abs(cutout)
+    distance=.5*screen_h/scale/tan(radians(fov*.5))
+    low,high=1,0
+    for angle in range(0,360,45):
+        rot=radians(angle-yaw)
+        for vx,vy,vz in coords:
+            x=(vx*cos(rot)+vz*sin(rot))/16000
+            z=(vz*cos(rot)-vx*sin(rot))/16000
+            y=vy/16000-aim
+            size=distance/(distance+z*cos(pitch)-y*sin(pitch))
+            u=.5+(x*scale*size+.5*cutout*(size-1))/safe_w
+            v=.5-((y*cos(pitch)+z*sin(pitch))/height+.5-centre)*size
+            low=min(low,v)
+            high=max(high,v)
+            assert .33<u<.68 and .008<v<top-.005,(width,angle,u,v)
+    print('Lobby bind projection',width,screen_h,round(low,3),round(high,3),'strip',top)
