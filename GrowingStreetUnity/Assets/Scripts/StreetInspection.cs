@@ -12,7 +12,7 @@ namespace GrowingStreet
         {
             Off, LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge,
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
-            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume
+            PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady
         }
 
         Inspection inspect;
@@ -78,7 +78,8 @@ namespace GrowingStreet
                 return;
             }
             var task=inspect switch {
-                Inspection.LobbyInventory or Inspection.Dig=>TaskId.Dig,
+                Inspection.BeanDemo or Inspection.HarvestDemo=>TaskId.Done,
+                Inspection.LobbyInventory or Inspection.FullInventory or Inspection.Dig=>TaskId.Dig,
                 Inspection.LobbyProgress or Inspection.WasteDemo=>TaskId.Collection,
                 Inspection.Arrival or Inspection.CleaningDemo=>TaskId.Garden,
                 Inspection.Cleaning or Inspection.Resume=>TaskId.Pickup,
@@ -90,6 +91,11 @@ namespace GrowingStreet
                 _=>TaskId.Door
             };
             var seed=new Restoration {task=task,sorted=task>=TaskId.Pool?63:0,carried=task==TaskId.Sort?1:-1};
+            if(task==TaskId.Done)
+            {
+                seed.delivered=4;
+                if(inspect==Inspection.HarvestDemo) PlayerPrefs.SetInt("bed1",6);
+            }
             if(!seed.Valid()) throw new System.InvalidOperationException("Invalid inspection state");
             PlayerPrefs.SetString(StoryKey,JsonUtility.ToJson(seed));
             capturePending=true;
@@ -125,10 +131,21 @@ namespace GrowingStreet
             try
             {
                 bool demo=inspect is Inspection.CleaningDemo or Inspection.PlantingDemo
-                    or Inspection.PumpDemo or Inspection.WasteDemo;
+                    or Inspection.PumpDemo or Inspection.WasteDemo or Inspection.BeanDemo or Inspection.HarvestDemo;
                 if(inspect<=Inspection.LobbyChallenge)
                 {
                     SelectPage((LobbyPage)((int)inspect-(int)Inspection.LobbyPlay));
+                }
+                else if(inspect is Inspection.FullMap or Inspection.FullInventory or Inspection.LocalReady)
+                {
+                    SelectPage(inspect==Inspection.FullMap?LobbyPage.Map:
+                        inspect==Inspection.FullInventory?LobbyPage.Inventory:LobbyPage.Challenge);
+                    OpenCategory();
+                }
+                else if(inspect is Inspection.BeanDemo or Inspection.HarvestDemo)
+                {
+                    StartGarden();
+                    WatchBed();
                 }
                 else
                 {
@@ -175,17 +192,29 @@ namespace GrowingStreet
                     throw new System.InvalidOperationException("Sorting entry failed");
                 if(onMission && destination && destination.gameObject.activeSelf)
                 {
-                    // Rotate the lens while evaluating the same live objective.
-                    Vector3 anchor=destination.position;
+                    // Probe one objective without running another route-selection tick.
+                    Vector3 anchor=destination.position, start=hero.position;
                     var saved=view.transform.rotation;
-                    for(int i=1;i<=3;i++)
+                    body.enabled=false;
+                    try
                     {
-                        view.transform.rotation=Quaternion.Euler(15,i*90,0);
-                        UpdateDestination();
-                        if((destination.position-anchor).sqrMagnitude>1e-7f)
-                            throw new System.InvalidOperationException("Camera moved the destination");
+                        for(int i=1;i<=4;i++)
+                        {
+                            view.transform.rotation=Quaternion.Euler(15,i*90,0);
+                            hero.position=start+Vector3.right*(.075f*(i-2));
+                            UpdateDestination();
+                            if(destination.gameObject.activeSelf && (destination.position-anchor).sqrMagnitude>1e-7f)
+                                throw new System.InvalidOperationException("Camera or player moved the destination");
+                        }
                     }
-                    view.transform.rotation=saved;
+                    finally
+                    {
+                        view.transform.rotation=saved;
+                        hero.position=start;
+                        body.enabled=true;
+                        Physics.SyncTransforms();
+                        UpdateDestination();
+                    }
                 }
                 ReportInspection();
                 EndCapture();
@@ -198,7 +227,7 @@ namespace GrowingStreet
         {
             inspectStep=Mathf.Clamp(inspectStep,1,sequence.Count);
             for(int i=1;i<inspectStep;i++) { sequence.Tick(30); sequence.Next(); }
-            sequence.Tick(sequence.Current.duration*.58f);
+            sequence.Tick(sequence.Duration*(sequence.Result?.93f:.58f));
         }
 
         void ReportInspection()

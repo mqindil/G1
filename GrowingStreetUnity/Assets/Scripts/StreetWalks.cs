@@ -64,7 +64,7 @@ namespace GrowingStreet
                 // radius. Pause stock work and face them before they reach it.
                 bool serving=actor==seller && !inLobby && toPlayer.z>1.03f &&
                     toPlayer.z<4.94f && Mathf.Abs(hero.position.x-StreetDetails.Stand.x)<2.64f;
-                bool talk=serving || family && !inLobby && helper==i && Time.unscaledTime<hintUntil && message=="talk"+i;
+                bool talk=serving;
                 Vector3 toward=w.path[w.next]-actor.position;
                 toward.y=0;
                 float d=toward.magnitude;

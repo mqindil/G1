@@ -228,6 +228,11 @@ namespace GrowingStreet
             basketCollider = basket.gameObject.AddComponent<BoxCollider>();
             basketCollider.center = new Vector3(0, .19f, 0);
             basketCollider.size = new Vector3(.64f, .38f, .49f);
+            WeaveBasket(basket);
+        }
+
+        static void WeaveBasket(Transform basket)
+        {
             Box(basket, "Woven base", 0, .074f, 0, .58f, .10f, .43f, "AD7847");
             foreach (int side in new[] { -1, 1 })
             {
@@ -447,7 +452,6 @@ namespace GrowingStreet
             }
             else
             {
-                Nearby();
                 if (!marketTrip && Input.GetKeyDown(KeyCode.I)) { OpenInventory(); return; }
                 if (!marketTrip && Input.GetKeyDown(KeyCode.Tab)) SelectNextTarget();
                 if (Input.GetKeyDown(KeyCode.E))
@@ -784,7 +788,6 @@ namespace GrowingStreet
             UpdateHeroVisibility();
             desiredYaw=yaw=180; desiredPitch=pitch=13;
             velocity=viewLead=Vector3.zero;
-            helper=-1;
             cameraReach=cameraLead=walkSpeed=turnRate=0;
             ResetBoom(); hamza.ResetSteps();
             travel=Vector3.zero;
@@ -822,6 +825,11 @@ namespace GrowingStreet
         {
             if (busy || mode != ScreenMode.Play) return;
             visibleHint=null;
+            if(!duel && !carrying && story.Complete && PlayerPrefs.GetInt(BedLessonKey)==0)
+            {
+                WatchBed();
+                return;
+            }
             Vector3 p = chosen == 3 ? Tap : Beds[chosen];
             if (Vector3.Distance(hero.position, p) > 2.05f) { message = "closer"; return; }
             if (chosen == 3)

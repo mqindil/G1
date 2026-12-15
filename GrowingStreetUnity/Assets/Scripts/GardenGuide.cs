@@ -6,13 +6,6 @@ namespace GrowingStreet
     public sealed partial class GardenGame
     {
         float focusUntil;
-        int helper = -1;
-        static readonly string[] Family = { "Omar", "Grandma", "Grandpa" };
-        static readonly string[] Advice = {
-            "Try the blue tap by the herb shelf.",
-            "Wait two mornings after watering.",
-            "Cover each seed with the trowel."
-        };
         static readonly string[] SoilState = { "Ready to dig", "Open hole", "Seed planted", "Needs water",
             "Watered", "Seedling", "Ready to pick" };
         static readonly string[] SoilKeys = { "bare","hole","sown","covered","wet","shoot","ripe" };
@@ -27,32 +20,9 @@ namespace GrowingStreet
         }
         void Locate(int i) { marketTrip=false; Resume(); FocusSite(i); }
 
-        void AskFamily()
-        {
-            if(helper<0) return;
-            message="talk"+helper;
-            visibleHint=null;
-            hintUntil=Time.unscaledTime+5;
-            Vector3 v=neighbours[helper].position-hero.position;
-            desiredYaw=Mathf.Atan2(v.x,v.z)*Mathf.Rad2Deg;
-            desiredPitch=first?1:8;
-        }
-        void Nearby()
-        {
-            int nearby=-1;
-            float distance=2.35f*2.35f;
-            for(int i=0;i<neighbours.Count;i++)
-            {
-                float d=(neighbours[i].position-hero.position).sqrMagnitude;
-                if (d>=distance) continue;
-                distance=d;
-                nearby=i;
-            }
-            helper=nearby;
-        }
-
         void DrawGarden(Rect r)
         {
+            if(demonstration!=null) { DrawLesson(r); return; }
             if(marketTrip && !busy) { DrawTrip(r); return; }
             if(timeLapse)
             {
@@ -111,8 +81,8 @@ namespace GrowingStreet
                     carrying?"Put down":"Pick up",MoveBasket,false,Glyph.Basket);
             if(!atMarket && !duel && !carrying && !BasketWithinReach() && finishedStages==2)
                 MarketButton(Area(r,0,.177f,.235f,.113f),25,3,"03   Fruit market",GuideMarket,false);
-            if(helper>=0)
-                Button(Area(r,.765f,.177f,.235f,.125f),7,null,Family[helper],AskFamily,false,Glyph.Duo);
+            if(!duel && !atMarket && !carrying && story.Complete)
+                Button(Area(r,.765f,.177f,.235f,.125f),7,null,"Watch",WatchBed,false,Glyph.Play);
             if(!atMarket) DrawDestination(r);
 
             float gap=.011f*h;
@@ -170,12 +140,9 @@ namespace GrowingStreet
             {
                 Rect hint=Area(r,.257f,first?.173f:.67f,.486f,.096f);
                 Fill(hint,Panel,h*.035f);
-                int guide=message=="talk0"?0:message=="talk1"?1:message=="talk2"?2:-1;
                 Rect words=Area(hint,.03f,0,.94f,1);
-                if(!duel && moist && (message=="talk2" || (canTryAgain && message=="wait")))
-                    MarketText(words,31,"Gedo says the soil is damp. Wait or water again?",.039f*h,Ivory);
-                else DrawText(words,guide<0?message:null,guide<0?EnglishHint(message):
-                    Family[guide]+": "+Advice[guide],h*.039f,Ivory);
+                if(canTryAgain && message=="wait") DrawText(words,null,"Moist soil",.039f*h,Mint);
+                else DrawText(words,message,EnglishHint(message),.039f*h,Ivory);
             }
             DrawStick();
         }

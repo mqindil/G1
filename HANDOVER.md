@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## 15 December 2026 • M2 • Visual practice • from a7c190b
+
+Removed the teaching wrist and family advice. The shared lesson cursor now pauses, replays and recaps objects. Added a protective kit, bean sowing, growth over two mornings and basket collection with independent practice. Open CleaningDemo, PumpDemo, PlantingDemo, WasteDemo, BeanDemo and HarvestDemo. Check each result and compare the live bed before and after Start Task. The owner handles Unity uploads manually.
+
 ## 15 December 2026 • M1 • Lobby • from 0846e99
 
 Five straight cards, highlighted selection, arrow browsing, repeat tap and explicit actions. The district fills the preview, inventory rotates a physical item, and full screens retain Back. Added a local challenge ready screen. Inspect LobbyMap and LobbyInventory at 4:3, 16:9 and 20:9. Check tool clearance and Back, then the numbered teaching scenes. The owner handles Unity uploads manually.

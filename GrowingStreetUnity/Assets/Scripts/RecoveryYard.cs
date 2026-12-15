@@ -62,6 +62,38 @@ namespace GrowingStreet
             jawRight.localRotation=Quaternion.Euler(0,25*amount,0);
         }
 
+        static Transform GardenGlove(Transform parent,int side,bool curled)
+        {
+            var glove=Group(parent,"Garden glove",Vector3.zero);
+            Ball(glove,"Knitted palm",new(0,-.041f,0),new(.109f,.11f,.061f),"358669");
+            Shape(glove,"Cuff",PrimitiveType.Cylinder,new(0,.009f,0),new(.096f,.023f,.069f),"195846");
+            Shape(glove,"Cuff trim",PrimitiveType.Cylinder,new(0,.029f,0),new(.098f,.004f,.071f),"E5B961");
+            for(int finger=0;finger<4;finger++)
+            {
+                float length=finger==3?.057f:finger==1?.08f:.071f;
+                var baseAt=new Vector3(side*(finger-1.5f)*.024f,-.075f,0);
+                var end=baseAt+new Vector3(0,-length*(curled?.36f:.91f),curled?.05f:0);
+                var digit=Ball(glove,"Rubber finger",(baseAt+end)*.5f,new(.026f,(end-baseAt).magnitude+.026f,.031f),"266956");
+                digit.localRotation=Quaternion.FromToRotation(Vector3.up,end-baseAt);
+            }
+            Ball(glove,"Thumb",new(-side*.054f,-.053f,.018f),new(.034f,.074f,.042f),"327B61")
+                .localRotation=Quaternion.Euler(-27,0,-side*31);
+            return glove;
+        }
+
+        void StockSafetyKit()
+        {
+            for(int side=-1;side<=1;side+=2)
+            {
+                var glove=GardenGlove(kitRack,side,false);
+                glove.localPosition=new(.215f+side*.074f,.017f,-.121f);
+                glove.localRotation=Quaternion.Euler(90,side*9,0);
+            }
+            var grab=MakeGrabber(kitRack);
+            grab.localPosition=new(.04f,.022f,.012f);
+            grab.localRotation=Quaternion.Euler(0,-90,0);
+        }
+
         Transform MakeGrabber(Transform grip,bool live=false)
         {
             var tool=Group(grip,"Litter grabber",Vector3.zero);
@@ -75,8 +107,12 @@ namespace GrowingStreet
                 Rod(pivot,Vector3.zero,hinge-pivot.localPosition,.013f,"314850");
                 Rod(pivot,hinge-pivot.localPosition,new(s*.054f,0,.203f),.019f,"E69A46");
             }
-            var glove=Ball(tool,"Rubber glove",Vector3.zero,new(.128f,.128f,.154f),"309273");
-            if(live) workGlove=glove;
+            if(live)
+            {
+                workGlove=GardenGlove(tool,1,true);
+                workGlove.localPosition=new(-.018f,.077f,0);
+                workGlove.localRotation=Quaternion.Euler(0,90,0);
+            }
             return tool;
         }
 
@@ -225,9 +261,7 @@ namespace GrowingStreet
             trowelRack.localScale=Vector3.one*.88f;
             kitRack=Group(transform,"Checked out at nursery",desk.position+Vector3.up*.875f);
             BuildResults(desk.position+Vector3.up*.871f);
-            var sample=MakeGrabber(kitRack);
-            sample.localPosition=new(.24f,.061f,0);
-            sample.localRotation=Quaternion.Euler(0,-90,0);
+            StockSafetyKit();
             for(int i=0;i<3;i++)
             {
                 var bin=Group(fixedParts,Materials[i]+" tray",Bay(i));
@@ -245,8 +279,8 @@ namespace GrowingStreet
                 litter[i]=Scrap(transform,i%3);
                 BuildDebris(i);
             }
-            leftGlove=Ball(hamza.LeftHand,"Work glove",new(0,-.043f,.014f),new(.119f,.153f,.117f),"309273");
-            rightGlove=Ball(hamza.RightHand,"Work glove",new(0,-.043f,.014f),new(.119f,.153f,.117f),"309273");
+            leftGlove=GardenGlove(hamza.LeftHand,-1,true);
+            rightGlove=GardenGlove(hamza.RightHand,1,true);
 
             puddle=Group(transform,"Standing water",Pool);
             Ball(puddle,"Pool",new(0,.032f,0),new(1.42f,.085f,1.49f),"668B87");

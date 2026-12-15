@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## M2 • Visual practice • 15 December
+
+Open CleaningDemo, PumpDemo, PlantingDemo, WasteDemo, BeanDemo and HarvestDemo. Check each result and compare the live bed before and after Start Task.
+
 ## M1 • Lobby • 15 December
 
 Inspect LobbyMap and LobbyInventory at 4:3, 16:9 and 20:9. Check tool clearance and Back, then the numbered teaching scenes.

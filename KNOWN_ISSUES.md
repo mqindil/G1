@@ -19,4 +19,4 @@ Append dated fixes or move resolved issues to CHANGELOG and TEST_REPORT. Record 
 
 ## Adventure update after 24f753e
 
-Android 12 predates this update. The new editor window, isolated save mode, screenshots and camera assertions still need a real Unity session. Check split-level guidance, head clearance, shadows, foot placement, tool grip and HUD cutouts in both views. Compare the actual garden and character to approved reference images when supplied. Written direction guided this pass. New lesson labels are English. No new Arabic atlas was generated.
+Android 12 predates this update. The new editor window, isolated save mode, screenshots and camera assertions still need a real Unity session. Check split-level guidance, head clearance, shadows, foot placement, tool grip and HUD cutouts in both views. Compare the actual garden and character to approved reference images from the 15 December brief. Check the held tool and gloves from both cameras. The six lessons still require visual review of contact, recap speed and replay on a phone. New lesson labels are English. No new Arabic atlas was generated.

@@ -1,5 +1,9 @@
 # Project state • 15 December 2026
 
+## 15 December 2026 • M2 • Visual practice • from a7c190b
+
+Removed the teaching wrist and family advice. The shared lesson cursor now pauses, replays and recaps objects. Added a protective kit, bean sowing, growth over two mornings and basket collection with independent practice. See [test evidence](TEST_REPORT.md) for the scope of verification.
+
 ## 15 December 2026 • M1 • Lobby • from 0846e99
 
 Five straight cards, highlighted selection, arrow browsing, repeat tap and explicit actions. The district fills the preview, inventory rotates a physical item, and full screens retain Back. Added a local challenge ready screen. See [test evidence](TEST_REPORT.md) for the scope of verification.

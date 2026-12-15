@@ -6,7 +6,8 @@ namespace GrowingStreet
     enum Clip
     {
         Gloves, Lift, Sort, Clear, StandBack, Supervise, Sealed,
-        Dig, Set, Cover, Fill, Pour, Moist, Reuse, Recycle, Dispose, Separate
+        Dig, Set, Cover, Fill, Pour, Moist, Reuse, Recycle, Dispose, Separate,
+        Sow, Mornings, Pick, Basket
     }
 
     readonly struct LessonStep
@@ -31,12 +32,19 @@ namespace GrowingStreet
         public int Index { get; private set; }
         public float Phase { get; private set; }
         public int Count=>shots.Length;
-        public LessonStep Current=>shots[Index];
+        public bool Paused { get; private set; }
+        public bool Harvest { get; }
+        public int ShotIndex { get; private set; }
+        public float MotionTime { get; private set; }
+        public LessonStep Current=>shots[ShotIndex];
+        public bool Recapping=>ShotIndex!=Index;
         public bool Result=>Index==Count-1;
         public bool Finished { get; private set; }
 
-        public LessonSequence(TaskId task)
+        public LessonSequence(TaskId task,bool harvest=false)
         {
+            if(harvest && task!=TaskId.Done) throw new ArgumentException(nameof(harvest));
+            Harvest=harvest;
             objective=task;
             shots=task switch
             {
@@ -61,13 +69,38 @@ namespace GrowingStreet
                     new(Clip.Recycle,"Recycle",3),
                     new(Clip.Dispose,"Dispose safely",2.6f),
                     new(Clip.Separate,"Keep separate",1.7f)},
+                TaskId.Done when harvest=>new LessonStep[]{
+                    new(Clip.Mornings,"Two mornings",4.6f,43),
+                    new(Clip.Pick,"Pick a ripe bean",3.6f,41),
+                    new(Clip.Basket,"Collected",2.1f)},
+                TaskId.Done=>new LessonStep[]{
+                    new(Clip.Dig,"Dig",3.1f),new(Clip.Sow,"Plant a bean",3.1f),
+                    new(Clip.Cover,"Cover",3.1f),new(Clip.Fill,"Fill at clean tap",3.2f,47),
+                    new(Clip.Pour,"Water once",3.8f),new(Clip.Moist,"Moist soil",2.1f)},
                 _=>throw new ArgumentOutOfRangeException(nameof(task))
             };
         }
 
+        // The manual result step recaps the same clips before holding the outcome.
+        // Its progress bar spans the entire recap. A clip has its own local clock.
+        const float RecapSeconds=1.24f;
+        public float Duration=>shots[Index].duration+(Result?RecapSeconds*Index:0);
+        public void TogglePause()
+        {
+            if(!Finished && Phase<1) Paused=!Paused;
+        }
+        void Seek(float phase)
+        {
+            Phase=phase;
+            float elapsed=phase*Duration;
+            ShotIndex=Result?Math.Min(Index,(int)(elapsed/RecapSeconds)):Index;
+            MotionTime=Result?Math.Min(1,(elapsed-ShotIndex*RecapSeconds)/
+                (Recapping?RecapSeconds:Current.duration)):phase;
+            if(Phase>=1) MotionTime=1;
+        }
         public void Tick(float seconds)
         {
-            if(!Finished && seconds>0) Phase=Math.Min(1,Phase+seconds/Current.duration);
+            if(!Paused && !Finished && seconds>0 && Phase<1) Seek(Math.Min(1,Phase+seconds/Duration));
         }
         public void Previous()
         {
@@ -75,7 +108,12 @@ namespace GrowingStreet
             Index--;
             Replay();
         }
-        public void Replay() { if(!Finished) Phase=0; }
+        public void Replay()
+        {
+            if(Finished) return;
+            Paused=false;
+            Seek(0);
+        }
         public void Next()
         {
             if(Finished || Phase<1) return;

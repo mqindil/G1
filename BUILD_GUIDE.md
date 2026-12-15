@@ -59,12 +59,14 @@ Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspec
 
 | Entry | Check |
 | --- | --- |
+| FullMap, FullInventory, LocalReady | Confirm no lobby cards and Back restores the original selection |
+| BeanDemo, HarvestDemo | Steps 1–6 or 1–3. Pause, resume, replay, go back and watch the final summary. Start Task must preserve the bed, stock and scores |
 | LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge | Test a swipe, a cancelled drag, either arrow and a repeat tap on every card. Check district zoom, inventory orbit, journal, local ready and Back. Confirm no bottom strip in full views. |
 | Bedroom, Staircase, Hall, Arrival | Door anchor from three poses, landing turns, route, arrival and camera clearance |
 | CleaningDemo 1–4, PumpDemo 1–3, PlantingDemo 1–6, WasteDemo 1–4 | Gloves, carry and tray, supervised pump, young fig, clean tap and shutoff, unrelated examples |
 | Cleaning, Sorting, Dig, Fill, Water | Grabber, retry, trowel, clean source and measured dose |
 | Resume | Advance to a carried bottle, reject an invalid primary, read the previous task, restore the good primary and re-enter |
 
-Named runs start with isolated in-memory preferences. A fixture holds input until its camera settles. The first capture uses a 60 Hz simulation step, 45 settling frames and 58% of a selected lesson step. F8 logs another sample and captures the current view after control returns. The Console reports scene, task, mission, position, target, marker, camera, pose, tool, checkpoint, frame interval and allocated memory. Editor logs add draw and triangle counts. Fixed-step timing is unsuitable for benchmarking. Profile a normal run separately.
+Named runs start with isolated in-memory preferences. A fixture holds input until its camera settles. The first capture uses a 60 Hz simulation step, 45 settling frames and 58% of a selected lesson step (93% for results). F8 logs another sample and captures the current view after control returns. The Console reports scene, task, mission, position, target, marker, camera, pose, tool, checkpoint, frame interval and allocated memory. Editor logs add draw and triangle counts. Fixed-step timing is unsuitable for benchmarking. Profile a normal run separately.
 
 Find the uncompressed TGA under the logged Application.persistentDataPath/StreetChecks directory. Compare at matching resolutions and aspect ratios. No export is uploaded. Verify force-close and persistence separately on a disposable device profile. The Resume scenario exercises the serializer and state loader in memory only.

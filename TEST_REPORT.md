@@ -1,5 +1,9 @@
 # Verification ledger
 
+## 15 December 2026 • M2 • Visual practice • from a7c190b
+
+External Android, WebGL and development script checks compiled. All 26 shots across six lessons passed cursor, replay, pause, recap and objective tests. Save, stride and space regressions passed. Unity Editor, packaging and phone acceptance remain unverified.
+
 ## 15 December 2026 • M1 • Lobby • from 0846e99
 
 RuntimeCheck compiled with Android, WebGL and development symbols against cached 2021.3.33 modules. 155 gesture assertions, 720 sorting orders, movement, lunch and route checks passed. Unity Editor, packaging and phone acceptance remain unverified.

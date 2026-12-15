@@ -113,7 +113,6 @@ namespace GrowingStreet
             if (inLobby) { PoseLobby(); return; }
             inLobby = true;
             duel = first = carrying = false;
-            helper = -1;
             body.enabled = false;
             hamza.ResetPose();
             hamza.SetHipHeight(0);
@@ -387,7 +386,7 @@ namespace GrowingStreet
             DrawText(Area(panel,.05f,.05f,.9f,.24f),null,EquipmentName(inspected),.059f*h,Ivory,true);
             string info=inspected switch
             {
-                Tool.Grabber=>"Collect safe litter",Tool.Sapling=>"Place the root ball",Tool.Can=>savedWater+" / 3 water",
+                Tool.Grabber=>"Collect safe litter",Tool.Sapling=>"Place the root ball",Tool.Can=>story.Complete?savedWater+" / 3 water":Step==TaskId.Irrigate?"One clean dose":"Fill at the clean tap",
                 Tool.Seed=>savedSeeds+" bean seeds",Tool.Trowel=>"Dig and cover",_=>"Carry or harvest"
             };
             DrawText(Area(panel,.05f,.32f,.9f,.167f),null,info,.039f*h,Mint);

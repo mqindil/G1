@@ -79,13 +79,20 @@ static class StoryTest
         }
         Console.WriteLine("155 carousel assertions, 16 pinned/nearby pairs and water diversion passed");
         int clips=0;
-        foreach(var task in new[]{TaskId.Garden,TaskId.Pool,TaskId.PlantKit,TaskId.Collection})
+        foreach(var sequence in new[]{new LessonSequence(TaskId.Garden),new LessonSequence(TaskId.Pool),
+            new LessonSequence(TaskId.PlantKit),new LessonSequence(TaskId.Collection),
+            new LessonSequence(TaskId.Done),new LessonSequence(TaskId.Done,true)})
         {
-            var sequence=new LessonSequence(task);
+            var task=sequence.objective;
             for(int i=0;i<sequence.Count;i++)
             {
                 Check(i==sequence.Index && sequence.Phase==0,"step reset");
-                sequence.Tick(sequence.Current.duration*.5f);
+                sequence.Tick(sequence.Duration*.5f);
+                sequence.TogglePause();
+                float phase=sequence.Phase, motion=sequence.MotionTime;
+                sequence.Tick(42);
+                Check(sequence.Phase==phase && sequence.MotionTime==motion && sequence.Paused,"pause drift");
+                sequence.TogglePause();
                 sequence.Next();
                 Check(sequence.Index==i && !sequence.Finished,"early skip");
                 sequence.Replay();
@@ -98,14 +105,23 @@ static class StoryTest
                     sequence.Next();
                 }
                 Check(sequence.Index==i && sequence.Result==(i==sequence.Count-1),"result position");
+                if(sequence.Result)
+                {
+                    for(int shot=0;shot<i;shot++)
+                    {
+                        Check(sequence.ShotIndex==shot && sequence.Recapping,"recap order");
+                        while(sequence.ShotIndex==shot && sequence.Phase<1) sequence.Tick(.1f);
+                    }
+                }
                 sequence.Tick(20);
+                Check(sequence.ShotIndex==i && sequence.MotionTime==1 && !sequence.Recapping,"final frame");
                 sequence.Next();
                 clips++;
             }
-            Check(sequence.Ready(task) && !sequence.Ready(TaskId.Done),"objective binding");
+            Check(sequence.Ready(task) && !sequence.Ready(TaskId.Door),"objective binding");
         }
-        Check(clips==17,"lesson coverage");
-        Console.WriteLine("4 lesson bindings and 17 clips passed replay, back, early skip and result checks");
+        Check(clips==26,"lesson coverage");
+        Console.WriteLine("6 lessons and 26 clips passed pause, recap, replay, back, early skip and result checks");
         var save=new JsonSerializerOptions{IncludeFields=true};
         var s=new Restoration();
         void Do(TaskId task,int value=-1)
