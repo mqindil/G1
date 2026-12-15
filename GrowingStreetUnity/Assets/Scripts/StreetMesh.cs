@@ -45,13 +45,26 @@ namespace GrowingStreet
             triangles.Add(k); triangles.Add(k+1); triangles.Add(k+2);
         }
 
-        public Mesh Finish(string name)
+        public void Clear()
         {
-            var mesh=new Mesh { name=name };
+            points.Clear();
+            colors.Clear();
+            triangles.Clear();
+        }
+
+        public void WriteTo(Mesh mesh)
+        {
+            mesh.Clear();
             mesh.SetVertices(points);
             mesh.SetColors(colors);
             mesh.SetTriangles(triangles,0);
             mesh.RecalculateNormals();
+        }
+
+        public Mesh Finish(string name)
+        {
+            var mesh=new Mesh { name=name };
+            WriteTo(mesh);
             mesh.UploadMeshData(true);
             return mesh;
         }

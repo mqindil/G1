@@ -1,5 +1,7 @@
 # Verification ledger
 
+**Corrective • Lobby, map and directions • from 894e34e** External development compile, 155 carousel checks, all four lobby projections, Space, StoryTest and StrideTest passed. Unity and device verification pending.
+
 **Corrective • Comparison controls • from 61e6098** The busy state rejected all comparison pointer events after Update admitted them. No timescale write was found. External development C# succeeded. Five comparison gates passed replay twice, Continue and duplicate-release tests. StoryTest and StrideTest passed. Unity and device verification pending.
 
 ## Clean source check • [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7)

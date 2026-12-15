@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**Corrective • Lobby, map and directions • from 894e34e** Check LobbyPlay and FullMap with Back on 4:3 and a cutout phone. Walk from the balcony through the stairwell, turn GPS off, change objectives and inspect all three name callouts. Unity and device verification pending.
+
 **Corrective • Comparison controls • from 61e6098** Run ReviewTouch and RetryToPlant in Inspect Courtyard. Both should reach the fig lesson with six deposits, the tank filled and no pending review. Then test full map and Back. Unity and device verification pending.
 
 ## استكمال [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7)

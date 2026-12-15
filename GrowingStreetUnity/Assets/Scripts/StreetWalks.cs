@@ -56,6 +56,11 @@ namespace GrowingStreet
             {
                 Walk w=walks[i];
                 var actor=w.actor;
+                if(Introducing && i==Guide-8)
+                {
+                    w.rig.Idle(now,1);
+                    continue;
+                }
                 if(i==2 && returningAdult)
                 {
                     if(!busy && mode==ScreenMode.Play) MoveAdult();

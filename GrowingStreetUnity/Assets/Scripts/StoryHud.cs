@@ -30,7 +30,7 @@ namespace GrowingStreet
             var title=Area(r,full?.67f:.355f,0,full?.33f:.357f,.139f);
             if(!teaching)
             {
-            Plate(title,Panel,Edge,.035f*h);
+            Plate(title,Panel,Edge,.019f*h);
             if(lastTask!=(int)Step || lastCount!=story.Deposits || lastPoints!=story.Points)
             {
                 lastTask=(int)Step; lastCount=story.Deposits; lastPoints=story.Points;
@@ -42,15 +42,16 @@ namespace GrowingStreet
             DrawText(Area(title,.03f,.395f,.94f,.53f),null,Guide==7 && hero.position.y>.31f?"Go downstairs":WaterChoice?WaterGoals[story.waterPlan]:Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.046f,Ivory);
             if(!full)
             {
-                var score=new Rect(r.xMax-.261f*h,r.y+.145f*h,.258f*h,.069f*h);
+                var score=new Rect(r.xMax-.245f*h,r.y+.148f*h,.245f*h,.073f*h);
                 Plate(score,Panel,Edge,h*.018f);
                 DrawText(score,null,story.Points+" pts",h*.041f,Sand,true);
             }
             }
-            Rect map=new(r.x+d*1.06f,r.y,h*.315f,h*.282f);
+            float mapSize=Mathf.Min(h*.388f,r.width*.347f-d*1.14f);
+            Rect map=new(r.x+d*1.06f,r.y,mapSize,h*.35f);
             bool indoors=!full && (Step==TaskId.Door || (houseCount>0 || Step==TaskId.Sleep) &&
                 Mathf.Abs(hero.position.x-Bedroom.Origin.x)<3 && Mathf.Abs(hero.position.z-Bedroom.Origin.z)<5.9f);
-            float scale=h*(indoors?.0315f:.0075f);
+            float scale=indoors?Mathf.Min(map.width/7.4f,map.height/9.7f):Mathf.Min(map.width/24.4f,map.height/34.1f);
             Vector2 Radar(Vector3 p)
             {
                 if(full) return ProjectMap(p);
@@ -64,7 +65,7 @@ namespace GrowingStreet
                 Plate(map,Panel,Edge,.022f*h);
                 if(!teaching) Hit(map,4,OpenPlan);
                 void Block(float x,float z,float w,float depth,bool floor=false)=>
-                    Fill(new Rect(Radar(new Vector3(x-w/2,0,z+depth/2)),new Vector2(w,depth)*scale),floor?new Color(.12f,.21f,.23f,.94f):Edge,h*.004f);
+                    Fill(new Rect(Radar(new Vector3(x-w/2,0,z+depth/2)),new Vector2(w,depth)*scale),floor?new Color(.11f,.28f,.29f,1):new Color(.73f,.84f,.77f,.64f),h*.004f);
                 if(indoors)
                 {
                     var o=Bedroom.Origin;
@@ -90,7 +91,12 @@ namespace GrowingStreet
                 }
                 else
                 {
-                    Block(-6.68f,-9.16f,6,4.36f);
+                    var home=Bedroom.Origin;
+                    Block(0,-3.45f,StreetDetails.EdgeX*2,30.4f,true);
+                    Block(0,-13.65f,6.45f,1.04f);
+                    Block(0,-8.86f,1.15f,9.65f);
+                    Block(0,.48f,9.32f,.3f);
+                    Block(home.x,home.z+1.12f,6,6.6f);
                     Block(6.68f,-9.16f,6,4.36f);
                     Block(-5.15f,8.83f,3.4f,3.65f);
                     Block(1.45f,-16.74f,2.76f,.92f);
@@ -107,40 +113,68 @@ namespace GrowingStreet
             }
             float dot=h*(full?.008f:.0048f);
             if(!indoors && !full)
-                for(int i=0;i<neighbours.Count && (Guide==0 || Guide>8+i);i++)
+                for(int i=0;i<neighbours.Count && i<3 && (Guide==0 || Guide>8+i);i++)
                 {
-                    var person=Around(Radar(neighbours[i].position),h*.034f);
+                    var pin=Radar(neighbours[i].position);
+                    if((pin-Radar(MarkerAnchor)).sqrMagnitude<h*h*.0015f ||
+                        (pin-Radar(hero.position)).sqrMagnitude<h*h*.0011f) continue;
+                    var person=Around(pin,h*.033f);
                     Fill(person,Mint,person.width/2);
                     DrawText(person,null,i==0?"O":i==1?"G":"P",h*.025f,Ink,true);
                 }
             if(Guide!=5)
             {
-            for(int n=startCell;n>=0 && route.Next(n)!=n;n=route.Next(n))
-                Fill(Around(Radar(RoutePoint(n)),dot),Sand,dot/2);
-            var previous=Radar(hero.position);
-            for(int i=0;i<houseCount;i++)
-            {
-                var end=Radar(housePath[i]);
-                int samples=Mathf.CeilToInt((end-previous).magnitude/(dot*1.3f));
-                for(int j=1;j<=samples;j++)
-                    Fill(Around(Vector2.Lerp(previous,end,j/(float)samples),dot),Sand,dot/2);
-                previous=end;
-            }
+                Vector2 previous=Radar(hero.position);
+                for(int i=0;i<course.Count;i++)
+                {
+                    var end=Radar(course[i]);
+                    Stroke(previous,end,dot*1.7f,Ink);
+                    Stroke(previous,end,dot*1.01f,Sand);
+                    previous=end;
+                }
+                if(Guide==6 && course.Count>1)
+                {
+                    float step=Mathf.Repeat(Time.unscaledTime*.21f,1)*(course.Count-1);
+                    int i=Mathf.Min(course.Count-2,(int)step);
+                    Fill(Around(Vector2.Lerp(Radar(course[i]),Radar(course[i+1]),step-i),dot*2.36f),Ivory,dot*1.2f);
+                }
             }
             var p=Radar(hero.position);
-            var target=Around(Radar(MarkerAnchor),dot*6.3f);
-            Fill(target,Sand,target.width/2);
-            DrawText(target,null,"X",target.height*.77f,Ink,true);
-            if(!full) DrawText(Area(map,.81f,.02f,.17f,.18f),null,"N",.028f*h,Ivory,true);
-            Fill(Around(p,dot*3.45f),Ivory,dot*2);
-            Fill(Around(p+new Vector2(hero.forward.x,-hero.forward.z)*dot*3.2f,dot*2.1f),Mint,dot);
+            var target=Around(Radar(MarkerAnchor),dot*7.45f);
+            Plate(target,Sand,Ink,target.width/2);
+            DrawText(target,null,"X",target.height*.88f,Ink,true);
+            if(!full)
+            {
+                DrawText(Area(map,.81f,.015f,.16f,.16f),null,"N",.028f*h,Ivory,true);
+                if(indoors) DrawText(Area(map,.021f,.01f,.23f,.14f),null,hero.position.y>Bedroom.Rise*.5f?"UP":"G",h*.026f,Mint,true);
+            }
+            var facing=new Vector2(hero.forward.x,-hero.forward.z);
+            var wing=new Vector2(-facing.y,facing.x);
+            for(int k=0;k<2;k++)
+            {
+                Color ink=k==0?Ink:Ivory;
+                float line=dot*(k==0?2:1.03f);
+                Stroke(p-facing*dot*1.1f,p+facing*dot*2.83f,line,ink);
+                for(int side=-1;side<=1;side+=2)
+                    Stroke(p+facing*dot*2.83f,p+(wing*side*1.84f-facing*.22f)*dot,line,ink);
+            }
             if(full)
             {
                 var hint=Area(r,.70f,.77f,.28f,.124f);
                 Button(hint,6,"resume_adventure","Resume",Resume,true,Glyph.Play);
                 return;
             }
-            if(teaching) { DrawGuide(r); Pointer(new(map.center.x,map.yMax),h,1); return; }
+            if(teaching)
+            {
+                DrawGuide(r);
+                if(Guide==5) Pointer(new(map.center.x,map.yMax),h,1);
+                else if(course.Count>1)
+                {
+                    var q=view.WorldToScreenPoint(PavedPoint(Vector3.MoveTowards(hero.position,course[1],1.12f)));
+                    if(q.z>0 && r.Contains(new Vector2(q.x,Screen.height-q.y))) Pointer(new(q.x,Screen.height-q.y),h);
+                }
+                return;
+            }
             var gps=new Rect(map.x,map.yMax+h*.011f,map.width,h*.091f);
             Plate(gps,Panel,routeVisible?Mint:Edge,h*.022f);
             DrawText(gps,null,routeVisible?"GPS   ON":"GPS   OFF",.041f*h,Ivory,true);

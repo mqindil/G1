@@ -156,6 +156,7 @@ namespace GrowingStreet
 
         void OnDestroy()
         {
+            if(pathMesh) Destroy(pathMesh);
             foreach(var card in cards) if(card) { card.Release(); Destroy(card); }
             if(weather) Destroy(weather);
             Shader.SetGlobalFloat(NightId,0);

@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**Corrective • Lobby, map and directions • from 894e34e** Hide collection gear only during lobby presentation. Share the district transform across artwork and pins. Replace the five chevrons with one reusable survey ribbon and use its points on the floor-aware radar. Offset name badges and draw literal arrows. Capture MeetOmar, MeetGrandma and MeetGrandpa. External development compile, 155 carousel checks, all four lobby projections, Space, StoryTest and StrideTest passed. Next step • Check LobbyPlay and FullMap with Back on 4:3 and a cutout phone. Walk from the balcony through the stairwell, turn GPS off, change objectives and inspect all three name callouts. Unity and device verification pending.
+
 **Corrective • Comparison controls • from 61e6098** Unified the pointer and frame input gates. Replay and Continue consume one release. A bounded decision runner restores the last saved state and returns to the lobby on a film exception or timeout. The busy state rejected all comparison pointer events after Update admitted them. No timescale write was found. External development C# succeeded. Five comparison gates passed replay twice, Continue and duplicate-release tests. StoryTest and StrideTest passed. Next step • Run ReviewTouch and RetryToPlant in Inspect Courtyard. Both should reach the fig lesson with six deposits, the tank filled and no pending review. Then test full map and Back. Unity and device verification pending.
 
 ## Two-part update • 15 December 2026

@@ -20,15 +20,13 @@ namespace GrowingStreet
         {
             get
             {
-                var safe=Layout;
-                float ratio=mapArt.width/(float)mapArt.height;
-                float w=Mathf.Min(safe.width,safe.height*.86f*ratio)*mapZoom;
-                float h=w/ratio;
-                float dx=Mathf.Max(0,(w-safe.width)*.5f);
-                float dy=Mathf.Max(0,(h-safe.height*.86f)*.5f);
+                // Normalized sites and artwork use one full-bleed transform.
+                // Safe-area padding belongs only to the controls.
+                float w=Screen.width*mapZoom, h=Screen.height*mapZoom;
+                float dx=(w-Screen.width)*.5f, dy=(h-Screen.height)*.5f;
                 pan.x=Mathf.Clamp(pan.x,-dx,dx);
                 pan.y=Mathf.Clamp(pan.y,-dy,dy);
-                return new Rect(safe.center.x+pan.x-w*.5f,safe.y+safe.height*.425f+pan.y-h*.5f,w,h);
+                return new Rect(pan.x-dx,pan.y-dy,w,h);
             }
         }
         void ResetMap() { mapZoom=1; pan=Vector2.zero; mapFinger=-1; dragging=false; }
@@ -103,7 +101,7 @@ namespace GrowingStreet
         void DrawDistrict(Rect board,Rect r,bool interactive)
         {
             float h=r.height;
-            GUI.DrawTexture(board,mapArt);
+            GUI.DrawTexture(board,mapArt,ScaleMode.StretchToFill,false);
             float size=Mathf.Min(h*.104f,board.width*.091f);
             Vector2 Point(int i) => board.position+Vector2.Scale(Sites[i],board.size);
             for(int i=1;i<Sites.Length;i++)
@@ -122,7 +120,7 @@ namespace GrowingStreet
             {
                 int index=i;
                 Vector2 point=Point(i);
-                if(point.y>r.y+h*.848f || !Full.Contains(point)) continue;
+                if(!Full.Contains(point) || interactive && point.y>r.y+h*.848f) continue;
                 bool selected=i==(interactive?selectedStage:CurrentStage),done=i<StreetProgress,available=i<3 && i<=StreetProgress;
                 Rect pin=Around(point,size);
                 if(selected)
@@ -146,8 +144,6 @@ namespace GrowingStreet
         {
             if(!district) { DrawOverview(r,false); return; }
             float h=r.height;
-            GUI.DrawTexture(Full,mapArt,ScaleMode.ScaleAndCrop);
-            Fill(Full,new Color(.008f,.046f,.054f,.80f));
             Rect board=Board;
             DrawDistrict(board,r,true);
             float d=h*.122f;

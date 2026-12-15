@@ -14,7 +14,7 @@ namespace GrowingStreet
             Bedroom, Staircase, Hall, Arrival, CleaningDemo, Cleaning, Sorting, PumpDemo,
             PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
-            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant
+            PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa
         }
 
         Inspection inspect;
@@ -83,7 +83,7 @@ namespace GrowingStreet
                 Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo or Inspection.FinalReview=>TaskId.Done,
                 Inspection.LobbyInventory or Inspection.FullInventory or Inspection.Dig or Inspection.GripView=>TaskId.Dig,
                 Inspection.LobbyProgress or Inspection.WasteDemo=>TaskId.Collection,
-                Inspection.Arrival or Inspection.CleaningDemo=>TaskId.Garden,
+                Inspection.Arrival or Inspection.CleaningDemo or Inspection.MeetOmar or Inspection.MeetGrandma or Inspection.MeetGrandpa=>TaskId.Garden,
                 Inspection.Cleaning or Inspection.Resume or Inspection.GrabberView=>TaskId.Pickup,
                 Inspection.Sorting=>TaskId.Sort,
                 Inspection.PumpDemo=>TaskId.Pool,
@@ -99,6 +99,8 @@ namespace GrowingStreet
             };
             var seed=new Restoration {task=task,sorted=task>=TaskId.Pool?63:0,carried=task==TaskId.Sort?1:-1};
             if(inspect is Inspection.Onboarding or Inspection.FirstWalk) seed.guide=1;
+            if(inspect is Inspection.MeetOmar or Inspection.MeetGrandma or Inspection.MeetGrandpa)
+                seed.guide=8+(int)inspect-(int)Inspection.MeetOmar;
             if(inspect==Inspection.AdultRoute) seed.waterPlan=1;
             if(inspect==Inspection.PumpRun) seed.waterPlan=3;
             if(inspect is Inspection.WaterRetry or Inspection.RetryToPlant) seed.waterPlan=2;
@@ -271,6 +273,11 @@ namespace GrowingStreet
                             if(comparing!=3 || story.ReadyForNextLevel || LoadStory().Points!=110)
                                 throw new System.InvalidOperationException("Final comparison lost on resume");
                             break;
+                        case Inspection.MeetOmar:
+                        case Inspection.MeetGrandma:
+                        case Inspection.MeetGrandpa:
+                            for(int i=0;i<5;i++) { GuideUpdate(); yield return null; }
+                            break;
                         case Inspection.Onboarding:
                         case Inspection.AdultRoute: break;
                         case Inspection.PumpChoice:
@@ -380,6 +387,14 @@ namespace GrowingStreet
                         UpdateDestination();
                     }
                 }
+                if(inspect is Inspection.FullMap or Inspection.LobbyMap)
+                {
+                    if(!mapArt || page!=LobbyPage.Map || (inspect==Inspection.FullMap?
+                       mode!=ScreenMode.Map || !district || Board!=Full:mode!=ScreenMode.Home))
+                        throw new System.InvalidOperationException("Map viewport or preview changed");
+                }
+                if(inspect==Inspection.LobbyPlay && (tank.gameObject.activeSelf || pipe.gameObject.activeSelf))
+                    throw new System.InvalidOperationException("Equipment visible on the lobby stage");
                 ReportInspection();
                 EndCapture();
                 yield return SaveFrame();

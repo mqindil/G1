@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**Corrective • Lobby, map and directions • from 894e34e** Hide collection gear only during lobby presentation. Share the district transform across artwork and pins. Replace the five chevrons with one reusable survey ribbon and use its points on the floor-aware radar. Offset name badges and draw literal arrows. Capture MeetOmar, MeetGrandma and MeetGrandpa. Unity and device verification pending.
+
 **Corrective • Comparison controls • from 61e6098** Unified the pointer and frame input gates. Replay and Continue consume one release. A bounded decision runner restores the last saved state and returns to the lobby on a film exception or timeout. Unity and device verification pending.
 
 آخر كود اتراجع على فرع [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration) هو [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7). اتعملت التعديلات على نفس المشروع. [سجل الحفظ](HANDOVER.md) فيه كل مرحلة ورقمها.

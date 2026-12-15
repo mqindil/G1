@@ -165,24 +165,35 @@ namespace GrowingStreet
         void UpdateDestination()
         {
             bool visible=!busy && mode==ScreenMode.Play && !Introducing && (Guide==0 || Guide>=4) &&
-                (onMission ? !story.Complete && !AtGoal : marketTrip ? !AtStand : !AtGardenPin && (!AtStand || !MarketReady));
+                (onMission ? !story.Complete : marketTrip ? !AtStand : !AtGardenPin && (!AtStand || !MarketReady));
             GroundRoute(visible);
             if(visible && !destination)
             {
                 var arrow=new StreetMesh();
-                for(int i=0;i<8;i++)
+                // A hollow descending V with a dark lip reads against both
+                // pale stone and soil. Its pivot is the fixed target, never the camera.
+                for(int i=0;i<2;i++)
                 {
-                    var a=Quaternion.Euler(0,i*45,0)*Vector3.forward;
-                    var b=Quaternion.Euler(0,(i+1)*45,0)*Vector3.forward;
-                    var crown=Vector3.up*.29f;
-                    var gold=ColorOf(i%2==0?"FF980D":"FFDF47");
-                    arrow.Triangle(Vector3.zero,b*.23f+crown,a*.23f+crown,gold);
-                    arrow.Panel(a*.23f+crown,b*.23f+crown,b*.23f+crown+Vector3.up*.043f,
-                        a*.23f+crown+Vector3.up*.043f,ColorOf("86431B"));
-                    arrow.Panel(a*.083f+crown,b*.083f+crown,b*.083f+Vector3.up*.51f,a*.083f+Vector3.up*.51f,gold);
-                    arrow.Triangle(crown,a*.23f+crown,b*.23f+crown,ColorOf("FFF4C8"));
+                    var axis=Quaternion.Euler(0,90*i,0)*Vector3.right;
+                    for(int layer=0;layer<2;layer++)
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        var offset=Vector3.Cross(axis,Vector3.up)*(.005f*layer*side);
+                        float span=layer==0?.164f:.143f;
+                        float thick=layer==0?.092f:.055f;
+                        var col=ColorOf(layer==0?"432E18":"FFD359");
+                        var basePt=offset+Vector3.up*(layer*.019f);
+                        for(int arm=-1;arm<=1;arm+=2)
+                        {
+                            var high=basePt+axis*(arm*span)+Vector3.up*span;
+                            var rim=Vector3.up*thick;
+                            if(arm==side) arrow.Panel(basePt,high,high+rim,basePt+rim,col);
+                            else arrow.Panel(high,basePt,basePt+rim,high+rim,col);
+                        }
+                    }
                 }
                 destination=StreetMesh.Place(transform,arrow.Finish("Mission destination"),Vector3.zero);
+                destination.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             if(!destination) return;
             if(destination.gameObject.activeSelf!=visible) destination.gameObject.SetActive(visible);
@@ -190,7 +201,9 @@ namespace GrowingStreet
             if(onMission) destination.position=MarkerAnchor+Vector3.up*(Step==TaskId.Pickup?.48f:Step==TaskId.Pump && story.waterPlan==1?1.86f:1.17f);
             else if(marketTrip) destination.position=StreetDetails.Stand+Vector3.up*1.61f;
             else destination.position=GardenPin;
-            destination.rotation=Quaternion.Euler(0,Time.time*38,0);
+            float markerScale=Mathf.Clamp(Vector3.Distance(view.transform.position,destination.position)*.178f,.69f,1.42f);
+            destination.localScale=Vector3.one*markerScale*(1+.041f*Mathf.Sin(Time.time*3.6f));
+            destination.rotation=Quaternion.Euler(0,Time.time*24,0);
         }
 
         void StoryUpdate()
@@ -278,7 +291,8 @@ namespace GrowingStreet
 
         void RouteToGoal(bool focus)
         {
-            surveyAt=Time.time+.42f;
+            courseDirty=true;
+            surveyAt=Time.time+.30f;
             if(Step==TaskId.Pickup && !story.Available(piece))
             {
                 float min=float.MaxValue;
