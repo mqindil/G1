@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**V2 • WORLD-02 • from 4dc6b1c** Re-run the clean integrated tests. On device capture NearCurb, FarCurb and NileWalk, inspect the bank, field legibility, traffic and cost with the actual shaders.
+
 **V2 • UI-01, NAV-01, NAV-02 • from b871a97** Review low-rise village backdrop. In Unity exercise swipe, touch, expanded map, return, rotation and off-axis markers on the stairs and at the gate.
 
 **V2 • CHOICE-01, CHOICE-02, FILM-01 • from bd23e7f** Run PumpDemo steps 1–4, PumpTransit, PumpRun, NileWalk, WaterRetry, RetryToPlant, ReviewTouch and ReviewResume. Check real grips, camera clearance and touch. Next refine HUD and route.

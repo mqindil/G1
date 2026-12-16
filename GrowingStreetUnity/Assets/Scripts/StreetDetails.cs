@@ -79,7 +79,10 @@ namespace GrowingStreet
         public const float Bank=20.4f, RiverEnd=26.2f;
         public const float BlockStep=7.64f;
         public static float BlockX(int i)=>20.42f+.30f*(i%2);
-        public static int BlockFloors(int i)=>2+(i+1)%2;
+        // Group the higher roofs at the east end. The number of balcony
+        // planters (including trailing vines) stays constant, preserving
+        // the subsequent seeded planting sequence in the family garden.
+        public static int BlockFloors(int i)=>i==4?2:3;
 
         static void Railing(Transform root,float x,float z,float yaw,float half)
         {
@@ -153,7 +156,11 @@ namespace GrowingStreet
             foreach(int side in new[]{-1,1})
             {
                 for(int i=-1;i<=1;i++)
-                    if(side>0 || i!=0) House(root,canopy,i*7.52f,side*16.35f,i==0?3:2,4+i+side,side>0?180:0);
+                {
+                    if(side<0 && i==0) continue;
+                    int floors=i<0?1:i==0 || side<0?3:2;
+                    House(root,canopy,i*7.52f,side*16.35f,floors,4+i+side,side>0?180:0);
+                }
                 // Leave the west frontage open to the river promenade.
                 if(side>0)
                     for(int i=0;i<5;i++)

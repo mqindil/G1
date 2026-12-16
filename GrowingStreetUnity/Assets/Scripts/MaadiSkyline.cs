@@ -31,38 +31,60 @@ namespace GrowingStreet
                 // to the Nile and the second row sits on the opposite bank.
                 bool west=side==3;
                 if(west) Nile();
-                // Fronts face inwards. A staggered second row closes the lines of sight down alleys.
-                for (int row=west?1:0;row<2;row++)
+                // Keep the quay and its sightlines open. Small lanes join
+                // gaps in the first row to fields between the back streets.
+                Solid(0,-.46f-.013f*side,west?47:30.6f,140,.32f,west?24:40,ColorOf("93A15D"));
+                if(!west)
                 {
-                    int count = row==0 ? 7 : 9;
-                    float spacing = row==0 ? 7.75f : 9.8f;
-                    for (int j=0;j<count;j++)
+                    int lane=side==1?2:side==0?3:4;
+                    for(int i=0;i<7;i++)
                     {
-                        float x=(j-count/2)*spacing+Range(-.22f,.22f);
-                        float z=row==0 ? Range(31.6f,33) : Range(49,52);
-                        int floors=west ? random.Next(1,4) : row==0 ? random.Next(2,4) : random.Next(2,6);
-                        if(row==1 && j%3==1) z+=4.5f;
-                        Apartment(x,z,spacing*Range(.74f,.86f),floors,row==0);
+                        float x=(i-3)*7.75f;
+                        if(i==lane)
+                        {
+                            Solid(x,-.16f,30.65f,3.18f,.17f,16.5f,ColorOf("BCA985"));
+                            Orchard(x-2.6f,32.2f,3.33f);
+                            Orchard(x+2.61f,38.3f,4.4f);
+                            continue;
+                        }
+                        float z=31.68f+((i+side)%3)*1.12f;
+                        Apartment(x,z,Range(5.84f,6.54f),1+(i+side)%2,true);
+                    }
+                    Solid(0,-.17f,44.9f,62,.203f,2.3f,ColorOf("BCA985"));
+                    for(int sign=-1;sign<=1;sign+=2)
+                    {
+                        // North and south plots occupy the shared corners.
+                        // Keep the eastern row out of their terrace footprint.
+                        if(side==1) continue;
+                        for(int i=0;i<3;i++)
+                        {
+                            float x=sign*(30.4f+i*6.42f);
+                            Plot(x,31.24f,6.22f,11.4f,i+side);
+                            Orchard(x+sign*1.9f,35+i*2,3.15f+.51f*i);
+                        }
                     }
                 }
-                // Continue the ground behind alleys and into oblique views.
-                // Solid starts at its front edge. Leave the river surface open.
-                Solid(0,-.46f-.013f*side,west?47:30.6f,116,.32f,west?19:40,ColorOf("93A15D"));
-                for(int sign=-1;sign<=1;sign+=2)
-                for(int strip=0;strip<5;strip++)
+                // The first ten metres inland on the far bank are farmland.
+                // Rooflines recede toward orchard lanes instead of a high wall.
+                for(int j=0;j<9;j++)
                 {
-                    float a=sign*(29.6f+3.85f*strip);
-                    float z=west?47.8f:32;
-                    Solid(a,-.16f-.015f*side,z,3.78f,.136f,14,ColorOf(strip%2==0?"A5AF68":"80975B"));
-                    Solid(a,-.036f,z+2.6f,3.83f,.073f,.38f,ColorOf("CCB58A"));
-                    float x=a+sign*1.26f, h=2.95f+.53f*(strip%3);
-                    Quad(x-.11f,0,x+.11f,h,z+1,shade);
-                    for(int j=-1;j<=1;j++)
+                    float x=(j-4)*9.8f+Range(-.35f,.35f);
+                    if((j+side)%4==1)
                     {
-                        float l=x+.79f*j, b=h-.65f*Mathf.Abs(j);
-                        Face(new(l-.91f,b,z+1),new(l-.52f,b+1.44f,z+1),
-                            new(l+.62f,b+1.38f,z+1),new(l+1,b,z+1),ColorOf(j==0?"668744":"527741"));
+                        Orchard(x-1.8f,52.8f,4.55f);
+                        Orchard(x+1.58f,55.6f,5.2f);
+                        continue;
                     }
+                    float z=(west?56.9f:48.9f)+((j+side)%3)*2.22f;
+                    Apartment(x,z,Range(6.6f,8.03f),1+(j*2+side)%3,false);
+                }
+                // Low, irregular tree belts beyond the fields close the
+                // empty horizon between houses, including diagonal views.
+                for(int i=-11;i<=11;i++)
+                {
+                    float x=i*6.1f,z=Range(68.04f,69.2f),h=Range(1.86f,3.47f);
+                    Face(new(x-3.56f,-.23f,z-.36f),new(x-2.96f,h,z),new(x+2.91f,h*.91f,z),
+                        new(x+3.56f,-.23f,z+.38f),ColorOf(i%2==0?"607E56":"71935B"));
                 }
                 var mesh=new Mesh { name="Maadi rooftops" };
                 if (vertices.Count>65535) mesh.indexFormat=IndexFormat.UInt32;
@@ -78,6 +100,34 @@ namespace GrowingStreet
                 renderer.shadowCastingMode=ShadowCastingMode.Off;
                 renderer.receiveShadows=false;
             }
+        }
+
+        // Shaded, offset crowns have a side silhouette at oblique corners.
+        // Use the same distance material and four direction batches.
+        void Orchard(float x,float z,float height)
+        {
+            Solid(x,-.21f,z,.23f,height+.24f,.24f,shade);
+            for(int j=-1;j<=1;j++)
+            {
+                float a=x+j*.97f,b=height-.58f*Mathf.Abs(j),d=z-.12f+.24f*j;
+                Color green=ColorOf(j==0?"749644":j>0?"558044":"3F6B43");
+                Face(new(a-1.27f,b,d),new(a-.73f,b+1.18f,d+.22f),
+                    new(a+.52f,b+1.31f,d+.22f),new(a+1.28f,b,d),green);
+                Face(new(a+1.28f,b,d),new(a+.69f,b-.91f,d+.18f),
+                    new(a-.84f,b-.88f,d+.18f),new(a-1.27f,b,d),green*.78f);
+                Face(new(a,b-.83f,d-1),new(a,b+1.05f,d-.51f),
+                    new(a,b+.67f,d+1.17f),new(a,b-.68f,d+.79f),green*.88f);
+            }
+        }
+
+        void Plot(float x,float z,float width,float depth,int crop)
+        {
+            Color leaf=ColorOf(crop%3==0?"97AD54":crop%3==1?"649350":"CFB065");
+            Solid(x,-.21f,z,width,.26f,depth,ColorOf("967A55"));
+            // A shallow terrace gives the rows a visible profile from the quay.
+            for(int i=0;i<6;i++)
+                Solid(x,.045f,z+i*depth/6,width-.23f,.21f+i*.159f,depth*.146f,
+                    i%2==0?leaf:leaf*.86f);
         }
 
         bool floating;
@@ -109,34 +159,19 @@ namespace GrowingStreet
                 Ribbon(Pick(-29,28),z,Pick(.23f,1.96f),Pick(.037f,.145f),
                     Color.Lerp(teal,sparkle,Pick(.08f,.74f)),y+.018f);
             }
-            // A shaded quay, a long line of distant crowns and a landing.
+            // The towpath meets the crop terraces. Protect the open view
+            // over the field opposite the interaction point.
             Solid(0,-.21f,across,60,.49f,2.4f,ivory);
             Solid(0,-.21f,shore-.13f,2*StreetDetails.RiverEnd,.37f,.13f,shade);
             for(int side=-1;side<=1;side+=2)
                 Solid(side*30.28f,-.22f,shore,.62f,.58f,across-shore,shade);
-            for(int i=0;i<50;i++)
+            for(int i=0;i<10;i++)
             {
-                float x=-29+i*1.19f, z=across+Pick(.29f,1.64f);
-                float h=Pick(1.65f,4.8f);
-                var green=Color.Lerp(ColorOf("264D40"),ColorOf("698944"),Pick(.04f,.83f));
-                Quad(x-.12f,.24f,x+.12f,h,z,shade);
-                for(int j=-1;j<=1;j++)
-                {
-                    float cx=x+j*.87f, cy=h-.56f*Mathf.Abs(j);
-                    Face(new(cx-1.21f,cy,z),new(cx-.68f,cy+1.42f,z),new(cx+.76f,cy+1.35f,z),
-                        new(cx+1.16f,cy,z),green);
-                    Face(new(cx-1.21f,cy,z),new(cx-.54f,cy-.84f,z),new(cx+.68f,cy-.85f,z),
-                        new(cx+1.16f,cy,z),green*.82f);
-                }
-            }
-            // Patchwork fields and a towpath continue between the villages.
-            // Batched in the existing distant mesh, without scene colliders.
-            for(int i=0;i<12;i++)
-            {
-                float x=-33+i*6;
-                Solid(x,-.115f,across+2.5f,5.98f,.19f,12,ColorOf(i%3==0?"9EA45D":i%3==1?"798E51":"AF975E"));
-                Solid(x,.08f,across+2,6,.04f,.47f,ColorOf("BCAC85"));
-                if(i%3==0) Solid(x,.04f,across+4,2.6f,2.8f,2.3f,ivory);
+                float x=-27+i*6;
+                Plot(x,across+2.54f,5.88f,7.13f,i);
+                if(i==1 || i==4 || i==5 || i==8) continue;
+                Orchard(x,across+Pick(.71f,1.71f),Pick(2.6f,4.4f));
+                if(i%3==0) Orchard(x+2.37f,across+1.98f,Pick(2.06f,3.08f));
             }
             Solid(-6.7f,.25f,shore,2.22f,.14f,4.95f,ColorOf("85573C"));
             foreach(int side in new[]{-1,1})
