@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • PLANT-01 • UX-01
+
+Check PlantingDemo steps 1–7, Pause, Review, Start Task, first and third person FigPractice. Compare grip, water stream and root visibility at 4:3 and 20:9.
+
 ## V3 • WORLD-01
 
 Walk both curbs, stop for traffic and reach the Nile marker. Inspect dusk and noon from NearCurb, FarCurb, NileWalk and RiverRecovery. Check URP compilation, water shimmer, culling, hull immersion and frame timing on device.

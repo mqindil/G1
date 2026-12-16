@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • PLANT-01 • UX-01
+
+Parent `ef2c6f5d8`. Exported the actual procedural fig mesh and packed Boulevard Scoop into a six-sample Blender geometry check. The first angle foreshortened the tool and hid much of its blade behind soil. Rerendered with the oblique view and reduced clods. Development reference compile and 35 clip transitions passed. No Unity lighting, touch or camera acceptance. Unity and phone pending. Files changed — Orchard.cs, StoryLessons.cs.
+
 ## V3 • WORLD-01
 
 Parent `b6f3c9eb1`. Blender near and bank views revealed a cropped sail, then showed both complete hulls and sails after adjusting the near pass. 6816 west mesh vertices. Envelope checks pass for the full shader drift, bob, banks and pier. Space, reference development C# build, 2600 trips and 20 crossing traces passed. Shader execution and phone performance untested. Unity and phone pending. Files changed — Space.py, Distance.shader, MaadiSkyline.cs.

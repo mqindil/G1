@@ -1,5 +1,9 @@
 # Delivery roadmap
 
+## V3 • PLANT-01 • UX-01
+
+Source only. Move the planting camera across the trowel, leave a wider margin on narrow displays and track the descending root ball. Reduce clods that hid the blade. Only label the final result with Start Task. Check PlantingDemo steps 1–7, Pause, Review, Start Task, first and third person FigPractice. Compare grip, water stream and root visibility at 4:3 and 20:9.
+
 ## V3 • WORLD-01
 
 Source only. Reshape both feluccas in the existing west mesh with submerged tapered hulls, painted gunwales, bench seats and split lateen sails. Separate opposite headings, fill two vacant field boundaries, shorten water strips and add a low amplitude directional ripple to the existing distance shader. Walk both curbs, stop for traffic and reach the Nile marker. Inspect dusk and noon from NearCurb, FarCurb, NileWalk and RiverRecovery. Check URP compilation, water shimmer, culling, hull immersion and frame timing on device.

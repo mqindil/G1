@@ -1,5 +1,9 @@
 # Our Growing Street · 16 ديسمبر 2026
 
+## V3 • PLANT-01 • UX-01
+
+Move the planting camera across the trowel, leave a wider margin on narrow displays and track the descending root ball. Reduce clods that hid the blade. Only label the final result with Start Task. See [checks](TEST_REPORT.md).
+
 ## V3 • WORLD-01
 
 Reshape both feluccas in the existing west mesh with submerged tapered hulls, painted gunwales, bench seats and split lateen sails. Separate opposite headings, fill two vacant field boundaries, shorten water strips and add a low amplitude directional ripple to the existing distance shader. See [checks](TEST_REPORT.md).

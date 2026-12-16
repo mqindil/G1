@@ -48,12 +48,12 @@ namespace GrowingStreet
             Button(Area(r,.26f,.834f,.205f,.15f),821,null,"Replay",()=>LessonInput(0),false,Glyph.Replay);
             if(d.Phase<1) Button(Area(r,.48f,.834f,.20f,.15f),823,null,d.Paused?"Resume":"Pause",d.TogglePause,false,d.Paused?Glyph.Play:Glyph.Pause);
             var next=Area(r,.695f,.834f,.278f,.15f);
-            string label=d.Result?"Start Task":"Next";
-            if(d.Phase>=1) Button(next,822,null,label,()=>LessonInput(1),true,d.Result?Glyph.Play:Glyph.Next);
+            string label=result?"Start Task":"Next";
+            if(d.Phase>=1) Button(next,822,null,label,()=>LessonInput(1),true,result?Glyph.Play:Glyph.Next);
             else
             {
                 Plate(next,Panel,Edge,.04f*h);
-                Icon(Area(next,.065f,.25f,.15f,.5f),d.Result?Glyph.Play:Glyph.Next,Edge);
+                Icon(Area(next,.065f,.25f,.15f,.5f),result?Glyph.Play:Glyph.Next,Edge);
                 DrawText(Area(next,.205f,0,.76f,1),null,label,h*.059f,new Color(.8f,.86f,.83f,.65f),true);
             }
         }
@@ -334,15 +334,20 @@ namespace GrowingStreet
                 Shot(TapOutlet+new Vector3(-.89f,.43f,.78f),TapOutlet-Vector3.up*.24f);
             else
             {
-                // Hold the crown below the label, including the raised root ball.
-                float focus=set?.43f:dig || site?.113f:.29f;
-                float range=set?1.82f:dig || site?1.04f:1.48f;
-                var aim=p+Vector3.up*focus;
-                Shot(aim+new Vector3(.54f-.084f*t,dig || site?.67f:.40f,-.86f)*range,aim);
+                // Approach across the trowel instead of looking down the
+                // handle. Follow the roots down, keeping the crown below the HUD.
+                bool close=site || dig;
+                float focus=set?.485f-.17f*progress:close?.135f:.315f;
+                float range=set?2.07f-.53f*progress:close?.83f:1.50f;
+                var aim=p+new Vector3(close?.151f:cover?.056f:0,focus,0);
+                if(close && view.aspect<1.68f) range*=1.68f/view.aspect;
+                var offset=new Vector3(-.45f+.042f*t,close?.55f:.385f,-.86f);
+                if(clip==Clip.Pour) offset=new Vector3(.54f-.084f*t,.4f,-.86f);
+                Shot(aim+offset*range,aim);
             }
             if(work)
             {
-                var rot=Quaternion.Euler(Mathf.Lerp(19,GardenReach.GroundTilt,stroke),-43,0);
+                var rot=Quaternion.Euler(Mathf.Lerp(19,GardenReach.GroundTilt,stroke),-55,0);
                 float x=site?.16f:cover?.305f-.222f*travel:.025f+.236f*travel;
                 var tip=p+new Vector3(x,.148f-.171f*stroke+.048f*travel,-.065f);
                 DemoGrip(tip-rot*(ScoopTip*held.localScale.z),rot);

@@ -1,5 +1,9 @@
 # Project state • 16 December 2026
 
+## V3 • PLANT-01 • UX-01
+
+Move the planting camera across the trowel, leave a wider margin on narrow displays and track the descending root ball. Reduce clods that hid the blade. Only label the final result with Start Task. Base `ef2c6f5d8`. Unity and device validation pending.
+
 ## V3 • WORLD-01
 
 Reshape both feluccas in the existing west mesh with submerged tapered hulls, painted gunwales, bench seats and split lateen sails. Separate opposite headings, fill two vacant field boundaries, shorten water strips and add a low amplitude directional ripple to the existing distance shader. Base `b6f3c9eb1`. Unity and device validation pending.

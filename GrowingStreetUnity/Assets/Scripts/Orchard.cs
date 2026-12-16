@@ -44,7 +44,7 @@ namespace GrowingStreet
                 float u=Ease(open,0,.80f+(i%3)*.1f);
                 float arc=Mathf.Sin(u*Mathf.PI);
                 part.localPosition=new Vector3(.047f+u*(.189f+.063f*(i%2)),
-                    .032f+.029f*u+arc*(.042f+.009f*(i%3)),(i-3)*(.022f+.035f*u));
+                    .032f+.021f*u+arc*(.024f+.008f*(i%3)),(i-3)*(.022f+.035f*u));
             }
         }
 
@@ -127,7 +127,7 @@ namespace GrowingStreet
             moisture=Patch(bed,"Damp earth",SoilHeight+.005f,.42f,.37f,.061f,"483225","72503B");
             rootBall=FigRoots(bed,Vector3.up*BulbHeight);
             for(int i=0;i<crumbs.Length;i++)
-                crumbs[i]=Ball(bed,"Loose earth",Vector3.zero,new(.104f+.032f*(i%3),.066f+.02f*(i%2),.105f),
+                crumbs[i]=Ball(bed,"Loose earth",Vector3.zero,new(.078f+.016f*(i%3),.046f+.015f*(i%2),.084f),
                     i%2==0?"936441":"755039");
             tree=StreetMesh.Place(bed,youngTree,Vector3.up*FigHeight);
             var trunk=bed.gameObject.AddComponent<CapsuleCollider>();
