@@ -15,7 +15,7 @@ namespace GrowingStreet
             PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
             PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
-            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront, NileWalk, NearCurb, FarCurb
+            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront, NileWalk, NearCurb, FarCurb, RiverRecovery
         }
 
         Inspection inspect;
@@ -88,7 +88,7 @@ namespace GrowingStreet
                 Inspection.Cleaning or Inspection.Resume or Inspection.GrabberView=>TaskId.Pickup,
                 Inspection.Sorting=>TaskId.Sort,
                 Inspection.PumpDemo=>TaskId.Pool,
-                Inspection.PumpChoice or Inspection.AdultRoute or Inspection.PumpRun or Inspection.WaterRetry or Inspection.RetryToPlant=>TaskId.Pump,
+                Inspection.PumpChoice or Inspection.AdultRoute or Inspection.PumpRun or Inspection.RiverRecovery or Inspection.WaterRetry or Inspection.RetryToPlant=>TaskId.Pump,
                 Inspection.FirstDelivery or Inspection.RetryDelivery or Inspection.GateRoute=>TaskId.Travel,
                 Inspection.NileWalk or Inspection.NearCurb or Inspection.FarCurb or Inspection.NileRoute or Inspection.PumpTransit=>TaskId.Pump,
                 Inspection.SleepRoute=>TaskId.Sleep,
@@ -150,6 +150,7 @@ namespace GrowingStreet
             else SetInspectionPose(new Vector3(-2.7f,.06f,-2.4f),0,22);
             var samples=new Sample[12000];
             int n=0;
+            bool reachedBoth=true;
             Time.captureDeltaTime=previousDelta;
             driveTest=true;
             try
@@ -172,6 +173,11 @@ namespace GrowingStreet
                     testStick=Vector2.zero;
                     for(float t=0;t<.55f && n<samples.Length;t+=Time.deltaTime)
                     { yield return frame; Record(); }
+                    // A trace of a blocked character cannot count as a flight.
+                    float axisEnd=-(hero.position.x-Bedroom.Origin.x);
+                    if(flight) reachedBoth&=sign*axisEnd>2 &&
+                        Mathf.Abs(hero.position.y-(pass==0?Bedroom.Origin.y:Bedroom.Upstairs.y))<.13f;
+                    else reachedBoth&=pass==0?hero.position.z>=-1.04f:hero.position.z< -2.62f;
                 }
                 void Record()
                 {
@@ -193,40 +199,50 @@ namespace GrowingStreet
                 csv.WriteLine(System.FormattableString.Invariant($"{v.clock},{1000*v.dt},{i%2},{v.player.x},{v.player.y},{v.player.z},{v.hips.y},{v.knee.x},{v.knee.y},{v.knee.z},{v.foot.x},{v.foot.y},{v.foot.z},{v.floor},{v.planted},{v.grounded}"));
             }
             Debug.Log($"[Street] {n/2} live frames in {folder}/{inspect}.csv, inspect stalls and contact deltas separately");
+            if(!reachedBoth) throw new System.InvalidOperationException("Incomplete out-and-back trace. Inspect the CSV");
         }
 
-        // One initial fixture position. All subsequent movement goes through
-        // the game stick, hinge animation, traffic reservation and motor.
+        // Leave the observer point through the real reverse field. Never
+        // reposition the controller or force the gate, traffic or goal state.
         IEnumerator WalkToQuay()
         {
-            SetInspectionPose(new Vector3(-8.74f,.06f,PatioRoute.GateZ),-90,19);
+            if(Flat(hero.position,Observer)>.2f || !story.RiverToken || !LoadStory().RiverToken)
+                throw new System.InvalidOperationException("Missing garden departure or saved choice");
             driveTest=true;
+            int stages=0;
             try
             {
-                foreach(var point in new[]{new Vector3(-11.65f,0,PatioRoute.GateZ),
-                    new Vector3(-11.65f,0,PatioRoute.CrossZ),new Vector3(-19.38f,0,PatioRoute.CrossZ),RiverView})
+                for(int frame=0;frame<2280 && !AtGoal;frame++)
                 {
-                    for(int i=0;i<720 && Flat(hero.position,point)>.11f;i++)
+                    if(busy || mode!=ScreenMode.Play || !story.RiverToken || hero.position.y<-.1f ||
+                        startCell<0 || buttons.Exists(b=>b.Target==884))
+                        throw new System.InvalidOperationException($"Control, route or action at {hero.position}");
+                    int next=route.FirstTurn(startCell,hero.position.x,hero.position.z);
+                    var point=route.Next(startCell)==startCell?Goal:RoutePoint(next);
+                    var delta=Quaternion.Euler(0,-yaw,0)*(point-hero.position);
+                    testStick=Vector2.ClampMagnitude(new Vector2(delta.x,delta.z)*1.9f,.67f);
+                    yield return null;
+                    var here=hero.position;
+                    if(here.x< -StreetDetails.EdgeX && here.x>=PatioRoute.NearCurb && westOpen>.98f) stages|=1;
+                    if(here.x<PatioRoute.NearCurb && here.x>PatioRoute.FarCurb)
                     {
-                        var delta=Quaternion.Euler(0,-yaw,0)*(point-hero.position);
-                        testStick=Vector2.ClampMagnitude(new Vector2(delta.x,delta.z)*1.76f,.78f);
-                        yield return null;
-                        if(busy || Step!=TaskId.Pump || story.waterPlan!=2 || hero.position.y<-.1f)
-                            throw new System.InvalidOperationException("Lost control before Dump");
-                        if(hero.position.x<PatioRoute.NearCurb && hero.position.x>PatioRoute.FarCurb &&
-                           (!CrossingClear() || Mathf.Abs(hero.position.z-PatioRoute.CrossZ)>.94f))
+                        if(!CrossingClear() || Mathf.Abs(here.z-PatioRoute.CrossZ)>.91f)
                             throw new System.InvalidOperationException("Unsafe street crossing");
+                        stages|=2;
                     }
-                    testStick=Vector2.zero;
-                    for(int i=0;i<18;i++) yield return null;
-                    if(Flat(hero.position,point)>.32f)
-                        throw new System.InvalidOperationException($"Blocked on way to {point} at {hero.position}");
+                    if(here.x<=PatioRoute.FarCurb) stages|=4;
+                    if(!AtGoal && destination && (Flat(destination.position,RiverView)>.002f ||
+                        !destination.gameObject.activeSelf))
+                        throw new System.InvalidOperationException("River marker moved or disappeared");
                 }
+                testStick=Vector2.zero;
+                for(int i=0;i<30;i++) yield return null;
                 if(!buttons.Exists(b=>b.Target==884) || !riverToken.gameObject.activeSelf)
-                    throw new System.InvalidOperationException("Missing manual action or carried token");
-                if(!AtGoal || busy || westOpen<.99f) throw new System.InvalidOperationException("River arrival");
+                    throw new System.InvalidOperationException($"Missing manual action or token at {hero.position}");
+                if(!AtGoal || busy || westOpen<.99f || stages!=7)
+                    throw new System.InvalidOperationException("River arrival or skipped section");
             }
-            finally { driveTest=false; testStick=Vector2.zero; }
+            finally { driveTest=false; testStick=move=Vector2.zero; }
         }
 
         void SetInspectionPose(Vector3 at,float angle,float tilt=17)
@@ -339,7 +355,14 @@ namespace GrowingStreet
                         case Inspection.FigPractice:
                             yield return FigProbe();
                             break;
+                        case Inspection.RiverRecovery:
                         case Inspection.RetryToPlant:
+                            if(inspect==Inspection.RiverRecovery)
+                            {
+                                UseStory();
+                                for(int i=0;i<60 && (busy || mode!=ScreenMode.Decision);i++) yield return null;
+                                ChooseRoute(1);
+                            }
                             yield return DecisionProbe();
                             ChooseRoute(0);
                             var adult=neighbours[2];
@@ -362,11 +385,17 @@ namespace GrowingStreet
                             StartStory();
                             for(int i=0;i<240 && !review.Waiting;i++) yield return null;
                             if(!review.Waiting) throw new System.InvalidOperationException("Review not restored");
-                            cards[0].Release();
-                            cards[1].Release();
-                            for(int i=0;i<12;i++) yield return null;
-                            if(!review.Waiting || !cards[0].IsCreated() || !cards[1].IsCreated())
-                                throw new System.InvalidOperationException("Resume lost one or both outcomes");
+                            for(int loss=0;loss<2;loss++)
+                            {
+                                OnApplicationPause(true);
+                                cards[0].Release();
+                                cards[1].Release();
+                                yield return null;
+                                OnApplicationPause(false);
+                                for(int i=0;i<12;i++) yield return null;
+                                if(!review.Waiting || !cards[0].IsCreated() || !cards[1].IsCreated() || negative)
+                                    throw new System.InvalidOperationException("Resume lost one or both outcomes");
+                            }
                             yield return TouchProbe(false);
                             break;
                         case Inspection.ReviewTouch:
@@ -632,8 +661,8 @@ namespace GrowingStreet
 
         IEnumerator DecisionProbe()
         {
-            bool water=inspect is Inspection.PumpRun or Inspection.WaterRetry or Inspection.RetryToPlant;
-            bool retry=inspect is Inspection.RetryDelivery or Inspection.WaterRetry or Inspection.RetryToPlant;
+            bool water=inspect is Inspection.PumpRun or Inspection.WaterRetry or Inspection.RetryToPlant or Inspection.RiverRecovery;
+            bool retry=inspect is Inspection.RetryDelivery or Inspection.WaterRetry or Inspection.RetryToPlant or Inspection.RiverRecovery;
             if(inspect==Inspection.PumpRun)
             {
                 SetInspectionPose(Observer+Vector3.up*.042f,-90);
@@ -656,7 +685,8 @@ namespace GrowingStreet
                     UseStory();
                     if(busy || buttons.Exists(b=>b.Target==884) || !riverToken.gameObject.activeSelf)
                         throw new System.InvalidOperationException("Premature river action");
-                    SetInspectionPose(Goal+Vector3.up*.039f,-90);
+                    if(inspect==Inspection.RiverRecovery) yield return WalkToQuay();
+                    else SetInspectionPose(Goal+Vector3.up*.039f,-90);
                     for(int i=0;i<5;i++) yield return null;
                     if(busy || !buttons.Exists(b=>b.Target==884))
                         throw new System.InvalidOperationException("Missing contextual Dump");

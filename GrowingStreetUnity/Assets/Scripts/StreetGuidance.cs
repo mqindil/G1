@@ -209,8 +209,10 @@ namespace GrowingStreet
                 return;
             }
             if(startCell<0) return;
+            int firstTurn=route.FirstTurn(startCell,pathStart.x,pathStart.z);
             if(Flat(pathStart,RoutePoint(startCell))<.46f) course.Add(pathStart);
-            for(int n=startCell;n>=0;)
+            else firstTurn=startCell;
+            for(int n=firstTurn;n>=0;)
             {
                 course.Add(RoutePoint(n));
                 int next=route.Straight(n);

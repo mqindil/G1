@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**V2 • NAV-01, STATE-01, CHOICE-02, MOTION-01 • from 83c4884** Recheck the final tree in a clean checkout. Run ReviewResume, RiverRecovery, StairRun and PatioRun in Unity. These player scenarios have only been compiled here.
+
 **V2 • WORLD-02 • from 4dc6b1c** Re-run the clean integrated tests. On device capture NearCurb, FarCurb and NileWalk, inspect the bank, field legibility, traffic and cost with the actual shaders.
 
 **V2 • UI-01, NAV-01, NAV-02 • from b871a97** Review low-rise village backdrop. In Unity exercise swipe, touch, expanded map, return, rotation and off-axis markers on the stairs and at the gate.

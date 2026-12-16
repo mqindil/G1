@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**V2 • NAV-01, STATE-01, CHOICE-02, MOTION-01 • from 83c4884** Checked the first turn from the actual player position against expanded footprints. Made the comparison redraw after repeated graphics losses. NileWalk now starts at the pump observation area. Added RiverRecovery through contextual Dump, retry, assisted pumping and planting. Out-and-back traces now reject incomplete travel. Device open.
+
 **V2 • WORLD-02 • from 4dc6b1c** Grouped low rooftops near the river and varied setbacks around orchard lanes. Opened the sightline over the opposite bank with terraced strips, staggered trees and a distant tree belt. Kept the existing four batches, animated sailboats, materials, estate boundaries and number of balcony planting calls. Device open.
 
 **V2 • UI-01, NAV-01, NAV-02 • from b871a97** Reframed the live orbit, kept other residents out of Play, compacted the carousel and HUD. Added floor plans, doorway and stair transfers, people and street symbols, thinner gold directions, tapered callouts and grid visibility shortcuts shared with guidance. Device open.

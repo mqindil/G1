@@ -62,6 +62,40 @@ static class StoryTest
                 var dz=PatioRoute.Z(i)-at[1];
                 return MathF.Sqrt(dx*dx+dz*dz);
             }
+            // Replan from sub-cell positions, including a brief wait on the
+            // near sidewalk. This is a planar steering test, not Unity physics.
+            var observer=Array.Find(points,p=>Math.Abs(p[0]-.16f)<.01f && Math.Abs(p[1]-3.79f)<.01f);
+            var quay=Array.Find(points,p=>p[0]<-19);
+            Check(observer!=null && quay!=null,"Missing decision endpoints");
+            grid.Plan(quay[0],quay[1]);
+            foreach(int hz in new[]{24,30,60,90,120})
+            {
+                float x=observer[0],z=observer[1];
+                int wait=0;
+                for(int frame=0;;frame++)
+                {
+                    int at=grid.Start(x,z);
+                    Check(frame<hz*38 && at>=0,$"Stalled at {x},{z}");
+                    int next=grid.FirstTurn(at,x,z);
+                    float dx=(grid.Next(at)==at?quay[0]:PatioRoute.X(next))-x;
+                    float dz=(grid.Next(at)==at?quay[1]:PatioRoute.Z(next))-z;
+                    float distance=MathF.Sqrt(dx*dx+dz*dz);
+                    float scale=MathF.Min(1.9f,.67f/MathF.Max(.001f,distance))*2.12f/hz;
+                    dx*=scale; dz*=scale;
+                    if(x+dx<PatioRoute.NearCurb && wait<hz) wait++;
+                    PatioRoute.Crossing(x,z,ref dx,ref dz,wait>=hz);
+                    x+=dx; z+=dz;
+                    foreach(var f in fixtures)
+                    {
+                        float u=Math.Max(0,Math.Abs(x-f[0])-f[2]);
+                        float v=Math.Max(0,Math.Abs(z-f[1])-f[3]);
+                        Check(u*u+v*v>GardenReach.ControllerRadius*GardenReach.ControllerRadius,
+                            $"Steering cuts {f[0]},{f[1]} at {x},{z} ({hz} Hz)");
+                    }
+                    if(Math.Abs(x-quay[0])<.12f && Math.Abs(z-quay[1])<.12f) break;
+                }
+                Check(wait==hz,"Skipped traffic hold");
+            }
             foreach(var to in points)
             {
                 grid.Plan(to[0],to[1]);
@@ -141,7 +175,7 @@ static class StoryTest
             Check(side>0?x>PatioRoute.NearCurb:x<PatioRoute.FarCurb,"Failed to cross");
         }
         Check(layouts.Length==2 && paths==2*26*25,"Incomplete reachability matrix");
-        Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, both trolley locations");
+        Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, 10 observer-to-quay traces including traffic holds, both trolley locations");
     }
 
     static void PlaybackTests()

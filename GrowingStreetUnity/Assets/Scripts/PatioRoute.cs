@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace GrowingStreet
 {
@@ -10,6 +11,7 @@ namespace GrowingStreet
         public const float GateZ=-.40f;
         const int W=129, H=129, Size=W*H;
         readonly bool[] blocked=new bool[Size], planned=new bool[Size];
+        readonly List<(float x,float z,float w,float d)> footprints=new(128);
         int target=-2;
         readonly int[] next=new int[Size], queue=new int[Size];
         public static float X(int cell) => (cell%W-84)*.25f;
@@ -20,6 +22,7 @@ namespace GrowingStreet
         public void Reset()
         {
             Array.Clear(blocked,0,Size);
+            footprints.Clear();
             // Keep both vehicle lanes out of the survey except at the zebra.
             const float x=(NearCurb+FarCurb)*.5f,w=(NearCurb-FarCurb)*.5f;
             Block(x,CrossZ-HalfCross-11,w,11);
@@ -43,6 +46,7 @@ namespace GrowingStreet
         }
         public void Block(float x,float z,float w,float d,float radius=.34f)
         {
+            footprints.Add((x,z,w,d));
             int right=Col(x+w+radius), top=Row(z+d+radius);
             for(int r=Row(z-d-radius);r<=top;r++)
                 for(int c=Col(x-w-radius);c<=right;c++)
@@ -116,6 +120,42 @@ namespace GrowingStreet
                 if(compare<=0) { start+=sx; x++; }
                 if(compare>=0) { start+=sz; z++; }
                 if(blocked[start]) return false;
+            }
+            return true;
+        }
+
+        // The nearest cell can lie up to 17.7 cm from the feet. A shortcut
+        // starting there can cut a pump corner when taken from the true pose.
+        // Test the swept disc from the continuous position before omitting
+        // the centre. Keep the existing flood and never displace the player.
+        public int FirstTurn(int cell,float x,float z)
+        {
+            if(cell<0 || next[cell]<0) return -1;
+            int far=Straight(cell);
+            if(far==cell || Clear(x,z,far)) return far;
+            return far!=next[cell] && Clear(x,z,next[cell])?next[cell]:cell;
+        }
+
+        bool Clear(float x,float z,int end)
+        {
+            const float pad=GardenReach.ControllerRadius+.025f;
+            float dx=X(end)-x,dz=Z(end)-z;
+            float length=MathF.Sqrt(dx*dx+dz*dz);
+            foreach(var f in footprints)
+            {
+                float a=x-f.x,b=z-f.z;
+                if(Math.Abs(a+dx*.5f)>f.w+pad+Math.Abs(dx)*.5f ||
+                   Math.Abs(b+dz*.5f)>f.d+pad+Math.Abs(dz)*.5f) continue;
+                // Endpoint separation along the nearest face or corner.
+                float u=a-Math.Clamp(a,-f.w,f.w),v=b-Math.Clamp(b,-f.d,f.d);
+                if(u*dx+v*dz>=0 && (u!=0 || v!=0)) continue;
+                u=a+dx-Math.Clamp(a+dx,-f.w,f.w);
+                v=b+dz-Math.Clamp(b+dz,-f.d,f.d);
+                if(u*dx+v*dz<=0 && u*u+v*v>=pad*pad) continue;
+                // The nearest point is between the endpoints. Project the
+                // expanded footprint onto the segment's perpendicular.
+                if(Math.Abs(a*dz-b*dx)<f.w*Math.Abs(dz)+f.d*Math.Abs(dx)+pad*length)
+                    return false;
             }
             return true;
         }

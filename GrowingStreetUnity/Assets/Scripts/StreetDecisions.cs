@@ -32,9 +32,9 @@ namespace GrowingStreet
             if(!cards[slot])
             {
                 cards[slot]=new RenderTexture(384,240,16){name="Destination "+slot};
-                cards[slot].Create();
             }
-            if(!cards[slot].IsCreated()) cards[slot].Create();
+            if(!cards[slot].IsCreated() && !cards[slot].Create())
+                throw new System.InvalidOperationException("Cannot render destination");
             var cameraObject=new GameObject("Choice still");
             cameraObject.transform.SetParent(transform,false);
             var cam=cameraObject.AddComponent<Camera>();
@@ -436,14 +436,16 @@ namespace GrowingStreet
                 buttons.Clear();
                 touchButtons.Clear();
                 review.Open(decision);
-                bool refresh=false;
+                int failures=0;
                 while(review.Waiting)
                 {
                     // A mobile graphics context can discard both stills. Redraw
-                    // once without replaying the lesson or consuming Continue.
-                    if(!refresh && (!cards[0].IsCreated() || !cards[1].IsCreated()))
+                    // after each loss without consuming Continue. Repeated
+                    // allocation failures return to the saved comparison.
+                    if(cards[0].IsCreated() && cards[1].IsCreated()) failures=0;
+                    else
                     {
-                        refresh=true;
+                        if(++failures>2) throw new System.InvalidOperationException("Comparison textures unavailable");
                         review.Reset();
                         buttons.Clear();
                         touchButtons.Clear();

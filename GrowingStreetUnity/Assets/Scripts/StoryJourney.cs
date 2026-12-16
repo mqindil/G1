@@ -409,8 +409,8 @@ namespace GrowingStreet
         {
             if(houseCount>0) return housePath[0];
             if(Step==TaskId.Door && startCell<0) return Bedroom.Door;
-            for(int n=startCell;n>=0 && route.Next(n)!=n;n=route.Straight(n))
-                if(Flat(hero.position,RoutePoint(n))>.48f) return RoutePoint(n);
+            int turn=route.FirstTurn(startCell,hero.position.x,hero.position.z);
+            if(turn>=0 && Flat(hero.position,RoutePoint(turn))>.08f) return RoutePoint(turn);
             return Goal;
         }
     }

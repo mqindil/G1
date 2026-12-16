@@ -1,5 +1,7 @@
 # Verification ledger
 
+**V2 • NAV-01, STATE-01, CHOICE-02, MOTION-01 • from 83c4884** Continuous planar steering initially cut the pump pedestal at 24 Hz. All ten traces on both trolley layouts at five rates now pass, including a traffic hold. 1300 route pairs, the full console suite and Android, WebGL and development reference compiles passed. No Unity run.
+
 **V2 • WORLD-02 • from 4dc6b1c** Blender comparison using emitted C# geometry at quay height and on the diagonal exposed a bare corner, then a second pass checked coverage. Distant vertices fell from 16420 to 13724. Canopy envelope harness passed 52758 triangles and 246 wood axes. Development reference build and layout survey passed. No Unity run.
 
 **V2 • UI-01, NAV-01, NAV-02 • from b871a97** Inspected SVG output of the minimap drawing logic with stub primitives for two floors and the crossing, adjusted label contrast and the exit. Lobby extents stayed within 9.5–77.6% of height on four ratios, above cards at 83.1%. Three reference builds, 155 carousel checks and 1300 route trips with sampled shortcuts passed. No Unity run.
