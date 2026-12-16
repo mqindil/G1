@@ -245,8 +245,11 @@ static class StoryTest
             {
                 review.Open(id);
                 Check(review.AllowsButtons(true,false) && review.Decision==id,"comparison input while busy");
+                Check(review.RefreshPictures(false) && !review.RefreshPictures(true) &&
+                    review.RefreshPictures(false) && !review.RefreshPictures(false) &&
+                    review.Waiting && review.Decision==id,"bounded picture repair while waiting");
                 Check(review.Release(replay) && !review.Release(!replay) && review.Replay==replay &&
-                    !review.AllowsButtons(true,false),"single touch wins");
+                    !review.AllowsButtons(true,false) && !review.RefreshPictures(false),"single touch wins");
                 review.Reset();
                 Check(review.Decision==-1 && !review.Waiting && !review.Replay,"review closes");
             }

@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • STATE-01 • parent 4732a4fab
+
+Isolated .NET 8 checks passed all five decisions, interrupted comparisons, duplicate releases, two picture losses with intermittent success and timeout cleanup. Space.py and 2,600 directed trips (125,028 links) passed. A stale local Hamza failed grip. Replaced local copies from GitHub, checked mesh hashes and reran successfully (10,200 hand samples, eight sectors, 2,364 shoe angles). Roslyn syntax only for Unity scripts.
+
 ## V3 • PLANT-01 • UX-01
 
 Parent `ef2c6f5d8`. Exported the actual procedural fig mesh and packed Boulevard Scoop into a six-sample Blender geometry check. The first angle foreshortened the tool and hid much of its blade behind soil. Rerendered with the oblique view and reduced clods. Development reference compile and 35 clip transitions passed. No Unity lighting, touch or camera acceptance. Unity and phone pending. Files changed — Orchard.cs, StoryLessons.cs.

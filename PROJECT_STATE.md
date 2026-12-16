@@ -1,5 +1,9 @@
 # Project state • 16 December 2026
 
+## V3 • STATE-01 • parent 4732a4fab
+
+Keep Replay and Continue responsive during picture repair. Limit retries to two per comparison and clean up failed cameras. Run ReviewResume and release Continue while the pictures rebuild. Repeat with Replay and each disposal branch on Android.
+
 ## V3 • PLANT-01 • UX-01
 
 Move the planting camera across the trowel, leave a wider margin on narrow displays and track the descending root ball. Reduce clods that hid the blade. Only label the final result with Start Task. Base `ef2c6f5d8`. Unity and device validation pending.

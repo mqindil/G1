@@ -58,19 +58,33 @@ namespace GrowingStreet
         IEnumerator Photograph(int slot,Vector3 from,Vector3 aim,float fov=47)
         {
             if(!PrepareStill(slot)) yield break;
-            var cameraObject=new GameObject("Choice still");
-            cameraObject.transform.SetParent(transform,false);
-            var cam=cameraObject.AddComponent<Camera>();
-            cam.CopyFrom(view);
-            cam.targetTexture=cards[slot];
-            cam.rect=new Rect(0,0,1,1);
-            cam.aspect=1.6f;
-            cam.fieldOfView=fov;
-            cam.depth=view.depth-5;
-            cam.transform.SetPositionAndRotation(from,Quaternion.LookRotation(aim-from));
-            cam.ResetProjectionMatrix();
-            cam.enabled=true;
-            try { yield return null; }
+            GameObject cameraObject=null;
+            Camera cam=null;
+            try
+            {
+                try
+                {
+                    cameraObject=new GameObject("Choice still");
+                    cameraObject.transform.SetParent(transform,false);
+                    cam=cameraObject.AddComponent<Camera>();
+                    cam.CopyFrom(view);
+                    cam.targetTexture=cards[slot];
+                    cam.rect=new Rect(0,0,1,1);
+                    cam.aspect=1.6f;
+                    cam.fieldOfView=fov;
+                    cam.depth=view.depth-5;
+                    cam.transform.SetPositionAndRotation(from,Quaternion.LookRotation(aim-from));
+                    cam.ResetProjectionMatrix();
+                    cam.enabled=true;
+                }
+                catch(System.Exception error)
+                {
+                    Debug.LogException(error);
+                    if(cards[slot]) cards[slot].Release();
+                    yield break;
+                }
+                yield return null;
+            }
             finally
             {
                 if(cam) { cam.enabled=false; cam.targetTexture=null; }
@@ -475,21 +489,15 @@ namespace GrowingStreet
                 touchButtons.Clear();
                 review.Open(decision);
                 TraceReview("open",decision);
-                int failures=0;
                 while(review.Waiting)
                 {
                     // After context loss try twice, then keep the labelled
                     // controls usable even if the GPU cannot allocate a still.
-                    if(StillReady(0) && StillReady(1)) failures=0;
-                    else if(failures++<2)
+                    if(review.RefreshPictures(StillReady(0) && StillReady(1)))
                     {
-                        review.Reset();
-                        buttons.Clear();
-                        touchButtons.Clear();
-                        yield return Photograph(0,aim+offset,aim,48);
-                        yield return RiskStill(film);
+                        if(!StillReady(0)) yield return Photograph(0,aim+offset,aim,48);
+                        if(review.Waiting && !StillReady(1)) yield return RiskStill(film);
                         Shot(aim+offset,aim,48);
-                        review.Open(decision);
                     }
                     yield return null;
                 }

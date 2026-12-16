@@ -32,9 +32,18 @@ namespace GrowingStreet
         public bool AllowsButtons(bool busy,bool lesson)=>!busy || lesson || Waiting;
         public void Open(int decision)
         {
+            refreshes=0;
             Decision=decision;
             Replay=false;
             Waiting=true;
+        }
+        int refreshes;
+        // A missing picture never revokes a comparison or an in-flight press.
+        public bool RefreshPictures(bool ready)
+        {
+            if(!Waiting || ready || refreshes>=2) return false;
+            refreshes++;
+            return true;
         }
         public bool Release(bool replay)
         {

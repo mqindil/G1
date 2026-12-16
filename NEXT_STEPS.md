@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • STATE-01 • parent 4732a4fab
+
+Run ReviewResume and release Continue while the pictures rebuild. Repeat with Replay and each disposal branch on Android.
+
 ## V3 • PLANT-01 • UX-01
 
 Check PlantingDemo steps 1–7, Pause, Review, Start Task, first and third person FigPractice. Compare grip, water stream and root visibility at 4:3 and 20:9.
