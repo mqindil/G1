@@ -1,5 +1,9 @@
 # Runtime and asset architecture
 
+## V3 • STATE-01 • FILM-01 • parent 6c86aa2a8
+
+DecisionPlayback.OptionalStill bounds only the nested snapshot renderer to four yielded frames and disposes it independently. The full educational film, watch flag and review commit remain owned by DecisionRun. A failed still leaves the comparison interactive.
+
 ## V3 • MAP-01 • STATE-01 • parent 177f48596
 
 StorySpawn, GardenSpawn and MarketSpawn are shared by lobby preview and gameplay. PreviewCheckpoint positions the disabled lobby actor once on entry and uses the story survey. LeaveOverview restores the stand. UnlockedStages gates saved counts on ReadyForNextLevel.

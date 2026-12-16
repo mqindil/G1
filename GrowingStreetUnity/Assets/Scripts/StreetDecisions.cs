@@ -493,13 +493,33 @@ namespace GrowingStreet
             yield return Review(story.pendingReview-1);
             busy=false;
             if(story.Complete) Home();
-            else RouteToGoal(true);
+        }
+
+        void PictureFailed(System.Exception error)
+        {
+            Debug.LogWarning("Comparison using the fallback icon. "+error.Message);
+            if(imaginarySet)
+            {
+                imaginarySet.gameObject.SetActive(false);
+                Destroy(imaginarySet.gameObject);
+                imaginarySet=null;
+            }
+            if(cards[1]) cards[1].Release();
+            negative=false;
+            outcomeLabel=null;
+            cutFade=0;
         }
 
         IEnumerator Review(int decision)
         {
             if(story.pendingReview!=decision+1) yield break;
             int film=Restoration.Film(decision);
+            bool useIcon=false;
+            void Fallback(System.Exception error)
+            {
+                useIcon=true;
+                PictureFailed(error);
+            }
             // The attendant has already removed the tank at decision 3.
             // Frame the cleared garden rather than photographing an empty trolley socket.
             Vector3 aim=decision==4?Pool:decision==3?Vector3.Lerp(Plot,Pool,.45f)+Vector3.up*.42f:Desk(decision)+Vector3.up*.56f;
@@ -510,7 +530,7 @@ namespace GrowingStreet
             yield return Photograph(0,eye,subject,lens);
             for(float t=0;t<1.18f;t+=FilmDelta) yield return null;
             if(!story.Watched(decision)) yield return WatchOnce(decision);
-            else yield return RiskStill(film);
+            else yield return DecisionPlayback.OptionalStill(RiskStill(film),Fallback);
             while(true)
             {
                 Shot(aim+offset,aim,48);
@@ -522,10 +542,11 @@ namespace GrowingStreet
                 {
                     // After context loss try twice, then keep the labelled
                     // controls usable even if the GPU cannot allocate a still.
-                    if(review.RefreshPictures(StillReady(0) && StillReady(1)))
+                    if(review.RefreshPictures(StillReady(0) && (useIcon || StillReady(1))))
                     {
                         if(!StillReady(0)) yield return Photograph(0,aim+offset,aim,48);
-                        if(review.Waiting && !StillReady(1)) yield return RiskStill(film);
+                        if(review.Waiting && !useIcon && !StillReady(1))
+                            yield return DecisionPlayback.OptionalStill(RiskStill(film),Fallback);
                         Shot(aim+offset,aim,48);
                     }
                     yield return null;

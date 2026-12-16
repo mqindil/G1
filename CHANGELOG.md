@@ -1,5 +1,9 @@
 # Change history
 
+## V3 • STATE-01 • FILM-01 • parent 6c86aa2a8
+
+Optional comparison thumbnail exceptions and stalls now fall back to an icon. A failed required film still returns to its unconsumed checkpoint. Removed the duplicate route rebuild on review resume.
+
 ## V3 • MAP-01 • STATE-01 • parent 177f48596
 
 The lobby map now uses the actual resume position, draws the current story route and restores the display pose on exit. Pending comparisons take precedence over later stage unlocks, including legacy progress counters.

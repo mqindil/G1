@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • STATE-01 • FILM-01 • parent 6c86aa2a8
+
+The failure was injected in an isolated harness. No evidence yet that this was the same incident as the Android hang. Verify URP texture recreation, real inputs and device performance.
+
 ## V3 • MAP-01 • STATE-01 • parent 177f48596
 
 No Unity or device run. Confirm the upper-floor route under the roof and the active household NPC after opening and closing the lobby map.

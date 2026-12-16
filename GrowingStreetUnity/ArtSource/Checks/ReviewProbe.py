@@ -1,0 +1,127 @@
+"""Run from GrowingStreetUnity with .NET 8. Drive production review iterators
+using a deterministic clock and fake camera, save store and Unity callbacks."""
+from pathlib import Path
+import tempfile,subprocess
+scripts=Path('Assets/Scripts')
+source=(scripts/'StreetDecisions.cs').read_text()
+def method(name):
+    start=source.index('        '+name+'(')
+    end=source.index('\n        }',start)+10
+    return source[start:end]+'\n'
+with tempfile.TemporaryDirectory() as work:
+    root=Path(work)
+    for file in ('Restoration.cs','StreetNavigation.cs'):
+        (root/file).write_bytes((scripts/file).read_bytes())
+    (root/'Test.csproj').write_text("""<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
+<LangVersion>9</LangVersion><NoWarn>CS0649</NoWarn></PropertyGroup></Project>""")
+    methods=['IEnumerator DecisionRun','IEnumerator WatchOnce','IEnumerator ResumeReview',
+             'IEnumerator Review','void AnswerReview','void RecoverDecision']
+    (root/'Test.cs').write_text("""
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text.Json;
+using GrowingStreet;
+
+class Probe
+{
+    struct Vector3 {
+        public Vector3(float x,float y,float z){}
+        public static Vector3 up=>default;
+        public static Vector3 Lerp(Vector3 a,Vector3 b,float t)=>default;
+        public static Vector3 operator +(Vector3 a,Vector3 b)=>default;
+        public static Vector3 operator *(Vector3 a,float b)=>default;
+    }
+    static class JsonUtility {
+        public static JsonSerializerOptions settings=new(){IncludeFields=true};
+        public static string ToJson(Restoration s)=>JsonSerializer.Serialize(s,settings);
+    }
+    static class PlayerPrefs { public static void Save(){} }
+    static class Debug { public static void LogException(Exception e){} }
+    readonly List<int> buttons=new(),touchButtons=new();
+    readonly ReviewInput review=new();
+    readonly bool[] pictures=new bool[2];
+    Vector3 Pool,TankBase,Plot,eye,subject;
+    Vector3 Desk(int id)=>default;
+    float lens;
+    const float FilmDelta=.05f;
+    bool filmHeld,applicationPaused,busy,storyCamera,home;
+    int comparing=>review.Decision;
+    int animations,recoveries,routeCalls;
+    int fault;
+    string saved;
+    Restoration story;
+    DecisionPlayback playback;
+    void TraceReview(string phase,int index){}
+    void PersistStory(string before){saved=JsonUtility.ToJson(story);}
+    Restoration LoadStory()=>JsonSerializer.Deserialize<Restoration>(saved,JsonUtility.settings);
+    void Home(){home=true;}
+    void StopMoving(){}
+    void ResetBoom(){}
+    void RouteToGoal(bool focus){routeCalls++;}
+    void CancelDecision(){playback.Dispose();playback=null;review.Reset();busy=storyCamera=false;recoveries++;}
+    void Shot(Vector3 a,Vector3 b,float f){storyCamera=true;}
+    bool StillReady(int i)=>pictures[i];
+    IEnumerator Photograph(int i,Vector3 a,Vector3 b,float f){
+        yield return null;
+        pictures[i]=fault!=1;
+    }
+    IEnumerator Simulation(int film){
+        animations++;
+        yield return null;
+        if(fault==3) throw new Exception("Required film failed");
+        yield return Photograph(1,eye,subject,lens);
+    }
+    IEnumerator RiskStill(int film){
+        yield return null;
+        if(fault==2) throw new Exception("Optional still failed");
+        if(fault==4) while(true) yield return null;
+        yield return Photograph(1,eye,subject,lens);
+    }
+    void PictureFailed(Exception error){pictures[1]=false;}
+""" + ''.join(map(method,methods)) + """
+    static void Check(bool value,string reason){if(!value)throw new Exception(reason);}
+    void Run(int id,int condition){
+        int n=id==4?0:id+1;
+        fault=condition;
+        story=new Restoration{task=id==4?TaskId.PlantKit:id==3?TaskId.Done:TaskId.Choose,
+            sorted=63,delivered=n,pendingReview=id+1};
+        if(fault==2 || fault==4)story.RecordFilm(id);
+        Check(story.Valid(),"invalid fixture");
+        PersistStory(null);
+        int points=story.Points;
+        var driver=DecisionRun(ResumeReview());
+        Check(driver.MoveNext() && busy,"resume");
+        Check(!DecisionRun(ResumeReview()).MoveNext(),"duplicate driver");
+        applicationPaused=true;
+        for(int i=0;i<1000;i++) Check(driver.MoveNext(),"background");
+        applicationPaused=false;
+        int releases=0,wait=0,frames=0;
+        while(driver.MoveNext()){
+            Check(++frames<4000,"stalled");
+            if(!review.Waiting)continue;
+            if(releases==0 && wait++<1000)continue;
+            pictures[0]=pictures[1]=false;
+            Check(driver.MoveNext(),"during repair");
+            bool replay=releases++==0;
+            AnswerReview(replay);
+            AnswerReview(!replay);
+            Check(review.Replay==replay,"second release");
+        }
+        Check(playback==null && !busy && !storyCamera && LoadStory().Points==points,"cleanup");
+        if(fault==3){
+            Check(recoveries==1 && home && LoadStory().pendingReview==id+1 && !story.Watched(id),"required failure");
+            return;
+        }
+        Check(recoveries==0 && releases==2 && LoadStory().pendingReview==0,"comparison lost for branch "+id+" condition "+fault);
+        Check(animations==((fault==2 || fault==4)?1:2) && story.Watched(id),"viewed flag");
+        Check(home==(id==3) && routeCalls==(id==3?0:1),"next task");
+    }
+    static void Main(){
+        for(int id=0;id<5;id++)for(int fault=0;fault<5;fault++)new Probe().Run(id,fault);
+        Console.WriteLine("25 isolated review runs passed with simulated frames, images and persistence");
+    }
+}
+""")
+    subprocess.run(['dotnet','run','--project',str(root)],check=True)

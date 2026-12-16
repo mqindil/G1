@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • STATE-01 • FILM-01 • parent 6c86aa2a8
+
+From GrowingStreetUnity run python ArtSource/Checks/ReviewProbe.py with .NET 8 on PATH. In a Unity development player run ReviewResume, ReviewTouch, FinalReview and RetryToPlant. Check background/resume during still repair, Continue and the next playable objective.
+
 ## V3 • MAP-01 • STATE-01 • parent 177f48596
 
 Run MapReturn from a fresh profile and FinalReview from the terminal checkpoint. Check returning to Play, comparison completion, inventory and preserved earned stages.

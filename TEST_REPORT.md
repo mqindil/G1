@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • STATE-01 • FILM-01 • parent 6c86aa2a8
+
+ReviewProbe.py reproduced loss of the paper comparison before the patch when a previously viewed film's optional still threw. After the patch 25 runs passed (5 decisions × normal, missing images, throwing still, required film error, stalled still). Actual DecisionRun, Review, ResumeReview and WatchOnce iterators with simulated timing, pictures, camera, persistence and host recovery. Also ran isolated story, stride, packed grip and Roslyn syntax checks. No Unity execution.
+
 ## V3 • MAP-01 • STATE-01 • parent 177f48596
 
 Isolated .NET 8 exercises zero and three previously unlocked stages across pending and closed comparisons. All five decisions, 35 clips, 2,924 directed trips and 136,346 route links passed. Space.py passed. Roslyn syntax checked. Unity inspection code added, not executed.

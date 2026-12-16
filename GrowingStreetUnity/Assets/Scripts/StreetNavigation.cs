@@ -73,6 +73,33 @@ namespace GrowingStreet
         float elapsed;
         public DecisionPlayback(IEnumerator root) { stack.Push(root); }
 
+        // RiskStill normally needs one camera frame. A missing thumbnail may
+        // fall back to its icon, but must never abort or hold the real review.
+        public static IEnumerator OptionalStill(IEnumerator capture,Action<Exception> onFailure)
+        {
+            var picture=new DecisionPlayback(capture);
+            Exception failure=null;
+            try
+            {
+                for(int frame=0;;frame++)
+                {
+                    try
+                    {
+                        if(!picture.Next(0,false,out _)) break;
+                        if(frame>=4) throw new TimeoutException("Comparison thumbnail stalled");
+                    }
+                    catch(Exception error) { failure=error; break; }
+                    yield return null;
+                }
+            }
+            finally
+            {
+                try { picture.Dispose(); }
+                catch(Exception error) { failure??=error; }
+                if(failure!=null) onFailure(failure);
+            }
+        }
+
         public bool Next(float delta,bool choosing,out object frame)
         {
             frame=null;
