@@ -84,7 +84,10 @@ namespace GrowingStreet
                     if(t<.46f) Point(held.TransformPoint(ScoopTip*.67f),"Trowel");
                     else Point(demonstration.activity==Practice.Beans?samples.position+Vector3.up*.32f:RootPoint,"Soil");
                     break;
-                case Clip.Set: Point(tree.position+Vector3.up*.28f,"Fig sapling"); break;
+                case Clip.Set:
+                    if(t<.43f) Point(tree.position+Vector3.up*.28f,"Fig sapling");
+                    else Point(rootBall.position+Vector3.up*.051f,"Roots");
+                    break;
                 case Clip.Sow: Point(demoSeed.position,"Bean"); break;
                 case Clip.Fill: Point(TapOutlet,"Clean water"); break;
                 case Clip.Pour: Point(hand.position,"Watering can"); break;
@@ -344,9 +347,10 @@ namespace GrowingStreet
                 // Approach across the trowel instead of looking down the
                 // handle. Follow the roots down, keeping the crown below the HUD.
                 bool close=site || dig;
-                float focus=set?.485f-.17f*progress:close?.135f:.315f;
-                float range=set?2.07f-.53f*progress:close?.83f:1.50f;
-                var aim=p+new Vector3(close?.151f:cover?.056f:0,focus,0);
+                float detail=cover?Ease(t,.02f,.36f)*(1-Ease(t,.73f,1)):0;
+                float focus=set?.485f-.17f*progress:close?.135f:.315f-.137f*detail;
+                float range=set?2.07f-.53f*progress:close?.83f:1.50f-.50f*detail;
+                var aim=p+new Vector3(close?.151f:cover?.056f+.078f*detail:0,focus,0);
                 if(close && view.aspect<1.68f) range*=1.68f/view.aspect;
                 var offset=new Vector3(-.45f+.042f*t,close?.55f:.385f,-.86f);
                 if(clip==Clip.Pour) offset=new Vector3(.54f-.084f*t,.4f,-.86f);
@@ -355,8 +359,9 @@ namespace GrowingStreet
             if(work)
             {
                 var rot=Quaternion.Euler(Mathf.Lerp(19,GardenReach.GroundTilt,stroke),-55,0);
-                float x=site?.16f:cover?.305f-.222f*travel:.025f+.236f*travel;
-                var tip=p+new Vector3(x,.148f-.171f*stroke+.048f*travel,-.065f);
+                var edge=GardenReach.CoverEdge(travel,true);
+                float x=site?.16f:cover?edge.right:.025f+.236f*travel;
+                var tip=p+new Vector3(x,.148f-.171f*stroke+.048f*travel,cover?-edge.back:-.065f);
                 DemoGrip(tip-rot*(ScoopTip*held.localScale.z),rot);
             }
             else if(!set && !result) WaterShot(p,t,travel,progress,fill);

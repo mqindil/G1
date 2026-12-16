@@ -24,8 +24,9 @@ class Verify
         for(int i=0;i<=100;i++)
         {
             float t=i*.01f;
-            var tip=new V3(dig?.034f:.21f*(1-t),GardenReach.FigHeight-.034f,
-                distance-.017f-.105f*(dig?t:1-t));
+            var edge=GardenReach.CoverEdge(t,false);
+            var tip=new V3(dig?.034f:edge.right,GardenReach.FigHeight-(dig?.034f:.021f),
+                distance-(dig?.017f+.105f*t:edge.back));
             longest=MathF.Max(longest,V3.Distance(shoulder,tip+lever));
         }
         var stem=new V3(0,GardenReach.FigHeight+GardenReach.StemGrip,GardenReach.PlantReach+.04f);
@@ -293,6 +294,51 @@ class Verify
         Console.WriteLine($"{cases} paired hip, shoulder and planted-step samples passed");
     }
 
+    // Bound the entire working end by its nearest horizontal projection
+    // toward the root centre. This also covers the faces between vertices.
+    static void CoverClearance(string directory)
+    {
+        using var file=File.OpenRead(Path.Combine(directory,"Boulevard.bytes"));
+        using var zip=new GZipStream(file,CompressionMode.Decompress);
+        using var data=new BinaryReader(new BufferedStream(zip));
+        if(data.ReadUInt32()!=0x3144414D) throw new Exception("Boulevard format");
+        int count=data.ReadUInt16();
+        for(int part=0;part<count;part++)
+        {
+            string name=data.ReadString();
+            int size=data.ReadUInt16(), indices=data.ReadInt32();
+            if(name!="Scoop")
+            {
+                data.ReadBytes(12*size+2*indices);
+                continue;
+            }
+            var blade=new System.Collections.Generic.List<V3>();
+            for(int i=0;i<size;i++)
+            {
+                var v=new V3(data.ReadInt16(),data.ReadInt16(),data.ReadInt16())*.00025f;
+                data.ReadBytes(6);
+                if(v.Z>=.147f) blade.Add((v-V3.UnitZ*GardenReach.ScoopLength)*GardenReach.ScoopScale);
+            }
+            if(blade.Count==0) throw new Exception("Missing trowel blade");
+            float clearance=float.MaxValue;
+            foreach(bool lesson in new[]{true,false})
+            for(int tilt=lesson?19:8;tilt<=GardenReach.GroundTilt;tilt++)
+            {
+                var q=Q.CreateFromYawPitchRoll((lesson?-55:0)*MathF.PI/180,tilt*MathF.PI/180,0);
+                // Both strokes approach monotonically. Project on the final radial axis.
+                var edge=GardenReach.CoverEdge(1,lesson);
+                var tip=new V3(edge.right,0,-edge.back);
+                var radial=V3.Normalize(tip);
+                foreach(var v in blade)
+                    clearance=Math.Min(clearance,V3.Dot(tip+V3.Transform(v,q),radial)-.124f);
+            }
+            Console.WriteLine($"Cover clearance • {blade.Count} vertices, {clearance:F4} m minimum projected margin");
+            if(clearance<=0) throw new Exception("Blade enters fig roots");
+            return;
+        }
+        throw new Exception("Missing packed scoop");
+    }
+
     static void IntakeMotion()
     {
         float previous=0, shortest=float.MaxValue, longest=0;
@@ -375,7 +421,7 @@ class Verify
             frames++;
         }
         Console.WriteLine($"{frames} landscape first-person grip and tip projections passed");
-        if(args.Length>0) { FootwearTests(args[0]); GripTest(args[0]); }
+        if(args.Length>0) { FootwearTests(args[0]); GripTest(args[0]); CoverClearance(args[0]); }
         ResponseTests();
         GaitTests();
         LunchTests();

@@ -185,7 +185,9 @@ namespace GrowingStreet
                     hand.SetPositionAndRotation(Vector3.Lerp(rest,RootPoint+Vector3.up*GardenReach.StemGrip,bend),hero.rotation);
                     if(!first) FitTool();
                     // Keep the trunk in the grip until planted, then release it as the arm rises.
-                    if(f>=1) cutting.SetPositionAndRotation(RootPoint,hero.rotation);
+                    // Match the planted mesh orientation before changing from hand to plot.
+                    cutting.rotation=Quaternion.Slerp(hero.rotation,Quaternion.identity,f);
+                    if(f>=1) cutting.position=RootPoint;
                     yield return null;
                 }
                 cutting.localPosition=Vector3.down*GardenReach.StemGrip;

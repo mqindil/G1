@@ -226,6 +226,11 @@ namespace GrowingStreet
                     float lateral=action==Act.Dig?.034f:.21f*(1-sweep);
                     var tip=center+hero.right*lateral+Vector3.up*(.17f-.204f*stroke)
                         -hero.forward*(.017f+.105f*(action==Act.Dig?sweep:1-sweep));
+                    if(onMission && action==Act.Cover)
+                    {
+                        var edge=GardenReach.CoverEdge(sweep,false);
+                        tip=center+hero.right*edge.right-hero.forward*edge.back+Vector3.up*(.17f-.191f*stroke);
+                    }
                     aim=tip-hero.rotation*Quaternion.Euler(tilt,0,0)*scaledTip;
                 }
                 else if(fill)
@@ -275,6 +280,8 @@ namespace GrowingStreet
                         dirt.gameObject.SetActive(t>0 && t<1);
                         dirt.localScale=Vector3.one*((.034f+.013f*(i%3))*(1-t*t));
                         var end=center+hero.right*((i%2==0?-1:1)*(.17f+i*.021f))+hero.forward*(.11f-.031f*i);
+                        if(onMission && action==Act.Cover)
+                            end=center+hero.right*(.046f+.015f*(i%4))-hero.forward*(.086f-.016f*i);
                         dirt.position=Vector3.Lerp(tip,end,t)+Vector3.up*(4*t*(1-t)*(.1f+.032f*(i%4)));
                     }
                 }

@@ -1,5 +1,9 @@
 # Our Growing Street · 16 ديسمبر 2026
 
+## V3 • FIG • root clearance • parent 02089e962
+
+After the pump correction in 02089e962, shifted the cover stroke away from exposed roots, turned soil particles inward, aligned the sapling before release and pushed the lesson camera in during the stroke. [Blender planting study](docs/validation/fig-cover.jpg). Play FigPractice in both camera modes, watch placement through watering, then try RetryToPlant, PumpDemo, PumpTransit and PumpRun. Check the close-up and controls on a phone. Retain the earlier map, home and What If runtime checklist.
+
 ## V3 • PUMP • service trolley • parent 5c80fd0b9
 
 Moved the stored intake clear of the motor, smoothed two turns, added a screened intake and synchronized paused trolley poses with the lesson clock. See [isolated trolley views](docs/validation/pump-hose.jpg). Run PumpDemo, PumpTransit and PumpRun in Unity. Pause, step back to the trolley shot, resume and watch the handle, feet, puddle and hose during collection and retraction. Check FigPractice next.

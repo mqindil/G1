@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • FIG • root clearance • parent 02089e962
+
+Play FigPractice in both camera modes, watch placement through watering, then try RetryToPlant, PumpDemo, PumpTransit and PumpRun. Check the close-up and controls on a phone. Retain the earlier map, home and What If runtime checklist.
+
 ## V3 • PUMP • service trolley • parent 5c80fd0b9
 
 Run PumpDemo, PumpTransit and PumpRun in Unity. Pause, step back to the trolley shot, resume and watch the handle, feet, puddle and hose during collection and retraction. Check FigPractice next.

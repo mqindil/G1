@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • FIG • root clearance • parent 02089e962
+
+No Unity runtime or device measurements. Clearance tests bound the commanded blade, before Unity hand solving. Verify the planted handoff, captions and soil visibility with HUD in Unity.
+
 ## V3 • PUMP • service trolley • parent 5c80fd0b9
 
 Hose is a segmented animation with approximately 4.4% length variation. Validate mobile cost and full-scene contact in Unity. No build requested.

@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • FIG • root clearance • parent 02089e962
+
+Roslyn syntax, whitespace, Space.py and isolated C# passed. Packed blade 748 vertices with 11.5 mm minimum projected clearance at sampled tilts. 606 reach samples, 2,924 trips, 136,346 links, 35 lesson clips and five decisions passed. Blender sampled planting and cover from extracted C# and the packed scoop with simplified colors and proxy ground, without UI or rig.
+
 ## V3 • PUMP • service trolley • parent 5c80fd0b9
 
 101 C# extension samples passed forward motion, clearance bounds and pool alignment. Centreline length 2.085–2.176 m. Roslyn syntax, isolated checks and whitespace passed. Blender CPU renders used the extracted C# assembly and hose with a proxy lawn, flat colors and no characters or effects.

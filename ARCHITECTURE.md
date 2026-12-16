@@ -1,5 +1,9 @@
 # Runtime and asset architecture
 
+## V3 • FIG • root clearance • parent 02089e962
+
+GardenReach.CoverEdge defines practice and lesson coordinates. StrideTest reads Boulevard.bytes and projects the working end onto the final radial axis at each whole degree of tilt. Only fig cover redirects soil inward.
+
 ## V3 • PUMP • service trolley • parent 5c80fd0b9
 
 GardenReach.HoseJoint supplies the same 34 local links to RecoveryYard and StrideTest. The first joint attaches to the outlet and the tail travels along the dock axis. The trolley and pusher share the absolute pose during paused lesson seeks.

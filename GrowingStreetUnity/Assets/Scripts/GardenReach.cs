@@ -15,6 +15,11 @@ namespace GrowingStreet
         public const float GroundLean=67, GroundDrop=.085f, GroundTilt=51;
         public const float PlantReach=.52f, StemGrip=.216f, GroundReach=.64f;
 
+        // Pull soil from the loose mound to the outer edge of the root ball.
+        // Practice uses player axes, the close-up uses the plot axes.
+        public static (float right,float back) CoverEdge(float sweep,bool lesson)
+            =>lesson?(.305f-.177f*sweep,.093f):(.216f-.104f*sweep,.122f-.022f*sweep);
+
         // Local to the trolley. Keep the two windings ahead of the coupling.
         // Paying out the tail must never pull the intake back through the motor.
         public const int HoseLinks=34;
