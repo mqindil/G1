@@ -1,5 +1,9 @@
 # Delivery roadmap
 
+## V3 • MAP-01 • MAP-02 • NAV-01 • HOME-02 • parent 006f84369
+
+Added pinch focus and shared heading, corrected map-edge bearings, narrow layouts and marker orientation. Extended the existing survey and ground mesh to later single-player garden beds, tap and stall. Reframed ordinary chase camera and increased close-body hiding distance. Run MapReturn, MapResume, GardenGPS, DoorMarker and StairRun at 4:3 and 20:9 in a development player. Check off-centre pinch, first/third person, route toggles and the market gate. Then run ReviewResume and RetryToPlant.
+
 ## V3 • STATE-01 • parent 4732a4fab
 
 Keep Replay and Continue responsive during picture repair. Limit retries to two per comparison and clean up failed cameras. Run ReviewResume and release Continue while the pictures rebuild. Repeat with Replay and each disposal branch on Android.

@@ -8,6 +8,16 @@ namespace GrowingStreet
     static class StreetNavigation
     {
         public const int Cards=5;
+
+        // Fraction along a projected line from an interior point to the map edge.
+        public static float EdgeFraction(float x,float y,float dx,float dy,float halfWidth,float halfHeight)
+        {
+            float t=1;
+            if(dx!=0) t=Math.Min(t,((dx>0?halfWidth:-halfWidth)-x)/dx);
+            if(dy!=0) t=Math.Min(t,((dy>0?halfHeight:-halfHeight)-y)/dy);
+            return Math.Max(0,t);
+        }
+
         public static bool Opens(int current,int start,int end,bool dragged,bool cancelled) =>
             !dragged && !cancelled && start==current && end==current && current>=0 && current<Cards;
 

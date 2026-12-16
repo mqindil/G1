@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • MAP-01 • MAP-02 • NAV-01 • HOME-02 • parent 006f84369
+
+Run MapReturn, MapResume, GardenGPS, DoorMarker and StairRun at 4:3 and 20:9 in a development player. Check off-centre pinch, first/third person, route toggles and the market gate. Then run ReviewResume and RetryToPlant.
+
 ## V3 • STATE-01 • parent 4732a4fab
 
 Run ReviewResume and release Continue while the pictures rebuild. Repeat with Replay and each disposal branch on Android.

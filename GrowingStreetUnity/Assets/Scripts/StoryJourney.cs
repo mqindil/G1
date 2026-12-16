@@ -219,7 +219,10 @@ namespace GrowingStreet
             else destination.position=GardenPin;
             float markerScale=door?1:Mathf.Clamp(Vector3.Distance(view.transform.position,destination.position)*.175f,.75f,1.27f);
             destination.localScale=Vector3.one*markerScale*(1+.023f*Mathf.Sin(Time.time*3.1f));
-            destination.rotation=door?Quaternion.identity:Quaternion.Euler(0,Time.time*36,0);
+            // Face the current lens without moving the pin off the actual target.
+            var sight=destination.position-view.transform.position;
+            sight.y=0;
+            if(sight.sqrMagnitude>.001f) destination.rotation=Quaternion.LookRotation(sight);
         }
 
         void StoryUpdate()

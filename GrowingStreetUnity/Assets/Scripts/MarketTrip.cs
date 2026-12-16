@@ -250,7 +250,7 @@ namespace GrowingStreet
 
         void DrawTrip(Rect r)
         {
-            float h=r.height,d=h*.136f;
+            float h=r.height,d=Mathf.Min(h*.136f,r.width*.109f);
             RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Menu,Pause);
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
             Rect radar=new(r.x+1.1f*d,r.y,1.34f*d,d);

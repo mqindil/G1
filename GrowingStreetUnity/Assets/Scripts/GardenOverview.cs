@@ -17,6 +17,7 @@ namespace GrowingStreet
             mapFinger=-1;
             pan=WorldPan(hero.position);
         }
+        Vector2 MapCentre=>MapPreview?Area(Layout,0,0,1,.83f).center:Layout.center;
         void AimVillage()
         {
             // GUI pan is in actual pixels. Keep north up and use the same
@@ -25,11 +26,31 @@ namespace GrowingStreet
             view.orthographicSize=radius;
             pan.x=Mathf.Clamp(pan.x,-24/units,24/units);
             pan.y=Mathf.Clamp(pan.y,-23/units,23/units);
-            Vector2 centre=MapPreview?Area(Layout,0,0,1,.83f).center:Layout.center;
+            Vector2 centre=MapCentre;
             var q=Quaternion.Euler(72,0,0);
             var shift=new Vector3(Screen.width*.5f-centre.x-pan.x,centre.y-Screen.height*.5f+pan.y,0)*units;
             view.transform.SetPositionAndRotation(new Vector3(VillageX,0,VillageZ)+q*(shift+Vector3.back*34),q);
         }
+        void DrawHeading(Vector2 at,float radius)
+        {
+            var forward=new Vector2(hero.forward.x,-hero.forward.z).normalized;
+            var right=new Vector2(-forward.y,forward.x);
+            var tip=at+forward*radius*.76f;
+            var basePoint=at-forward*radius*.48f;
+            for(int layer=0;layer<3;layer++)
+            {
+                float w=radius*(layer==0?.62f:layer==1?.43f:.26f);
+                Color ink=layer==0?Ink:layer==1?Ivory:Sand;
+                for(int side=-1;side<=1;side+=2)
+                {
+                    var tail=basePoint+right*(side*radius*.64f);
+                    Stroke(tail,tip,w,ink);
+                    Stroke(tail,at-forward*radius*.21f,w,ink);
+                }
+                Stroke(at-forward*radius*.17f,tip,w,ink);
+            }
+        }
+
         void DrawVillage(Rect r)
         {
             bool game=mode==ScreenMode.GardenMap;
@@ -38,13 +59,15 @@ namespace GrowingStreet
             Vector2 EdgePin(Vector3 world)
             {
                 var a=ProjectMap(world);
-                return new(Mathf.Clamp(a.x,field.x,field.xMax),Mathf.Clamp(a.y,field.y,field.yMax));
+                var delta=a-field.center;
+                return field.center+delta*StreetNavigation.EdgeFraction(0,0,delta.x,delta.y,
+                    field.width*.5f,field.height*.5f);
             }
             Vector2 playerAt=EdgePin(hero.position);
             Vector3 target=game?(marketTrip?StreetDetails.Stand:GardenPin):Plot;
             bool mission=onMission || (inLobby && !story.Complete);
             if(mission) target=Step==TaskId.Pickup && piece<0?Plot:MarkerAnchor;
-            if(game && onMission && routeVisible)
+            if(game && (onMission || GardenRouting) && routeVisible)
             {
                 var from=ProjectMap(hero.position);
                 for(int i=0;i<course.Count;i++)
@@ -83,16 +106,13 @@ namespace GrowingStreet
                 Plate(mark,Sand,Ink,mark.width*.5f);
                 DrawText(mark,null,"X",h*.053f,Ink,true);
             }
-            var facing=new Vector2(hero.forward.x,-hero.forward.z);
-            var wing=new Vector2(-facing.y,facing.x);
-            Fill(Around(playerAt,d*.66f),Panel,d*.35f);
-            for(int side=-1;side<=1;side+=2)
-                Stroke(playerAt+(wing*side*.17f-facing*.13f)*d,playerAt+facing*d*.207f,.009f*h,Ivory);
+            DrawHeading(playerAt,d*.31f);
             if(MapPreview) return;
             RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,game?Resume:Home);
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Plus,ZoomIn);
             RoundButton(new Rect(r.xMax-d,r.y+d*1.12f,d,d),3,Glyph.Minus,ZoomOut);
             RoundButton(new Rect(r.xMax-d,r.yMax-d,d,d),4,Glyph.Center,Recenter);
+            if(game) GuidanceSwitch(new Rect(r.x,r.y+d*1.12f,d,d));
             if(!game)
             {
                 Button(Area(r,.01f,.866f,.234f,.122f),8,"level_map","All 10 stops",ToggleDistrict,false,Glyph.Map);

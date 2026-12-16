@@ -174,7 +174,7 @@ static class StoryTest
             }
             Check(side>0?x>PatioRoute.NearCurb:x<PatioRoute.FarCurb,"Failed to cross");
         }
-        Check(layouts.Length==4 && paths==4*26*25,"Incomplete reachability matrix");
+        Check(layouts.Length==4 && paths==2*29*28+2*26*25,"Incomplete reachability matrix");
         Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, 20 observer-to-quay traces including traffic holds, both trolley locations with and without crop beds");
     }
 
@@ -236,6 +236,20 @@ static class StoryTest
     public static void Run()
     {
         PlaybackTests();
+        foreach(float w in new[]{128f,240f,432f})
+        foreach(float x in new[]{-60f,0,87f})
+        foreach(float y in new[]{-72f,0,71f})
+        for(int i=0;i<360;i++)
+        {
+            float dx=900*MathF.Cos(i*MathF.PI/180),dy=900*MathF.Sin(i*MathF.PI/180);
+            float t=StreetNavigation.EdgeFraction(x,y,dx,dy,w,108);
+            float edgeX=Math.Abs(x+t*dx),edgeY=Math.Abs(y+t*dy);
+            Check(t>0 && t<1 && edgeX<=w+.001f && edgeY<=108.001f &&
+                (Math.Abs(edgeX-w)<.001f || Math.Abs(edgeY-108)<.001f),"clipped route changed bearing");
+        }
+        Check(StreetNavigation.EdgeFraction(0,0,0,0,1,1)==1 &&
+            StreetNavigation.EdgeFraction(.5f,.5f,-1,-1,1,1)==1,"inside radar");
+        Console.WriteLine("9720 edge bearings and interior segments passed");
         var review=new ReviewInput();
         Check(review.AllowsButtons(false,false) && review.AllowsButtons(true,true)
             && !review.AllowsButtons(true,false) && !review.Release(false),"motion input lock");

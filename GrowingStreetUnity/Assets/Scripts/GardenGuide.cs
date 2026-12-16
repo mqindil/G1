@@ -33,7 +33,7 @@ namespace GrowingStreet
                 DrawText(Area(labelBox,.31f,.04f,.59f,.92f),null,"DAY "+day,r.height*.058f,Ivory,true);
                 return;
             }
-            float h=r.height, d=h*.138f;
+            float h=r.height, d=Mathf.Min(h*.138f,r.width*.114f);
             Rect menu=new(r.x,r.y,d,d);
             Rect camera=new(r.xMax-d,r.y,d,d);
             Rect radar=new(r.x+d*1.11f,r.y,d*1.35f,d);
@@ -202,7 +202,7 @@ namespace GrowingStreet
             {
                 Mark(6.55f*s,-1,1.16f,7.4f,new Color(.19f,.52f,.32f,.92f));
                 Mark(StreetDetails.StreetX*s-(s<0?StreetDetails.WestShift:0),0,StreetDetails.RoadWidth,zRange*2,new Color(.42f,.49f,.50f,.48f));
-                Mark(StreetDetails.VillaX*s,StreetDetails.VillaZ,6,4.36f,new Color(.95f,.78f,.54f,.41f));
+                Mark(s<0?-StreetDetails.HomeX:StreetDetails.VillaX,StreetDetails.VillaZ,s<0?8.48f:6,s<0?6.17f:4.36f,new Color(.95f,.78f,.54f,.41f));
             }
             Mark(-14.98f,PatioRoute.CrossZ,5.20f,2.48f,Ivory);
             for(int i=0;i<4;i++)
@@ -215,15 +215,29 @@ namespace GrowingStreet
             }
             foreach(var person in neighbours)
                 if(plot.Contains(Project(person.position))) Fill(Around(Project(person.position),unit*.05f),Ivory,unit*.025f);
+            if(GardenRouting && routeVisible)
+            {
+                for(int i=1;i<course.Count;i++)
+                {
+                    var a=Project(course[i-1]);
+                    var b=Project(course[i]);
+                    Stroke(a,b,unit*.041f,Ink);
+                    Stroke(a,b,unit*.022f,Sand);
+                }
+            }
+            if(!duel)
+            {
+                var pin=Around(Project(marketTrip?StreetDetails.Stand:Site(GardenTarget)),unit*.158f);
+                Plate(pin,Sand,Ink,pin.width*.5f);
+                DrawText(pin,null,"X",unit*.134f,Ink,true);
+            }
             Vector2 me=Project(hero.position);
             if(!plot.Contains(me))
             {
                 me.x=Mathf.Clamp(me.x,plot.x,plot.xMax);
                 me.y=Mathf.Clamp(me.y,plot.y,plot.yMax);
             }
-            float arrow=unit*.138f;
-            Fill(Around(me,arrow),Ivory,arrow*.5f);
-            Fill(Around(me+new Vector2(hero.forward.x,-hero.forward.z)*arrow*.64f,arrow*.44f),Sand,arrow*.24f);
+            DrawHeading(me,unit*.104f);
         }
     }
 }

@@ -318,7 +318,7 @@ if len(sys.argv)>1:
         trolley=tank if parked else store
         base=fixtures+[[*trolley,.38,.38]]
         targets=spots+[adult,(store[0]-gap_to_bar,store[1]),(pt("Stand")[0],pt("Stand")[1]+1.25)]
-        cases.append([base,targets])
+        cases.append([base,targets+[(x,1.15) for x in (-2.7,0,2.7)]])
         beds=[[x,z,w,d] for label,x,z,w,d in b if label=='bed']
         assert len(beds)==3
         cases.append([[f for f in base if f not in beds], targets])

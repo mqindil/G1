@@ -199,6 +199,7 @@ namespace GrowingStreet
             }
             // Continue the outdoor return through the ground-floor survey,
             // up the flight and through the brothers' door on the upper deck.
+            if(!onMission) return;
             if(Step==TaskId.Sleep && course.Count>0 && Flat(course[course.Count-1],hallExit)<.28f)
             {
                 for(int i=HouseLinks.Length-1;i>=0;i--) course.Add(HouseLinks[i]);
@@ -223,14 +224,37 @@ namespace GrowingStreet
             return at;
         }
 
+        int gardenRouteId=-1;
+        bool GardenRouting=>!onMission && !inLobby && !duel &&
+            (mode==ScreenMode.Play || mode==ScreenMode.GardenMap);
+
+        void UpdateGardenCourse()
+        {
+            int id=marketTrip?4:GardenTarget;
+            if(id!=gardenRouteId || Time.time>=surveyAt)
+            {
+                // Aim at the walkable edge, never at the centre of a collider.
+                Vector3 approach=id==4?StreetDetails.Stand+Vector3.forward*1.25f:
+                    id==3?Tap+Vector3.forward*.89f:Beds[id]+Vector3.forward*1.15f;
+                houseCount=0;
+                Survey(route,null);
+                courseDirty|=route.Plan(approach.x,approach.z) || id!=gardenRouteId;
+                gardenRouteId=id;
+                surveyAt=Time.time+.35f;
+            }
+            startCell=route.Start(hero.position.x,hero.position.z);
+        }
+
         void GroundRoute(bool visible)
         {
-            bool draw=visible && onMission && !AtGoal && (routeVisible || Guide==6) &&
-                (Guide==0 || Guide>=6) && !Introducing;
+            bool garden=GardenRouting;
+            if(garden) UpdateGardenCourse();
+            bool draw=visible && (garden ? routeVisible : onMission && !AtGoal &&
+                (routeVisible || Guide==6) && (Guide==0 || Guide>=6) && !Introducing);
             if(!draw)
             {
                 if(trail && trail.gameObject.activeSelf) trail.gameObject.SetActive(false);
-                if(onMission && (courseDirty || courseCell!=startCell ||
+                if((garden || onMission) && (courseDirty || courseCell!=startCell ||
                     (pathStart-hero.position).sqrMagnitude>.0289f)) TraceCourse();
                 return;
             }

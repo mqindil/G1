@@ -16,7 +16,7 @@ namespace GrowingStreet
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
             PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
             MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront, NileWalk, NearCurb, FarCurb, RiverRecovery,
-            ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, OpenLawn, DoorMarker, MapResume
+            ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, OpenLawn, DoorMarker, MapResume, GardenGPS
         }
 
         Inspection inspect;
@@ -82,7 +82,7 @@ namespace GrowingStreet
                 return;
             }
             var task=inspect switch {
-                Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo or Inspection.FinalReview=>TaskId.Done,
+                Inspection.GardenGPS or Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo or Inspection.FinalReview=>TaskId.Done,
                 Inspection.LobbyInventory or Inspection.FullInventory or Inspection.Dig or Inspection.GripView=>TaskId.Dig,
                 Inspection.LobbyProgress or Inspection.WasteDemo=>TaskId.Collection,
                 Inspection.Arrival or Inspection.CleaningDemo or Inspection.MeetOmar or Inspection.MeetGrandma or Inspection.MeetGrandpa=>TaskId.Garden,
@@ -293,6 +293,13 @@ namespace GrowingStreet
                     yield return new WaitForEndOfFrame();
                     if(mode!=ScreenMode.Map || !LiveMap || !view.orthographic || !buttons.Exists(b=>b.Target==1))
                         throw new System.InvalidOperationException("Full map or Back missing");
+                    var aim=ProjectMap(Plot);
+                    var destinationPixel=aim+new Vector2(.043f,-.026f)*Layout.height;
+                    ZoomAt(1.25f,aim,destinationPixel);
+                    yield return new WaitForEndOfFrame();
+                    if(Vector2.Distance(ProjectMap(Plot),destinationPixel)>2)
+                        throw new System.InvalidOperationException("Pinch slipped off plot");
+                    ResetMap();
                     Zoom(2);
                     StartPan(78,Layout.center);
                     DragMap(78,Layout.center+Vector2.right*Layout.height*.2f);
@@ -315,6 +322,23 @@ namespace GrowingStreet
                     SelectPage(inspect==Inspection.FullMap?LobbyPage.Map:
                         inspect==Inspection.FullInventory?LobbyPage.Inventory:LobbyPage.Challenge);
                     OpenCategory();
+                }
+                else if(inspect==Inspection.GardenGPS)
+                {
+                    StartGarden();
+                    Equip(Tool.Hand);
+                    for(int id=0;id<4;id++)
+                    {
+                        OpenPlan();
+                        yield return new WaitForEndOfFrame();
+                        var site=buttons.Find(b=>b.Target==50+id);
+                        if(site.Action==null) throw new System.InvalidOperationException("Missing garden pin");
+                        site.Action();
+                        yield return new WaitForEndOfFrame();
+                        if(mode!=ScreenMode.Play || gardenRouteId!=id || course.Count==0 ||
+                            Flat(course[course.Count-1],Site(id))>1.32f)
+                            throw new System.InvalidOperationException("Garden route missed site "+id);
+                    }
                 }
                 else if(inspect==Inspection.LunchDemo)
                 {

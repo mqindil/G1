@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • MAP-01 • MAP-02 • NAV-01 • HOME-02 • parent 006f84369
+
+Device checks pending for map pin proximity, idle GPS survey cost, camera compression, foliage, saves, and all five film branches. No Unity build run.
+
 ## V3 • STATE-01 • parent 4732a4fab
 
 Original freeze unconfirmed. Optional picture loss previously cleared input. Unity rendering, device interaction and recovery still need a player.

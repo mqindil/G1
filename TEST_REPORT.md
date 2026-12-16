@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • MAP-01 • MAP-02 • NAV-01 • HOME-02 • parent 006f84369
+
+Roslyn syntax pass under Android, development and editor symbols. Isolated .NET and Space.py passed 2,924 directed trips (136,346 links), 20 crossing traces, 9,720 edge bearings, story, grips and stride. Blender 4.3 rear view of packed Hamza at 57 degrees, 13 degree pitch, 480x216. Old 0.95/1.5/3.3 m showed cropped torso through undersized distant figure. New 1.35/1.9/2.78 m moved the free view left and increased frame coverage. Vertex colors and bind pose only. No Unity assemblies, player, full environment lighting or touch verification.
+
 ## V3 • STATE-01 • parent 4732a4fab
 
 Isolated .NET 8 checks passed all five decisions, interrupted comparisons, duplicate releases, two picture losses with intermittent success and timeout cleanup. Space.py and 2,600 directed trips (125,028 links) passed. A stale local Hamza failed grip. Replaced local copies from GitHub, checked mesh hashes and reran successfully (10,200 hand samples, eight sectors, 2,364 shoe angles). Roslyn syntax only for Unity scripts.

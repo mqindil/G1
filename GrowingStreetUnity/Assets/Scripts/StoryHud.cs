@@ -107,7 +107,7 @@ namespace GrowingStreet
             if(indoors)
             {
                 if(full) map=Around(Area(r,.35f,.502f,0,0).center,Mathf.Min(.925f*h,r.width*.55f));
-                map.width*=upper?.986f:1.16f;
+                map.width=Mathf.Min(map.width*(upper?.986f:1.16f),title.x-map.x-.012f*h);
                 if(!upper) map.height*=.78f;
             }
             var o=Bedroom.Origin;
@@ -120,9 +120,10 @@ namespace GrowingStreet
             {
                 if(!floorPlan) return ProjectMap(v);
                 var q=Project(v.x,v.z);
-                float gutter=dot*4.12f;
-                return new(Mathf.Clamp(q.x,map.x+gutter,map.xMax-gutter),
-                    Mathf.Clamp(q.y,map.y+gutter,map.yMax-gutter));
+                float gutter=dot*4.7f;
+                var ray=q-map.center;
+                return map.center+ray*StreetNavigation.EdgeFraction(0,0,ray.x,ray.y,
+                    map.width*.5f-gutter,map.height*.5f-gutter);
             }
             if(floorPlan)
             {
@@ -248,15 +249,23 @@ namespace GrowingStreet
             // A long clear run can span the doorway. Clip it at the
             // threshold instead of labelling its indoor start as stairs.
             Vector2 exit=Project(o.x,o.z+1.92f);
-            if(Guide!=5)
+            if(Guide==6 || (Guide!=5 && routeVisible))
             {
                 Vector2 previous=Radar(hero.position);
                 for(int i=0;i<visibleCount;i++)
                 {
                     var end=Radar(course[i]);
-                    bool clipped=!indoors && (Project(course[i].x,course[i].z)-end).sqrMagnitude>.01f;
-                    Stroke(previous,end,dot*1.7f,Ink);
-                    Stroke(previous,end,dot*1.01f,Sand);
+                    var raw=Project(course[i].x,course[i].z);
+                    bool clipped=!indoors && floorPlan && (raw-end).sqrMagnitude>.01f;
+                    if(clipped)
+                    {
+                        var delta=raw-previous;
+                        var origin=previous-map.center;
+                        end=previous+delta*StreetNavigation.EdgeFraction(origin.x,origin.y,delta.x,delta.y,
+                            map.width*.5f-dot*4.7f,map.height*.5f-dot*4.7f);
+                    }
+                    Stroke(previous,end,dot*2.08f,Ink);
+                    Stroke(previous,end,dot*1.27f,Sand);
                     previous=end;
                     if(clipped) break;
                 }
@@ -301,17 +310,7 @@ namespace GrowingStreet
                     DrawText(floor,null,upper?"UP":"G",unit*.75f,Mint,true);
                 }
             }
-            dot*=1.21f;
-            var facing=new Vector2(hero.forward.x,-hero.forward.z);
-            var wing=new Vector2(-facing.y,facing.x);
-            for(int k=0;k<2;k++)
-            {
-                Color ink=k==0?Ink:Ivory;
-                float line=dot*(k==0?2:1.03f);
-                Stroke(p-facing*dot*1.1f,p+facing*dot*2.83f,line,ink);
-                for(int side=-1;side<=1;side+=2)
-                    Stroke(p+facing*dot*2.83f,p+(wing*side*1.84f-facing*.22f)*dot,line,ink);
-            }
+            DrawHeading(p,dot*4.16f);
             if(full)
             {
                 var hint=Area(r,.70f,.77f,.28f,.124f);

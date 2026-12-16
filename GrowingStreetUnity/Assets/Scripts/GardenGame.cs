@@ -659,25 +659,27 @@ namespace GrowingStreet
             else
             {
                 float groundY=SmoothFloor(hero.position.y);
-                target.y=groundY+1.018f+skyView*.45f-(chosen==3?.025f:.239f)*shot;
+                target.y=groundY+Mathf.Lerp(.932f,1.018f,Mathf.Max(shot,skyView))+skyView*.45f-(chosen==3?.025f:.239f)*shot;
                 // Frame the hands and the soil in profile during the stroke.
                 target+=hero.forward*(shot*(chosen==3?.209f:.327f));
             }
-            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(.54f,.16f,-3.28f-.32f*cameraLead+.9f*skyView+.61f*shot);
+            Vector3 offset = first ? Vector3.zero : rotation * new Vector3(
+                Mathf.Lerp(.72f,.54f,Mathf.Max(shot,skyView)),.16f,
+                -2.68f-.32f*cameraLead+.30f*skyView+.01f*shot);
             if(!first)
             {
                 offset=ClearBoom(target,offset);
                 // Preserve the shadow while the lens is inside the actor. The
                 // second threshold prevents rapid switching along a wall.
                 bool hidden=hamza.Skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-                if(hidden ? cameraReach>1.19f : cameraReach<.94f)
+                if(hidden ? cameraReach>1.47f : cameraReach<1.26f)
                     hamza.Skin.shadowCastingMode=hidden ? UnityEngine.Rendering.ShadowCastingMode.On
                         : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             }
             float shoulder=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.35f,2.3f,cameraReach));
-            Vector3 framing=rotation*Vector3.right*(.28f*shoulder*(1-shot))+viewLead*shoulder;
+            Vector3 framing=rotation*Vector3.right*(Mathf.Lerp(.55f,.28f,skyView)*shoulder*(1-shot))+viewLead*shoulder;
             // A compressed boom previously aimed above the hands, behind the belt.
-            if(!first) framing+=Vector3.up*(1-shoulder)*.168f*(1-skyView);
+            if(!first) framing+=Vector3.up*(1-shoulder)*.15f*(1-skyView);
             view.transform.SetPositionAndRotation(target + offset,
                 first ? rotation : Quaternion.LookRotation(target + framing + Vector3.up*(skyView*.86f) - (target + offset)));
             if (!busy || timeLapse) CarryTool();
@@ -780,7 +782,7 @@ namespace GrowingStreet
             if(demonstration!=null && !demonstration.Paused) demonstration.TogglePause();
             velocity=viewLead=travel=Vector3.zero;
             cardFinger=turnFinger=mapFinger=lookFinger=-1;
-            turnSpeed=0;
+            turnSpeed=pinchDistance=0;
             ResetStick();
             touchButtons.Clear();
         }
@@ -820,6 +822,7 @@ namespace GrowingStreet
             marketTrip=false;
             duel = challenge;
             onMission=false;
+            gardenRouteId=-1;
             SyncStory();
             if (!second) { player = 0; scores = new int[2]; }
             if (first) ToggleCamera();

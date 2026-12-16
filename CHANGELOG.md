@@ -1,5 +1,9 @@
 # Change history
 
+## V3 • MAP-01 • MAP-02 • NAV-01 • HOME-02 • parent 006f84369
+
+Added pinch focus and shared heading, corrected map-edge bearings, narrow layouts and marker orientation. Extended the existing survey and ground mesh to later single-player garden beds, tap and stall. Reframed ordinary chase camera and increased close-body hiding distance.
+
 ## V3 • STATE-01 • parent 4732a4fab
 
 Keep Replay and Continue responsive during picture repair. Limit retries to two per comparison and clean up failed cameras.

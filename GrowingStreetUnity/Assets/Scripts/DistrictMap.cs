@@ -49,6 +49,17 @@ namespace GrowingStreet
             pan=mapZoom==1?Vector2.zero: -focus*(mapZoom/prev);
         }
 
+        Vector2 pinchCentre;
+        void ZoomAt(float amount,Vector2 from,Vector2 to)
+        {
+            float previous=mapZoom;
+            Zoom(amount);
+            if(!LiveMap) return;
+            // Keep the same world point under the moving pair, including at zoom limits.
+            var centre=MapCentre;
+            pan+=to-centre-(from-centre)*(mapZoom/previous);
+        }
+
         void ReadMapGesture()
         {
             if(Input.touchCount>=2)
@@ -58,9 +69,18 @@ namespace GrowingStreet
                 if(MapPreview && (a.fingerId==cardFinger || b.fingerId==cardFinger)) return;
                 touchButtons.Clear();
                 mapFinger=-1;
+                if(a.phase is TouchPhase.Ended or TouchPhase.Canceled ||
+                    b.phase is TouchPhase.Ended or TouchPhase.Canceled)
+                {
+                    pinchDistance=0;
+                    return;
+                }
                 float distance=Vector2.Distance(a.position,b.position);
+                var middle=(a.position+b.position)*.5f;
+                middle.y=Screen.height-middle.y;
                 if(pinchDistance>8 && distance>8 && a.phase!=TouchPhase.Began && b.phase!=TouchPhase.Began)
-                    Zoom(distance/pinchDistance);
+                    ZoomAt(distance/pinchDistance,pinchCentre,middle);
+                pinchCentre=middle;
                 pinchDistance=distance;
                 return;
             }
@@ -71,7 +91,7 @@ namespace GrowingStreet
                 if (Input.GetMouseButtonDown(0)) StartPan(MousePointer,p);
                 if (Input.GetMouseButton(0)) DragMap(MousePointer,p);
                 if (Input.GetMouseButtonUp(0)) mapFinger=-1;
-                if(Mathf.Abs(Input.mouseScrollDelta.y)>.05f) Zoom(Input.mouseScrollDelta.y>0?1.2f:1/1.2f);
+                if(Mathf.Abs(Input.mouseScrollDelta.y)>.05f) ZoomAt(Input.mouseScrollDelta.y>0?1.2f:1/1.2f,p,p);
                 return;
             }
             for(int i=0;i<Input.touchCount;i++)
@@ -87,7 +107,8 @@ namespace GrowingStreet
         {
             if(mapFinger!=-1 || (MapPreview && p.y>=CardStrip(Layout).y) ||
                 (!LiveMap && (!Board.Contains(p) || p.y>Layout.y+.845f*Layout.height))) return;
-            if(touchButtons.TryGetValue(id,out var hit) && hit.Target<100) return;
+            if(touchButtons.TryGetValue(id,out var hit) && hit.Target<100 &&
+                !(mode==ScreenMode.GardenMap && hit.Target is >=50 and <=53)) return;
             mapFinger=id; mapDown=p; panStart=pan; dragging=false;
         }
         void DragMap(int id,Vector2 p)
