@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## Plastic film preview — approval pending (base 2a647521d)
+
+No Unity Editor/graphics execution in current environment; no rendered MP4, real stills or visual verification. Cinemachine Timeline binding, package resolution, shader appearance underwater, Recorder frame synchronization and final film acceptance need Unity testing. Runtime video playback intentionally deferred.
+
 ## V3 • NILE • moving boats and river review • parent 39d373dc9
 
 No Unity Editor, URP compilation, gameplay capture or Android profiling. Standalone shaderc checks used substitute Unity helpers. The sampled path tests do not verify rendering, camera occlusion, device frame pacing, fish tails or input. Phone and visual acceptance remain open.

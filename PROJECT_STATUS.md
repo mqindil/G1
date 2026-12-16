@@ -1,5 +1,9 @@
 # Our Growing Street · 16 ديسمبر 2026
 
+## Plastic film preview — approval pending (base 2a647521d)
+
+Prepared an editor-only, three-shot plastic consequence at 10 seconds using the real Nile assets and Timeline/Cinemachine. Recorder and exact Unity camera PNG export are provided. Unity Editor unavailable; no real preview frames/video or approval. See [capture and approval instructions](docs/plastic-film-preview.md).
+
 ## V3 • NILE • moving boats and river review • parent 39d373dc9
 
 After 02089e962 (pump) and 39d373dc9 (fig), both feluccas follow separate loops with their bows facing forward. Added bench supports. Fish now turn continuously away from pollution and keep their last pose during result capture. Run NileWalk and RiverRecovery in Unity URP first. Inspect both boats through a full 83-second cycle. Confirm fish continuity into the result photo for plastic and wastewater. Exercise Replay, Continue, retry, resume and RetryToPlant, followed by FigPractice, PumpTransit, PumpRun, map and house checks. Do not initiate cloud builds.

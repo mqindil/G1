@@ -339,6 +339,68 @@ class Verify
         throw new Exception("Missing packed scoop");
     }
 
+    static void PlasticFilm()
+    {
+        V3 previous=default, priorBottle=default;
+        int[] count=new int[3];
+        float fishMin=1, bottleMin=1, separation=float.MaxValue;
+        for(int frame=0;frame<PlasticFilmTiming.Frames;frame++)
+        {
+            float t=PlasticFilmTiming.Seconds(frame);
+            int cut=PlasticFilmTiming.Shot(frame);
+            count[cut]++;
+            var f=PlasticFilmTiming.Fish(t);
+            var b=PlasticFilmTiming.Bottle(t);
+            var c=PlasticFilmTiming.Camera(cut,t);
+            V3 fish=new(f.x,f.y,f.z), bottle=new(b.x,b.y+.069f,b.z);
+            V3 eye=new(c.x,c.y,c.z), aim=new(c.ax,c.ay,c.az);
+            var forward=V3.Normalize(aim-eye);
+            var right=V3.Normalize(V3.Cross(V3.UnitY,forward));
+            var up=V3.Cross(forward,right);
+            float field=MathF.Tan(c.fov*MathF.PI/360);
+            (float x,float y,float scale) Project(V3 p)
+            {
+                var d=p-eye;
+                float depth=V3.Dot(d,forward);
+                if(depth<.035f) throw new Exception("Target behind preview camera");
+                float vertical=depth*field;
+                return (V3.Dot(d,right)/(vertical*16/9),V3.Dot(d,up)/vertical,1/(2*vertical));
+            }
+            if(frame>0 && (V3.Distance(fish,previous)>.026f || V3.Distance(bottle,priorBottle)>.061f))
+                throw new Exception("Preview motion discontinuity");
+            previous=fish;
+            priorBottle=bottle;
+            if(fish.Y+.09f>=PlasticFilmTiming.Surface || fish.X> -20.9f || bottle.X> -20.9f)
+                throw new Exception("Fish or bottle intersects bank or fish breaches surface");
+            separation=Math.Min(separation,V3.Distance(fish,bottle));
+            if(cut==1 && frame>=90)
+            {
+                var p=Project(bottle);
+                // The early drop deliberately enters at the top of the shot.
+                if(Math.Abs(p.x)>.75f || Math.Abs(p.y)>.85f && frame>=108)
+                    throw new Exception("Bottle contact off screen");
+                bottleMin=Math.Min(bottleMin,.136f*p.scale);
+            }
+            if(cut==2)
+            {
+                if(eye.Y>=PlasticFilmTiming.Surface-.1f) throw new Exception("Underwater camera above surface");
+                var p=Project(fish);
+                if(Math.Abs(p.x)>.72f || Math.Abs(p.y)>.72f)
+                    throw new Exception("Fish off screen");
+                fishMin=Math.Min(fishMin,.18f*p.scale);
+                if(frame<210)
+                {
+                    var q=Project(bottle);
+                    if(Math.Abs(q.x)>.8f || Math.Abs(q.y)>.8f)
+                        throw new Exception("Cause absent from underwater opening");
+                }
+            }
+        }
+        if(count[0]!=78 || count[1]!=90 || count[2]!=132 || fishMin<.10f || bottleMin<.075f || separation<.32f)
+            throw new Exception("Preview timing, target size or separation");
+        Console.WriteLine($"Plastic film • 300 frames, fish {fishMin:P0}, bottle {bottleMin:P0} of image height (projected vertical diameters), separation {separation:F3} m");
+    }
+
     static void RiverTurn()
     {
         float minimum=float.MaxValue;
@@ -398,6 +460,7 @@ class Verify
     {
         IntakeMotion();
         RiverTurn();
+        PlasticFilm();
         StoryTest.Run();
         if(args.Length>1) StoryTest.Routes(args[1]);
         int frames=0;

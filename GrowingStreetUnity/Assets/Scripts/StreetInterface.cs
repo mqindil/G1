@@ -264,6 +264,9 @@ namespace GrowingStreet
 
         void OnGUI()
         {
+#if UNITY_EDITOR
+            if(PlasticPreviewReady) return;
+#endif
             if (Event.current.type != EventType.Repaint) return;
             label ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Normal, wordWrap=false,
                 padding = new RectOffset(), clipping = TextClipping.Clip, richText=false };

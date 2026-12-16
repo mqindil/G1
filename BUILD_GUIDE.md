@@ -1,5 +1,9 @@
 # Restore and build
 
+## Plastic film preview — approval pending (base 2a647521d)
+
+For the plastic film only, use the local preview/capture path in [docs/plastic-film-preview.md](docs/plastic-film-preview.md). No builds required. The Recorder dependencies are pinned but must be resolved and compiled by Unity; no cloud builds.
+
 ## Source
 
 Use Git and an authorized account for writes. A fresh working directory avoids clobbering local changes.

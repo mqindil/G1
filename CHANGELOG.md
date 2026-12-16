@@ -1,5 +1,9 @@
 # Change history
 
+## Plastic film preview — approval pending (base 2a647521d)
+
+Added isolated PlasticPreview inspection, a three-cut Cinemachine Timeline and Recorder/export workflow. Introduced tested frame-sampled motion and projection checks. No change to consequence gameplay or scoring.
+
 ## V3 • NILE • moving boats and river review • parent 39d373dc9
 
 After 02089e962 (pump) and 39d373dc9 (fig), both feluccas follow separate loops with their bows facing forward. Added bench supports. Fish now turn continuously away from pollution and keep their last pose during result capture.

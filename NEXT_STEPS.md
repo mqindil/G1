@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## Plastic film preview — approval pending (base 2a647521d)
+
+Open the [plastic preview instructions](docs/plastic-film-preview.md) in a graphics-capable Unity 6000.0.58f2 Editor; resolve pinned packages and compile, render and inspect the three-shot take, export MP4 and decoded frames, obtain owner approval. Do not integrate until approved. No Cloud Build.
+
 ## V3 • NILE • moving boats and river review • parent 39d373dc9
 
 Run NileWalk and RiverRecovery in Unity URP first. Inspect both boats through a full 83-second cycle. Confirm fish continuity into the result photo for plastic and wastewater. Exercise Replay, Continue, retry, resume and RetryToPlant, followed by FigPractice, PumpTransit, PumpRun, map and house checks. Do not initiate cloud builds.

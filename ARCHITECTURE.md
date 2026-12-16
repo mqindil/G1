@@ -1,5 +1,9 @@
 # Runtime and asset architecture
 
+## Plastic film preview — approval pending (base 2a647521d)
+
+Editor-only PlasticPreview builds a three-cut Timeline bound to the existing game camera through CinemachineBrain. The frame clock samples bottle and fish motion. Recorder or an explicit URP camera request exports numbered PNGs. All preview saves stay in the existing inspection store. Gameplay consequence path is unchanged.
+
 ## V3 • NILE • moving boats and river review • parent 39d373dc9
 
 MaadiSkyline supplies the two mesh-local pivots to Distance.shader. Alpha tags select a path. Space.py checks full sweep bounds. RiverMotion.Sample uses the lesson clock and a constant-radius turn between the approach and exit. Simulation photographs the same frame without resetting the school.

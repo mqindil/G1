@@ -84,6 +84,10 @@ namespace GrowingStreet
 #endif
             LoadAdventure();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
+            if(inspect==Inspection.PlasticPreview) BeginPlasticPreview();
+            else
+#endif
             if(capturePending) StartCoroutine(RunInspection());
 #endif
         }
@@ -458,6 +462,9 @@ namespace GrowingStreet
 
         void Update()
         {
+#if UNITY_EDITOR
+            if(inspect==Inspection.PlasticPreview) return;
+#endif
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(inspect!=Inspection.Off && Input.GetKeyDown(KeyCode.F8))
             {
@@ -617,6 +624,9 @@ namespace GrowingStreet
         void LateUpdate()
         {
             if(!gardenReady) return;
+#if UNITY_EDITOR
+            if(PlasticPreviewReady) { TickPlasticPreview(); return; }
+#endif
             UpdateDestination();
             if(view.cullingMask==0) return;
             if(mode==ScreenMode.Map || mode==ScreenMode.GardenMap || MapPreview)

@@ -17,6 +17,9 @@ namespace GrowingStreet
             PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
             MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront, NileWalk, NearCurb, FarCurb, RiverRecovery,
             ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, OpenLawn, DoorMarker, MapResume, GardenGPS
+#if UNITY_EDITOR
+            , PlasticPreview
+#endif
         }
 
         Inspection inspect;
@@ -82,6 +85,9 @@ namespace GrowingStreet
                 return;
             }
             var task=inspect switch {
+#if UNITY_EDITOR
+                Inspection.PlasticPreview=>TaskId.Choose,
+#endif
                 Inspection.GardenGPS or Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo or Inspection.FinalReview=>TaskId.Done,
                 Inspection.LobbyInventory or Inspection.FullInventory or Inspection.Dig or Inspection.GripView=>TaskId.Dig,
                 Inspection.LobbyProgress or Inspection.WasteDemo=>TaskId.Collection,

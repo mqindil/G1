@@ -1,5 +1,9 @@
 # Delivery roadmap
 
+## Plastic film preview — approval pending (base 2a647521d)
+
+Plastic consequence source ready for local Unity compilation and capture; owner approval remains open. VideoPlayer integration is deferred until approval. No runtime or mobile acceptance claimed.
+
 ## V3 • NILE • moving boats and river review • parent 39d373dc9
 
 After 02089e962 (pump) and 39d373dc9 (fig), both feluccas follow separate loops with their bows facing forward. Added bench supports. Fish now turn continuously away from pollution and keep their last pose during result capture. Run NileWalk and RiverRecovery in Unity URP first. Inspect both boats through a full 83-second cycle. Confirm fish continuity into the result photo for plastic and wastewater. Exercise Replay, Continue, retry, resume and RetryToPlant, followed by FigPractice, PumpTransit, PumpRun, map and house checks. Do not initiate cloud builds.

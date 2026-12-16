@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## Plastic film preview — approval pending (base 2a647521d)
+
+New owner directive: first prepare only the Nile plastic film, using the existing game and Timeline/Cinemachine/Recorder. No approved MP4 or Unity frames exist. Follow [plastic-film-preview.md](docs/plastic-film-preview.md) for exact next steps. Existing What If runtime is preserved.
+
 Resume from the tip of feature/maadi-restoration. Verified implementation commits are 02089e962 (trolley), 39d373dc9 (fig) and 9da6896f8 (Nile). See TEST_REPORT.md for the isolated HLSL checks and NEXT_STEPS.md for outstanding Unity acceptance.
 
 ## V3 • NILE • moving boats and river review • parent 39d373dc9
