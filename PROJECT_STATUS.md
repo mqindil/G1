@@ -1,5 +1,7 @@
 # Our Growing Street · 15 ديسمبر 2026
 
+**V2 • CHOICE-01, CHOICE-02, FILM-01 • from bd23e7f** Both water decisions now derive a sealed symbol from the active save. Bottles keep the sorted tote. Dump requires an explicit action by the quay. A branch symbol, ripple, spreading plume, moving fish and care sequence share replay and retry logic. Added an adult trolley lesson and pump detail using the same equipment. Device open.
+
 **V2 • WORLD-01 • from 9914f3f** Replaced the blocked west fence section with swinging leaves and a deck threshold. Added continuous walks, protected zebra, pedestrian priority, quay barrier and a true Nile destination. Kept the market gate and produce stall. Device open.
 
 **V2 • TOOL-01 • from bb0ba86** Matched the packed right hand to a tilted D grip in both views. Added finger lever, articulated padded jaws and one grip-to-load offset for practice and film. Device open.

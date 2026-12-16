@@ -14,7 +14,8 @@ namespace GrowingStreet
         static readonly Vector3 TrolleyFloor=Vector3.up*.024f;
         const float PusherGap=.788f;
         static Vector3 PickupStand=>TankStore+TrolleyFloor+Vector3.left*PusherGap;
-        Transform deliveryHose;
+        Transform deliveryHose,pumpLight;
+        static Vector3 SwitchPoint=>Pool+new Vector3(-.205f,.426f,-.915f);
         bool cartMoving,cartParked;
         static readonly Vector3 PumpSide=new(-1.73f,.024f,3.14f);
         Transform tank,gauge,puddle,attendant,pipe,grabber,kitRack,trowelRack;
@@ -344,6 +345,16 @@ namespace GrowingStreet
             Rod(deliveryHose,new(0,.10f,-.85f),TankBase-Pool+Vector3.up*.56f,.035f,"283E4B");
             Box(pipe,"Pump",0,.205f,-.912f,.42f,.41f,.37f,"236966",true);
             Box(pipe,"Sealed switch",-.19f,.412f,-.91f,.09f,.163f,.23f,"FFB63F");
+            // Protective frame, inlet coupling and a visible running indicator.
+            foreach(int s in new[]{-1,1})
+            {
+                Rod(pipe,new(s*.175f,.05f,-1.11f),new(s*.175f,.45f,-1.11f),.023f,"254841");
+                Rod(pipe,new(s*.175f,.45f,-1.11f),new(s*.175f,.45f,-.736f),.023f,"254841");
+            }
+            Rod(pipe,new(0,.10f,-.714f),new(0,.10f,-.646f),.055f,"B7B8A8");
+            for(int i=0;i<4;i++)
+                Box(pipe,"Motor vent",.211f,.143f+.047f*i,-.912f,.011f,.014f,.217f,"163C40");
+            pumpLight=Ball(pipe,"Running light",new(.098f,.414f,-.908f),new(.076f,.024f,.076f),"9BEAC6");
             tank=Group(transform,"Sealed service trolley",TankBase);
             Box(tank,"Trolley",0,.167f,0,.76f,.095f,.75f,"294247",true);
             foreach(int side in new[]{-1,1})
@@ -358,6 +369,8 @@ namespace GrowingStreet
             Shape(tank,"Locking cap",PrimitiveType.Cylinder,new(0,1.17f,0),new(.719f,.048f,.719f),"E1A642");
             Box(tank,"Scale",.339f,.67f,0,.033f,.752f,.125f,"162C39");
             gauge=Box(tank,"Level",.361f,.67f,0,.018f,.01f,.089f,"9DE7E0");
+            for(int i=0;i<=4;i++)
+                Box(tank,"Level tick",.361f,.32f+.1775f*i,.064f,.016f,.011f,.032f,"F2E6C1");
             attendant=Resident("Walker",PumpSide,1.14f,65);
             caretaker=new FamilyRig(attendant,"Walker");
             BakeBlocks(fixedParts);
@@ -394,6 +407,7 @@ namespace GrowingStreet
 
         void Fluid(float amount)
         {
+            pumpLight.gameObject.SetActive(amount>0 && amount<1);
             float width=1-Ease(amount,.08f,1)*.994f;
             puddle.localScale=new Vector3(width,1-.46f*amount,width);
             gauge.localScale=new(.018f,.71f*amount+.01f,.089f);

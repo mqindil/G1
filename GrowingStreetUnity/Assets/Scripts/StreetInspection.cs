@@ -222,6 +222,8 @@ namespace GrowingStreet
                     if(Flat(hero.position,point)>.32f)
                         throw new System.InvalidOperationException($"Blocked on way to {point} at {hero.position}");
                 }
+                if(!buttons.Exists(b=>b.Target==884) || !riverToken.gameObject.activeSelf)
+                    throw new System.InvalidOperationException("Missing manual action or carried token");
                 if(!AtGoal || busy || westOpen<.99f) throw new System.InvalidOperationException("River arrival");
             }
             finally { driveTest=false; testStick=Vector2.zero; }
@@ -405,7 +407,7 @@ namespace GrowingStreet
                             busy=true;
                             string beforeFilm=JsonUtility.ToJson(story);
                             StartCoroutine(ProbeFilm((int)inspect-(int)Inspection.AirFilm,beforeFilm));
-                            int wait=inspect==Inspection.ClinicFilm?515:inspect==Inspection.AirFilm?481:145;
+                            int wait=inspect==Inspection.ClinicFilm?630:inspect==Inspection.AirFilm?481:inspect==Inspection.BottleFilm?261:145;
                             for(int i=0;i<wait;i++) yield return null;
                             break;
                         case Inspection.PumpRun:
@@ -647,15 +649,32 @@ namespace GrowingStreet
             }
             if(inspect!=Inspection.PendingReview)
             {
-                SetInspectionPose(Goal+Vector3.up*.039f,180);
-                UseStory();
+                if(story.AtRiverBranch)
+                {
+                    yield return null;
+                    UseStory();
+                    if(busy || buttons.Exists(b=>b.Target==884) || !riverToken.gameObject.activeSelf)
+                        throw new System.InvalidOperationException("Premature river action");
+                    SetInspectionPose(Goal+Vector3.up*.039f,-90);
+                    for(int i=0;i<5;i++) yield return null;
+                    if(busy || !buttons.Exists(b=>b.Target==884))
+                        throw new System.InvalidOperationException("Missing contextual Dump");
+                    var tap=buttons.Find(b=>b.Target==884).Rect.center;
+                    Pointer(702,tap,TouchPhase.Began);
+                    Pointer(702,tap,TouchPhase.Ended);
+                }
+                else
+                {
+                    SetInspectionPose(Goal+Vector3.up*.039f,180);
+                    UseStory();
+                }
             }
             for(int i=0;i<1800 && (retry?mode!=ScreenMode.Decision:comparing<0);i++)
                 yield return null;
             var saved=LoadStory();
             if(retry)
             {
-                if(mode!=ScreenMode.Decision || !saved.Watched(water?4:0) || !AtGoal || saved.delivered!=0 ||
+                if(riverToken.gameObject.activeSelf || mode!=ScreenMode.Decision || !saved.Watched(water?4:0) || !AtGoal || saved.delivered!=0 ||
                     saved.sorted!=63 || saved.Points!=(water?0:50) || saved.waterPlan!=0 || saved.choice!=-1)
                     throw new System.InvalidOperationException("Unsafe retry");
             }

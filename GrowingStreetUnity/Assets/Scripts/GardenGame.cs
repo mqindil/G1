@@ -627,7 +627,7 @@ namespace GrowingStreet
             UpdateWorldMood();
             PoseWalk();
             hamza.GroundShade();
-            if(storyCamera) { FrameStory(); return; }
+            if(storyCamera) { CarryToken(); FrameStory(); return; }
             if(showGrowth)
             {
                 hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
@@ -679,6 +679,7 @@ namespace GrowingStreet
             }
             if(!busy && mode==ScreenMode.Play && (tool==Tool.Can || tool==Tool.Trowel || tool==Tool.Grabber)) GuardTool();
             if (!first && (!busy || timeLapse) && tool != Tool.Hand) FitTool();
+            CarryToken();
             FrameWrist();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(driveTest && (inspect==Inspection.PatioSide || inspect==Inspection.PatioFront))

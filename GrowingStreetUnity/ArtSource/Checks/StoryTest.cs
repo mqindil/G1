@@ -259,8 +259,8 @@ static class StoryTest
             foreach(Practice kind in Enum.GetValues<Practice>())
                 Check(sequence.Ready(task,kind)==(kind==sequence.activity),"wrong practice activity");
         }
-        Check(clips==33,"lesson coverage");
-        Console.WriteLine("7 lessons and 33 clips passed pause, recap, replay, back, early skip and result checks");
+        Check(clips==34,"lesson coverage");
+        Console.WriteLine("7 lessons and 34 clips passed pause, recap, replay, back, early skip and result checks");
         var save=new JsonSerializerOptions{IncludeFields=true};
         var intro=new Restoration {guide=1};
         Check(!intro.PracticedMove(0,.9f) && !intro.PracticedMove(.7f,0) &&
@@ -295,8 +295,10 @@ static class StoryTest
             Check(!water.Advance(TaskId.Pump,3),"no child operation");
             if(wrong)
             {
-                Check(water.Advance(TaskId.Pump,1) && !water.Advance(TaskId.Pump,3) &&
-                    water.Advance(TaskId.Pump,4) && water.waterPlan==0 && water.sorted==63,"return to water checkpoint");
+                Check(water.Advance(TaskId.Pump,1) && water.RiverToken && water.AtRiverBranch &&
+                    JsonSerializer.Deserialize<Restoration>(JsonSerializer.Serialize(water,save),save).RiverToken &&
+                    !water.Advance(TaskId.Pump,3) &&
+                    water.Advance(TaskId.Pump,4) && water.waterPlan==0 && !water.RiverToken && water.sorted==63,"return to water checkpoint");
             }
             Check(water.Advance(TaskId.Pump,0) && water.Advance(TaskId.Pump,2) &&
                   water.Advance(TaskId.Pump,3) && water.Valid() && water.TankFull,"adult only");
@@ -308,10 +310,11 @@ static class StoryTest
                 var test=new Restoration{task=TaskId.Choose,sorted=63,delivered=k};
                 if(wrong)
                 {
-                    Check(test.Advance(TaskId.Choose,1-k%2) && test.Advance(TaskId.Travel) &&
+                    Check(test.Advance(TaskId.Choose,1-k%2) && test.AtRiverBranch==(k==1 || k==3) &&
+                        test.RiverToken==(k==3) && test.Advance(TaskId.Travel) && !test.AtRiverBranch &&
                         test.delivered==k && test.Watched(k) && (k==3?test.TankFull:test.InBin(k)),"restore failed delivery");
                 }
-                Check(test.Advance(TaskId.Choose,k%2) && test.Points==50+15*k && test.Advance(TaskId.Travel),"real service");
+                Check(test.Advance(TaskId.Choose,k%2) && !test.AtRiverBranch && test.Points==50+15*k && test.Advance(TaskId.Travel),"real service");
                 test=JsonSerializer.Deserialize<Restoration>(JsonSerializer.Serialize(test,save),save);
                 Check(test.Valid() && test.Watched(k)==wrong && test.pendingReview==k+1 &&
                     !test.Advance(TaskId.Choose,1) && !test.CloseReview(4) && !test.ReadyForNextLevel,"resume interrupted film");

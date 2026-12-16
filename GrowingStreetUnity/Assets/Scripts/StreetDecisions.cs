@@ -9,7 +9,7 @@ namespace GrowingStreet
         bool WaterChoice=>Step==TaskId.Pump;
         int DecisionId=>WaterChoice?Restoration.WaterDecision:story.delivered;
         static readonly string[] WaterGoals={"Choose","Ask Grandpa","Nile overlook","Watch with Grandpa"};
-        static readonly string[] WaterActions={"Choose","Ask","Look","Watch"};
+        static readonly string[] WaterActions={"Choose","Ask","Dump","Watch"};
         static readonly string[] Healthy={"Paper collected","Bottles collected","Clear drain","Tank collected","Clean ground"};
         static readonly string[] Risks={"Smoke","Plastic in water","Blocked drain","Dirty water"};
         readonly RenderTexture[] cards=new RenderTexture[2];
@@ -60,7 +60,7 @@ namespace GrowingStreet
             if(!service)
             {
                 if(Restoration.Film(decision) is 1 or 3)
-                    StartCoroutine(Photograph(slot,new(-20.91f,2.5f,2),new(-30,0,-1),53));
+                    StartCoroutine(Photograph(slot,RiverView+new Vector3(.79f,1.74f,-1.89f),RiverScene,53));
                 else
                 {
                     var at=decision==0?Lookouts[0]:Lookouts[2]+Vector3.right*1.63f;
@@ -381,18 +381,12 @@ namespace GrowingStreet
 
         IEnumerator WrongTurn(int decision)
         {
-            // Establish the safe vantage before the imagined consequence.
-            if(Restoration.Film(decision) is 1 or 3)
-            {
-                for(float t=0;t<1;t+=FilmDelta/1.56f)
-                {
-                    float u=Ease(t,0,1);
-                    Shot(RiverView+new Vector3(.74f-1.17f*u,1.84f+1.16f*u,-.79f),
-                        new Vector3(-27.5f,0,-7.7f+4*u),55-7*u);
-                    yield return null;
-                }
-            }
+            // Repeated choices show the brief symbolic response only. The
+            // first visit and the alternate preview share the complete film.
+            if(story.AtRiverBranch && story.Watched(decision))
+                yield return RiverTransition(Restoration.Film(decision));
             if(!story.Watched(decision)) yield return WatchOnce(decision);
+            negative=false;
             for(float t=0;t<1;t+=FilmDelta*3) { cutFade=t; yield return null; }
             cutFade=1;
             storyCamera=false;

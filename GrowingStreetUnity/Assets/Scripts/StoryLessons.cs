@@ -66,7 +66,7 @@ namespace GrowingStreet
             {
                 case Clip.Gloves:
                     if(t<.51f) Point(kitRack.position+new Vector3(.215f,.058f,-.121f),"Gloves");
-                    else Point(kitRack.position+new Vector3(-.257f,.051f,.012f),"Grabber");
+                    else Point(kitRack.position+new Vector3(-.257f,.110f,.012f),"Grabber");
                     break;
                 case Clip.Lift:
                     if(t<.58f) Point(litter[step.item].position+Vector3.up*.066f,ScrapNames[step.item]);
@@ -74,6 +74,7 @@ namespace GrowingStreet
                     break;
                 case Clip.Sort: Point(SortedSlot(step.item)+Vector3.up*.087f,TrayNames[step.item]); break;
                 case Clip.StandBack: Point(t<.46f?Pool:pipe.position+new Vector3(0,.41f,-.912f),t<.46f?"Dirty water":"Pump"); break;
+                case Clip.BringTank: Point(tank.position+Vector3.up*1.2f,"Tank"); break;
                 case Clip.Supervise: Point(attendant.position+Vector3.up*1.49f,"Adult"); break;
                 case Clip.Sealed: Point(TankBase+Vector3.up*1.14f,"Sealed tank"); break;
                 case Clip.Dig:
@@ -240,15 +241,50 @@ namespace GrowingStreet
         void PumpShot(Clip clip,float t)
         {
             bool wait=clip==Clip.StandBack, done=clip==Clip.Sealed;
-            Fluid(wait?0:done?1:Ease(t,.12f,.91f));
+            bool moving=clip==Clip.BringTank;
+            Fluid(wait || moving?0:done?1:Ease(t,.29f,.91f));
+            deliveryHose.gameObject.SetActive(!wait && !moving);
+            attendant.gameObject.SetActive(!wait);
+            if(wait) tank.SetPositionAndRotation(TankStore+TrolleyFloor,CartHeading);
+            else if(moving)
+            {
+                float advance=Mathf.Clamp01(t/.68f),turn=Ease(t,.68f,.94f);
+                var cart=Vector3.Lerp(TankStore,TankBase,advance);
+                // Reset on rewind so the dock-to-store cut isn't a giant stride.
+                var facing=Quaternion.Slerp(CartHeading,Quaternion.identity,turn);
+                if(Flat(tank.position,cart)>.3f)
+                {
+                    attendant.position=cart+TrolleyFloor+facing*Vector3.forward*PusherGap;
+                    caretaker.ResetSteps();
+                }
+                if(!demonstration.Paused) Transport(attendant,caretaker,cart,facing);
+                else caretaker.PushBar(tank);
+                var centre=tank.position+Vector3.up*.73f;
+                Shot(centre+new Vector3(.31f+1.38f*advance,1.14f,-2.74f),
+                    centre+facing*Vector3.forward*.31f,52);
+                return;
+            }
+            else
+            {
+                tank.SetPositionAndRotation(TankBase+TrolleyFloor,Quaternion.identity);
+                var stand=TankBase+TrolleyFloor+Vector3.forward*PusherGap;
+                float arrive=done?1:Ease(t,0,.18f);
+                attendant.SetPositionAndRotation(Vector3.Lerp(stand,PumpSide,arrive),
+                    Quaternion.Euler(0,Mathf.Lerp(180,65,arrive),0));
+            }
             caretaker.Idle(t*3,1);
-            float operate=wait || done?0:Ease(t,0,.22f)*(1-Ease(t,.76f,1));
+            float operate=wait || done?0:Ease(t,.15f,.30f)*(1-Ease(t,.76f,1));
             caretaker.Crouch(operate);
             caretaker.Chest.localRotation=Quaternion.Euler(33*operate,0,0);
             caretaker.Grip(Vector3.Lerp(attendant.TransformPoint(new(.25f,.76f,.1f)),
-                Pool+new Vector3(-.205f,.426f,-.915f),operate),attendant.rotation);
+                SwitchPoint,operate),attendant.rotation);
             if(done)
-                Shot(TankBase+new Vector3(1.97f,1.25f,-.53f),TankBase+Vector3.up*.65f);
+            {
+                float reveal=Ease(t,.20f,.87f);
+                Shot(Vector3.Lerp(TankBase+new Vector3(1.97f,1.25f,-.53f),
+                    Pool+new Vector3(2.59f,2.51f,-1.59f),reveal),
+                    Vector3.Lerp(TankBase+Vector3.up*.65f,Vector3.Lerp(Pool,TankBase,.4f)+Vector3.up*.25f,reveal));
+            }
             else
                 Shot(Pool+new Vector3(3.37f,2.34f,-1.02f+.46f*t),Pool+new Vector3(0,.57f,wait?.32f:-.21f));
         }

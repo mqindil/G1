@@ -1,5 +1,7 @@
 # Verification ledger
 
+**V2 • CHOICE-01, CHOICE-02, FILM-01 • from bd23e7f** Development reference build, 34 clips across 7 lessons, 5 decisions in both orders, carry flags on reload, 720 pickup orders, retries and unchanged final 110 points passed outside Unity. No Unity run.
+
 **V2 • WORLD-01 • from 9914f3f** Blender inspection from above and sidewalk height used C# structural geometry. Separated pier and hinge, cleared the waterfront palms. Space passed 93 footprints, ≥0.486 m traffic clearance and 5922 reachable cells. Development reference build and 1300 directed trips with 62410 links passed. No Unity run.
 
 **V2 • TOOL-01 • from bb0ba86** Compared two Blender hand poses with the actual packed wrist and proxy sleeve. Chose −28° roll. Development reference build passed, 103/10200 samples within handle radius, eight sectors, 240 projection cases and full non-route StrideTest passed. No Unity run.

@@ -116,6 +116,8 @@ namespace GrowingStreet
             turnSpeed = 0;
             // The wheeled collection system is next to the stage camera.
             // Only suppress this presentation. StartTurn rebuilds visibility from SyncStory.
+            riverToken.gameObject.SetActive(false);
+            parcel.gameObject.SetActive(false);
             tank.gameObject.SetActive(false);
             pipe.gameObject.SetActive(false);
             attendant.gameObject.SetActive(false);

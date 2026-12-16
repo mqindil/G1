@@ -70,6 +70,11 @@ namespace GrowingStreet
         public bool Available(int item) => item>=0 && item<Count && item!=carried && (sorted & (1<<item))==0;
         public bool InBin(int item) => (sorted & (1<<item))!=0 && item%3>=delivered;
         // Material order: paper, bottle, film, tank. The options swap sides.
+        // Both water decisions reuse one imaginary prop. The bottle route
+        // carries the original sorted tote. These flags never enter the save.
+        public bool RiverToken=>task==TaskId.Pump && waterPlan==2 ||
+            task==TaskId.Travel && delivered==3 && !ServiceRoute;
+        public bool AtRiverBranch=>RiverToken || task==TaskId.Travel && delivered==1 && !ServiceRoute;
         public bool ServiceRoute => task==TaskId.Travel && choice==(delivered&1);
 
         public bool Valid()

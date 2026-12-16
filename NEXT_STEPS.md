@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**V2 • CHOICE-01, CHOICE-02, FILM-01 • from bd23e7f** Run PumpDemo steps 1–4, PumpTransit, PumpRun, NileWalk, WaterRetry, RetryToPlant, ReviewTouch and ReviewResume. Check real grips, camera clearance and touch. Next refine HUD and route.
+
 **V2 • WORLD-01 • from 9914f3f** Run NileRoute, NearCurb, FarCurb and NileWalk in a development player. Confirm the car stop, hinge, feet and crossing. Bind Dump to actual arrival.
 
 **V2 • TOOL-01 • from bb0ba86** Walk the physical west gate and crossing. In Unity inspect both wrists through pickup, sorting, camera and tool switches.

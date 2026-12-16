@@ -193,6 +193,8 @@ namespace GrowingStreet
             if(metres!=lastMetres) { lastMetres=metres; rangeLabel=metres+" m"; }
             if(WaterChoice && story.waterPlan==3 && AtGoal && !AdultReady)
                 DrawText(Area(r,.756f,.819f,.232f,.144f),null,"Wait for Grandpa",.046f*h,Sand,true);
+            else if(story.AtRiverBranch && AtGoal)
+                Button(Area(r,.756f,.819f,.232f,.144f),884,null,"Dump",UseStory,true,Glyph.Dump);
             else if(AtGoal || NearbyScrap()>=0) Button(Area(r,.756f,.819f,.232f,.144f),8,null,WaterChoice?WaterActions[story.waterPlan]:Step==TaskId.Travel && !story.ServiceRoute?"Look":Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
             else Button(Area(r,.776f,.84f,.214f,.117f),8,null,rangeLabel,PointRoute,false,Glyph.Map);
             if(Guide==7 && AtGoal) Pointer(Area(r,.872f,.81f,0,0).center,h);

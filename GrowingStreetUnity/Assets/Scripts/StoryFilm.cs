@@ -42,11 +42,18 @@ namespace GrowingStreet
                 if(negative)
                 {
                     Fill(Full,new Color(.21f,.17f,.49f,.116f));
-                    float pulse=.004f*Mathf.Sin(Time.unscaledTime*4);
-                    for(int i=0;i<3;i++)
+                    var fork=Area(r,.122f,.873f,0,0).center;
+                    Plate(Around(fork,h*.122f),Panel,Edge,h*.061f);
+                    Stroke(fork+Vector2.up*(.035f*h),fork,h*.007f,Ivory);
+                    foreach(int side in new[]{-1,1})
                     {
-                        float size=h*(.023f+i*.021f+pulse);
-                        Fill(Around(Area(r,.09f+.035f*i,.77f+.036f*i,0,0).center,size),Ivory,size*.5f);
+                        var end=fork+new Vector2(side*.03f,-.03f)*h;
+                        var bend=fork+new Vector2(side*.03f,-.011f)*h;
+                        var tone=side<0?Mint:Sand;
+                        Stroke(fork,bend,h*.006f,tone);
+                        Stroke(bend,end,h*.006f,tone);
+                        Stroke(end,end+new Vector2(.009f,.009f)*h,h*.005f,tone);
+                        Stroke(end,end+new Vector2(-.009f,.009f)*h,h*.005f,tone);
                     }
                 }
                 var note=Area(r,.19f,.804f,.62f,.134f);

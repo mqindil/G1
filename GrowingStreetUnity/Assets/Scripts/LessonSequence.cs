@@ -7,7 +7,7 @@ namespace GrowingStreet
     {
         Gloves, Lift, Sort, Clear, StandBack, Supervise, Sealed,
         Dig, Set, Cover, Fill, Pour, Moist, Reuse, Recycle, Dispose, Separate,
-        Sow, Mornings, Pick, Basket, Portion, PackLunch, Reopen
+        Sow, Mornings, Pick, Basket, Portion, PackLunch, Reopen, BringTank
     }
 
     // Independent of the serialized story. Post-restoration practice never adds a task ID.
@@ -64,6 +64,7 @@ namespace GrowingStreet
                     new(Clip.Clear,"Clean ground",1.6f,49)},
                 TaskId.Pool=>new LessonStep[]{
                     new(Clip.StandBack,"Stay back",2.3f,51),
+                    new(Clip.BringTank,"Bring the tank",4.8f,52),
                     new(Clip.Supervise,"Watch the adult",3.8f,53),
                     new(Clip.Sealed,"Sealed tank",1.7f)},
                 TaskId.PlantKit=>new LessonStep[]{

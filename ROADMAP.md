@@ -15,9 +15,9 @@ The seven new APK views are the visual baseline. They do not identify a commit o
 | TOOL-01 | First-person right hand visibly grips the correct grabber handle, wrist and tool orientation remain natural in motion; third-person interactions remain correct. | RecoveryYard, GardenGame | Source checked, player open |
 | WORLD-01 | Family gate leads to street; continuous sidewalks exist on both sides, with a safe designated crossing and walkable riverfront access. Vendor does not block the route. | StreetDetails, PatioRoute | Source checked, player open |
 | WORLD-02 | Existing visual quality retained, village identity and distant views improved, garden remains organized and mission soil remains coherent. | MaadiSkyline, Boulevard | Pending |
-| CHOICE-01 | Correct route: adult visibly moves pump, removes water safely and shows positive outcome plus alternate What If if needed. | StreetDecisions, StoryGarden | Pending |
-| CHOICE-02 | Wrong river route: normal movement with carried game prop, actual gate/street/crossing/Nile access, contextual Dump activation, visible simulated disposal then cinematic, and safe retry. | WasteJourney, StoryJourney | Pending |
-| FILM-01 | Clear believable animated cause-and-effect, no detached tutorial arms or lectures, reusable alternative consequences, reliable return to gameplay. | StreetOutcomes, StoryLessons | Pending |
+| CHOICE-01 | Correct route: adult visibly moves pump, removes water safely and shows positive outcome plus alternate What If if needed. | StreetDecisions, StoryGarden | Source checked, player open |
+| CHOICE-02 | Wrong river route: normal movement with carried game prop, actual gate/street/crossing/Nile access, contextual Dump activation, visible simulated disposal then cinematic, and safe retry. | WasteJourney, StoryJourney | Source checked, player open |
+| FILM-01 | Clear believable animated cause-and-effect, no detached tutorial arms or lectures, reusable alternative consequences, reliable return to gameplay. | StreetOutcomes, StoryLessons | Source checked, player open |
 | STATE-01 | No What If progression deadlock, duplicate rewards/items or lost checkpoints; subsequent planting and other existing missions still work. | StreetDecisions, StreetNavigation | Source checked, player open |
 
 ## Corrective checklist • baseline 61e6098

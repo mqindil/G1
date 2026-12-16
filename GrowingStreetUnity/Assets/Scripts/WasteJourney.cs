@@ -22,8 +22,22 @@ namespace GrowingStreet
             "Blocked drains trap rain","Dirty water can harm river life"
         };
         static Vector3 Desk(int id)=>Services[id]+(id<2?Vector3.back*.86f:id==2?Vector3.right*.72f:Vector3.left*.83f);
-        Transform parcel;
-        bool InTransit=>onMission && Step==TaskId.Travel && story.delivered<3;
+        Transform parcel,riverToken;
+        bool InTransit=>onMission && (story.RiverToken || Step==TaskId.Travel && story.delivered<3);
+        static readonly Vector3 RiverScene=new(-23.54f,-.09f,PatioRoute.GateZ);
+        static readonly Vector3 RippleCentre=RiverScene+new Vector3(2.94f,.03f,0);
+
+        void CarryToken()
+        {
+            if(!riverToken || !riverToken.gameObject.activeSelf) return;
+            // Keep the sealed symbol upright, with the bar at the curled palm.
+            // A camera-relative crop in first person mirrors the harvest basket.
+            if(first && !storyCamera)
+                riverToken.SetPositionAndRotation(view.transform.TransformPoint(new(-.31f,-.116f,.72f)),
+                    view.transform.rotation*Quaternion.Euler(0,66,0));
+            else riverToken.SetPositionAndRotation(hamza.LeftHand.TransformPoint(new(.0395f,-.0535f,.009f)),
+                hero.rotation*Quaternion.Euler(4*hamza.Sway,0,0));
+        }
 
         void BuildDestinations()
         {
@@ -47,6 +61,18 @@ namespace GrowingStreet
             Box(drain,"Grate",0,.004f,0,.85f,.008f,.62f,"203636");
             for(int i=-4;i<=4;i++) Box(drain,"Grille",i*.088f,.013f,0,.039f,.016f,.63f,"84908A");
             BakeBlocks(root);
+            // A solid mission token with no removable lid, liquid or pour animation.
+            riverToken=Group(transform,"River choice symbol",Vector3.zero);
+            Box(riverToken,"Sealed case",0,-.214f,0,.203f,.252f,.293f,"346C80");
+            Rod(riverToken,new(0,0,-.094f),new(0,0,.094f),.014f,"274644");
+            foreach(int side in new[]{-1,1})
+            {
+                Rod(riverToken,new(0,0,side*.094f),new(0,-.101f,side*.094f),.013f,"274644");
+                Box(riverToken,"Safety band",0,-.21f+side*.107f,0,.211f,.022f,.305f,"E6B050");
+                Ball(riverToken,"Water badge",new(side*.102f,-.23f,0),new(.014f,.085f,.088f),"B8EDDE");
+                Ball(riverToken,"Water bead",new(side*.102f,-.195f,0),new(.015f,.077f,.049f),"B8EDDE");
+            }
+            riverToken.gameObject.SetActive(false);
             parcel=Group(hamza.LeftHand,"Return tote",Vector3.zero);
             Box(parcel,"Canvas bag",0,-.311f,0,.28f,.295f,.36f,"D9B582");
             foreach(int sign in new[]{-1,1})
@@ -55,8 +81,10 @@ namespace GrowingStreet
 
         void Pack()
         {
-            parcel.gameObject.SetActive(InTransit);
-            if(!InTransit) return;
+            riverToken.gameObject.SetActive(onMission && story.RiverToken);
+            CarryToken();
+            parcel.gameObject.SetActive(InTransit && !story.RiverToken);
+            if(!parcel.gameObject.activeSelf) return;
             for(int i=story.delivered;i<litter.Length;i+=3)
             {
                 var item=litter[i];
@@ -163,14 +191,52 @@ namespace GrowingStreet
             yield return Simulation(kind,true);
         }
 
+        // A projected decision mark resolves into a ripple beyond the rail.
+        // The real tote, sealed token, hands and trolley never enter the water.
+        IEnumerator RiverTransition(int kind)
+        {
+            negative=true;
+            filmKind=kind;
+            outcomeLabel=kind==3?"Dirty water":"Plastic waste";
+            bool here=story.AtRiverBranch && AtGoal;
+            var effect=imaginarySet=Group(transform,"Imagined branch",RippleCentre);
+            var ring=Group(effect,"Surface ripple",Vector3.zero);
+            for(int i=0;i<16;i++)
+            {
+                float a=i*22.5f;
+                Box(ring,"Ripple arc",.35f*Mathf.Sin(a*Mathf.Deg2Rad),0,.35f*Mathf.Cos(a*Mathf.Deg2Rad),
+                    .141f,.009f,.019f,"C2E9DC").localRotation=Quaternion.Euler(0,a,0);
+            }
+            var symbol=Ball(effect,"Imagined impact",Vector3.zero,Vector3.one,kind==1?"4EAABB":"99875A");
+            var mark=here?(kind==3?riverToken.position-Vector3.up*.19f:parcel.position-Vector3.up*.24f)
+                :RiverView+Vector3.up*.78f;
+            for(float t=0;t<1;t+=FilmDelta/1.92f)
+            {
+                float pan=Ease(t,.09f,.97f),fall=Ease(t,.18f,.68f),spread=Ease(t,.60f,.98f);
+                Vector3 pulse=Vector3.Lerp(mark,RippleCentre,fall)+Vector3.up*(1.26f*Mathf.Sin(fall*Mathf.PI));
+                symbol.position=pulse;
+                symbol.localScale=new Vector3(.24f+.63f*spread,.23f*(1-spread),.24f+.39f*spread)*Ease(t,.09f,.24f);
+                ring.localScale=Vector3.one*spread;
+                var focus=RiverScene+Vector3.right*(kind==3?2.01f:0);
+                Shot(Vector3.Lerp(RiverView+new Vector3(.94f,1.71f,-1.83f),focus+new Vector3(.85f,2.32f,-2.61f),pan),
+                    Vector3.Lerp(mark+Vector3.up*.36f,focus,pan),54);
+                yield return null;
+            }
+            effect.gameObject.SetActive(false);
+            Destroy(effect.gameObject);
+            imaginarySet=null;
+            outcomeLabel=null;
+        }
+
         IEnumerator Simulation(int kind,bool still=false)
         {
             outcomeLabel=null;
             filmKind=kind;
             bool river=kind==1 || kind==3;
-            Vector3 anchor=river?new Vector3(-23.54f,-.09f,1.42f):
+            Vector3 anchor=river?RiverScene:
                 kind==2?Lookouts[2]+Vector3.right*1.63f:new Vector3(-1.44f,.032f,-14.27f);
             negative=!still;
+            if(river && !still) yield return RiverTransition(kind);
             if(kind==0 && !still) yield return StreetCollection(anchor);
             if(kind==0) anchor=new Vector3(-1.21f,.032f,-14.16f);
             var root=imaginarySet=Group(transform,"What if",anchor);
@@ -227,12 +293,13 @@ namespace GrowingStreet
                     }
                     else if(kind==3)
                     {
-                        // Three overlapping lobes share one mesh. Lead with
+                        // Three staggered lobes share a mesh. Lead with
                         // the source and let the wider edge follow the current.
-                        float extent=Ease(t,.033f+i*.123f,.72f+i*.124f);
+                        float extent=Ease(t,i*.123f,.72f+i*.124f);
                         float width=Ease(t,.11f+i*.139f,.79f+i*.094f);
                         float distance=3.12f-.82f*i;
-                        float radius=(i==0?1.18f:1.09f)*extent;
+                        float radius=i==0?.17f+extent*1.01f:1.09f*extent;
+                        if(i==0) width=.24f+.76f*width;
                         obj.localPosition=new(distance-radius,.022f+i*.004f,
                             .15f*Mathf.Sin(t*5+i)*width+.15f*i);
                         obj.localScale=new(radius,1,width*(.61f+.342f*i));
@@ -240,8 +307,9 @@ namespace GrowingStreet
                     else
                     {
                         obj.localScale=Vector3.one*f;
-                        obj.localPosition=radial*(kind==2?.275f:.73f+.039f*i)+Vector3.up*(kind==2?.024f+i*.012f:-.027f+.027f*Mathf.Sin(14*t+i))
-                            +Vector3.forward*(1-f)*1.7f;
+                        Vector3 flow=kind==2?Vector3.forward*1.7f:Vector3.right*2.94f;
+                        obj.localPosition=radial*(kind==2?.275f:.73f+.039f*i)*f+
+                            Vector3.up*(kind==2?.024f+i*.012f:.032f+.015f*Mathf.Sin(14*t+i))+flow*(1-f);
                         obj.localRotation=Quaternion.Euler(0,57*i+t*26,0);
                     }
                 }
