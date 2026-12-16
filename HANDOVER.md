@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## V3 • STATE-01 • FILM-01 • UX-01 • parent 54412a4eb
+
+Optional replay of a viewed consequence now returns to the same neutral choice and selection. Added road, river and call icons for the thumbnail and missing-image paths. No save schema or scoring changes. Start with WaterRetry and RetryDelivery in Unity development mode. These now dispatch Replay and check selection, memory and saved JSON. Next ReviewResume, ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank and RetryToPlant. Then GardenGPS, MapReturn, MapResume and StairRun. See TEST_REPORT for offline coverage.
+
 ## V3 • MAP-01 • MAP-02 • NAV-01 • HOME-02 • parent 006f84369
 
 Added pinch focus and shared heading, corrected map-edge bearings, narrow layouts and marker orientation. Extended the existing survey and ground mesh to later single-player garden beds, tap and stall. Reframed ordinary chase camera and increased close-body hiding distance. Run MapReturn, MapResume, GardenGPS, DoorMarker and StairRun at 4:3 and 20:9 in a development player. Check off-centre pinch, first/third person, route toggles and the market gate. Then run ReviewResume and RetryToPlant.

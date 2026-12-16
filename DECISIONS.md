@@ -1,5 +1,9 @@
 # Decision record
 
+## V3 • NAV-01 • STATE-01 • UX-01
+
+Keep the map and garden on the same route survey, with approaches outside solid beds and the tap. Allow a previously seen consequence to be replayed from its decision. Preserve the tentative card and give both cards the same neutral icon treatment until comparison.
+
 ## V3 • FILM-01 • FILM-02 • STATE-01
 
 Use short live sequences for all comparisons. Shared packed skins and the same camera and cancellable decision iterator allow resumption without video download, duplicated movie bytes or a second playback state machine. FILM-02 video decoder checks apply only if encoded assets are introduced.

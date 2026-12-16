@@ -27,6 +27,11 @@ namespace GrowingStreet
         public const int WaterDecision=4;
         public static int Film(int decision)=>decision==WaterDecision?3:decision;
         public bool Watched(int decision)=>(seen & (1<<Film(decision)))!=0;
+        public bool CanReplayChoice(int decision)=>pendingReview==0 &&
+            (decision==WaterDecision ? task==TaskId.Pump && waterPlan==0 :
+                decision>=0 && decision<WaterDecision && task==TaskId.Choose && decision==delivered) &&
+            Watched(decision);
+
         public bool RecordFilm(int decision)
         {
             if(decision<0 || decision>WaterDecision || Watched(decision)) return false;

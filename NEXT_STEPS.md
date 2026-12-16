@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • STATE-01 • FILM-01 • UX-01 • parent 54412a4eb
+
+Start with WaterRetry and RetryDelivery in Unity development mode. These now dispatch Replay and check selection, memory and saved JSON. Next ReviewResume, ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank and RetryToPlant. Then GardenGPS, MapReturn, MapResume and StairRun. See TEST_REPORT for offline coverage.
+
 ## V3 • MAP-01 • MAP-02 • NAV-01 • HOME-02 • parent 006f84369
 
 Run MapReturn, MapResume, GardenGPS, DoorMarker and StairRun at 4:3 and 20:9 in a development player. Check off-centre pinch, first/third person, route toggles and the market gate. Then run ReviewResume and RetryToPlant.

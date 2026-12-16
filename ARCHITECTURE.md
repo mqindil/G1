@@ -1,5 +1,9 @@
 # Runtime and asset architecture
 
+## V3 • NAV-01 • STATE-01 • UX-01
+
+StreetGuidance now shares PatioRoute, course and the dynamic ground mesh between story and single-player garden navigation. GardenRouting excludes the lobby and challenge. DistrictMap offsets orthographic pan about the moving pinch centre. RevisitOutcome runs through DecisionRun and Simulation without advancing Restoration. Comparison image repair keeps ReviewInput open.
+
 ## V3 • PUMP-01
 
 The trolley owns the complete pump. DeployHose is relative to the dock and follows the demonstration clock. Control is reserved for Grandpa. The walker remains available for the separate final handover.

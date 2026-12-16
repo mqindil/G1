@@ -5,7 +5,7 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
-        enum Glyph { Menu, Map, Bag, Camera, Back, Check, Lock, Plus, Minus, Language, Play, Duo, Sun, Basket, Home, Leaf, Dump, Replay, Pause, Next, Center }
+        enum Glyph { Menu, Map, Bag, Camera, Back, Check, Lock, Plus, Minus, Language, Play, Duo, Sun, Basket, Home, Leaf, Dump, Replay, Pause, Next, Center, River, Road, Phone }
         static readonly Color Ink = ColorOf("0D2123"), Sand = ColorOf("FFBE4D"), Ivory = ColorOf("FFF9E8"),
             Mint = ColorOf("A4E1C2"), Panel = new(.028f,.104f,.115f,.93f), Edge = new(1,.96f,.81f,.28f);
         static readonly string[] Numbers = { "1","2","3","4","5","6","7","8","9","10" };
@@ -58,6 +58,32 @@ namespace GrowingStreet
             if((int)g<(int)Glyph.Dump) { Sprite(r,symbols,(int)g,4,tint); return; }
             Vector2 P(float x,float y)=>new(r.x+r.width*x,r.y+r.height*y);
             void Bar(float x,float y,float a,float b)=>Stroke(P(x,y),P(a,b),r.height*.063f,tint);
+            if(g==Glyph.River)
+            {
+                for(int row=0;row<3;row++)
+                {
+                    float y=.28f+.24f*row;
+                    for(int i=0;i<4;i++)
+                    {
+                        float x=.06f+.22f*i;
+                        Bar(x,y-(i%2)*.09f,x+.22f,y-((i+1)%2)*.09f);
+                    }
+                }
+                return;
+            }
+            if(g==Glyph.Road)
+            {
+                Bar(.32f,.13f,.08f,.88f); Bar(.68f,.13f,.92f,.88f);
+                Bar(.5f,.17f,.5f,.25f); Bar(.5f,.41f,.5f,.55f); Bar(.5f,.73f,.5f,.89f);
+                return;
+            }
+            if(g==Glyph.Phone)
+            {
+                Bar(.24f,.08f,.76f,.08f); Bar(.24f,.92f,.76f,.92f);
+                Bar(.24f,.08f,.24f,.92f); Bar(.76f,.08f,.76f,.92f);
+                Bar(.43f,.19f,.57f,.19f); Bar(.47f,.80f,.53f,.80f);
+                return;
+            }
             if(g==Glyph.Center)
             {
                 for(int i=0;i<4;i++)

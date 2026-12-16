@@ -389,6 +389,8 @@ static class StoryTest
                     !water.Advance(TaskId.Pump,3) &&
                     water.Advance(TaskId.Pump,4) && water.waterPlan==0 && !water.RiverToken && water.sorted==63,"return to water checkpoint");
             }
+            Check(water.CanReplayChoice(4)==wrong && !water.CanReplayChoice(3) && water.Points==0,
+                "only watched water can replay from the pump decision");
             Check(water.Advance(TaskId.Pump,0) && water.Advance(TaskId.Pump,2) &&
                   water.Advance(TaskId.Pump,3) && water.Valid() && water.TankFull,"adult only");
             Check(!water.RecordFilm(0),"wrong lesson mark");
@@ -403,9 +405,11 @@ static class StoryTest
                         test.RiverToken==(k==3) && test.Advance(TaskId.Travel) && !test.AtRiverBranch &&
                         test.delivered==k && test.Watched(k) && (k==3?test.TankFull:test.InBin(k)),"restore failed delivery");
                 }
+                Check(test.CanReplayChoice(k)==wrong && !test.CanReplayChoice(4) &&
+                    !test.CanReplayChoice(-1) && !test.CanReplayChoice(5),"replay only at matching choice");
                 Check(test.Advance(TaskId.Choose,k%2) && !test.AtRiverBranch && test.Points==50+15*k && test.Advance(TaskId.Travel),"real service");
                 test=JsonSerializer.Deserialize<Restoration>(JsonSerializer.Serialize(test,save),save);
-                Check(test.Valid() && test.Watched(k)==wrong && test.pendingReview==k+1 &&
+                Check(test.Valid() && !test.CanReplayChoice(k) && test.Watched(k)==wrong && test.pendingReview==k+1 &&
                     !test.Advance(TaskId.Choose,1) && !test.CloseReview(4) && !test.ReadyForNextLevel,"resume interrupted film");
                 if(!wrong) Check(!test.CloseReview(k) && test.RecordFilm(k),"require first view");
                 test=JsonSerializer.Deserialize<Restoration>(JsonSerializer.Serialize(test,save),save);

@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • STATE-01 • FILM-01 • UX-01 • parent 54412a4eb
+
+Exact cause of the reported hang remains unconfirmed. Device input, full scene composition, animation contact, performance and URP remain open. Neither Player nor Cloud Build was run.
+
 ## V3 • MAP-01 • MAP-02 • NAV-01 • HOME-02 • parent 006f84369
 
 Device checks pending for map pin proximity, idle GPS survey cost, camera compression, foliage, saves, and all five film branches. No Unity build run.

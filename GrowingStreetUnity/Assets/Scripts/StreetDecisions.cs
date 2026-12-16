@@ -140,14 +140,20 @@ namespace GrowingStreet
                 bool selected=!comparison && i==selectedOption;
                 Plate(card,selected?Sand:Panel,selected?Sand:Edge,h*.026f);
                 Rect picture=Area(card,.028f,.04f,.944f,.705f);
-                if(StillReady(i)) GUI.DrawTexture(picture,cards[i],ScaleMode.ScaleToFit,false);
-                else
+                bool service=comparison?i==0:i==(decision&1);
+                Glyph symbol=service?(decision==4?Glyph.Duo:decision==3?Glyph.Phone:Glyph.Dump):
+                    Restoration.Film(decision) is 1 or 3?Glyph.River:Glyph.Road;
+                if(StillReady(i))
                 {
-                    bool service=comparison?i==0:i==(decision&1);
-                    Glyph symbol=service?(decision==4?Glyph.Duo:Glyph.Dump):
-                        decision==0?Glyph.Sun:decision==2?Glyph.Home:Glyph.Map;
-                    Icon(Around(picture.center,picture.height*.53f),symbol,selected?Ink:Ivory);
+                    GUI.DrawTexture(picture,cards[i],ScaleMode.ScaleToFit,false);
+                    if(!comparison)
+                    {
+                        var disc=new Rect(picture.x,picture.y,h*.103f,h*.103f);
+                        Fill(disc,Panel,disc.width*.5f);
+                        Icon(Inset(disc,h*.017f),symbol,Ivory);
+                    }
                 }
+                else Icon(Around(picture.center,picture.height*.53f),symbol,selected?Ink:Ivory);
                 string label=comparison?(i==0?Healthy[decision]:Risks[Restoration.Film(decision)]):Options[decision*2+i];
                 DrawText(Area(card,.02f,.766f,.96f,.193f),null,label,.05f*h,selected?Ink:Ivory,true);
                 if(comparison)
@@ -166,6 +172,8 @@ namespace GrowingStreet
             }
             else
             {
+                if(story.CanReplayChoice(decision))
+                    Button(Area(r,.054f,.797f,.265f,.146f),893,null,"Replay",ReplayChoice,false,Glyph.Replay);
                 if(selectedOption>=0)
                     Button(Area(r,.35f,.797f,.30f,.146f),42,null,"Go",()=>ChooseRoute(selectedOption),true,Glyph.Play);
                 RoundButton(new Rect(r.x,r.y,.12f*h,.12f*h),44,Glyph.Back,Resume);
@@ -173,6 +181,27 @@ namespace GrowingStreet
         }
 
         void DrawDecision(Rect r)=>ChoicePictures(r,DecisionId,false);
+
+        void ReplayChoice()
+        {
+            if(busy || playback!=null || mode!=ScreenMode.Decision || !story.CanReplayChoice(DecisionId)) return;
+            StartCoroutine(DecisionRun(RevisitOutcome(DecisionId,selectedOption)));
+        }
+
+        // Play the existing animation without invoking the travel, payment or retry transitions.
+        IEnumerator RevisitOutcome(int decision,int selection)
+        {
+            busy=true;
+            buttons.Clear();
+            touchButtons.Clear();
+            Resume();
+            yield return Simulation(Restoration.Film(decision));
+            storyCamera=false;
+            ResetBoom();
+            OfferDecision();
+            selectedOption=selection;
+            busy=false;
+        }
 
         void ChooseRoute(int option)
         {

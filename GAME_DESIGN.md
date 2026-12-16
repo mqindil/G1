@@ -1,5 +1,9 @@
 # Our Growing Street
 
+## V3 • NAV-01 • STATE-01 • UX-01
+
+After returning from an imagined consequence, Replay is optional. The player can choose a card, review the film and return to the same selection before pressing Go. Only a responsible interaction earns the original reward. Later garden play offers GPS to the selected bed, clean tap and market, without changing local challenge scoring.
+
 ## V3 • HOME-01 • HOME-02 • NAV-01
 
 The shared room opens along the centre aisle. The grandparents’ double bed rests against the outer wall. The market gate is forward of the enlarged home. The destination arrow remains on the named object or landing.

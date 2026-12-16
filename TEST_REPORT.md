@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • STATE-01 • FILM-01 • UX-01 • parent 54412a4eb
+
+Isolated .NET 8 passed matching and mismatched replay eligibility for all five decisions, interrupted reviews, duplicate releases, reward checks and 35 clips. Roslyn parsed Android, development and editor configurations. No Unity semantic build. Space.py also verified two balcony approaches, 17 treads, kitchen, 101 trolley positions, soil, pier and boat envelopes. Earlier project renders referenced below are historical. This recovery rendered Hamza only.
+
 ## V3 • MAP-01 • MAP-02 • NAV-01 • HOME-02 • parent 006f84369
 
 Roslyn syntax pass under Android, development and editor symbols. Isolated .NET and Space.py passed 2,924 directed trips (136,346 links), 20 crossing traces, 9,720 edge bearings, story, grips and stride. Blender 4.3 rear view of packed Hamza at 57 degrees, 13 degree pitch, 480x216. Old 0.95/1.5/3.3 m showed cropped torso through undersized distant figure. New 1.35/1.9/2.78 m moved the free view left and increased frame coverage. Vertex colors and bind pose only. No Unity assemblies, player, full environment lighting or touch verification.

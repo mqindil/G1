@@ -821,6 +821,20 @@ namespace GrowingStreet
                 if(riverToken.gameObject.activeSelf || mode!=ScreenMode.Decision || !saved.Watched(water?4:0) || !AtGoal || saved.delivered!=0 ||
                     saved.sorted!=63 || saved.Points!=(water?0:50) || saved.waterPlan!=0 || saved.choice!=-1)
                     throw new System.InvalidOperationException("Unsafe retry");
+                if(inspect is Inspection.WaterRetry or Inspection.RetryDelivery)
+                {
+                    yield return new WaitForEndOfFrame();
+                    string checkpoint=JsonUtility.ToJson(saved);
+                    var replayPoint=buttons.Find(b=>b.Target==893).Rect.center;
+                    selectedOption=1;
+                    Pointer(703,replayPoint,TouchPhase.Began);
+                    Pointer(703,replayPoint,TouchPhase.Ended);
+                    if(!busy || playback==null) throw new System.InvalidOperationException("Retry replay unavailable");
+                    for(int i=0;i<1800 && busy;i++) yield return null;
+                    if(busy || mode!=ScreenMode.Decision || selectedOption!=1 || storyCamera ||
+                        checkpoint!=JsonUtility.ToJson(story) || checkpoint!=JsonUtility.ToJson(LoadStory()))
+                        throw new System.InvalidOperationException("Replay changed retry checkpoint");
+                }
             }
             else if(comparing!=(water?4:0) || saved.pendingReview!=comparing+1 ||
                 saved.Points!=(water?0:65) || !saved.TankFull)
