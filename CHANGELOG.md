@@ -1,5 +1,7 @@
 # Change history
 
+**V2 • WORLD-01 • from 9914f3f** Replaced the blocked west fence section with swinging leaves and a deck threshold. Added continuous walks, protected zebra, pedestrian priority, quay barrier and a true Nile destination. Kept the market gate and produce stall.
+
 **V2 • TOOL-01 • from bb0ba86** Matched the packed right hand to a tilted D grip in both views. Added finger lever, articulated padded jaws and one grip-to-load offset for practice and film.
 
 **V2 • HOME-01, HOME-02, MOTION-01 • from 51f3de1** Align both rear walls behind the staircase. Expand the house, guard and landing, reshape bedding and redirect both aisles. Keep crop beds non-walkable with a 319 mm boundary and tangent-limited controller requests. Add PatioSide and PatioFront.

@@ -24,7 +24,7 @@ namespace GrowingStreet
             new(-1.52f,.032f,-14.29f),new(-.57f,.032f,-14.29f),
             new(1.77f,0,-10.23f),new(-8.21f,.024f,4.92f)
         };
-        static readonly Vector3 RiverView=new(-9.66f,.024f,-.40f);
+        static readonly Vector3 RiverView=new(-19.46f,.098f,-.40f);
         static readonly Vector3[] Lookouts={new(-1.47f,.032f,-13.62f),RiverView,
             new(0,.032f,-13.37f),RiverView};
         int piece=-1;
@@ -282,12 +282,15 @@ namespace GrowingStreet
             {
                 if(!c || !c.enabled || !c.gameObject.activeInHierarchy || c.isTrigger || c==body || (except && c.transform.IsChildOf(except)) ||
                    (Step==TaskId.Door && c.transform.IsChildOf(bedroomDoor)) ||
+                   c.transform.IsChildOf(westLeft) || c.transform.IsChildOf(westRight) ||
                    c.transform.IsChildOf(gateLeft) || c.transform.IsChildOf(gateRight)) continue;
                 Bounds b=c.bounds;
                 if(b.max.y<.119f || b.min.y>1.51f) continue;
                 grid.Block(b.center.x,b.center.z,b.extents.x,b.extents.z);
             }
             // Gate opens on approach. Reserve the full swing on both sides.
+            for(int side=-1;side<=1;side+=2)
+                grid.Block(-StreetDetails.EdgeX+.48f,PatioRoute.GateZ+side*GateSpan,.49f,.056f);
             grid.Block(-GateSpan,StreetDetails.GateZ-.48f,.056f,.49f);
             grid.Block(GateSpan,StreetDetails.GateZ-.48f,.056f,.49f);
         }

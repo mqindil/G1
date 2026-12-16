@@ -213,6 +213,8 @@ namespace GrowingStreet
         static Vector3 PavedPoint(Vector3 at)
         {
             float floor=at.y>Bedroom.Rise*.6f?Bedroom.Upstairs.y:.032f;
+            if(at.x< -10.61f) floor=at.x<=PatioRoute.FarCurb?.098f:
+                at.x<PatioRoute.NearCurb?.052f:at.x< -10.97f?.075f:.056f;
             if(Bedroom.OnFlight(at))
                 floor=Bedroom.Origin.y+Stride.StairSupport(at.x-Bedroom.Origin.x,
                     0,1,Bedroom.HalfRun*2,Bedroom.Rise,Bedroom.Treads);
@@ -253,7 +255,7 @@ namespace GrowingStreet
                 var dir=new Vector3(b.x-a.x,0,b.z-a.z)/length;
                 var right=Vector3.Cross(Vector3.up,dir);
                 bool stairs=Bedroom.OnFlight((a+b)*.5f) || Bedroom.OnFlight(a) || Bedroom.OnFlight(b);
-                int pieces=stairs?Mathf.CeilToInt(length/.035f):1;
+                int pieces=stairs?Mathf.CeilToInt(length/.035f):Mathf.Min(a.x,b.x)<-10.6f?Mathf.CeilToInt(length/.11f):1;
                 Vector3 start=PavedPoint(a);
                 for(int j=1;j<=pieces;j++)
                 {

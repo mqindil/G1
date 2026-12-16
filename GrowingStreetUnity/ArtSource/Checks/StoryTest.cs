@@ -70,7 +70,7 @@ static class StoryTest
                     if(from==to) continue;
                     int i=grid.Start(from[0],from[1]);
                     Check(i>=0 && Error(i,from)<.32f,$"No local route from {from[0]},{from[1]} to {to[0]},{to[1]}");
-                    bool crossed=false;
+                    bool crossed=false,west=false,zebra=false;
                     for(int length=0;;length++)
                     {
                         int next=grid.Next(i);
@@ -80,6 +80,12 @@ static class StoryTest
                         float dx=PatioRoute.X(next)-x,dz=PatioRoute.Z(next)-z;
                         Check(Math.Abs(dx)<=.25f && Math.Abs(dz)<=.25f,"GPS jump");
                         if(Math.Abs(z+6.85f)<.16f && Math.Abs(x)<.65f) crossed=true;
+                        if(Math.Abs(x+10.82f)<.16f && Math.Abs(z-PatioRoute.GateZ)<.64f) west=true;
+                        if(x<PatioRoute.NearCurb && x>PatioRoute.FarCurb)
+                        {
+                            Check(Math.Abs(z-PatioRoute.CrossZ)<=PatioRoute.HalfCross-.34f,"Exited zebra into traffic");
+                            if(Math.Abs(x+15)<.13f) zebra=true;
+                        }
                         foreach(var f in fixtures)
                         {
                             float u=Math.Max(0,Math.Abs(x+dx*.5f-f[0])-f[2]);
@@ -91,10 +97,26 @@ static class StoryTest
                         links++;
                     }
                     Check(Error(i,to)<.32f,$"Unreachable endpoint {to[0]},{to[1]}");
+                    if(Math.Min(from[0],to[0])<-18.6f && Math.Max(from[0],to[0])>-10.3f)
+                        Check(west && zebra,"Bypassed west gate or zebra");
                     if(from[1]>-6 && to[1]<-13) Check(crossed,"Route bypassed market gate");
                     paths++;
                 }
             }
+        }
+        foreach(int side in new[]{1,-1})
+        foreach(int rate in new[]{24,30,60,90,120})
+        {
+            float x=side==1?-18:-12, z=PatioRoute.CrossZ;
+            for(int frame=0;frame<rate*3;frame++)
+            {
+                float dx=side*3.22f/rate,dz=frame>=rate?1.1f/rate:0;
+                PatioRoute.Crossing(x,z,ref dx,ref dz,frame>=rate);
+                x+=dx; z+=dz;
+                if(x<PatioRoute.NearCurb && x>PatioRoute.FarCurb)
+                    Check(frame>=rate && Math.Abs(z-PatioRoute.CrossZ)<.901f,"Unsafe crossing");
+            }
+            Check(side>0?x>PatioRoute.NearCurb:x<PatioRoute.FarCurb,"Failed to cross");
         }
         Check(layouts.Length==2 && paths==2*26*25,"Incomplete reachability matrix");
         Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, both trolley locations");

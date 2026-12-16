@@ -7,7 +7,8 @@ namespace GrowingStreet
     public sealed partial class GardenGame
     {
         bool marketTrip;
-        Transform gateLeft,gateRight;
+        Transform gateLeft,gateRight,westLeft,westRight;
+        float westOpen;
         const float GateSpan=.964f;
         float gateOpen;
         LunchRound lunch;
@@ -51,9 +52,9 @@ namespace GrowingStreet
             Beam(0,.65f,1.15f,.045f,"AA8850");
             var gate=Group(transform,"Market gate",Vector3.forward*StreetDetails.GateZ);
             Mesh leaf=mesh.Finish("Brass tipped grille");
-            Transform Hinge(int sign)
+            Transform Hinge(Transform mount,int sign)
             {
-                var pivot=Group(gate,"Gate hinge",Vector3.right*(sign*GateSpan));
+                var pivot=Group(mount,"Gate hinge",Vector3.right*(sign*GateSpan));
                 var grille=StreetMesh.Place(pivot,leaf,Vector3.left*(sign*GateSpan*.5f));
                 grille.localScale=new Vector3(GateSpan/1.15f,1,1);
                 var barrier=grille.gameObject.AddComponent<BoxCollider>();
@@ -64,8 +65,15 @@ namespace GrowingStreet
             foreach(int side in new[]{-1,1})
                 for(int i=0;i<2;i++)
                     Box(gate,"Mounting strap",side*1.064f,.225f+.973f*i,0,.249f,.09f,.127f,"AA8850");
-            gateLeft=Hinge(-1);
-            gateRight=Hinge(1);
+            gateLeft=Hinge(gate,-1);
+            gateRight=Hinge(gate,1);
+            var west=Group(transform,"River gate",new(-StreetDetails.EdgeX,0,PatioRoute.GateZ));
+            west.localRotation=Quaternion.Euler(0,-90,0);
+            foreach(int side in new[]{-1,1})
+                for(int i=0;i<2;i++)
+                    Box(west,"Hinge strap",side*1.057f,.225f+.973f*i,0,.214f,.09f,.127f,"AA8850");
+            westLeft=Hinge(west,-1);
+            westRight=Hinge(west,1);
         }
 
         static bool BlocksGate(Vector3 point)
@@ -76,6 +84,12 @@ namespace GrowingStreet
 
         void SlideGate()
         {
+            bool approach=hero.position.x< -StreetDetails.EdgeX+3.05f &&
+                (hero.position.x< -StreetDetails.EdgeX || Mathf.Abs(hero.position.z-PatioRoute.GateZ)<2.52f);
+            westOpen=Mathf.MoveTowards(westOpen,approach && !inLobby?1:0,Time.deltaTime*1.85f);
+            float swing=90*Mathf.SmoothStep(0,1,westOpen);
+            westLeft.localRotation=Quaternion.Euler(0,swing,0);
+            westRight.localRotation=Quaternion.Euler(0,-swing,0);
             bool outside=hero.position.z<StreetDetails.GateZ;
             bool near=hero.position.z<StreetDetails.GateZ+3.05f && Mathf.Abs(hero.position.x)<2.40f;
             float target=!inLobby && (outside || near)?1:0;

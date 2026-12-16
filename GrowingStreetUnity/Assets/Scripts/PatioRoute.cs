@@ -6,15 +6,41 @@ namespace GrowingStreet
     // keep rounded corners, and never step diagonally through a narrow gap.
     sealed class PatioRoute
     {
-        const int W=89, H=129, Size=W*H;
+        public const float NearCurb=-12.38f, FarCurb=-17.58f, CrossZ=2.25f, HalfCross=1.24f;
+        public const float GateZ=-.40f;
+        const int W=129, H=129, Size=W*H;
         readonly bool[] blocked=new bool[Size], planned=new bool[Size];
         int target=-2;
         readonly int[] next=new int[Size], queue=new int[Size];
-        public static float X(int cell) => (cell%W-44)*.25f;
+        public static float X(int cell) => (cell%W-84)*.25f;
         public static float Z(int cell) => (cell/W-76)*.25f;
-        static int Col(float x) => Math.Max(0,Math.Min(W-1,44+(int)Math.Round(x*4)));
+        static int Col(float x) => Math.Max(0,Math.Min(W-1,84+(int)Math.Round(x*4)));
         static int Row(float z) => Math.Max(0,Math.Min(H-1,76+(int)Math.Round(z*4)));
-        public void Reset() => Array.Clear(blocked,0,Size);
+        public PatioRoute()=>Reset();
+        public void Reset()
+        {
+            Array.Clear(blocked,0,Size);
+            // Keep both vehicle lanes out of the survey except at the zebra.
+            const float x=(NearCurb+FarCurb)*.5f,w=(NearCurb-FarCurb)*.5f;
+            Block(x,CrossZ-HalfCross-11,w,11);
+            Block(x,CrossZ+HalfCross+6,w,6);
+        }
+
+        // Continue along a sidewalk while traffic clears. Within the road the
+        // only playable strip is the raised crossing between the guard returns.
+        public static void Crossing(float x,float z,ref float dx,ref float dz,bool clear)
+        {
+            const float limit=HalfCross-.34f;
+            bool inside=x<NearCurb && x>FarCurb;
+            bool entering=x+dx<NearCurb && x+dx>FarCurb;
+            if(!inside && !entering) return;
+            if(!inside && (!clear || Math.Abs(z-CrossZ)>limit))
+            {
+                dx=(x>=NearCurb?NearCurb:FarCurb)-x;
+                return;
+            }
+            dz=Math.Clamp(z+dz,CrossZ-limit,CrossZ+limit)-z;
+        }
         public void Block(float x,float z,float w,float d,float radius=.34f)
         {
             int right=Col(x+w+radius), top=Row(z+d+radius);

@@ -23,7 +23,7 @@ def villa(x,z,side):
 for side in (-1,1):
  villa(side*x,z,(0,1))
  for i in ([-1,1] if side<0 else [-1,0,1]):villa(i*7.52,side*16.35,(0,-side))
- rect('rail x',side*edge,0,.342,2*end-.36)
+ if side>0:rect('rail x',side*edge,0,.342,2*end-.36)
  if side>0:rect('rail z',0,end,2*edge-.36,.342)
  rect('south fence',side*(edge+1.48)*.5,-end,edge-1.48-.36,.342)
  rect('rail return',side*3.32,-(end+18.73)/2,.342,18.73-end-.36)
@@ -32,7 +32,7 @@ rect('market curb',0,-18.73,6.64-.36,.342)
 rect('seat',-2.46,-16.16,.61,2.06)
 for side in [-1,1]:
  rect('garden strip',side*6.55,-1,1.33,7.4)
- for i in range(3):rect('light',side*10.27,-4.74 if side<0 and i==0 else -9.8+i*8.48,.24,.24)
+ for i in range(3):rect('light',side*10.27,-4.74+i*2.39 if side<0 and i<2 else -9.8+i*8.48,.24,.24)
 for i in range(5):villa(20.42+.3*(i%2),(i-2)*step,(-1,0))
 rect('nursery',*pt('Nursery'),3.4,3.76)
 sx,sz=pt('Stand')
@@ -63,7 +63,24 @@ for bx in (-2.7,0,2.7):rect('bed',bx,0,1.744,1.292)
 for i in range(3):rect('pot',-6.38+i*.64,4.13,.42,.42)
 def circleclear(a,b):return hypot(max(abs(a[1]-b[1])-a[3]-b[3],0),max(abs(a[2]-b[2])-a[4]-b[4],0))
 for i in range(4):rect('east tree',16.98,(i-1.5)*step,.3,.3)
-for i in range(4):rect('west tree',-17.10,-14.95+9.82*i,.3,.3)
+for i in range(4):rect('west tree',-18.20,-14.95+9.82*i,.36,.36)
+for along in [-7,-2.52,7]:rect('quay palm',-18.21,along,.44,.44)
+crossing=Path("Assets/Scripts/PatioRoute.cs").read_text()
+near,far,cross,reach,west=[var(k,crossing) for k in ("NearCurb","FarCurb","CrossZ","HalfCross","GateZ")]
+shift=var("WestShift")
+assert abs((near+far)/2+street+shift)<.001 and abs(near-far-var('RoadWidth'))<.001
+for sign in [-1,1]:
+ tip=cross+sign*reach
+ out=sign*end
+ post=west+sign*1.19
+ rect('west rail',-edge,(post+out)/2,.38,abs(out-post)-.36)
+ rect('west post',-edge,post,.38,.32)
+ rect('gate leaf',-edge+span/2,west+sign*span,.964,.095)
+ rect('walk end',(near-edge)*.5,out,-edge-near-.36,.32)
+ rect('bank end',(far-20.29)*.5,out,far+20.29-.36,.32)
+ for kerb in [near,far]:
+    rect('crossing guard',kerb,(out+tip)/2,.14,abs(out-tip))
+rect('river rail',-20.29,0,.22,2*end+.2)
 for cx,cz in [(-2.12,-5.32),(5.5,-4.2),(-7.62,3.18),(7.81,-.8),(2.36,9.42),(-8.33,-1.55),(-2.36,-11.10),(-7.9,7.3),(10.1,-5.25),(8.45,8.2)]:
  rect('trunk',cx,cz,.55,.55)
 pairs=[(a[:3],v[:3]) for a,v in combinations(b,2) if circleclear(a,v)<.0001]
@@ -100,7 +117,7 @@ for rad in (4.42,2.18):
  for i in range(101):
   a=(i/100)*pi/2
   q.extend([(x+rad,z*i/100,0),(x*i/100,z+rad,pi/2),(x+rad*cos(a),z+rad*sin(a),a)])
- clearance=min(gap(s*(u+cos(a)*l-sin(a)*h),k*(v+sin(a)*l+cos(a)*h)) for u,v,a in q for s in [-1,1] for k in [-1,1] for l in [-.924,.924] for h in [-1.84,1.84])
+ clearance=min(gap(s*(u+cos(a)*l-sin(a)*h)-(shift*min(1,u/9) if s<0 else 0),k*(v+sin(a)*l+cos(a)*h)) for u,v,a in q for s in [-1,1] for k in [-1,1] for l in [-.924,.924] for h in [-1.84,1.84])
  assert clearance[0]>.10,clearance
  print('traffic',rad,clearance)
 
@@ -248,8 +265,8 @@ for target in spots:assert gap(*target)[0]>.30,(target,gap(*target))
 # Walking radius test on the same 25 cm pitch as the runtime survey.
 from collections import deque
 def cell(x,z):return round(x*4),round(z*4)
-open_cells={(u,v) for u in range(-42,43) for v in range(-73,50)
-            if (v>=-50 or abs(u)<13) and gap(u/4,v/4)[0]>.34}
+open_cells={(u,v) for u in range(-79,43) for v in range(-73,50)
+            if (v>=-50 or abs(u)<13) and (not far<u/4<near or abs(v/4-cross)<reach-.34) and gap(u/4,v/4)[0]>.34}
 todo=deque([cell(*spots[0])])
 walked=set(todo)
 while todo:
@@ -273,6 +290,7 @@ if len(sys.argv)>1:
     assert len(sys.argv)==3 and sys.argv[1]=='--routes'
     fixtures=[[x,z,w,d] for label,x,z,w,d in b if label!='tank']
     for sign in [-1,1]:
+        fixtures.append([-edge+.48,west+sign*span,.49,.056])
         fixtures.append([sign*span,var('GateZ')-.48,.056,.49])
     cases=[]
     for parked in [False,True]:

@@ -151,6 +151,8 @@ namespace GrowingStreet
                     if(Mathf.Abs(local.x)<1.77f)
                         GardenReach.AlongRim(local.x,local.z,ref displacement.x,ref displacement.z);
                 }
+            if(start.x< -11.5f)
+                PatioRoute.Crossing(start.x,start.z,ref displacement.x,ref displacement.z,CrossingClear());
             body.Move(displacement);
         }
 

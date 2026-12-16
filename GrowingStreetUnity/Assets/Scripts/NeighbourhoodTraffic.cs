@@ -8,7 +8,15 @@ namespace GrowingStreet
     {
         readonly Transform[] cars=new Transform[3];
         readonly Transform[,] wheels=new Transform[3,4];
-        float trafficTime;
+        readonly float[] carClocks=new float[3];
+
+        bool CrossingClear()
+        {
+            foreach(var car in cars)
+                if(car && car.localPosition.x< -12 && Mathf.Abs(car.localPosition.z-PatioRoute.CrossZ)<3.82f)
+                    return false;
+            return true;
+        }
 
         void BuildTraffic()
         {
@@ -28,7 +36,10 @@ namespace GrowingStreet
         // stay outside the iron railings, including at the four corners.
         void Drive(float dt)
         {
-            trafficTime+=dt;
+            // Reserve the crossing before the player reaches either kerb.
+            // Vehicles already past their stop line finish crossing first.
+            bool waiting=hero && hero.position.x< -8.2f && Mathf.Abs(hero.position.z-PatioRoute.CrossZ)<4.6f;
+            dt=Mathf.Min(dt,.1f);
             const float bend=3.3f, x=StreetX-bend, z=StreetZ-bend;
             for(int i=0;i<cars.Length;i++)
             {
@@ -37,6 +48,7 @@ namespace GrowingStreet
                 float speed=outside?4.78f:-4.04f;
                 float arc=radius*Mathf.PI*.5f;
                 float half=2*(x+z+arc);
+                float trafficTime=carClocks[i]+dt;
                 float d=Mathf.Repeat(trafficTime*speed+(i==0?12:i==1?half+19:33),2*half);
                 float sign=d<half?1:-1;
                 if(sign<0) d-=half;
@@ -66,7 +78,17 @@ namespace GrowingStreet
                 }
                 if(sign<0) angle+=180;
                 if(!outside) angle+=180;
-                cars[i].localPosition=p*sign+Vector3.up*.013f;
+                p*=sign;
+                p.x-=WestShift*Mathf.Clamp01(-p.x/9);
+                float approach=(p.z-PatioRoute.CrossZ)*Mathf.Sign(speed);
+                if(waiting && p.x< -12 && approach>=3.90f && approach<4.5f) continue;
+                if(outside && dt>0 && p.x< -14 && approach>4.5f)
+                {
+                    var lead=cars[1-i].localPosition;
+                    if(lead.x< -14 && p.z>lead.z && p.z-lead.z<4.8f) continue;
+                }
+                carClocks[i]=trafficTime;
+                cars[i].localPosition=p+Vector3.up*.013f;
                 cars[i].localRotation=Quaternion.Euler(0,angle,0);
                 var roll=Quaternion.Euler(trafficTime*Mathf.Abs(speed)/.285f*Mathf.Rad2Deg,0,0);
                 for(int j=0;j<4;j++) wheels[i,j].localRotation=roll;

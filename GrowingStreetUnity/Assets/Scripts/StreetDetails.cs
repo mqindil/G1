@@ -106,6 +106,46 @@ namespace GrowingStreet
             limit.size=new Vector3(half*2,.96f,.32f);
         }
 
+        public const float WestShift=1.37f;
+        static void WestWalk(Transform root)
+        {
+            const float near=PatioRoute.NearCurb,far=PatioRoute.FarCurb;
+            const float gate=PatioRoute.GateZ, cross=PatioRoute.CrossZ, reach=PatioRoute.HalfCross;
+            foreach(int s in new[]{-1,1})
+            {
+                float post=gate+s*1.19f, end=s*EdgeZ;
+                Railing(root,-EdgeX,(post+end)*.5f,90,Mathf.Abs(end-post)*.5f);
+                Box(root,"West gate pier",-EdgeX,.72f,post,.38f,1.44f,.32f,"D1B28B",true,true);
+                Box(root,"Pier cap",-EdgeX,1.48f,post,.44f,.10f,.40f,Trim);
+                Box(root,"Pier lamp",-EdgeX,1.635f,post,.18f,.22f,.18f,"FFE6AD");
+                Box(root,"Lamp lid",-EdgeX,1.76f,post,.25f,.045f,.25f,Iron);
+                Railing(root,(near-EdgeX)*.5f,end,0,(-EdgeX-near)*.5f);
+                Railing(root,(far-20.29f)*.5f,end,0,(far+20.29f)*.5f);
+                float tip=cross+s*reach, centre=(end+tip)*.5f,length=Mathf.Abs(end-tip);
+                foreach(float x in new[]{near,far})
+                {
+                    Box(root,"Kerb",x,.072f,centre,.136f,.144f,length,"E4D4B9");
+                    Box(root,"Pedestrian rail",x,.725f,centre,.054f,.064f,length,Iron);
+                    Box(root,"Mid rail",x,.404f,centre,.036f,.035f,length,Iron);
+                    int posts=Mathf.CeilToInt(length/1.51f);
+                    for(int i=0;i<=posts;i++)
+                        Box(root,"Upright",x,.457f,Mathf.Lerp(tip,end,(float)i/posts),.064f,.68f,.064f,Iron);
+                    var rail=Group(root,"Kerb guard",new(x,.394f,centre));
+                    rail.gameObject.AddComponent<BoxCollider>().size=new(.14f,.788f,length);
+                }
+            }
+            Box(root,"Family pavement",(near-10.97f)*.5f,.036f,0,-10.97f-near,.072f,37.8f,"CEBAA0",true,true);
+            Box(root,"Walk to gate",-10.82f,.028f,gate,.38f,.056f,1.94f,"DCC8A2",true);
+            Box(root,"Pedestrian crossing",(near+far)*.5f,.026f,cross,near-far,.04f,2*reach,"777D79",true);
+            for(int i=-4;i<=4;i++)
+                Box(root,"Zebra",(near+far)*.5f+i*.548f,.049f,cross,.312f,.006f,2.12f,"F4F1DF");
+            for(int i=-12;i<=12;i++)
+            {
+                Box(root,"Paving joint",-11.685f,.073f,i*1.46f,1.375f,.003f,.017f,"AA967F");
+                Box(root,"Paving joint",-18.88f,.099f,i*1.46f,2.55f,.003f,.017f,"A99177");
+            }
+        }
+
         public static void Build(Transform root,Canopy canopy)
         {
             House(root,canopy,-VillaX,VillaZ,2,0);
@@ -118,23 +158,28 @@ namespace GrowingStreet
                 if(side>0)
                     for(int i=0;i<5;i++)
                         House(root,canopy,BlockX(i),(i-2)*BlockStep,BlockFloors(i),i+1,-90);
-                Railing(root,side*EdgeX,0,side*90,EdgeZ);
-                if(side>0) Railing(root,0,EdgeZ,0,EdgeX);
-                // Tiled ground and road have different heights and surfaces. No flush faces.
-                Box(root,"Asphalt",side*StreetX,.004f,0,RoadWidth,.018f,StreetZ*2+RoadWidth,"626665");
-                Box(root,"Cross street",0,.004f,side*StreetZ,StreetX*2-RoadWidth,.018f,RoadWidth,"626665");
-                Box(root,"Opposite pavement",side*17.2f,.043f,0,1.94f,.087f,38,"BBAA95");
+                if(side>0)
+                {
+                    Railing(root,EdgeX,0,90,EdgeZ);
+                    Railing(root,0,EdgeZ,0,EdgeX);
+                    Box(root,"Opposite pavement",17.2f,.043f,0,1.94f,.087f,38,"BBAA95");
+                }
+                else WestWalk(root);
+                float roadX=side*StreetX-(side<0?WestShift:0);
+                Box(root,"Asphalt",roadX,.004f,0,RoadWidth,.018f,StreetZ*2+RoadWidth,"626665");
+                Box(root,"Cross street",-WestShift*.5f,.004f,side*StreetZ,StreetX*2-RoadWidth+WestShift,.018f,RoadWidth,"626665");
                 for(int i=-12;i<=12;i++)
                 {
-                    Box(root,"Curb",side*16.30f,.076f,i*1.5f,.17f,.15f,1.48f,
+                    if(side>0) Box(root,"Curb",16.30f,.076f,i*1.5f,.17f,.15f,1.48f,
                         i%2==0?"E6D8B6":"59605A");
-                    if(i%2==0) Box(root,"Road marking",side*StreetX,.016f,i*1.50f,.087f,.008f,1.15f,"DECEAC");
+                    if(i%2==0 && (side>0 || Mathf.Abs(i*1.5f-PatioRoute.CrossZ)>1.85f))
+                        Box(root,"Road marking",roadX,.016f,i*1.50f,.087f,.008f,1.15f,"DECEAC");
                 }
                 for(int i=-3;i<=3;i++)
                     if(i!=0) Box(root,"Road marking",3*i,.016f,side*StreetZ,1.15f,.008f,.087f,"DECEAC");
                 for(int i=0;i<3;i++)
                 {
-                    Vector3 pos=new(side*10.27f,0,side<0 && i==0?-4.74f:-9.8f+i*8.48f);
+                    Vector3 pos=new(side*10.27f,0,side<0 && i<2?-4.74f+i*2.39f:-9.8f+i*8.48f);
                     var lamp=Group(root,"Promenade lantern",pos);
                     Shape(lamp,"Post",PrimitiveType.Cylinder,Vector3.up*1.7f,new Vector3(.106f,1.7f,.106f),Iron,true);
                     Shape(lamp,"Foot",PrimitiveType.Cylinder,Vector3.up*.24f,new Vector3(.24f,.24f,.24f),Iron);
@@ -194,11 +239,10 @@ namespace GrowingStreet
                     if(Mathf.Abs(i)>4) continue;
                     Box(root,"Crossing",i*.41f,.019f,lane*StreetZ,.245f,.006f,4.06f,"DCD5BF");
                 }
-            // The west rail separates the viewing terrace from moving traffic.
+            // The existing timber deck now leads out onto the house-side walk.
             var overlook=Group(root,"Nile overlook",new(-9.71f,0,-.40f));
             for(int i=-6;i<=6;i++)
                 Box(overlook,"Deck plank",0,.023f,i*.164f,1.842f,.024f,.159f,i%2==0?"B9875D":"B08057");
-            Box(overlook,"Viewing rail",-1.09f,.992f,0,.19f,.084f,2.14f,"804F38");
             // Flush landing, below the controller step and outside the camera boom.
             var deck=overlook.gameObject.AddComponent<BoxCollider>();
             deck.center=Vector3.up*.0175f;
@@ -284,7 +328,9 @@ namespace GrowingStreet
 
         static void Promenade(Transform root)
         {
-            Box(root,"Corniche paving",-19.26f,.038f,0,2.19f,.12f,RiverEnd*2,"CCB697",false,true);
+            Box(root,"Corniche paving",-18.88f,.038f,0,2.60f,.12f,RiverEnd*2,"CCB697",true,true);
+            var barrier=Group(root,"Quay barrier",new(-20.29f,.53f,0));
+            barrier.gameObject.AddComponent<BoxCollider>().size=new(.22f,1.06f,2*RiverEnd);
             Box(root,"River coping",-20.29f,.15f,0,.22f,.3f,RiverEnd*2,"EFDFC3");
             Box(root,"River handrail",-20.29f,1.02f,0,.063f,.067f,RiverEnd*2,Iron);
             Box(root,"River rail",-20.29f,.56f,0,.044f,.042f,RiverEnd*2,Iron);

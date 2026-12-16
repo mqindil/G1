@@ -1,5 +1,7 @@
 # Verification ledger
 
+**V2 • WORLD-01 • from 9914f3f** Blender inspection from above and sidewalk height used C# structural geometry. Separated pier and hinge, cleared the waterfront palms. Space passed 93 footprints, ≥0.486 m traffic clearance and 5922 reachable cells. Development reference build and 1300 directed trips with 62410 links passed. No Unity run.
+
 **V2 • TOOL-01 • from bb0ba86** Compared two Blender hand poses with the actual packed wrist and proxy sleeve. Chose −28° roll. Development reference build passed, 103/10200 samples within handle radius, eight sectors, 240 projection cases and full non-route StrideTest passed. No Unity run.
 
 **V2 • HOME-01, HOME-02, MOTION-01 • from 51f3de1** External compile, 1,300 route pairs, 116,640 rim sweeps and stair envelopes passed. Blender proxy inspection of furnished rooms and both flight directions led to smaller nightstands and another clearance check. Canopy harness sampled 52,758 triangles and 246 wood axes. No Unity run.

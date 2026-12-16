@@ -58,8 +58,14 @@ namespace GrowingStreet
             limb.localRotation=Quaternion.FromToRotation(Vector3.up,diff);
         }
 
-        // Street trees outside the fence need neither physics nor the dense
-        // branch cards used directly above the playable courtyard.
+        // Keep the lighter street crowns. Only accessible trunks need physics.
+        static void BankTrunk(Transform root,Vector3 at,float width)
+        {
+            if(Mathf.Abs(at.z)>StreetDetails.EdgeZ) return;
+            var stem=Group(root,"Promenade trunk",at+Vector3.up*1.05f);
+            stem.gameObject.AddComponent<BoxCollider>().size=new(width,2.10f,width);
+        }
+
         void AvenueTree(Transform root,Vector3 at,float size)
         {
             Vector3 fork=at+new Vector3(.07f,2.35f,-.09f)*size;
@@ -111,12 +117,22 @@ namespace GrowingStreet
             for(int i=0;i<7;i++)
             {
                 float z=-21+i*7;
-                Palm(root,new Vector3(-18.75f,.08f,z),Range(5.25f,7.45f),false);
+                var palm=new Vector3(-18.21f,.098f,i==3?-2.52f:z);
+                Palm(root,palm,Range(5.25f,7.45f),false);
+                BankTrunk(root,palm,.44f);
                 for(int j=0;j<5;j++)
-                    Fan(j%3==0?1:3,new Vector3(-19.69f,.09f,z-2.2f+j*1.14f),.91f,3,10);
+                {
+                    float along=z-2.2f+j*1.14f;
+                    // Open a viewing bay, preserving the bank plantings on both sides.
+                    Fan(j%3==0?1:3,new Vector3(-19.91f,.098f,i==3?along+10:along),.63f,3,10);
+                }
             }
             for(int i=0;i<4;i++)
-                AvenueTree(root,new Vector3(-17.10f,.086f,-14.95f+i*9.82f),Range(.91f,1.1f));
+            {
+                var tree=new Vector3(-18.20f,.098f,-14.95f+i*9.82f);
+                AvenueTree(root,tree,Range(.91f,1.1f));
+                BankTrunk(root,tree,.36f);
+            }
         }
 
         void Ficus(Transform root,Vector3 at,float s)

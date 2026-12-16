@@ -15,7 +15,7 @@ namespace GrowingStreet
             PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
             PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
-            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront
+            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront, NileWalk, NearCurb, FarCurb
         }
 
         Inspection inspect;
@@ -90,7 +90,7 @@ namespace GrowingStreet
                 Inspection.PumpDemo=>TaskId.Pool,
                 Inspection.PumpChoice or Inspection.AdultRoute or Inspection.PumpRun or Inspection.WaterRetry or Inspection.RetryToPlant=>TaskId.Pump,
                 Inspection.FirstDelivery or Inspection.RetryDelivery or Inspection.GateRoute=>TaskId.Travel,
-                Inspection.NileRoute or Inspection.PumpTransit=>TaskId.Pump,
+                Inspection.NileWalk or Inspection.NearCurb or Inspection.FarCurb or Inspection.NileRoute or Inspection.PumpTransit=>TaskId.Pump,
                 Inspection.SleepRoute=>TaskId.Sleep,
                 Inspection.FigPractice=>TaskId.Dig,
                 Inspection.DisposalCards or Inspection.PendingReview or Inspection.AirFilm or
@@ -107,7 +107,7 @@ namespace GrowingStreet
                 seed.guide=8+(int)inspect-(int)Inspection.MeetOmar;
             if(inspect==Inspection.AdultRoute) seed.waterPlan=1;
             if(inspect is Inspection.PumpRun or Inspection.PumpTransit) seed.waterPlan=3;
-            if(inspect is Inspection.WaterRetry or Inspection.RetryToPlant or Inspection.NileRoute) seed.waterPlan=2;
+            if(inspect is Inspection.WaterRetry or Inspection.RetryToPlant or Inspection.NileRoute or Inspection.NileWalk or Inspection.NearCurb or Inspection.FarCurb) seed.waterPlan=2;
             if(inspect is Inspection.ReviewTouch or Inspection.ReviewResume) seed.pendingReview=5;
             if(task==TaskId.Travel) seed.choice=inspect is Inspection.FirstDelivery or Inspection.GateRoute?0:1;
             if(inspect==Inspection.PendingReview) seed.pendingReview=seed.delivered=1;
@@ -195,6 +195,38 @@ namespace GrowingStreet
             Debug.Log($"[Street] {n/2} live frames in {folder}/{inspect}.csv, inspect stalls and contact deltas separately");
         }
 
+        // One initial fixture position. All subsequent movement goes through
+        // the game stick, hinge animation, traffic reservation and motor.
+        IEnumerator WalkToQuay()
+        {
+            SetInspectionPose(new Vector3(-8.74f,.06f,PatioRoute.GateZ),-90,19);
+            driveTest=true;
+            try
+            {
+                foreach(var point in new[]{new Vector3(-11.65f,0,PatioRoute.GateZ),
+                    new Vector3(-11.65f,0,PatioRoute.CrossZ),new Vector3(-19.38f,0,PatioRoute.CrossZ),RiverView})
+                {
+                    for(int i=0;i<720 && Flat(hero.position,point)>.11f;i++)
+                    {
+                        var delta=Quaternion.Euler(0,-yaw,0)*(point-hero.position);
+                        testStick=Vector2.ClampMagnitude(new Vector2(delta.x,delta.z)*1.76f,.78f);
+                        yield return null;
+                        if(busy || Step!=TaskId.Pump || story.waterPlan!=2 || hero.position.y<-.1f)
+                            throw new System.InvalidOperationException("Lost control before Dump");
+                        if(hero.position.x<PatioRoute.NearCurb && hero.position.x>PatioRoute.FarCurb &&
+                           (!CrossingClear() || Mathf.Abs(hero.position.z-PatioRoute.CrossZ)>.94f))
+                            throw new System.InvalidOperationException("Unsafe street crossing");
+                    }
+                    testStick=Vector2.zero;
+                    for(int i=0;i<18;i++) yield return null;
+                    if(Flat(hero.position,point)>.32f)
+                        throw new System.InvalidOperationException($"Blocked on way to {point} at {hero.position}");
+                }
+                if(!AtGoal || busy || westOpen<.99f) throw new System.InvalidOperationException("River arrival");
+            }
+            finally { driveTest=false; testStick=Vector2.zero; }
+        }
+
         void SetInspectionPose(Vector3 at,float angle,float tilt=17)
         {
             body.enabled=false;
@@ -275,6 +307,15 @@ namespace GrowingStreet
                         case Inspection.GateRoute:
                             SetInspectionPose(new Vector3(0,.06f,-4.92f),180,26);
                             gateOpen=0;
+                            break;
+                        case Inspection.NileWalk:
+                            yield return WalkToQuay();
+                            break;
+                        case Inspection.NearCurb:
+                            SetInspectionPose(new(-11.64f,.112f,1.02f),-68,15);
+                            break;
+                        case Inspection.FarCurb:
+                            SetInspectionPose(new(-18.89f,.138f,2.53f),-163,15);
                             break;
                         case Inspection.NileRoute:
                             SetInspectionPose(new Vector3(-8.88f,.062f,.96f),-146,16);
@@ -430,7 +471,7 @@ namespace GrowingStreet
                 }
                 for(int i=0;i<45;i++)
                 {
-                    if(inspect==Inspection.GateRoute) SlideGate();
+                    if(inspect is Inspection.GateRoute or Inspection.NileRoute or Inspection.NearCurb or Inspection.FarCurb) SlideGate();
                     yield return null;
                 }
                 if(inspect==Inspection.Sorting && mode!=ScreenMode.Sorting)
@@ -473,6 +514,10 @@ namespace GrowingStreet
                         Flat(course[course.Count-1],Goal)>.28f ||
                         !destination || Flat(destination.position,MarkerAnchor)>.002f)
                         throw new System.InvalidOperationException("Missing route, endpoint or fixed target");
+                    if(inspect==Inspection.NileRoute && (westOpen<.99f ||
+                        !course.Exists(point=>point.x< -11 && point.x> -12.7f) ||
+                        !course.Exists(point=>point.x< -17.5f)))
+                        throw new System.InvalidOperationException("West gate or riverbank missing");
                     if(inspect==Inspection.GateRoute && (gateOpen<.99f || !course.Exists(point=>point.z< -12.54f)))
                         throw new System.InvalidOperationException("Route never crosses the gate");
                 }
