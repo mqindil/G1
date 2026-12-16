@@ -361,7 +361,8 @@ namespace GrowingStreet
                             SetInspectionPose(Observer+Vector3.up*.042f,-130,21);
                             for(int i=0;i<1300 && (!cartMoving || Flat(tank.position,TankStore)<1.22f);i++)
                             { MoveAdult(); yield return null; }
-                            if(!cartMoving || cartParked || deliveryHose.gameObject.activeSelf || story.TankFull)
+                            if(!cartMoving || cartParked || deliveryHose.gameObject.activeSelf || story.TankFull ||
+                               !pipe.IsChildOf(tank) || !strainer.IsChildOf(tank) || hoseOut!=0)
                                 throw new System.InvalidOperationException("Equipment not collected or prematurely filled");
                             Shot(tank.position+new Vector3(1.57f,1.65f,2.57f),tank.position+new Vector3(-.41f,.89f,0),52);
                             break;
@@ -745,14 +746,16 @@ namespace GrowingStreet
             {
                 SetInspectionPose(Observer+Vector3.up*.042f,-90);
                 adultSurvey=0;
-                bool rolling=false;
+                bool rolling=false,rotated=false;
+                var hub=casters[0].localRotation;
                 for(int i=0;i<1350 && !AdultReady;i++)
                 {
                     MoveAdult();
+                    rotated|=cartMoving && Quaternion.Angle(hub,casters[0].localRotation)>20;
                     rolling|=cartMoving && Flat(tank.position,TankStore)>.75f;
                     yield return null;
                 }
-                if(!AdultReady || !rolling || Flat(tank.position,TankBase)>.01f || !deliveryHose.gameObject.activeInHierarchy)
+                if(!AdultReady || !rolling || !rotated || Flat(tank.position,TankBase)>.01f || !deliveryHose.gameObject.activeInHierarchy)
                     throw new System.InvalidOperationException("Trolley or Grandpa did not reach pump");
             }
             if(inspect!=Inspection.PendingReview)

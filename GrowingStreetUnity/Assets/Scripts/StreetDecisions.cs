@@ -176,7 +176,7 @@ namespace GrowingStreet
 
         readonly PatioRoute escort=new();
         float adultSurvey;
-        bool AdultReady=>cartParked && !cartMoving && Flat(neighbours[2].position,PumpSide)<.105f;
+        bool AdultReady=>cartParked && !cartMoving && Flat(neighbours[2].position,PumpSide)<.015f;
         bool returningAdult;
 
         // Handle, palms, wheels and operator share the same transform during the turn.
@@ -184,6 +184,10 @@ namespace GrowingStreet
         {
             Vector3 previous=actor.position;
             float before=actor.eulerAngles.y;
+            float roll=Vector3.Dot(at+TrolleyFloor-tank.position,tank.forward)/.079f;
+            float turn=Mathf.DeltaAngle(tank.eulerAngles.y,facing.eulerAngles.y)*Mathf.Deg2Rad;
+            foreach(var wheel in casters)
+                wheel.Rotate((roll-turn*wheel.localPosition.x/.079f)*Mathf.Rad2Deg,0,0);
             tank.SetPositionAndRotation(at+TrolleyFloor,facing);
             actor.SetPositionAndRotation(tank.position+tank.forward*PusherGap,
                 facing*Quaternion.Euler(0,180,0));
@@ -211,6 +215,7 @@ namespace GrowingStreet
             cartMoving=false;
             cartParked=true;
             deliveryHose.gameObject.SetActive(true);
+            DeployHose(0);
             adultSurvey=surveyAt=0;
         }
 
@@ -234,7 +239,8 @@ namespace GrowingStreet
                         cartMoving=true;
                     return;
                 }
-                adult.rotation=Quaternion.RotateTowards(adult.rotation,Quaternion.Euler(0,65,0),Time.deltaTime*166);
+                adult.position=Vector3.MoveTowards(adult.position,end,.51f*Time.deltaTime);
+                adult.rotation=Quaternion.RotateTowards(adult.rotation,Quaternion.Euler(0,PumpYaw,0),Time.deltaTime*166);
                 rig.Idle(Time.time,1);
                 return;
             }
@@ -299,7 +305,7 @@ namespace GrowingStreet
                     if(!AdultReady || !AtGoal) yield break;
                     for(float t=0;t<.5f;t+=Time.deltaTime)
                     {
-                        neighbours[2].rotation=Quaternion.RotateTowards(neighbours[2].rotation,Quaternion.Euler(0,65,0),Time.deltaTime*372);
+                        neighbours[2].rotation=Quaternion.RotateTowards(neighbours[2].rotation,Quaternion.Euler(0,PumpYaw,0),Time.deltaTime*372);
                         yield return null;
                     }
                     yield return PumpView(true);

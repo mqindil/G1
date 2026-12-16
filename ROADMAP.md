@@ -1,5 +1,9 @@
 # Delivery roadmap
 
+## V3 • PUMP-01
+
+Source only. Keep tank, motor, gauge, controls, wheels and reel on the same trolley from storage through collection. Roll wheel hubs with travel and turn, unwind the inlet down to the actual pool, animate reflections and use the family supervisor in the lesson. Restore his pose and location on exit. Run PumpDemo, PumpTransit, PumpRun, RiverRecovery, RetryToPlant and the service pickup on device. Verify continuous ground, switch and palm contact, pauses and the return route. Next FILM-01.
+
 ## V3 • GARDEN-01 • PLANT-01
 
 Source only. Read the fig anchor on demand from the live plot. Reuse the same soil boundary, root clump, trowel, lifted earth and covering motion for demonstration and practice. Show the tool before digging. Check PlantingDemo steps 1–7, FigPractice and replay after a saved dig, cover or watering on device. Next PUMP-01.

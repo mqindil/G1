@@ -1,5 +1,9 @@
 # Our Growing Street · 16 ديسمبر 2026
 
+## V3 • PUMP-01
+
+Keep tank, motor, gauge, controls, wheels and reel on the same trolley from storage through collection. Roll wheel hubs with travel and turn, unwind the inlet down to the actual pool, animate reflections and use the family supervisor in the lesson. Restore his pose and location on exit. See [checks](TEST_REPORT.md).
+
 ## V3 • GARDEN-01 • PLANT-01
 
 Read the fig anchor on demand from the live plot. Reuse the same soil boundary, root clump, trowel, lifted earth and covering motion for demonstration and practice. Show the tool before digging. See [checks](TEST_REPORT.md).

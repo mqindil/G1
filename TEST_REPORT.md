@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • PUMP-01
+
+Parent `4c42290c7`. The first four-frame Blender geometry check showed the line hanging in waves during deployment. A second export shows the remaining coil resting by the intake and the gauge rising as the patch shrinks. Space checks the docking sweep, support position and switch span. Development reference build, 2600 route trips (125028 links), story and stride passed. No Unity or phone test. Unity and phone pending. Files changed — Space.py, RecoveryYard.cs, StoryGarden.cs, StoryLessons.cs, StreetDecisions.cs, StreetInspection.cs, StreetWalks.cs.
+
 ## V3 • GARDEN-01 • PLANT-01
 
 Parent `216166b85`. An isolated C# declaration-order probe reproduced (0, .058, 0) when Orchard came first. Both orders now give (1.85, .058, 4.25). Development reference compile, Space, 2600 trips, story and stride checks passed. These are source checks. Unity framing, hand contact and device acceptance remain open. Unity and phone pending. Files changed — Space.py, StoryTest.cs, GardenActions.cs, GardenGame.cs, LessonSequence.cs, Orchard.cs, RecoveryYard.cs, StoryJourney.cs, StoryLessons.cs, StreetInspection.cs.

@@ -1,5 +1,9 @@
 # Runtime and asset architecture
 
+## V3 • PUMP-01
+
+The trolley owns the complete pump. DeployHose is relative to the dock and follows the demonstration clock. Control is reserved for Grandpa. The walker remains available for the separate final handover.
+
 ## V3 • MAP-01 • MAP-02 • NAV-01
 
 GardenOverview projects the gameplay scene with the existing camera. DistrictMap keeps the illustrated station directory and supplies map gestures. The gameplay overlay cannot replace a mandatory story objective.

@@ -240,21 +240,22 @@ namespace GrowingStreet
                 if(!run) caretaker.Idle(Time.time,1);
                 if(run)
                 {
+                    DeployHose(Ease(t,.01f,.19f)*(1-Ease(t,.93f,1)));
                     Fluid(Ease(t,.20f,.93f));
                     var adult=residents[2];
-                    adult.Crouch(Ease(t,0,.19f)*(1-Ease(t,.82f,1)));
-                    adult.Chest.localRotation=Quaternion.Euler(32*Mathf.Sin(t*Mathf.PI),0,0);
                     float reach=Ease(t,.02f,.19f)*(1-Ease(t,.76f,.98f));
+                    adult.Crouch(reach);
+                    adult.Chest.localRotation=Quaternion.Euler(40*reach,0,0);
                     adult.Grip(Vector3.Lerp(neighbours[2].TransformPoint(new(.24f,.74f,.16f)),
                         SwitchPoint,reach),neighbours[2].rotation);
                     float look=Ease(t,.35f,.80f);
                     Shot(Vector3.Lerp(Pool+new Vector3(2.83f,2.62f,-1.17f),
-                        TankBase+new Vector3(1.92f,1.31f,-.54f),look),
+                        TankBase+new Vector3(1.92f,1.31f,.92f),look),
                         Vector3.Lerp(Pool+new Vector3(0,.46f,-.93f),TankBase+Vector3.up*.627f,look),57-10*look);
                 }
                 yield return null;
             }
-            if(run) Fluid(1);
+            if(run) { Fluid(1); DeployHose(0); }
             else
             {
                 SyncYard(true);

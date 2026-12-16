@@ -56,6 +56,7 @@ namespace GrowingStreet
             {
                 Walk w=walks[i];
                 var actor=w.actor;
+                if(i==2 && demonstration?.objective==TaskId.Pool) continue;
                 if(Introducing && i==Guide-8)
                 {
                     w.rig.Idle(now,1);

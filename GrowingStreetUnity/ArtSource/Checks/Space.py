@@ -222,7 +222,6 @@ sx,sz=loc('Station')
 for i in range(3):rect('tray',sx+(i-1)*.71,sz+.86,.642,.55)
 px,pz=loc('Pool')
 rect('pool',px,pz,1.46,1.48)
-rect('pump',px,pz-.912,.42,.37)
 yard=Path('Assets/Scripts/RecoveryYard.cs').read_text()
 tank=row(yard,r'TankBase=new\(([-.0-9]+)f,0,([.0-9]+)f')
 adult=row(yard,r'PumpSide=new\(([-.0-9]+)f,.024f,([.0-9]+)f')
@@ -235,6 +234,12 @@ for i in range(101):
     assert gap(tank[0]-gap_to_bar*cos(angle),tank[1]+gap_to_bar*sin(angle))[0]>.34
 print("101 paired trolley, operator and docking arc positions clear")
 rect('tank',*tank,.76,.75)
+assert 'pipe=Group(tank,' in yard and 'Shape(pipe,"Intake head"' in yard
+switch_x,switch_y,switch_z=row(yard,r'SwitchPoint=>TankBase\+TrolleyFloor\+new Vector3\(([-.0-9]+)f,([.0-9]+)f,([.0-9]+)f')
+assert .35 < ((adult[0]-tank[0]-switch_x)**2+(adult[1]-tank[1]-switch_z)**2)**.5 < .56
+assert gap(*adult)[0]>.30 and .5<switch_y<.85
+assert abs(tank[0]-px)<.1 and 2.2<pz-tank[1]<2.6
+print("Docked switch in adult work zone and inlet aligned to pool")
 ox,oz=loc('Plot')
 rect('planted trunk',ox,oz,.26,.26)
 assert 'Stone ring' not in Path('Assets/Scripts/Orchard.cs').read_text()

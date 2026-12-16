@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • PUMP-01
+
+Run PumpDemo, PumpTransit, PumpRun, RiverRecovery, RetryToPlant and the service pickup on device. Verify continuous ground, switch and palm contact, pauses and the return route. Next FILM-01.
+
 ## V3 • GARDEN-01 • PLANT-01
 
 Check PlantingDemo steps 1–7, FigPractice and replay after a saved dig, cover or watering on device. Next PUMP-01.

@@ -74,9 +74,9 @@ namespace GrowingStreet
                     else Point(hand.TransformPoint(GrabContact-Vector3.forward*.08f),"Grabber");
                     break;
                 case Clip.Sort: Point(SortedSlot(step.item)+Vector3.up*.087f,TrayNames[step.item]); break;
-                case Clip.StandBack: Point(t<.46f?Pool:pipe.position+new Vector3(0,.41f,-.912f),t<.46f?"Dirty water":"Pump"); break;
-                case Clip.BringTank: Point(tank.position+Vector3.up*1.2f,"Tank"); break;
-                case Clip.Supervise: Point(attendant.position+Vector3.up*1.49f,"Adult"); break;
+                case Clip.StandBack: Point(Pool,"Dirty water"); break;
+                case Clip.BringTank: Point(tank.position+Vector3.up*1.17f,"Tank"); break;
+                case Clip.Supervise: Point(t<.52f?SwitchPoint:Pool,t<.52f?"Pump":"Dirty water"); break;
                 case Clip.Sealed: Point(TankBase+Vector3.up*1.14f,"Sealed tank"); break;
                 case Clip.Site:
                 case Clip.Dig:
@@ -112,6 +112,9 @@ namespace GrowingStreet
         {
             if(Step!=task) yield break;
             Tool before=tool;
+            var supervisor=task==TaskId.Pool?neighbours[2]:null;
+            Vector3 home=supervisor?supervisor.position:Vector3.zero;
+            Quaternion facing=supervisor?supervisor.rotation:Quaternion.identity;
             var shadows=hamza.Skin.shadowCastingMode;
             var sequence=new LessonSequence(task,activity);
             bool bed=activity is Practice.Beans or Practice.Harvest;
@@ -181,7 +184,12 @@ namespace GrowingStreet
                 {
                     OpenClaw(0);
                 }
-                if(task==TaskId.Pool) caretaker.ResetPose();
+                if(supervisor)
+                {
+                    supervisor.SetPositionAndRotation(home,facing);
+                    residents[2].ResetPose();
+                    residents[2].ResetSteps();
+                }
                 Equip(before);
                 CarryTool();
                 if(task!=TaskId.Done) SyncProps();
@@ -242,12 +250,21 @@ namespace GrowingStreet
 
         void PumpShot(Clip clip,float t)
         {
+            var attendant=neighbours[2];
+            var caretaker=residents[2];
             bool wait=clip==Clip.StandBack, done=clip==Clip.Sealed;
             bool moving=clip==Clip.BringTank;
             Fluid(wait || moving?0:done?1:Ease(t,.29f,.91f));
             deliveryHose.gameObject.SetActive(!wait && !moving);
-            attendant.gameObject.SetActive(!wait);
-            if(wait) tank.SetPositionAndRotation(TankStore+TrolleyFloor,CartHeading);
+            DeployHose(wait || moving || done?0:Ease(t,.16f,.29f)*(1-Ease(t,.92f,1)));
+            if(wait)
+            {
+                tank.SetPositionAndRotation(TankStore+TrolleyFloor,CartHeading);
+                attendant.SetPositionAndRotation(PickupStand,Quaternion.Euler(0,90,0));
+                caretaker.Idle(t*3,1);
+                Shot(Pool+new Vector3(1.88f,1.76f,-1.08f+.26f*t),Pool);
+                return;
+            }
             else if(moving)
             {
                 float advance=Mathf.Clamp01(t/.68f),turn=Ease(t,.68f,.94f);
@@ -272,12 +289,12 @@ namespace GrowingStreet
                 var stand=TankBase+TrolleyFloor+Vector3.forward*PusherGap;
                 float arrive=done?1:Ease(t,0,.18f);
                 attendant.SetPositionAndRotation(Vector3.Lerp(stand,PumpSide,arrive),
-                    Quaternion.Euler(0,Mathf.Lerp(180,65,arrive),0));
+                    Quaternion.Euler(0,Mathf.Lerp(180,PumpYaw,arrive),0));
             }
             caretaker.Idle(t*3,1);
             float operate=wait || done?0:Ease(t,.15f,.30f)*(1-Ease(t,.76f,1));
             caretaker.Crouch(operate);
-            caretaker.Chest.localRotation=Quaternion.Euler(33*operate,0,0);
+            caretaker.Chest.localRotation=Quaternion.Euler(40*operate,0,0);
             caretaker.Grip(Vector3.Lerp(attendant.TransformPoint(new(.25f,.76f,.1f)),
                 SwitchPoint,operate),attendant.rotation);
             if(done)
@@ -288,7 +305,8 @@ namespace GrowingStreet
                     Vector3.Lerp(TankBase+Vector3.up*.65f,Vector3.Lerp(Pool,TankBase,.4f)+Vector3.up*.25f,reveal));
             }
             else
-                Shot(Pool+new Vector3(3.37f,2.34f,-1.02f+.46f*t),Pool+new Vector3(0,.57f,wait?.32f:-.21f));
+                Shot(TankBase+new Vector3(3.13f,1.99f,1.6f+.46f*t),
+                     Vector3.Lerp(TankBase+new Vector3(-.17f,.67f,.43f),Pool+new Vector3(0,.27f,-.94f),Ease(t,.28f,.58f)));
         }
 
         void ResetWaterShot()

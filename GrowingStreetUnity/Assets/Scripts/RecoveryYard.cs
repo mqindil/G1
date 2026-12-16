@@ -15,9 +15,13 @@ namespace GrowingStreet
         const float PusherGap=.788f;
         static Vector3 PickupStand=>TankStore+TrolleyFloor+Vector3.left*PusherGap;
         Transform deliveryHose,pumpLight;
-        static Vector3 SwitchPoint=>Pool+new Vector3(-.205f,.426f,-.915f);
+        const float PumpYaw=112;
+        static Vector3 SwitchPoint=>TankBase+TrolleyFloor+new Vector3(-.237f,.612f,.331f);
+        readonly Transform[] casters=new Transform[4],reel=new Transform[24],glints=new Transform[9];
+        Transform strainer;
+        float hoseOut=-1;
         bool cartMoving,cartParked;
-        static readonly Vector3 PumpSide=new(-1.73f,.024f,3.14f);
+        static readonly Vector3 PumpSide=new(-1.68f,.024f,2.55f);
         Transform tank,gauge,puddle,attendant,pipe,grabber,kitRack,trowelRack;
         FamilyRig caretaker;
         BoxCollider poolEdge;
@@ -327,51 +331,62 @@ namespace GrowingStreet
                 BuildDebris(i);
             }
             puddle=Group(transform,"Standing water",Pool);
+            Patch(puddle,"Damp bank",.0315f,.744f,.692f,.012f,"55462C","77603D");
             var surface=Patch(puddle,"Silt and still water",.033f,.683f,.657f,.018f,"717B58","9D935F");
             for(int i=0;i<9;i++)
             {
                 float x=.39f*Mathf.Sin(4*i+.46f);
                 float z=.32f*Mathf.Cos(3*i);
-                Ball(surface,"Broken reflection",new(x,.019f,z),new(.071f+.028f*(i%4),.005f,.011f),"C9C692");
+                glints[i]=Ball(surface,"Broken reflection",new(x,.019f,z),new(.071f+.028f*(i%4),.005f,.011f),"C9C692");
                 if(i%3==0)
                     Ball(surface,"Ripple",new(x+.021f,.018f,z+.024f),new(.057f,.004f,.008f),"AFB996");
             }
             poolEdge=puddle.gameObject.AddComponent<BoxCollider>();
             poolEdge.size=new(1.46f,.72f,1.48f);
             poolEdge.center=Vector3.up*.36f;
-            pipe=Group(transform,"Intake",Pool);
-            Rod(pipe,new(0,.071f,0),new(0,.10f,-.85f),.035f,"283E4B");
-            deliveryHose=Group(pipe,"Sealed delivery line",Vector3.zero);
-            Rod(deliveryHose,new(0,.10f,-.85f),TankBase-Pool+Vector3.up*.56f,.035f,"283E4B");
-            Box(pipe,"Pump",0,.205f,-.912f,.42f,.41f,.37f,"236966",true);
-            Box(pipe,"Sealed switch",-.19f,.412f,-.91f,.09f,.163f,.23f,"FFB63F");
-            // Protective frame, inlet coupling and a visible running indicator.
-            foreach(int s in new[]{-1,1})
-            {
-                Rod(pipe,new(s*.175f,.05f,-1.11f),new(s*.175f,.45f,-1.11f),.023f,"254841");
-                Rod(pipe,new(s*.175f,.45f,-1.11f),new(s*.175f,.45f,-.736f),.023f,"254841");
-            }
-            Rod(pipe,new(0,.10f,-.714f),new(0,.10f,-.646f),.055f,"B7B8A8");
-            for(int i=0;i<4;i++)
-                Box(pipe,"Motor vent",.211f,.143f+.047f*i,-.912f,.011f,.014f,.217f,"163C40");
-            pumpLight=Ball(pipe,"Running light",new(.098f,.414f,-.908f),new(.076f,.024f,.076f),"9BEAC6");
             tank=Group(transform,"Sealed service trolley",TankBase);
             Box(tank,"Trolley",0,.167f,0,.76f,.095f,.75f,"294247",true);
             foreach(int side in new[]{-1,1})
                 Rod(tank,new(side*.264f,.18f,.306f),new(side*.264f,.94f,.421f),.024f,"284048");
             Rod(tank,new(-.277f,.94f,.421f),new(.277f,.94f,.421f),.028f,"284048");
+            int wheel=0;
             foreach(int s in new[]{-1,1}) foreach(int v in new[]{-1,1})
             {
-                Rod(tank,new(s*.273f,.079f,v*.26f),new(s*.341f,.079f,v*.26f),.079f,"1C3537");
-                Rod(tank,new(s*.341f,.079f,v*.26f),new(s*.349f,.079f,v*.26f),.034f,"89AAA5");
+                var axle=casters[wheel++]=Group(tank,"Wheel",new(s*.304f,.079f,v*.26f));
+                Rod(axle,new(-.033f,0,0),new(.033f,0,0),.079f,"1C3537");
+                Rod(axle,new(s*.033f,0,0),new(s*.045f,0,0),.041f,"89AAA5");
+                Box(axle,"Hub mark",s*.046f,.017f,0,.006f,.034f,.012f,"FFBE49");
             }
-            Shape(tank,"Closed tank",PrimitiveType.Cylinder,new(0,.685f,0),new(.688f,.469f,.688f),"325A71",true);
-            Shape(tank,"Locking cap",PrimitiveType.Cylinder,new(0,1.17f,0),new(.719f,.048f,.719f),"E1A642");
-            Box(tank,"Scale",.339f,.67f,0,.033f,.752f,.125f,"162C39");
-            gauge=Box(tank,"Level",.361f,.67f,0,.018f,.01f,.089f,"9DE7E0");
+            Shape(tank,"Closed tank",PrimitiveType.Cylinder,new(0,.648f,-.097f),new(.514f,.43f,.514f),"305D8F",true);
+            Ball(tank,"Shoulder",new(0,1.066f,-.097f),new(.512f,.193f,.512f),"3B73A3");
+            Shape(tank,"Locking cap",PrimitiveType.Cylinder,new(0,1.167f,-.097f),new(.217f,.023f,.217f),"183953");
+            for(int i=0;i<3;i++)
+                Shape(tank,"Band",PrimitiveType.Cylinder,new(0,.292f+i*.361f,-.097f),new(.532f,.014f,.532f),"457EAD");
+            Box(tank,"Scale",.269f,.67f,-.097f,.033f,.752f,.125f,"162C39");
+            gauge=Box(tank,"Level",.289f,.32f,-.097f,.018f,.01f,.089f,"9DE7E0");
             for(int i=0;i<=4;i++)
-                Box(tank,"Level tick",.361f,.32f+.1775f*i,.064f,.016f,.011f,.032f,"F2E6C1");
-            attendant=Resident("Walker",PumpSide,1.14f,65);
+                Box(tank,"Level tick",.289f,.32f+.1775f*i,-.033f,.016f,.011f,.032f,"F2E6C1");
+
+            // All equipment travels on the same chassis, even before the adult arrives.
+            pipe=Group(tank,"Pump",Vector3.zero);
+            Box(pipe,"Motor base",0,.241f,.263f,.468f,.053f,.21f,"182E38");
+            Rod(pipe,new(-.191f,.373f,.267f),new(.162f,.373f,.267f),.105f,"A44433");
+            for(int i=0;i<5;i++)
+                Box(pipe,"Cooling fin",-.16f+i*.037f,.387f,.267f,.012f,.199f,.203f,"3E484B");
+            Rod(pipe,new(.128f,.373f,.267f),new(.22f,.373f,.267f),.111f,"263E46");
+            Rod(pipe,new(.181f,.41f,.267f),new(.181f,.54f,.267f),.037f,"7F9D9E");
+            Rod(pipe,new(.181f,.53f,.267f),new(.181f,.53f,.049f),.039f,"445D62");
+            Box(pipe,"Control panel",-.203f,.51f,.267f,.082f,.234f,.113f,"21373E");
+            Box(pipe,"Sealed switch",-.237f,.612f,.315f,.073f,.068f,.044f,"FFB63F");
+            pumpLight=Ball(pipe,"Running light",new(-.18f,.646f,.27f),new(.062f,.061f,.062f),"9BEAC6");
+            Rod(pipe,new(.049f,.373f,.321f),new(.049f,.373f,.401f),.057f,"ABAFA4");
+            for(int i=0;i<reel.Length;i++)
+                reel[i]=Shape(pipe,"Intake hose",PrimitiveType.Cylinder,Vector3.zero,Vector3.one,"21414B");
+            strainer=Shape(pipe,"Intake head",PrimitiveType.Cylinder,Vector3.zero,new(.106f,.034f,.106f),"A8BABC");
+            deliveryHose=Group(pipe,"Connected collar",new(.049f,.373f,.399f));
+            Rod(deliveryHose,Vector3.zero,Vector3.forward*.046f,.043f,"F0B44D");
+            DeployHose(0);
+            attendant=Resident("Walker",PumpSide,1.14f,PumpYaw);
             caretaker=new FamilyRig(attendant,"Walker");
             BakeBlocks(fixedParts);
         }
@@ -405,13 +420,50 @@ namespace GrowingStreet
             BakeBlocks(nurseryResults);
         }
 
+        // One continuous line from the motor to the screen at the pool. A
+        // stored coil unwinds in local space and follows the cart on return.
+        void DeployHose(float extension)
+        {
+            if(Mathf.Approximately(hoseOut,extension)) return;
+            hoseOut=extension;
+            Vector3 outlet=new(.049f,.373f,.396f);
+            var previous=outlet;
+            for(int i=1;i<=reel.Length;i++)
+            {
+                float u=i/(float)reel.Length;
+                // The free length rests on the lawn as the remaining coil
+                // unwinds. Interpolating two whole shapes suspended the hose.
+                float paid=Mathf.Min(u,extension);
+                var end=Vector3.Lerp(outlet,Pool-TankBase+Vector3.up*.041f,paid);
+                float fall=Ease(paid,0,.35f);
+                end.y=.041f+.332f*(1-fall);
+                float rest=u-paid, angle=rest*4*Mathf.PI;
+                float loop=.151f*(1-Mathf.Cos(angle));
+                end+=new Vector3(.139f*Mathf.Sin(angle),loop*(1-fall)+rest*.036f*fall,
+                    loop*fall-.065f*rest*(1-fall));
+                var segment=reel[i-1];
+                segment.localPosition=(previous+end)*.5f;
+                segment.localRotation=Quaternion.FromToRotation(Vector3.up,end-previous);
+                segment.localScale=new(.048f,.5f*(end-previous).magnitude+.006f,.048f);
+                previous=end;
+            }
+            strainer.localPosition=previous;
+        }
+
         void Fluid(float amount)
         {
             pumpLight.gameObject.SetActive(amount>0 && amount<1);
             float width=1-Ease(amount,.08f,1)*.994f;
             puddle.localScale=new Vector3(width,1-.46f*amount,width);
             gauge.localScale=new(.018f,.71f*amount+.01f,.089f);
-            gauge.localPosition=new(.361f,.32f+.355f*amount,0);
+            gauge.localPosition=new(.289f,.32f+.355f*amount,-.097f);
+            for(int i=0;i<glints.Length;i++)
+            {
+                var g=glints[i];
+                float pulse=Mathf.Sin(amount*24+i*3.7f);
+                g.localScale=new((.071f+.028f*(i%4))*(1+.34f*pulse),.005f,.011f);
+                g.localRotation=Quaternion.Euler(0,8*pulse,0);
+            }
         }
 
         void ShowResults()=>nurseryResults.gameObject.SetActive(!duel && story.NurseryResults);
@@ -453,12 +505,11 @@ namespace GrowingStreet
                     connected?Quaternion.identity:CartHeading);
             deliveryHose.gameObject.SetActive(connected);
             bool wet=Step<=TaskId.Pump;
-            pipe.gameObject.SetActive(wet);
+            pipe.gameObject.SetActive(true);
+            DeployHose(0);
             puddle.gameObject.SetActive(wet);
             tank.gameObject.SetActive(!story.Complete);
-            attendant.gameObject.SetActive(onMission && preview);
-            if(attendant.gameObject.activeSelf)
-                attendant.SetPositionAndRotation(PumpSide,Quaternion.Euler(0,65,0));
+            attendant.gameObject.SetActive(false);
             Fluid(wet?0:1);
         }
     }
