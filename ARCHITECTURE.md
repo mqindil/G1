@@ -1,5 +1,9 @@
 # Runtime and asset architecture
 
+## V3 • NILE • moving boats and river review • parent 39d373dc9
+
+MaadiSkyline supplies the two mesh-local pivots to Distance.shader. Alpha tags select a path. Space.py checks full sweep bounds. RiverMotion.Sample uses the lesson clock and a constant-radius turn between the approach and exit. Simulation photographs the same frame without resetting the school.
+
 ## V3 • FIG • root clearance • parent 02089e962
 
 GardenReach.CoverEdge defines practice and lesson coordinates. StrideTest reads Boulevard.bytes and projects the working end onto the final radial axis at each whole degree of tilt. Only fig cover redirects soil inward.

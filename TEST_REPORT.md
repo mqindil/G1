@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • NILE • moving boats and river review • parent 39d373dc9
+
+Space.py passed conservative circular envelopes and 360 forward steps per boat, including pier and bank clearance. Isolated C# passed 3,000 swim steps with minimum centre spacing 0.615 m. ReviewProbe.py passed 25 simulated runs. Roslyn syntax and whitespace passed. Shader math checked offline only.
+
 ## V3 • FIG • root clearance • parent 02089e962
 
 Roslyn syntax, whitespace, Space.py and isolated C# passed. Packed blade 748 vertices with 11.5 mm minimum projected clearance at sampled tilts. 606 reach samples, 2,924 trips, 136,346 links, 35 lesson clips and five decisions passed. Blender sampled planting and cover from extracted C# and the packed scoop with simplified colors and proxy ground, without UI or rig.

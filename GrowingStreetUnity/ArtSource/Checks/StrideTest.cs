@@ -339,6 +339,29 @@ class Verify
         throw new Exception("Missing packed scoop");
     }
 
+    static void RiverTurn()
+    {
+        float minimum=float.MaxValue;
+        for(int frame=1;frame<=1000;frame++)
+        for(int i=0;i<3;i++)
+        {
+            var a=RiverMotion.Sample(i,(frame-1)/1000f);
+            var b=RiverMotion.Sample(i,frame/1000f);
+            float angle=b.yaw*MathF.PI/180;
+            float forward=(b.x-a.x)*MathF.Sin(angle)+(b.z-a.z)*MathF.Cos(angle);
+            if(forward<.0012f || forward>.0025f || Math.Abs(b.yaw-a.yaw)>.55f)
+                throw new Exception("Discontinuous or reversing fish");
+            for(int j=0;j<i;j++)
+            {
+                var other=RiverMotion.Sample(j,frame/1000f);
+                float dx=b.x-other.x,dz=b.z-other.z;
+                minimum=Math.Min(minimum,MathF.Sqrt(dx*dx+dz*dz));
+            }
+        }
+        Console.WriteLine($"3000 river motion steps, minimum centre spacing {minimum:F3} m");
+        if(minimum<.55f) throw new Exception("Fish bodies overlap");
+    }
+
     static void IntakeMotion()
     {
         float previous=0, shortest=float.MaxValue, longest=0;
@@ -374,6 +397,7 @@ class Verify
     static void Main(string[] args)
     {
         IntakeMotion();
+        RiverTurn();
         StoryTest.Run();
         if(args.Length>1) StoryTest.Routes(args[1]);
         int frames=0;

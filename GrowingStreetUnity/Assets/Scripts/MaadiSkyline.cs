@@ -22,6 +22,7 @@ namespace GrowingStreet
         public void Build(Transform root)
         {
             var mat = new Material(Resources.Load<Shader>("Maadi/Distance"));
+            mat.SetVector("_SailingCentres",SailingCentres);
             for (int side=0;side<4;side++)
             {
                 vertices.Clear();
@@ -131,6 +132,8 @@ namespace GrowingStreet
         }
 
         bool floating;
+        // Local pivots shared by mesh generation and the distance shader.
+        static readonly Vector4 SailingCentres=new(-4.2f,32f,9.4f,39f);
         void Nile()
         {
             // Local +Z is west and local +X is north. The water sits below
@@ -184,16 +187,15 @@ namespace GrowingStreet
             foreach(int side in new[]{-1,1})
                 for(int i=0;i<3;i++) Solid(-6.7f+side*.99f,y,21+i*2,.16f,.88f,.15f,shade);
             floating=true;
-            Felucca(-4.2f,29.5f,.89f);
-            Felucca(9.4f,35,.79f);
+            Felucca(SailingCentres.x,SailingCentres.y,.89f,1);
+            Felucca(SailingCentres.z,SailingCentres.w,.79f,-1);
             floating=false;
         }
 
-        void Felucca(float x,float z,float scale)
+        void Felucca(float x,float z,float scale,float heading)
         {
             // Reserve a continuous submerged keel through both phases of
-            // the small shader bob. Reverse the distant boat on the return run.
-            float heading=z>31?-1:1;
+            // the small shader bob. Each bow starts tangent to its own path.
             Vector3 Hull(float a,float b,float c)=>new(x+heading*a*scale,-.09f+b*scale,z+heading*c*scale);
             Color wood=ColorOf("774832"),deck=ColorOf("BB8250"),sail=ColorOf("FFF2CE");
             var paint=ColorOf(heading>0?"1D5E6A":"264D77");
@@ -218,7 +220,14 @@ namespace GrowingStreet
             for(int i=0;i<4;i++)
             {
                 float u=-1.32f+i*.81f;
-                Face(Hull(u,.351f,-.493f),Hull(u+.17f,.351f,-.493f),Hull(u+.17f,.351f,.493f),Hull(u,.351f,.493f),deck);
+                float width=i==0 || i==3?.45f:.491f;
+                Face(Hull(u,.351f,-width),Hull(u+.17f,.351f,-width),Hull(u+.17f,.351f,width),Hull(u,.351f,width),deck);
+                foreach(int side in new[]{-1,1})
+                {
+                    float edge=side*.35f;
+                    Face(Hull(u,.351f,edge),Hull(u+.17f,.351f,edge),
+                        Hull(u+.17f,.241f,edge),Hull(u,.241f,edge),wood);
+                }
             }
             Solid(x-heading*.54f*scale,-.09f+.237f*scale,z-.043f*scale,.084f*scale,3.49f*scale,.086f*scale,wood);
             // The yard crosses the mast. The two panels share a curved seam.
@@ -302,7 +311,7 @@ namespace GrowingStreet
 
         void Face(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color tint)
         {
-            if(floating) tint.a=.25f;
+            if(floating) tint.a=a.x<0?.22f:.29f;
             int n=vertices.Count;
             vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
             for (int i=0;i<4;i++) colors.Add(tint);

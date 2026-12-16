@@ -1,5 +1,9 @@
 # Change history
 
+## V3 • NILE • moving boats and river review • parent 39d373dc9
+
+After 02089e962 (pump) and 39d373dc9 (fig), both feluccas follow separate loops with their bows facing forward. Added bench supports. Fish now turn continuously away from pollution and keep their last pose during result capture.
+
 ## V3 • FIG • root clearance • parent 02089e962
 
 After the pump correction in 02089e962, shifted the cover stroke away from exposed roots, turned soil particles inward, aligned the sapling before release and pushed the lesson camera in during the stroke. [Blender planting study](docs/validation/fig-cover.jpg).

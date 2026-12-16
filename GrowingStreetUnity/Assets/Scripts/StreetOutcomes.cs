@@ -78,12 +78,11 @@ namespace GrowingStreet
         {
             for(int i=0;i<fish.Length;i++)
             {
-                float u=t-.039f*i, turn=Ease(u,.35f,.62f), swim=Ease(u,.39f,.98f);
-                float wave=Mathf.Sin(u*46);
-                fish[i].body.localPosition=new(.26f-.54f*i+.054f*wave-.52f*swim,
-                    .036f+.012f*Mathf.Sin(26*u),-.97f+.39f*i+1.31f*u-2.13f*swim);
-                fish[i].body.localRotation=Quaternion.Euler(0,5*wave-158*turn,5*wave);
-                fish[i].tail.localRotation=Quaternion.Euler(0,(17+11*turn)*wave,0);
+                float u=t-.039f*i, wave=Mathf.Sin(u*46);
+                var pose=RiverMotion.Sample(i,t);
+                fish[i].body.localPosition=new(pose.x,.036f+.012f*Mathf.Sin(26*u),pose.z);
+                fish[i].body.localRotation=Quaternion.Euler(0,pose.yaw+5*wave,5*wave);
+                fish[i].tail.localRotation=Quaternion.Euler(0,(17+11*Ease(u,.35f,.62f))*wave,0);
             }
         }
 

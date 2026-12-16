@@ -2,6 +2,24 @@ using System;
 
 namespace GrowingStreet
 {
+    // An absolute film sample makes pause, replay and the result camera agree.
+    static class RiverMotion
+    {
+        public static (float x,float z,float yaw) Sample(int index,float time)
+        {
+            float t=time-.039f*index;
+            const float start=.34f, duration=.28f, speed=1.31f;
+            const float turn=151, radius=speed*duration/(turn*MathF.PI/180);
+            float degrees=turn*Math.Clamp((t-start)/duration,0,1);
+            float angle=degrees*MathF.PI/180;
+            float run=Math.Max(0,t-start-duration);
+            float travel=speed*run+1.48f*run*run;
+            float x=.26f-.54f*index-radius*(1-MathF.Cos(angle))-travel*MathF.Sin(angle);
+            float z=-.97f+.39f*index+speed*Math.Min(t,start)+radius*MathF.Sin(angle)+travel*MathF.Cos(angle);
+            return (x,z,-degrees);
+        }
+    }
+
     // References to in-engine choreography, never serialized into the save.
     enum Clip
     {

@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • NILE • moving boats and river review • parent 39d373dc9
+
+No Unity editor, shader compiler, gameplay capture or Android profiling. The sampled path tests do not verify rendering, camera occlusion, device frame pacing, fish tails or input. Phone and visual acceptance remain open.
+
 ## V3 • FIG • root clearance • parent 02089e962
 
 No Unity runtime or device measurements. Clearance tests bound the commanded blade, before Unity hand solving. Verify the planted handoff, captions and soil visibility with HUD in Unity.

@@ -17,18 +17,30 @@ Shader "GrowingStreet/Distance"
                 half3 tint : COLOR;
             };
             float _StreetNight, _StreetDusk;
+            float4 _SailingCentres;
             SkyBlock Vert(float3 p : POSITION, half4 color : COLOR)
             {
                 SkyBlock o;
-                float3 world = TransformObjectToWorld(p);
+                float bob=0;
                 // Hull and sail share a tag and phase, so the lateen rig stays rigid.
                 half boat=step(.19h,color.a)*(1-step(.32h,color.a));
                 if(boat>0)
                 {
-                    float phase=_Time.y*.092+step(-31.0,world.x)*3.1;
-                    world.z+=3.6*sin(phase);
-                    world.y+=.024*sin(phase*13);
+                    // Rotate each complete hull around its local pivot. The
+                    // derivative of the orbit points along the bow throughout.
+                    bool nearBoat=color.a<.25h;
+                    float2 pivot=nearBoat?_SailingCentres.xy:_SailingCentres.zw;
+                    float phase=_Time.y*(nearBoat?.092:.076);
+                    float s,c;
+                    sincos(phase,s,c);
+                    float2 offset=p.xz-pivot;
+                    const float radius=4.1;
+                    offset.y+=nearBoat?-radius:radius;
+                    p.xz=pivot+float2(c*offset.x-s*offset.y,s*offset.x+c*offset.y);
+                    bob=.024*sin(phase*13);
                 }
+                float3 world = TransformObjectToWorld(p);
+                world.y+=bob;
                 half water=1-step(.10h,color.a);
                 half glint=0;
                 if(water>0)

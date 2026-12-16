@@ -341,20 +341,32 @@ if len(sys.argv)>1:
 # Check the local-to-west transform against both shader displacement limits.
 sky=Path('Assets/Scripts/MaadiSkyline.cs').read_text()
 shader=Path('Assets/Resources/Maadi/Distance.shader').read_text()
-boats=[tuple(map(float,v)) for v in re.findall(r'Felucca\(([-.\d]+)f?,([.\d]+)f?,([.\d]+)f\);',sky)]
-travel=float(re.search(r'world.z\+=([.\d]+)\*sin',shader)[1])
-bob=float(re.search(r'world.y\+=([.\d]+)\*sin',shader)[1])
+centres=[float(v.strip('f')) for v in re.search(r'SailingCentres=new\(([^)]+)',sky)[1].split(',')]
+boats=[(centres[2*i],centres[2*i+1],float(scale),float(direction)) for i,(scale,direction) in
+       enumerate(re.findall(r'Felucca\(SailingCentres.\w,SailingCentres.\w,([.\d]+)f,(-?1)\);',sky))]
+radius=float(re.search(r'float radius=([.\d]+)',shader)[1])
+bob=float(re.search(r'bob=([.\d]+)\*sin',shader)[1])
 wave=float(re.search(r'world.y\+=([.\d]+)\*glint',shader)[1])
 keel=float(re.search(r'Hull\(stations\[j\]\*\.88f,-([.\d]+)f',sky)[1])
 assert len(boats)==2
-for x,z,scale in boats:
+bounds=[]
+for x,z,scale,direction in boats:
     beam=.624*scale
-    assert abs(x)+travel+2.68*scale<var('RiverEnd')
-    assert var('Bank')+4.95<z-beam and z+beam<var('across',sky)
+    bound=hypot(radius+beam,2.68*scale)
+    bounds.append(bound)
+    assert abs(x)+bound<var('RiverEnd')
+    assert var('Bank')+4.95<z-bound and z+bound<var('across',sky)
     assert keel*scale>bob+wave and .33*scale-bob-wave>.18
-    assert abs(z-31)>beam # both ends receive identical shader phase
-assert abs(boats[0][1]-boats[1][1])>.624*sum(v[2] for v in boats)
-print("Two boat envelopes clear the pier, banks and one another, with submerged keels")
+    assert -x*direction>2.68*scale  # all vertices share their alpha tag
+    def pivot(angle):
+        return (x+direction*radius*sin(angle), z-direction*radius*cos(angle))
+    for step in range(360):
+        angle=step*pi/180
+        x0,z0=pivot(angle)
+        x1,z1=pivot(angle+pi/180)
+        assert direction*((x1-x0)*cos(angle)+(z1-z0)*sin(angle))>0
+assert hypot(centres[0]-centres[2],centres[1]-centres[3])>sum(bounds)
+print("Both circular boat envelopes clear pier, banks and one another, with submerged keels")
 
 # Project the packed Hamza silhouette into the same padded landscape safe area.
 # Static bind pose only. Animation and occlusion require an actual Game view.

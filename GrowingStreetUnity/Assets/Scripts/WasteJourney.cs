@@ -343,7 +343,7 @@ namespace GrowingStreet
             // Keep the school and the spreading edge together in the summary.
             if(river)
             {
-                SwimAway(fish,.66f);
+                // Photograph the current frame without rewinding the fish.
                 Shot(anchor+new Vector3(1.19f,3.91f,-2.32f),anchor+new Vector3(.35f,0,-.24f),51);
             }
             yield return Photograph(1,eye,subject,lens);

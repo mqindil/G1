@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • NILE • moving boats and river review • parent 39d373dc9
+
+Run NileWalk and RiverRecovery in Unity URP first. Inspect both boats through a full 83-second cycle. Confirm fish continuity into the result photo for plastic and wastewater. Exercise Replay, Continue, retry, resume and RetryToPlant, followed by FigPractice, PumpTransit, PumpRun, map and house checks. Do not initiate cloud builds.
+
 ## V3 • FIG • root clearance • parent 02089e962
 
 Play FigPractice in both camera modes, watch placement through watering, then try RetryToPlant, PumpDemo, PumpTransit and PumpRun. Check the close-up and controls on a phone. Retain the earlier map, home and What If runtime checklist.
