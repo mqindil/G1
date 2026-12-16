@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • MAP-01 • MAP-02 • NAV-01
+
+Parent `90fb1c7ad`. Projected the radar drawing routines for upstairs, hall and outdoor routes. Corrected vertical recenter math. Development reference compilation and 2600 trips passed. Unity and phone pending. Files changed — AdventureScreens.cs, DistrictMap.cs, GardenGame.cs, GardenOverview.cs, MaadiLobby.cs, StoryHud.cs, StoryJourney.cs, StreetGuidance.cs, StreetInspection.cs, StreetInterface.cs.
+
 ## V3 • STATE-01 • GARDEN-01 • UX-01
 
 Parent `7a43f8fff`. Development C# reference build passed. Nested cleanup fault, five input locks, 720 orders and 2600 trips across four layouts passed. Unity and phone pending. Files changed — Space.py, StoryTest.cs, AdventureScreens.cs, FamilyWalk.cs, GardenGame.cs, StoryFilm.cs, StoryHud.cs, StoryJourney.cs, StoryLessons.cs, StreetDecisions.cs, StreetInspection.cs, StreetInterface.cs, StreetNavigation.cs.

@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • MAP-01 • MAP-02 • NAV-01
+
+Check MapReturn, MapResume and DoorMarker on device, pinch and drag with both hands, then rotate on each landing. Next enlarge home and inspect occlusion.
+
 ## V3 • STATE-01 • GARDEN-01 • UX-01
 
 Run OpenLawn, ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, ReviewTouch and ReviewResume on device. Confirm pause, replay, two releases and the next saved task. Freeze cause unconfirmed. Next implement MAP and NAV.

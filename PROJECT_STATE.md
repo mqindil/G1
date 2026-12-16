@@ -1,5 +1,9 @@
 # Project state • 16 December 2026
 
+## V3 • MAP-01 • MAP-02 • NAV-01
+
+Live village overview in lobby and gameplay with drag, pinch, recenter, stage directory and GPS. Local radar and solid room-side door arrow. Removed the misleading screen-space chevron. Base `90fb1c7ad`. Unity and device validation pending.
+
 ## V3 • STATE-01 • GARDEN-01 • UX-01
 
 Isolated later crops, their colliders and foot constraints. Added film pause, loss-tolerant comparisons, branch traces and lesson icons. Base `7a43f8fff`. Unity and device validation pending.

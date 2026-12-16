@@ -1,5 +1,9 @@
 # Delivery roadmap
 
+## V3 • MAP-01 • MAP-02 • NAV-01
+
+Source only. Live village overview in lobby and gameplay with drag, pinch, recenter, stage directory and GPS. Local radar and solid room-side door arrow. Removed the misleading screen-space chevron. Check MapReturn, MapResume and DoorMarker on device, pinch and drag with both hands, then rotate on each landing. Next enlarge home and inspect occlusion.
+
 ## V3 • STATE-01 • GARDEN-01 • UX-01
 
 Source only. Isolated later crops, their colliders and foot constraints. Added film pause, loss-tolerant comparisons, branch traces and lesson icons. Run OpenLawn, ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, ReviewTouch and ReviewResume on device. Confirm pause, replay, two releases and the next saved task. Freeze cause unconfirmed. Next implement MAP and NAV.

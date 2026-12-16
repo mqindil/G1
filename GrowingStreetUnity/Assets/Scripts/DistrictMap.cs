@@ -16,6 +16,7 @@ namespace GrowingStreet
         Vector2 pan, mapDown, panStart;
         int mapFinger=-1;
         bool dragging;
+        float pinchDistance;
         Rect Board
         {
             get
@@ -29,11 +30,18 @@ namespace GrowingStreet
                 return new Rect(pan.x-dx,pan.y-dy,w,h);
             }
         }
-        void ResetMap() { mapZoom=1; pan=Vector2.zero; mapFinger=-1; dragging=false; }
+        void ResetMap() { pinchDistance=0; mapZoom=1; pan=Vector2.zero; mapFinger=-1; dragging=false; }
         void ZoomIn() => Zoom(1.44f);
         void ZoomOut() => Zoom(1/1.44f);
         void Zoom(float amount)
         {
+            if(LiveMap)
+            {
+                float oldZoom=mapZoom;
+                mapZoom=Mathf.Clamp(mapZoom*amount,.82f,4.2f);
+                pan*=mapZoom/oldZoom;
+                return;
+            }
             Rect old=Board;
             Vector2 focus=Vector2.Scale(Sites[selectedStage]-Vector2.one*.5f,old.size);
             float prev=mapZoom;
@@ -43,6 +51,20 @@ namespace GrowingStreet
 
         void ReadMapGesture()
         {
+            if(Input.touchCount>=2)
+            {
+                var a=Input.GetTouch(0);
+                var b=Input.GetTouch(1);
+                if(MapPreview && (a.fingerId==cardFinger || b.fingerId==cardFinger)) return;
+                touchButtons.Clear();
+                mapFinger=-1;
+                float distance=Vector2.Distance(a.position,b.position);
+                if(pinchDistance>8 && distance>8 && a.phase!=TouchPhase.Began && b.phase!=TouchPhase.Began)
+                    Zoom(distance/pinchDistance);
+                pinchDistance=distance;
+                return;
+            }
+            pinchDistance=0;
             if (Input.touchCount==0)
             {
                 Vector2 p=new(Input.mousePosition.x,Screen.height-Input.mousePosition.y);
@@ -63,13 +85,14 @@ namespace GrowingStreet
         }
         void StartPan(int id,Vector2 p)
         {
-            if(mapFinger!=-1 || !Board.Contains(p) || p.y>Layout.y+.845f*Layout.height) return;
+            if(mapFinger!=-1 || (MapPreview && p.y>=CardStrip(Layout).y) ||
+                (!LiveMap && (!Board.Contains(p) || p.y>Layout.y+.845f*Layout.height))) return;
             if(touchButtons.TryGetValue(id,out var hit) && hit.Target<100) return;
             mapFinger=id; mapDown=p; panStart=pan; dragging=false;
         }
         void DragMap(int id,Vector2 p)
         {
-            if(mapFinger!=id || mapZoom<=1) return;
+            if(mapFinger!=id || (!LiveMap && mapZoom<=1)) return;
             if(!dragging && Vector2.Distance(p,mapDown)<Screen.height*.022f) return;
             dragging=true;
             touchButtons.Remove(id);
@@ -79,7 +102,7 @@ namespace GrowingStreet
         void MapAction()
         {
             if(selectedStage>=3 || selectedStage>StreetProgress) return;
-            if(district) { district=false; PositionOverview(); return; }
+            if(district) { district=false; stationDetail=true; PositionOverview(); return; }
             if(!story.ReadyForNextLevel) { StartStory(); return; }
             if(selectedStage==2) { StartMarket(); return; }
             bool hasKit=lobbyChoice.HasValue;
@@ -142,6 +165,7 @@ namespace GrowingStreet
 
         void DrawLevelMap(Rect r)
         {
+            if(LiveMap) { DrawVillage(r); return; }
             if(!district) { DrawOverview(r,false); return; }
             float h=r.height;
             Rect board=Board;

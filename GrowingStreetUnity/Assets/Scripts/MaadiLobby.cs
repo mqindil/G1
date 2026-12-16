@@ -48,6 +48,8 @@ namespace GrowingStreet
             if(page==LobbyPage.Inventory && story.Complete && inspected>Tool.Hand) inspected=Tool.Trowel;
             if(page==LobbyPage.Inventory && !story.Complete && !CanEquip(inspected))
                 inspected=CanEquip(Needed)?Needed:Tool.Hand;
+            if(page!=LobbyPage.Map) LeaveOverview();
+            else { ResetMap(); selectedStage=CurrentStage; }
             if(page==LobbyPage.Map && !mapArt) mapArt=Resources.Load<Texture2D>("Maadi/District");
             if(page==LobbyPage.Inventory) InspectTool(inspected);
             else
@@ -301,10 +303,7 @@ namespace GrowingStreet
             float ease=Mathf.SmoothStep(0,1,(Time.unscaledTime-selectionTime)/.23f);
             if(page==LobbyPage.Map)
             {
-                // Single continuous image beneath the navigation with no dimmed duplicate.
-                var board=new Rect(0,0,Screen.width,CardStrip(r).y+.03f*h);
-                DrawDistrict(board,r,false);
-                Fill(new Rect(0,board.yMax,Screen.width,Screen.height-board.yMax),Ink);
+                DrawVillage(r);
                 var tag=Area(r,.017f,.022f,.304f,.105f);
                 Plate(tag,Glass,Rim,.021f*h);
                 DrawText(Inset(tag,.01f*h),null,"MAADI    /    "+StreetProgress+" of "+Sites.Length+" complete",.041f*h,Ivory);

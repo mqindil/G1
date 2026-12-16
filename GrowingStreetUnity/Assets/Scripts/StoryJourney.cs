@@ -50,7 +50,9 @@ namespace GrowingStreet
         }
         Vector3 MarkerAnchor=>Step switch
         {
-            TaskId.Door=>Bedroom.Origin+Vector3.forward*1.918f,
+            TaskId.Door when Guide!=4 && onMission && hero.position.y>Bedroom.Rise-.18f=>HouseLinks[1],
+            TaskId.Door when Guide!=4 && onMission && hero.position.y>.34f=>HouseLinks[2],
+            TaskId.Door=>Bedroom.Origin+Vector3.forward*1.54f,
             TaskId.Sleep=>Bedroom.Bed,
             TaskId.CleanKit or TaskId.PlantKit=>Kiosk+Vector3.forward*.68f,
             TaskId.Pump when story.waterPlan is 1 or 2=>Goal,
@@ -175,27 +177,32 @@ namespace GrowingStreet
             if(visible && !destination)
             {
                 var arrow=new StreetMesh();
-                // A hollow descending V with a dark lip reads against both
-                // pale stone and soil. Its pivot is the fixed target, never the camera.
-                for(int i=0;i<2;i++)
+                // Extrude a single arrow. The broad face looks into the room.
+                // A dark rim and solid sides keep the silhouette readable on turns.
+                Vector2[] profile={ new(0,0),new(.19f,.203f),new(.078f,.203f),
+                    new(.078f,.398f),new(-.078f,.398f),new(-.078f,.203f),new(-.19f,.203f) };
+                Vector3 Vertex(int i,int side,bool inset)
                 {
-                    var axis=Quaternion.Euler(0,90*i,0)*Vector3.right;
-                    for(int layer=0;layer<2;layer++)
+                    var pt=profile[i];
+                    return new Vector3(pt.x*(inset?.81f:1),pt.y*(inset?.84f:1)+(inset?.032f:0),
+                        side*(inset?.055f:.047f));
+                }
+                for(int i=0;i<7;i++)
+                {
+                    int j=(i+1)%7;
+                    arrow.Panel(Vertex(i,-1,false),Vertex(j,-1,false),Vertex(j,1,false),Vertex(i,1,false),ColorOf("CF841D"));
                     for(int side=-1;side<=1;side+=2)
                     {
-                        var offset=Vector3.Cross(axis,Vector3.up)*(.005f*layer*side);
-                        float span=layer==0?.144f:.13f;
-                        float thick=layer==0?.074f:.043f;
-                        var col=ColorOf(layer==0?"432E18":"FFD359");
-                        var basePt=offset+Vector3.up*(layer*.019f);
-                        for(int arm=-1;arm<=1;arm+=2)
-                        {
-                            var high=basePt+axis*(arm*span)+Vector3.up*span;
-                            var rim=Vector3.up*thick;
-                            if(arm==side) arrow.Panel(basePt,high,high+rim,basePt+rim,col);
-                            else arrow.Panel(high,basePt,basePt+rim,high+rim,col);
-                        }
+                        int a=side>0?i:j,b=side>0?j:i;
+                        arrow.Panel(Vertex(a,side,false),Vertex(b,side,false),Vertex(b,side,true),Vertex(a,side,true),ColorOf("4A311E"));
                     }
+                }
+                for(int s=-1;s<=1;s+=2)
+                {
+                    var face=ColorOf("FFCB41");
+                    arrow.Triangle(Vertex(0,s,true),Vertex(s>0?1:6,s,true),Vertex(s>0?6:1,s,true),face);
+                    arrow.Panel(Vertex(s>0?2:5,s,true),Vertex(s>0?3:4,s,true),
+                        Vertex(s>0?4:3,s,true),Vertex(s>0?5:2,s,true),face);
                 }
                 destination=StreetMesh.Place(transform,arrow.Finish("Mission destination"),Vector3.zero);
                 destination.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -203,12 +210,14 @@ namespace GrowingStreet
             if(!destination) return;
             if(destination.gameObject.activeSelf!=visible) destination.gameObject.SetActive(visible);
             if(!visible) return;
-            if(onMission) destination.position=MarkerAnchor+Vector3.up*(Step==TaskId.Pickup?.48f:Step==TaskId.Pump && story.waterPlan==1?1.86f:1.17f);
+            bool door=onMission && Step==TaskId.Door && (Guide==4 || hero.position.y<=.34f);
+            if(onMission) destination.position=MarkerAnchor+Vector3.up*(door?2.06f:Step==TaskId.Pickup?.48f:
+                Step==TaskId.Pump && story.waterPlan==1?1.86f:Step==TaskId.Door?.68f:1.17f);
             else if(marketTrip) destination.position=StreetDetails.Stand+Vector3.up*1.61f;
             else destination.position=GardenPin;
-            float markerScale=Mathf.Clamp(Vector3.Distance(view.transform.position,destination.position)*.154f,.68f,1.25f);
+            float markerScale=door?1:Mathf.Clamp(Vector3.Distance(view.transform.position,destination.position)*.175f,.75f,1.27f);
             destination.localScale=Vector3.one*markerScale*(1+.023f*Mathf.Sin(Time.time*3.1f));
-            destination.rotation=Quaternion.Euler(0,Time.time*24,0);
+            destination.rotation=door?Quaternion.identity:Quaternion.Euler(0,Time.time*36,0);
         }
 
         void StoryUpdate()

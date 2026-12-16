@@ -111,9 +111,9 @@ namespace GrowingStreet
                 if(!upper) map.height*=.78f;
             }
             var o=Bedroom.Origin;
-            var centre=indoors?new Vector2(o.x,o.z+(upper?1.37f:-.28f)):new Vector2(-5.28f,-3.06f);
+            var centre=indoors?new Vector2(o.x,o.z+(upper?1.37f:-.28f)):new Vector2(Mathf.Clamp(hero.position.x,-13,3),Mathf.Clamp(hero.position.z,-10,6));
             float scale=indoors?Mathf.Min(map.width/8.12f,map.height/(upper?9.42f:6.18f)):
-                Mathf.Min(map.width/34.8f,map.height/34.8f);
+                Mathf.Min(map.width/24f,map.height/24f);
             float dot=h*(full?.008f:.0048f);
             Vector2 Project(float x,float z)=>map.center+new Vector2(x-centre.x,centre.y-z)*scale;
             Vector2 Radar(Vector3 v)
@@ -185,7 +185,7 @@ namespace GrowingStreet
                 else
                 {
                     Block(-5.2f,-3.2f,33.02f,32.96f,Tarmac);
-                    Block(-21.4f,0,2,40,WaterTint);
+                    Block(-23.9f,0,7,48,WaterTint);
                     Block(-18.88f,0,2.60f,38,WalkTint);
                     Block(-11.68f,0,1.41f,37.8f,WalkTint);
                     for(int i=-2;i<=2;i++) Block(-14.98f+i,PatioRoute.CrossZ,.53f,2.48f,Ivory);
@@ -217,7 +217,9 @@ namespace GrowingStreet
             if(!indoors && !full)
                 for(int i=0;i<neighbours.Count && i<3 && (Guide==0 || Guide>8+i);i++)
                 {
-                    var pin=Radar(neighbours[i].position);
+                    var loc=neighbours[i].position;
+                    var pin=Radar(loc);
+                    if((Project(loc.x,loc.z)-pin).sqrMagnitude>.01f) continue;
                     if((pin-Radar(MarkerAnchor)).sqrMagnitude<h*h*.0015f ||
                         (pin-Radar(hero.position)).sqrMagnitude<h*h*.0011f) continue;
                     float diameter=dot*6.28f;
@@ -251,9 +253,11 @@ namespace GrowingStreet
                 for(int i=0;i<visibleCount;i++)
                 {
                     var end=Radar(course[i]);
+                    bool clipped=!indoors && (Project(course[i].x,course[i].z)-end).sqrMagnitude>.01f;
                     Stroke(previous,end,dot*1.7f,Ink);
                     Stroke(previous,end,dot*1.01f,Sand);
                     previous=end;
+                    if(clipped) break;
                 }
                 if(exitsHome)
                 {
@@ -296,6 +300,7 @@ namespace GrowingStreet
                     DrawText(floor,null,upper?"UP":"G",unit*.75f,Mint,true);
                 }
             }
+            dot*=1.21f;
             var facing=new Vector2(hero.forward.x,-hero.forward.z);
             var wing=new Vector2(-facing.y,facing.x);
             for(int k=0;k<2;k++)
@@ -323,7 +328,6 @@ namespace GrowingStreet
                 }
                 return;
             }
-            OffscreenHint(r);
             GuidanceSwitch(new Rect(r.x,r.y+d*1.105f,d,d));
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
             RoundButton(new Rect(r.xMax-d*2.1f,r.y,d,d),3,Glyph.Bag,OpenInventory);

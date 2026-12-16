@@ -56,10 +56,9 @@ namespace GrowingStreet
         void OpenMap()
         {
             if(!mapArt) mapArt=Resources.Load<Texture2D>("Maadi/District");
-            district=true;
-            LeaveOverview();
-            view.cullingMask=0;
-            ResetMap();
+            district=stationDetail=false;
+            view.cullingMask=~0;
+            mapFinger=-1;
             selectedStage = CurrentStage;
             mode = ScreenMode.Map;
         }

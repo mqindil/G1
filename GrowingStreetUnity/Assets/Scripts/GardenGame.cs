@@ -467,7 +467,7 @@ namespace GrowingStreet
             if(capturePending && !driveTest) return;
 #endif
             if(ButtonsActive) ReadButtons();
-            if (mode == ScreenMode.Map && district) ReadMapGesture();
+            if (LiveMap || (mode==ScreenMode.Map && district)) ReadMapGesture();
             if (inLobby && (mode==ScreenMode.Inventory || (mode==ScreenMode.Home && page!=LobbyPage.Map))) ReadLobbyTurn();
             SlideGate();
             if(mode==ScreenMode.Play && !busy && onMission && GuideUpdate()) return;
@@ -619,7 +619,7 @@ namespace GrowingStreet
             if(!gardenReady) return;
             UpdateDestination();
             if(view.cullingMask==0) return;
-            if(mode==ScreenMode.Map || mode==ScreenMode.GardenMap)
+            if(mode==ScreenMode.Map || mode==ScreenMode.GardenMap || MapPreview)
             {
                 hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
                 PositionOverview();

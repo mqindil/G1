@@ -5,7 +5,7 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
-        enum Glyph { Menu, Map, Bag, Camera, Back, Check, Lock, Plus, Minus, Language, Play, Duo, Sun, Basket, Home, Leaf, Dump, Replay, Pause, Next }
+        enum Glyph { Menu, Map, Bag, Camera, Back, Check, Lock, Plus, Minus, Language, Play, Duo, Sun, Basket, Home, Leaf, Dump, Replay, Pause, Next, Center }
         static readonly Color Ink = ColorOf("0D2123"), Sand = ColorOf("FFBE4D"), Ivory = ColorOf("FFF9E8"),
             Mint = ColorOf("A4E1C2"), Panel = new(.028f,.104f,.115f,.93f), Edge = new(1,.96f,.81f,.28f);
         static readonly string[] Numbers = { "1","2","3","4","5","6","7","8","9","10" };
@@ -58,6 +58,16 @@ namespace GrowingStreet
             if((int)g<(int)Glyph.Dump) { Sprite(r,symbols,(int)g,4,tint); return; }
             Vector2 P(float x,float y)=>new(r.x+r.width*x,r.y+r.height*y);
             void Bar(float x,float y,float a,float b)=>Stroke(P(x,y),P(a,b),r.height*.063f,tint);
+            if(g==Glyph.Center)
+            {
+                for(int i=0;i<4;i++)
+                {
+                    var v=new Vector2(Mathf.Sin(i*Mathf.PI*.5f),Mathf.Cos(i*Mathf.PI*.5f))*r.width;
+                    Stroke(r.center+.23f*v,r.center+.48f*v,r.width*.08f,tint);
+                }
+                Fill(Around(r.center,.31f*r.width),tint,.16f*r.width);
+                return;
+            }
             if(g==Glyph.Next) { Bar(.33f,.15f,.69f,.50f); Bar(.69f,.5f,.33f,.85f); return; }
             if(g==Glyph.Pause) { Bar(.34f,.16f,.34f,.84f); Bar(.66f,.16f,.66f,.84f); return; }
             if(g==Glyph.Replay)
@@ -219,7 +229,7 @@ namespace GrowingStreet
         }
         void Pause() => Overlay(ScreenMode.Pause);
         void Resume() { LeaveOverview(); mode=ScreenMode.Play; }
-        void OpenPlan() { Overlay(ScreenMode.GardenMap); if(mode==ScreenMode.GardenMap) PositionOverview(); }
+        void OpenPlan() { Overlay(ScreenMode.GardenMap); if(mode==ScreenMode.GardenMap) { ResetMap(); PositionOverview(); } }
         void Journal()
         {
             careChecks=PlayerPrefs.GetInt(CareKey,0)&127;
@@ -234,7 +244,8 @@ namespace GrowingStreet
             buttons.Clear();
             if (lastMode != mode) { entered=Time.unscaledTime; lastMode=mode; }
             Rect r = Layout;
-            if(onMission && mode is ScreenMode.Play or ScreenMode.GardenMap or ScreenMode.Inventory or ScreenMode.Sorting or ScreenMode.Decision) DrawStory(r);
+            if(mode==ScreenMode.GardenMap) DrawVillage(r);
+            else if(onMission && mode is ScreenMode.Play or ScreenMode.Inventory or ScreenMode.Sorting or ScreenMode.Decision) DrawStory(r);
             else switch(mode)
             {
                 case ScreenMode.Home: DrawLobby(r); break;
@@ -242,7 +253,6 @@ namespace GrowingStreet
                 case ScreenMode.Inventory: DrawInventory(r); break;
                 case ScreenMode.Lunch: DrawLunch(r); break;
                 case ScreenMode.Play: DrawGarden(r); break;
-                case ScreenMode.GardenMap: DrawOverview(r,true); break;
                 case ScreenMode.Journal: DrawJournal(r); break;
                 default: DrawMenu(r); break;
             }

@@ -1,10 +1,121 @@
 using UnityEngine;
+using static GrowingStreet.CourtyardArt;
 
 namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
-        bool district;
+        bool district, stationDetail;
+        bool MapPreview=>inLobby && mode==ScreenMode.Home && page==LobbyPage.Map;
+        bool LiveMap=>MapPreview || mode==ScreenMode.GardenMap || (mode==ScreenMode.Map && !district && !stationDetail);
+        const float VillageX=-6, VillageZ=-3;
+        float MapRadius=>Mathf.Max(19.8f,24f/view.aspect)/mapZoom;
+        Vector2 WorldPan(Vector3 at)=>new Vector2(VillageX-at.x,(at.z-VillageZ)*Mathf.Sin(72*Mathf.Deg2Rad)+at.y*Mathf.Cos(72*Mathf.Deg2Rad))
+            *(Screen.height/(2*MapRadius));
+        void Recenter()
+        {
+            mapFinger=-1;
+            pan=WorldPan(hero.position);
+        }
+        void AimVillage()
+        {
+            // GUI pan is in actual pixels. Keep north up and use the same
+            // orthographic matrices to project the live actors and route.
+            float radius=MapRadius, units=2*radius/Screen.height;
+            view.orthographicSize=radius;
+            pan.x=Mathf.Clamp(pan.x,-24/units,24/units);
+            pan.y=Mathf.Clamp(pan.y,-23/units,23/units);
+            Vector2 centre=MapPreview?Area(Layout,0,0,1,.83f).center:Layout.center;
+            var q=Quaternion.Euler(72,0,0);
+            var shift=new Vector3(Screen.width*.5f-centre.x-pan.x,centre.y-Screen.height*.5f+pan.y,0)*units;
+            view.transform.SetPositionAndRotation(new Vector3(VillageX,0,VillageZ)+q*(shift+Vector3.back*34),q);
+        }
+        void DrawVillage(Rect r)
+        {
+            bool game=mode==ScreenMode.GardenMap;
+            float h=r.height,d=h*.109f;
+            Rect field=Inset(MapPreview?Area(r,0,.12f,1,.69f):r,h*.045f);
+            Vector2 EdgePin(Vector3 world)
+            {
+                var a=ProjectMap(world);
+                return new(Mathf.Clamp(a.x,field.x,field.xMax),Mathf.Clamp(a.y,field.y,field.yMax));
+            }
+            Vector2 playerAt=EdgePin(hero.position);
+            Vector3 target=game?(marketTrip?StreetDetails.Stand:GardenPin):Plot;
+            bool mission=onMission || (inLobby && !story.Complete);
+            if(mission) target=Step==TaskId.Pickup && piece<0?Plot:MarkerAnchor;
+            if(game && onMission && routeVisible)
+            {
+                var from=ProjectMap(hero.position);
+                for(int i=0;i<course.Count;i++)
+                {
+                    var to=ProjectMap(course[i]);
+                    if((to-from).sqrMagnitude>1)
+                    {
+                        Stroke(from,to,.010f*h,Ink);
+                        Stroke(from,to,.0058f*h,Sand);
+                    }
+                    from=to;
+                }
+            }
+            if(!game)
+            {
+                // Each selectable pin is an existing station. The rest stay
+                // in the progression directory until their locations exist.
+                for(int i=0;i<3;i++)
+                {
+                    int index=i;
+                    Vector3 site=i==0?Bedroom.Door:i==1?Plot:StreetDetails.Stand;
+                    var point=ProjectMap(site);
+                    if(!field.Contains(point) || (point-playerAt).sqrMagnitude<d*d*.49f ||
+                        (mission && (point-EdgePin(target)).sqrMagnitude<d*d*.49f)) continue;
+                    bool unlocked=i<=StreetProgress;
+                    var pin=Around(point,d*.67f);
+                    Plate(pin,!MapPreview && selectedStage==i?ColorOf("197554"):Panel,Ivory,d*.34f);
+                    if(unlocked) DrawText(pin,null,(i+1).ToString(),d*.43f,Ivory,true);
+                    else Icon(Inset(pin,d*.12f),Glyph.Lock,Ivory);
+                    if(!MapPreview) Hit(Around(point,d),110+i,()=>selectedStage=index);
+                }
+            }
+            if(mission || game)
+            {
+                Rect mark=Around(EdgePin(target),h*.067f);
+                Plate(mark,Sand,Ink,mark.width*.5f);
+                DrawText(mark,null,"X",h*.053f,Ink,true);
+            }
+            var facing=new Vector2(hero.forward.x,-hero.forward.z);
+            var wing=new Vector2(-facing.y,facing.x);
+            Fill(Around(playerAt,d*.66f),Panel,d*.35f);
+            for(int side=-1;side<=1;side+=2)
+                Stroke(playerAt+(wing*side*.17f-facing*.13f)*d,playerAt+facing*d*.207f,.009f*h,Ivory);
+            if(MapPreview) return;
+            RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,game?Resume:Home);
+            RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Plus,ZoomIn);
+            RoundButton(new Rect(r.xMax-d,r.y+d*1.12f,d,d),3,Glyph.Minus,ZoomOut);
+            RoundButton(new Rect(r.xMax-d,r.yMax-d,d,d),4,Glyph.Center,Recenter);
+            if(!game)
+            {
+                Button(Area(r,.01f,.866f,.234f,.122f),8,"level_map","All 10 stops",ToggleDistrict,false,Glyph.Map);
+                var play=Area(r,.31f,.866f,.38f,.122f);
+                if(selectedStage<=StreetProgress && selectedStage<3)
+                    Button(play,5,StageKeys[selectedStage],LevelNames[selectedStage],MapAction,true,Glyph.Play);
+                else Button(play,5,StageKeys[selectedStage],LevelNames[selectedStage],ToggleDistrict,false,Glyph.Lock);
+            }
+            else if(!onMission)
+            {
+                for(int i=0;i<4;i++)
+                {
+                    int index=i;
+                    var point=ProjectMap(Site(i));
+                    if(!field.Contains(point)) continue;
+                    var pin=Around(point,d*.71f);
+                    Plate(pin,i==GardenTarget?Sand:Panel,Ivory,d*.36f);
+                    DrawText(pin,null,i==3?"Tap":Numbers[i],d*.35f,i==GardenTarget?Ink:Ivory,true);
+                    Hit(pin,50+i,()=>Locate(index));
+                }
+                if(MarketReady) MarketButton(Area(r,.01f,.856f,.27f,.12f),54,3,"03  /  Fruit market",GuideMarket,marketTrip);
+            }
+        }
         float oldFogStart,oldFogEnd;
         bool overhead;
         static readonly string[] Stories={
@@ -35,6 +146,8 @@ namespace GrowingStreet
             if(first) hand.gameObject.SetActive(true);
             if(first && carrying) basket.gameObject.SetActive(true);
             view.orthographic=false;
+            mapFinger=-1;
+            pinchDistance=0;
             RenderSettings.fogStartDistance=oldFogStart;
             RenderSettings.fogEndDistance=oldFogEnd;
         }
@@ -55,6 +168,7 @@ namespace GrowingStreet
             }
             view.cullingMask=~0;
             view.orthographic=true;
+            if(LiveMap) { AimVillage(); return; }
             Rect safe=Layout;
             bool inGame=mode==ScreenMode.GardenMap;
             Vector2 center=Area(safe,0,0,.69f,inGame?1:.85f).center;
@@ -173,6 +287,7 @@ namespace GrowingStreet
                 else if(!duel) MarketText(trip,carrying?28:21,carrying?"Put down the basket":"Harvest first",.037f*h,Mint);
             }
 
+            if(!inGame && !cropGarden.gameObject.activeSelf) return;
             var stand=ProjectMap(StreetDetails.Stand+Vector3.up*2.44f);
             bool toMarket=inGame?marketTrip:selectedStage==2;
             if(toMarket)

@@ -49,8 +49,8 @@ namespace GrowingStreet
         {
             if(Guide==3 && mode==ScreenMode.Play) ForwardGuide();
             if(Guide==4)
-                Shot(Bedroom.Origin+new Vector3(-.61f,1.23f,-.36f),
-                    Bedroom.Origin+new Vector3(0,1.2f,1.918f),61);
+                Shot(Bedroom.Origin+new Vector3(-.30f,1.39f,-.78f),
+                    Bedroom.Origin+new Vector3(0,1.49f,1.84f),65);
             if(Introducing)
             {
                 var person=neighbours[Guide-8];
@@ -130,28 +130,6 @@ namespace GrowingStreet
             }
         }
 
-        void OffscreenHint(Rect r)
-        {
-            if(!destination || !destination.gameObject.activeSelf) return;
-            var point=view.WorldToViewportPoint(destination.position);
-            if(point.z>0 && point.x>=0 && point.x<=1 && point.y>=0 && point.y<=1) return;
-            // Screen-space hint is separate from the fixed world transform.
-            float h=r.height;
-            Vector2 delta=new(point.x-.5f,.5f-point.y);
-            if(point.z<0) delta=-delta;
-            if(delta.sqrMagnitude<.00001f) delta=Vector2.up;
-            delta.Normalize();
-            float distance=Mathf.Min(r.width*.456f/Mathf.Max(.001f,Mathf.Abs(delta.x)),
-                h*.274f/Mathf.Max(.001f,Mathf.Abs(delta.y)));
-            var centre=r.center+delta*distance;
-            // Keep clear of the map, joystick and action button.
-            if(centre.x<r.x+h*.48f) centre.y=Mathf.Clamp(centre.y,r.y+h*.403f,r.y+h*.60f);
-            Fill(Around(centre,h*.059f),Panel,h*.03f);
-            var wing=new Vector2(-delta.y,delta.x);
-            for(int k=-1;k<=1;k+=2)
-                Stroke(centre+delta*h*.014f,centre+(wing*k-delta)*h*.011f,h*.006f,Sand);
-        }
-
         void Pointer(Vector2 at,float h,float sign=-1)
         {
             var shift=Vector2.up*(sign*h);
@@ -189,9 +167,9 @@ namespace GrowingStreet
                 Pointer(new(bag.center.x,bag.yMax),h,1);
             }
 
-            if(stage==4 && destination && destination.gameObject.activeSelf) Identify(r,destination.position+Vector3.up*.20f,"Door");
+            if(stage==4 && destination && destination.gameObject.activeSelf) Identify(r,destination.position+Vector3.up*.12f,"Door");
             if(stage>=4)
-                Button(Area(r,.73f,.805f,.24f,.148f),883,null,"Next",ForwardGuide,true,Glyph.Play);
+                Button(Area(r,.73f,.805f,.24f,.148f),883,null,"Next",ForwardGuide,true,Glyph.Next);
         }
 
         // The radar and the world ribbon use the same survey and landing points.

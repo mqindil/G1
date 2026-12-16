@@ -16,7 +16,7 @@ namespace GrowingStreet
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
             PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
             MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront, NileWalk, NearCurb, FarCurb, RiverRecovery,
-            ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, OpenLawn
+            ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, OpenLawn, DoorMarker, MapResume
         }
 
         Inspection inspect;
@@ -106,6 +106,7 @@ namespace GrowingStreet
             if(inspect is Inspection.Onboarding or Inspection.FirstWalk) seed.guide=1;
             if(inspect is Inspection.MeetOmar or Inspection.MeetGrandma or Inspection.MeetGrandpa)
                 seed.guide=8+(int)inspect-(int)Inspection.MeetOmar;
+            if(inspect==Inspection.DoorMarker) seed.guide=4;
             if(inspect==Inspection.AdultRoute) seed.waterPlan=1;
             if(inspect is Inspection.PumpRun or Inspection.PumpTransit) seed.waterPlan=3;
             if(inspect is Inspection.WaterRetry or Inspection.RetryToPlant or Inspection.NileRoute or Inspection.NileWalk or Inspection.NearCurb or Inspection.FarCurb) seed.waterPlan=2;
@@ -290,8 +291,15 @@ namespace GrowingStreet
                     yield return null;
                     TapPoint(card);
                     yield return new WaitForEndOfFrame();
-                    if(mode!=ScreenMode.Map || !district || Board!=Full || !buttons.Exists(b=>b.Target==1))
+                    if(mode!=ScreenMode.Map || !LiveMap || !view.orthographic || !buttons.Exists(b=>b.Target==1))
                         throw new System.InvalidOperationException("Full map or Back missing");
+                    Zoom(2);
+                    StartPan(78,Layout.center);
+                    DragMap(78,Layout.center+Vector2.right*Layout.height*.2f);
+                    if(!dragging || mapZoom<1.9f || pan.x<=0) throw new System.InvalidOperationException("Map pan or zoom");
+                    Recenter();
+                    yield return new WaitForEndOfFrame();
+                    if((ProjectMap(hero.position)-Layout.center).magnitude>2) throw new System.InvalidOperationException("Map recenter");
                     TapPoint(buttons.Find(b=>b.Target==1).Rect.center);
                     if(onMission || !inLobby || mode!=ScreenMode.Home || page!=LobbyPage.Map ||
                         initial!=JsonUtility.ToJson(story))
@@ -459,6 +467,26 @@ namespace GrowingStreet
                             break;
                         case Inspection.BrothersBalcony: SetInspectionPose(Bedroom.Upstairs+new Vector3(-1.76f,.035f,5.09f),180); break;
                         case Inspection.GrandparentsRoom: SetInspectionPose(Bedroom.Upstairs+new Vector3(1.76f,.035f,1.07f),0); break;
+                        case Inspection.DoorMarker:
+                            GuideUpdate();
+                            yield return new WaitForEndOfFrame();
+                            var projected=view.WorldToViewportPoint(destination.position);
+                            if(!destination.gameObject.activeInHierarchy || projected.z<=0 || projected.y>.82f || projected.y<.2f ||
+                                destination.position.z>=Bedroom.Origin.z+1.70f) throw new System.InvalidOperationException("Door marker lost");
+                            break;
+                        case Inspection.MapResume:
+                            var beforeMap=hero.position;
+                            string original=JsonUtility.ToJson(story);
+                            OpenPlan();
+                            Zoom(2);
+                            Recenter();
+                            yield return new WaitForEndOfFrame();
+                            if(!LiveMap || !view.orthographic || (ProjectMap(hero.position)-Layout.center).magnitude>2)
+                                throw new System.InvalidOperationException("Cannot locate player");
+                            NavigateBack();
+                            if(mode!=ScreenMode.Play || view.orthographic || hero.position!=beforeMap || original!=JsonUtility.ToJson(story))
+                                throw new System.InvalidOperationException("Map changed gameplay");
+                            break;
                         case Inspection.OpenLawn:
                             if(cropGarden.gameObject.activeInHierarchy || hamza.RaisedBeds)
                                 throw new System.InvalidOperationException("Opening planters active");
@@ -560,7 +588,7 @@ namespace GrowingStreet
                 if(inspect is Inspection.FullMap or Inspection.LobbyMap)
                 {
                     if(!mapArt || page!=LobbyPage.Map || (inspect==Inspection.FullMap?
-                       mode!=ScreenMode.Map || !district || Board!=Full:mode!=ScreenMode.Home))
+                       mode!=ScreenMode.Map || !LiveMap || !view.orthographic:mode!=ScreenMode.Home))
                         throw new System.InvalidOperationException("Map viewport or preview changed");
                 }
                 if(inspect is Inspection.GateRoute or Inspection.SleepRoute or Inspection.NileRoute)

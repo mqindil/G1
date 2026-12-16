@@ -1,5 +1,9 @@
 # Runtime and asset architecture
 
+## V3 • MAP-01 • MAP-02 • NAV-01
+
+GardenOverview projects the gameplay scene with the existing camera. DistrictMap keeps the illustrated station directory and supplies map gestures. The gameplay overlay cannot replace a mandatory story objective.
+
 ## Project boundary
 
 The Unity root is GrowingStreetUnity. ProjectSettings/ProjectVersion.txt records 6000.0.58f2. The last verified cloud baseline used 6000.7.0f1. Packages/manifest.json pins Universal RP 17.0.4 and audio, IMGUI, physics and Android JNI modules 1.0.0. The lightweight repo relies on editor-generated defaults for other settings. Preserve the manifest, scene list and scene GUID. There is one enabled scene, Assets/Scenes/Courtyard.unity. Runtime geometry is constructed by code and packed assets. No external prefab pack is required.
