@@ -70,6 +70,28 @@ static class StoryTest
                     if(from==to) continue;
                     int i=grid.Start(from[0],from[1]);
                     Check(i>=0 && Error(i,from)<.32f,$"No local route from {from[0]},{from[1]} to {to[0]},{to[1]}");
+                    int hops=0;
+                    for(int a=i;grid.Next(a)!=a;)
+                    {
+                        int b=grid.Straight(a);
+                        Check(b>=0 && a!=b && ++hops<256,"Broken line of sight");
+                        for(int sample=0;sample<=32;sample++)
+                        {
+                            float t=sample/32f;
+                            float px=PatioRoute.X(a)*(1-t)+PatioRoute.X(b)*t;
+                            float pz=PatioRoute.Z(a)*(1-t)+PatioRoute.Z(b)*t;
+                            if(px<PatioRoute.NearCurb && px>PatioRoute.FarCurb)
+                                Check(Math.Abs(pz-PatioRoute.CrossZ)<.91f,"Shortcut left crossing");
+                            foreach(var f in fixtures)
+                            {
+                                float u=Math.Max(0,Math.Abs(px-f[0])-f[2]);
+                                float v=Math.Max(0,Math.Abs(pz-f[1])-f[3]);
+                                Check(u*u+v*v>GardenReach.ControllerRadius*GardenReach.ControllerRadius,
+                                    "Shortcut cuts fixture");
+                            }
+                        }
+                        a=b;
+                    }
                     bool crossed=false,west=false,zebra=false;
                     for(int length=0;;length++)
                     {

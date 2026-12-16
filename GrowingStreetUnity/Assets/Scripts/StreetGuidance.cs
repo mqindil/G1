@@ -92,13 +92,14 @@ namespace GrowingStreet
             // Keep the caption to the side of the projected model. The arrow
             // stops short of the contact point and never passes through the text.
             float side=at.x<r.center.x?1:-1;
-            float gap=(Introducing?.23f:.14f)*h;
+            float gap=(Introducing?.254f:.158f)*h;
             float width=(Introducing?.292f:.33f)*h;
-            float y=Mathf.Clamp(at.y-.14f*h,r.y+.22f*h,r.yMax-.258f*h);
+            float line=at.y<r.y+.362f*h?.137f:-.142f;
+            float y=Mathf.Clamp(at.y+line*h,r.y+.231f*h,r.yMax-.246f*h);
             float x=Mathf.Clamp(at.x+side*(gap+width*.5f),r.x+width*.5f,r.xMax-width*.5f);
             var badge=new Rect(x-width*.5f,y-.042f*h,width,.084f*h);
             Vector2 from=new(x-side*(width*.5f+.008f*h),y);
-            Vector2 to=at+(from-at).normalized*(Introducing?.091f:.014f)*h;
+            Vector2 to=at+(from-at).normalized*(Introducing?.088f:.008f)*h;
             Callout(from,to,h);
             Plate(badge,Panel,Sand,.016f*h);
             DrawText(Inset(badge,.005f*h),null,name,.043f*h,Ivory,true);
@@ -121,12 +122,34 @@ namespace GrowingStreet
             float head=Mathf.Min(.028f*h,Vector2.Distance(to,from)*.35f);
             for(int k=0;k<2;k++)
             {
-                float weight=(k==0?.015f:.009f)*h;
+                float weight=Mathf.Max(1.75f,(k==0?.0115f:.006f)*h);
                 var color=k==0?Ink:Sand;
                 Stroke(from,to,weight,color);
                 Stroke(to,to+(-v+wing*.76f)*head,weight,color);
                 Stroke(to,to+(-v-wing*.76f)*head,weight,color);
             }
+        }
+
+        void OffscreenHint(Rect r)
+        {
+            if(!destination || !destination.gameObject.activeSelf) return;
+            var point=view.WorldToViewportPoint(destination.position);
+            if(point.z>0 && point.x>=0 && point.x<=1 && point.y>=0 && point.y<=1) return;
+            // Screen-space hint is separate from the fixed world transform.
+            float h=r.height;
+            Vector2 delta=new(point.x-.5f,.5f-point.y);
+            if(point.z<0) delta=-delta;
+            if(delta.sqrMagnitude<.00001f) delta=Vector2.up;
+            delta.Normalize();
+            float distance=Mathf.Min(r.width*.456f/Mathf.Max(.001f,Mathf.Abs(delta.x)),
+                h*.274f/Mathf.Max(.001f,Mathf.Abs(delta.y)));
+            var centre=r.center+delta*distance;
+            // Keep clear of the map, joystick and action button.
+            if(centre.x<r.x+h*.48f) centre.y=Mathf.Clamp(centre.y,r.y+h*.403f,r.y+h*.60f);
+            Fill(Around(centre,h*.059f),Panel,h*.03f);
+            var wing=new Vector2(-delta.y,delta.x);
+            for(int k=-1;k<=1;k+=2)
+                Stroke(centre+delta*h*.014f,centre+(wing*k-delta)*h*.011f,h*.006f,Sand);
         }
 
         void Pointer(Vector2 at,float h,float sign=-1)
@@ -161,7 +184,7 @@ namespace GrowingStreet
             }
             if(stage==2)
             {
-                Rect bag=new(r.xMax-.2688f*h,r.y,h*.128f,h*.128f);
+                Rect bag=new(r.xMax-.2352f*h,r.y,h*.112f,h*.112f);
                 RoundButton(bag,3,Glyph.Bag,OpenInventory);
                 Pointer(new(bag.center.x,bag.yMax),h,1);
             }
@@ -172,7 +195,7 @@ namespace GrowingStreet
         }
 
         // The radar and the world ribbon use the same survey and landing points.
-        // Collapse only collinear cells. Never round through a blocked corner.
+        // Straighten only through visible cells of the expanded collision survey.
         void TraceCourse()
         {
             course.Clear();
@@ -187,13 +210,11 @@ namespace GrowingStreet
             }
             if(startCell<0) return;
             if(Flat(pathStart,RoutePoint(startCell))<.46f) course.Add(pathStart);
-            int lastDir=0;
             for(int n=startCell;n>=0;)
             {
-                int next=route.Next(n);
-                if(n==startCell || n==next || next-n!=lastDir) course.Add(RoutePoint(n));
+                course.Add(RoutePoint(n));
+                int next=route.Straight(n);
                 if(next==n) break;
-                lastDir=next-n;
                 n=next;
             }
             // Continue the outdoor return through the ground-floor survey,
@@ -229,7 +250,8 @@ namespace GrowingStreet
             if(!draw)
             {
                 if(trail && trail.gameObject.activeSelf) trail.gameObject.SetActive(false);
-                if(onMission && courseDirty) TraceCourse();
+                if(onMission && (courseDirty || courseCell!=startCell ||
+                    (pathStart-hero.position).sqrMagnitude>.0289f)) TraceCourse();
                 return;
             }
             if(!pathMesh)
@@ -244,8 +266,8 @@ namespace GrowingStreet
             trail.gameObject.SetActive(true);
             TraceCourse();
             pathShape.Clear();
-            float remaining=.73f;
-            Color32 outer=ColorOf("60471E"), inner=ColorOf("FFCF52"), sign=ColorOf("FFFADE");
+            float remaining=.64f;
+            Color32 outer=ColorOf("644621"), inner=ColorOf("F9C452"), sign=ColorOf("FFE097");
             for(int i=1;i<course.Count;i++)
             {
                 var a=course[i-1];
@@ -260,7 +282,7 @@ namespace GrowingStreet
                 for(int j=1;j<=pieces;j++)
                 {
                     var end=PavedPoint(Vector3.Lerp(a,b,j/(float)pieces));
-                    var across=right*.041f;
+                    var across=right*.029f;
                     // Split exactly at risers. The ribbon runs along both treads and risers.
                     if(Mathf.Abs(start.y-end.y)>.10f)
                     {
@@ -276,17 +298,32 @@ namespace GrowingStreet
                         start=upper;
                     }
                     if(!stairs) pathShape.Panel(start-across,end-across,end+across,start+across,outer);
-                    var side=right*(stairs?.041f:.029f);
+                    var side=right*(stairs?.025f:.020f);
                     var lift=Vector3.up*.004f;
                     pathShape.Panel(start-side+lift,end-side+lift,end+side+lift,start+side+lift,inner);
                     start=end;
                 }
                 while(remaining<length)
                 {
-                    var p=PavedPoint(a+dir*remaining)+Vector3.up*.011f;
-                    float m=stairs?.066f:.116f;
-                    pathShape.Triangle(p-right*m-dir*m,p+dir*m,p+right*m-dir*m,sign);
-                    remaining+=stairs?.66f:1.08f;
+                    // Small open chevrons, lifted just above the line. Snap a
+                    // stair cue to the tread centre so neither wing floats.
+                    float m=stairs?.055f:.082f;
+                    var mid=a+dir*remaining;
+                    if(stairs && Bedroom.OnFlight(mid))
+                    {
+                        float step=Bedroom.HalfRun*2/Bedroom.Treads;
+                        float x=mid.x-Bedroom.Origin.x+Bedroom.HalfRun;
+                        mid.x+=(Mathf.Floor(x/step)+.5f)*step-x;
+                    }
+                    var p=PavedPoint(mid)+Vector3.up*.011f;
+                    for(int k=-1;k<=1;k+=2)
+                    {
+                        var tail=p+right*(k*m)-dir*(m*.54f);
+                        var tip=p+dir*(m*.55f);
+                        var edge=Vector3.Cross(Vector3.up,(tip-tail).normalized)*.014f;
+                        pathShape.Panel(tail-edge,tip-edge,tip+edge,tail+edge,sign);
+                    }
+                    remaining+=stairs?.72f:1.31f;
                 }
                 remaining-=length;
             }

@@ -34,7 +34,7 @@ namespace GrowingStreet
         float selectionTime;
         Tool inspected = Tool.Trowel;
         bool cardDragged;
-        static Rect CardStrip(Rect r) => Area(r,.078f,.805f,.844f,.18f);
+        static Rect CardStrip(Rect r) => Area(r,.078f,.831f,.844f,.151f);
         static Rect LobbyCard(Rect strip, int index) => Area(strip,.2015f*index,0,.194f,1);
 
         void SelectPage(LobbyPage next)
@@ -104,6 +104,15 @@ namespace GrowingStreet
         Tool? lobbyChoice;
         int savedWater;
 
+        // Suppress only renderers that were previously visible. Keep the
+        // resident rigs, walk phases, physics and story references intact.
+        readonly System.Collections.Generic.List<Renderer> backstage=new();
+        void RestoreResidents()
+        {
+            foreach(var part in backstage) if(part) part.forceRenderingOff=false;
+            backstage.Clear();
+        }
+
         void EnterLobby()
         {
             view.cullingMask = ~0;
@@ -122,6 +131,13 @@ namespace GrowingStreet
             pipe.gameObject.SetActive(false);
             attendant.gameObject.SetActive(false);
             if (inLobby) { PoseLobby(); return; }
+            foreach(var relative in neighbours)
+                foreach(var part in relative.GetComponentsInChildren<Renderer>(true))
+                {
+                    if(part.forceRenderingOff) continue;
+                    part.forceRenderingOff=true;
+                    backstage.Add(part);
+                }
             inLobby = true;
             duel = first = carrying = false;
             body.enabled = false;
@@ -168,18 +184,18 @@ namespace GrowingStreet
 
             // Fit the full standing silhouette to the safe area, including wide phones.
             var safe = Layout;
-            float stageHeight=2.35f*Screen.height/safe.height;
+            float stageHeight=2.245f*Screen.height/safe.height;
             float distance=.5f*stageHeight/Mathf.Tan(.5f*view.fieldOfView*Mathf.Deg2Rad);
             var aim=hero.position+Vector3.up*.77f;
-            var orbit=Quaternion.Euler(1.5f,212,0);
+            var orbit=Quaternion.Euler(2.8f,205,0);
             float dx=(safe.center.x/Screen.width-.5f)*stageHeight*view.aspect;
-            float dy=((safe.y+.401f*safe.height)/Screen.height-.5f)*stageHeight;
+            float dy=((safe.y+.419f*safe.height)/Screen.height-.5f)*stageHeight;
             view.transform.SetPositionAndRotation(aim+orbit*new Vector3(-dx,dy,-distance),orbit);
             if(!Inspecting) return;
             // Keep the gameplay socket rigid. Vary projection distance, never tool scale.
             Vector3 centre=tool switch
             {
-                Tool.Grabber=>new(0,0,.344f), Tool.Trowel=>new(0,0,.155f),
+                Tool.Grabber=>new(0,.018f,.363f), Tool.Trowel=>new(0,0,.155f),
                 Tool.Can=>new(0,-.12f,.126f), Tool.Seed=>new(0,0,.024f),
                 _=>new(0,.12f,0)
             };
@@ -297,13 +313,13 @@ namespace GrowingStreet
             else if(page==LobbyPage.Inventory) DrawKit(r,false);
             else
             {
-                Rect header=Area(r,.012f,.018f,.302f,.154f);
+                Rect header=Area(r,.012f,.018f,.296f,.135f);
                 Plate(header,Glass,Rim,h*.023f);
                 Icon(Area(header,.043f,.155f,.175f,.69f),Glyph.Leaf,Mint);
-                DrawText(Area(header,.247f,.03f,.70f,.55f),"title","OUR GROWING STREET",h*.066f,Ivory,true,TextAnchor.MiddleLeft);
+                DrawText(Area(header,.247f,.03f,.70f,.55f),"title","OUR GROWING STREET",h*.054f,Ivory,true,TextAnchor.MiddleLeft);
                 DrawText(Area(header,.247f,.53f,.70f,.38f),null,"Hamza   /   Day "+savedDay+"   /   "+story.Points+" pts",h*.035f,Mint,false,TextAnchor.MiddleLeft);
                 RoundButton(new Rect(r.xMax-.135f*h,r.y+.021f*h,.115f*h,.115f*h),2,Glyph.Language,ChooseLanguage);
-                Rect panel=Area(r,.686f,.258f+.019f*(1-ease),.298f,.445f);
+                Rect panel=Area(r,.698f,.283f+.016f*(1-ease),.289f,.397f);
                 Plate(panel,Glass,Rim,h*.022f);
                 string title,detail,stat,action;
                 if(page==LobbyPage.Play)
@@ -331,12 +347,12 @@ namespace GrowingStreet
                     stat="Take turns growing beans";
                     action="How to play";
                 }
-                DrawText(Area(panel,.06f,.04f,.88f,.21f),null,title,h*.059f,Ivory,true);
+                DrawText(Area(panel,.06f,.04f,.88f,.21f),null,title,h*.049f,Ivory,true);
                 DrawText(Area(panel,.05f,.274f,.90f,.155f),"story",detail,.042f*h,Ivory);
                 DrawText(Area(panel,.05f,.45f,.90f,.143f),null,stat,.037f*h,Mint);
                 string key=page!=LobbyPage.Play?PageKeys[(int)page]:StreetProgress>=3?"free_garden":
                     Step==TaskId.Door?"begin_adventure":"resume_adventure";
-                Button(Area(panel,.05f,.645f,.90f,.296f),3,key,action,OpenCategory,true,PageIcons[(int)page]);
+                Button(Area(panel,.05f,.624f,.90f,.319f),3,key,action,OpenCategory,true,PageIcons[(int)page]);
             }
 
             Rect strip=CardStrip(r);
@@ -347,9 +363,12 @@ namespace GrowingStreet
                 bool pressed=cardFinger!=-1 && !cardDragged && card.Contains(cardDown);
                 Plate(card,pressed?Ink:active?Pine:Glass,active?Mint:Rim,h*.016f);
                 if(active) Fill(Inset(card,.004f*h),new Color(.37f,.9f,.59f,.08f*ease),.014f*h);
-                Icon(Area(card,.31f,.086f,.38f,.415f),PageIcons[i],active?Sand:Ivory);
-                DrawText(Area(card,.045f,.50f,.91f,.36f),PageKeys[i],PageNames[i],.041f*h,active?Color.white:Ivory);
-                if(active) Fill(Area(card,.5f-.25f*ease,.907f,.50f*ease,.034f),Sand,.004f*h);
+                bool wide=card.width>=h*.27f;
+                Icon(wide?Area(card,.044f,.243f,.265f,.486f):Area(card,.31f,.068f,.38f,.38f),
+                    PageIcons[i],active?Sand:Ivory);
+                DrawText(wide?Area(card,.324f,.134f,.642f,.674f):Area(card,.04f,.465f,.92f,.403f),
+                    PageKeys[i],PageNames[i],.041f*h,active?Color.white:Ivory,true);
+                if(active) Fill(Area(card,.5f-.27f*ease,.908f,.54f*ease,.028f),Mint,.004f*h);
             }
             for(int i=0;i<2;i++)
             {

@@ -101,5 +101,34 @@ namespace GrowingStreet
         }
         public int Start(float x,float z)=>Closest(x,z,true);
         public int Next(int cell)=>next[cell];
+
+        // Walk every grid square touched by a shortcut, including both side
+        // squares at exact corners. The survey already includes capsule width.
+        bool Visible(int start,int end)
+        {
+            int dx=end%W-start%W,dz=end/W-start/W;
+            int sx=Math.Sign(dx),sz=Math.Sign(dz)*W;
+            int w=Math.Abs(dx),h=Math.Abs(dz),x=0,z=0;
+            while(x<w || z<h)
+            {
+                int compare=(1+2*x)*h-(1+2*z)*w;
+                if(compare==0 && (blocked[start+sx] || blocked[start+sz])) return false;
+                if(compare<=0) { start+=sx; x++; }
+                if(compare>=0) { start+=sz; z++; }
+                if(blocked[start]) return false;
+            }
+            return true;
+        }
+
+        public int Straight(int cell)
+        {
+            int far=next[cell],probe=far;
+            for(int i=1;i<28 && probe!=next[probe];i++)
+            {
+                probe=next[probe];
+                if(Visible(cell,probe)) far=probe;
+            }
+            return far;
+        }
     }
 }

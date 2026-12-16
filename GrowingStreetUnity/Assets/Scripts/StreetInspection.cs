@@ -517,13 +517,14 @@ namespace GrowingStreet
                         !destination || Flat(destination.position,MarkerAnchor)>.002f)
                         throw new System.InvalidOperationException("Missing route, endpoint or fixed target");
                     if(inspect==Inspection.NileRoute && (westOpen<.99f ||
-                        !course.Exists(point=>point.x< -11 && point.x> -12.7f) ||
+                        !course.Exists(point=>point.x< -11 && point.x> -13.4f && point.z>.5f) ||
                         !course.Exists(point=>point.x< -17.5f)))
                         throw new System.InvalidOperationException("West gate or riverbank missing");
                     if(inspect==Inspection.GateRoute && (gateOpen<.99f || !course.Exists(point=>point.z< -12.54f)))
                         throw new System.InvalidOperationException("Route never crosses the gate");
                 }
-                if(inspect==Inspection.LobbyPlay && (tank.gameObject.activeSelf || pipe.gameObject.activeSelf))
+                if(inspect==Inspection.LobbyPlay && (tank.gameObject.activeSelf || pipe.gameObject.activeSelf ||
+                    backstage.Count==0 || backstage.Exists(part=>part && !part.forceRenderingOff)))
                     throw new System.InvalidOperationException("Equipment visible on the lobby stage");
                 ReportInspection();
                 EndCapture();

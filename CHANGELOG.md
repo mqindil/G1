@@ -1,5 +1,7 @@
 # Change history
 
+**V2 • UI-01, NAV-01, NAV-02 • from b871a97** Reframed the live orbit, kept other residents out of Play, compacted the carousel and HUD. Added floor plans, doorway and stair transfers, people and street symbols, thinner gold directions, tapered callouts and grid visibility shortcuts shared with guidance.
+
 **V2 • CHOICE-01, CHOICE-02, FILM-01 • from bd23e7f** Both water decisions now derive a sealed symbol from the active save. Bottles keep the sorted tote. Dump requires an explicit action by the quay. A branch symbol, ripple, spreading plume, moving fish and care sequence share replay and retry logic. Added an adult trolley lesson and pump detail using the same equipment.
 
 **V2 • WORLD-01 • from 9914f3f** Replaced the blocked west fence section with swinging leaves and a deck threshold. Added continuous walks, protected zebra, pedestrian priority, quay barrier and a true Nile destination. Kept the market gate and produce stall.

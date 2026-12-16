@@ -1,5 +1,7 @@
 # Verification ledger
 
+**V2 • UI-01, NAV-01, NAV-02 • from b871a97** Inspected SVG output of the minimap drawing logic with stub primitives for two floors and the crossing, adjusted label contrast and the exit. Lobby extents stayed within 9.5–77.6% of height on four ratios, above cards at 83.1%. Three reference builds, 155 carousel checks and 1300 route trips with sampled shortcuts passed. No Unity run.
+
 **V2 • CHOICE-01, CHOICE-02, FILM-01 • from bd23e7f** Development reference build, 34 clips across 7 lessons, 5 decisions in both orders, carry flags on reload, 720 pickup orders, retries and unchanged final 110 points passed outside Unity. No Unity run.
 
 **V2 • WORLD-01 • from 9914f3f** Blender inspection from above and sidewalk height used C# structural geometry. Separated pier and hinge, cleared the waterfront palms. Space passed 93 footprints, ≥0.486 m traffic clearance and 5922 reachable cells. Development reference build and 1300 directed trips with 62410 links passed. No Unity run.

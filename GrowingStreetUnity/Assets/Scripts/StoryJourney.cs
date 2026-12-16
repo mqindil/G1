@@ -170,6 +170,7 @@ namespace GrowingStreet
             bool visible=!busy && mode==ScreenMode.Play && !Introducing && (Guide==0 || Guide>=4) &&
                 (onMission ? !story.Complete : marketTrip ? !AtStand : !AtGardenPin && (!AtStand || !MarketReady));
             GroundRoute(visible);
+            if(visible && onMission && Guide!=4 && AtGoal) visible=false;
             if(visible && !destination)
             {
                 var arrow=new StreetMesh();
@@ -182,8 +183,8 @@ namespace GrowingStreet
                     for(int side=-1;side<=1;side+=2)
                     {
                         var offset=Vector3.Cross(axis,Vector3.up)*(.005f*layer*side);
-                        float span=layer==0?.164f:.143f;
-                        float thick=layer==0?.092f:.055f;
+                        float span=layer==0?.144f:.13f;
+                        float thick=layer==0?.074f:.043f;
                         var col=ColorOf(layer==0?"432E18":"FFD359");
                         var basePt=offset+Vector3.up*(layer*.019f);
                         for(int arm=-1;arm<=1;arm+=2)
@@ -204,8 +205,8 @@ namespace GrowingStreet
             if(onMission) destination.position=MarkerAnchor+Vector3.up*(Step==TaskId.Pickup?.48f:Step==TaskId.Pump && story.waterPlan==1?1.86f:1.17f);
             else if(marketTrip) destination.position=StreetDetails.Stand+Vector3.up*1.61f;
             else destination.position=GardenPin;
-            float markerScale=Mathf.Clamp(Vector3.Distance(view.transform.position,destination.position)*.178f,.69f,1.42f);
-            destination.localScale=Vector3.one*markerScale*(1+.041f*Mathf.Sin(Time.time*3.6f));
+            float markerScale=Mathf.Clamp(Vector3.Distance(view.transform.position,destination.position)*.154f,.68f,1.25f);
+            destination.localScale=Vector3.one*markerScale*(1+.023f*Mathf.Sin(Time.time*3.1f));
             destination.rotation=Quaternion.Euler(0,Time.time*24,0);
         }
 
@@ -408,8 +409,8 @@ namespace GrowingStreet
         {
             if(houseCount>0) return housePath[0];
             if(Step==TaskId.Door && startCell<0) return Bedroom.Door;
-            for(int n=startCell;n>=0 && route.Next(n)!=n;n=route.Next(n))
-                if(Flat(hero.position,RoutePoint(n))>1.35f) return RoutePoint(n);
+            for(int n=startCell;n>=0 && route.Next(n)!=n;n=route.Straight(n))
+                if(Flat(hero.position,RoutePoint(n))>.48f) return RoutePoint(n);
             return Goal;
         }
     }

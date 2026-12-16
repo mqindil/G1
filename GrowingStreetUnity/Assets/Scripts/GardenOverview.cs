@@ -60,10 +60,10 @@ namespace GrowingStreet
             Vector2 center=Area(safe,0,0,.69f,inGame?1:.85f).center;
             // Include the whole route through the arch and down to the market.
             float span=inGame?17.6f:17.95f;
-            float radius=Mathf.Max(span,16.8f*safe.height/safe.width)*Screen.height/safe.height;
+            float radius=Mathf.Max(span,24.8f*safe.height/safe.width)*Screen.height/safe.height;
             view.orthographicSize=radius;
             Quaternion q=Quaternion.Euler(inGame?74:67,0,0);
-            Vector3 focus=new Vector3(0,0,inGame?-3.16f:-3.8f);
+            Vector3 focus=new Vector3(-4.95f,0,inGame?-3.16f:-3.8f);
             float dx=(.5f-center.x/Screen.width)*2*radius*view.aspect;
             float dy=(center.y/Screen.height-.5f)*2*radius;
             view.transform.SetPositionAndRotation(focus+q*new Vector3(dx,dy,-28),q);

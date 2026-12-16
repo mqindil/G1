@@ -803,6 +803,7 @@ namespace GrowingStreet
         {
             LeaveOverview();
             EnsureGarden();
+            RestoreResidents();
             inLobby = false;
             view.fieldOfView = 57;
             view.cullingMask = ~0;

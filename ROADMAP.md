@@ -6,9 +6,9 @@ The seven new APK views are the visual baseline. They do not identify a commit o
 
 | ID | Device acceptance | Source under Assets/Scripts | Progress |
 | --- | --- | --- |
-| UI-01 | Lobby is refined without removing existing features; preview and full-screen map behave correctly. Points/distance/GPS status are compact icon-led controls with real values. | MaadiLobby, StoryHud, DistrictMap | Pending |
-| NAV-01 | Tutorial callouts point to the right object; destination marker stays on the target; ground GPS is visually refined, connected and routes around real obstacles. | StreetGuidance, StoryJourney | Pending |
-| NAV-02 | Minimap is recognizable, floor-aware, readable on a phone and synchronized with actual route and character heading. | StoryHud, StreetGuidance | Pending |
+| UI-01 | Lobby is refined without removing existing features; preview and full-screen map behave correctly. Points/distance/GPS status are compact icon-led controls with real values. | MaadiLobby, StoryHud, DistrictMap | Source checked, player open |
+| NAV-01 | Tutorial callouts point to the right object; destination marker stays on the target; ground GPS is visually refined, connected and routes around real obstacles. | StreetGuidance, StoryJourney | Source checked, player open |
+| NAV-02 | Minimap is recognizable, floor-aware, readable on a phone and synchronized with actual route and character heading. | StoryHud, StreetGuidance | Source checked, player open |
 | HOME-01 | Expanded house contains both coherent bedrooms, correctly modeled grandparents' double bed, functional balconies and unclipped living/dining/kitchen spaces. | Bedroom, Canopy | Source checked, player open |
 | HOME-02 | Stair wall/partition no longer obstructs traversal; player and camera can ascend/descend safely, with believable feet. | Bedroom, StoryJourney | Source checked, player open |
 | MOTION-01 | No obvious leg collapse, penetration or snapping on the specific previously reported raised-bed route, steps and curb transitions. | FamilyWalk, GardenReach | Source checked, player open |

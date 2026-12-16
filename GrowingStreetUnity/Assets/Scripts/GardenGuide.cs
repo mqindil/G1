@@ -178,9 +178,9 @@ namespace GrowingStreet
         {
             Plate(box,Panel,Edge,box.height*.15f);
             var plot=Inset(box,box.height*.08f);
-            float xRange=StreetDetails.StreetX+1.5f;
+            float xRange=18.1f;
             float zRange=19.5f;
-            Vector2 Project(Vector3 v) => new(plot.center.x+v.x*plot.width/(2*xRange),
+            Vector2 Project(Vector3 v) => new(plot.center.x+(v.x+4.72f)*plot.width/(2*xRange),
                 plot.center.y-v.z*plot.height/(2*zRange));
             float unit=box.height;
             float mx=plot.width/(2*xRange), mz=plot.height/(2*zRange);
@@ -191,6 +191,9 @@ namespace GrowingStreet
                 if(patch.Overlaps(plot)) Fill(Rect.MinMaxRect(Mathf.Max(plot.x,patch.x),Mathf.Max(plot.y,patch.y),
                     Mathf.Min(plot.xMax,patch.xMax),Mathf.Min(plot.yMax,patch.yMax)),c,unit*.012f);
             }
+            Mark(-21.7f,0,2.6f,39,new Color(.24f,.68f,.81f,.9f));
+            Mark(-18.88f,0,2.6f,39,new Color(.8f,.75f,.59f,.85f));
+            Mark(-11.675f,0,1.41f,37.8f,new Color(.8f,.75f,.59f,.85f));
             Mark(0,0,2*StreetDetails.EdgeX,2*StreetDetails.EdgeZ,new Color(.93f,.74f,.47f,.15f));
             Mark(StreetDetails.Nursery.x,StreetDetails.Nursery.z,3.34f,3.51f,new Color(.39f,.77f,.70f,.88f));
             Mark(0,-10.5f,2.25f,9.1f,new Color(1,.82f,.57f,.48f));
@@ -198,9 +201,10 @@ namespace GrowingStreet
             for(int s=-1;s<=1;s+=2)
             {
                 Mark(6.55f*s,-1,1.16f,7.4f,new Color(.19f,.52f,.32f,.92f));
-                Mark(StreetDetails.StreetX*s,0,StreetDetails.RoadWidth,zRange*2,new Color(.42f,.49f,.50f,.48f));
+                Mark(StreetDetails.StreetX*s-(s<0?StreetDetails.WestShift:0),0,StreetDetails.RoadWidth,zRange*2,new Color(.42f,.49f,.50f,.48f));
                 Mark(StreetDetails.VillaX*s,StreetDetails.VillaZ,6,4.36f,new Color(.95f,.78f,.54f,.41f));
             }
+            Mark(-14.98f,PatioRoute.CrossZ,5.20f,2.48f,Ivory);
             for(int i=0;i<4;i++)
             {
                 Vector3 p=Site(i);
