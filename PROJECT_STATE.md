@@ -1,20 +1,8 @@
-# Project state • 15 December 2026
+# Project state • 16 December 2026
 
-**V2 • NAV-01, STATE-01, CHOICE-02, MOTION-01 • from 83c4884** Checked the first turn from the actual player position against expanded footprints. Made the comparison redraw after repeated graphics losses. NileWalk now starts at the pump observation area. Added RiverRecovery through contextual Dump, retry, assisted pumping and planting. Out-and-back traces now reject incomplete travel. Continuous planar steering initially cut the pump pedestal at 24 Hz. All ten traces on both trolley layouts at five rates now pass, including a traffic hold. 1300 route pairs, the full console suite and Android, WebGL and development reference compiles passed. Unity pending.
+## Corrective V2 • [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1)
 
-**V2 • WORLD-02 • from 4dc6b1c** Grouped low rooftops near the river and varied setbacks around orchard lanes. Opened the sightline over the opposite bank with terraced strips, staggered trees and a distant tree belt. Kept the existing four batches, animated sailboats, materials, estate boundaries and number of balcony planting calls. Blender comparison using emitted C# geometry at quay height and on the diagonal exposed a bare corner, then a second pass checked coverage. Distant vertices fell from 16420 to 13724. Canopy envelope harness passed 52758 triangles and 246 wood axes. Development reference build and layout survey passed. Unity pending.
-
-**V2 • UI-01, NAV-01, NAV-02 • from b871a97** Reframed the live orbit, kept other residents out of Play, compacted the carousel and HUD. Added floor plans, doorway and stair transfers, people and street symbols, thinner gold directions, tapered callouts and grid visibility shortcuts shared with guidance. Inspected SVG output of the minimap drawing logic with stub primitives for two floors and the crossing, adjusted label contrast and the exit. Lobby extents stayed within 9.5–77.6% of height on four ratios, above cards at 83.1%. Three reference builds, 155 carousel checks and 1300 route trips with sampled shortcuts passed. Unity pending.
-
-**V2 • CHOICE-01, CHOICE-02, FILM-01 • from bd23e7f** Both water decisions now derive a sealed symbol from the active save. Bottles keep the sorted tote. Dump requires an explicit action by the quay. A branch symbol, ripple, spreading plume, moving fish and care sequence share replay and retry logic. Added an adult trolley lesson and pump detail using the same equipment. Development reference build, 34 clips across 7 lessons, 5 decisions in both orders, carry flags on reload, 720 pickup orders, retries and unchanged final 110 points passed outside Unity. Unity pending.
-
-**V2 • WORLD-01 • from 9914f3f** Replaced the blocked west fence section with swinging leaves and a deck threshold. Added continuous walks, protected zebra, pedestrian priority, quay barrier and a true Nile destination. Kept the market gate and produce stall. Blender inspection from above and sidewalk height used C# structural geometry. Separated pier and hinge, cleared the waterfront palms. Space passed 93 footprints, ≥0.486 m traffic clearance and 5922 reachable cells. Development reference build and 1300 directed trips with 62410 links passed. Unity pending.
-
-**V2 • TOOL-01 • from bb0ba86** Matched the packed right hand to a tilted D grip in both views. Added finger lever, articulated padded jaws and one grip-to-load offset for practice and film. Compared two Blender hand poses with the actual packed wrist and proxy sleeve. Chose −28° roll. Development reference build passed, 103/10200 samples within handle radius, eight sectors, 240 projection cases and full non-route StrideTest passed. Unity pending.
-
-**V2 • HOME-01, HOME-02, MOTION-01 • from 51f3de1** Align both rear walls behind the staircase. Expand the house, guard and landing, reshape bedding and redirect both aisles. Keep crop beds non-walkable with a 319 mm boundary and tangent-limited controller requests. Add PatioSide and PatioFront. External compile, 1,300 route pairs, 116,640 rim sweeps and stair envelopes passed. Blender proxy inspection of furnished rooms and both flight directions led to smaller nightstands and another clearance check. Canopy harness sampled 52,758 triangles and 246 wood axes. Unity pending.
-
-**V2 • STATE-01 • from ba6729d** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief. External development compile and story suite passed, including 90 seconds of user wait, exception, timeout, double disposal, repeated releases and v1 restore. Unity pending.
+Branch `feature/maadi-restoration`, project tree `1c0099213edfa38337764dd60f03b80a1fe02221`. Source checks passed after eight incremental changes. The [handover](HANDOVER.md) identifies the next player tests and [test report](TEST_REPORT.md) records each revision. No change to the packed family assets, package versions, mission order or serialized v1 fields. The external tests cannot confirm animation, mobile interaction or cloud build state. The 13 owner acceptance checks remain open.
 
 ## Corrective source • [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622)
 
@@ -28,7 +16,7 @@ The wider family home opens onto a shared patch for litter, standing water and t
 
 **Earlier source states**
 
-## Latest source • combined update
+## Earlier source • combined update
 
 The development branch [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration) carries [b10e331](https://github.com/mqindil/G1/commit/b10e33188493f287e1908e9322cd22707b2b99b7). [The source checkpoints](HANDOVER.md) extend the same Courtyard scene, original controller and URP project. All previously tracked metadata, scene, package and project setting files match 397d779. Four family meshes were refined in place. Three new partial scripts have their own metadata.
 

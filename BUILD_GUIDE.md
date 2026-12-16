@@ -63,7 +63,10 @@ Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspec
 
 | Entry | Check |
 | --- | --- |
-| ReviewResume | Interrupt a live comparison, return through the lobby, discard both RenderTextures and confirm refreshed choices, one Continue and access to planting. Also suspend and kill a separate device run |
+| RiverRecovery | Open the water choice and follow live stick input from the observer through the gate and both pavements. Check Dump, retry, then the isolated adult request and planting preview. The probe sets poses for the later correct actions |
+| NileWalk | Start from the saved river choice at the garden. Require the west gate, two curbs, a free zebra and an anchored marker. Wait at the quay without activating Dump |
+| NearCurb, FarCurb | Compare sidewalk width, traffic, crossing, sightlines and horizon at eye height. Continue on foot in both directions |
+| ReviewResume | Interrupt a live comparison, return through the lobby, simulate two pauses and discard both RenderTextures each time. Confirm refreshed choices, one Continue and access to planting. Also suspend and kill a separate device run |
 | ReviewTouch | Start here. Restore pending pump review. Inject overlapping taps on Replay and Continue. Expect one release each, the control lock cleared and PlantKit preview accessible with six deposits and a full tank |
 | RetryToPlant | Confirm at the river lookout, check rollback, then request Grandpa and use the observer point. Only the voluntary replay may repeat the film |
 | FigPractice | Run actual work actions at each test pose from Dig through Irrigate. Check the saved step after each action. At dusk expect moist earth, a guarded young fig and no early points |
@@ -86,7 +89,7 @@ Use Unity 6000.0.58f2 with a visible Game view. Choose Growing Street → Inspec
 | LobbyPlay, LobbyMap, LobbyInventory, LobbyProgress, LobbyChallenge | Test a swipe, a cancelled drag, either arrow and a repeat tap on every card. Check district zoom, inventory orbit, journal, local ready and Back. Confirm no bottom strip in full views. |
 | LobbyProfile, LobbyBack | Check the side seam, swept fringe, hood, pack and shoe contact |
 | Bedroom, Staircase, Hall, Kitchen, Arrival | Door anchor with player offsets and camera turns, landing turns, furniture, route and camera clearance |
-| CleaningDemo 1–8, PumpDemo 1–3, PlantingDemo 1–6, WasteDemo 1–4 | Gloves, paper, bottle and wrapper with matching trays, supervised pump, young fig, clean tap and shutoff, unrelated examples |
+| CleaningDemo 1–8, PumpDemo 1–4, PlantingDemo 1–6, WasteDemo 1–4 | Gloves, paper, bottle and wrapper with matching trays, supervised pump, young fig, clean tap and shutoff, unrelated examples |
 | Cleaning, Sorting, Dig, Fill, Water | Grabber, retry, trowel, clean source and measured dose |
 | Resume | Advance to a carried bottle, reject an invalid primary, read the previous task, restore the good primary and re-enter |
 

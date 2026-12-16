@@ -1,20 +1,15 @@
 # Change history
 
-**V2 • NAV-01, STATE-01, CHOICE-02, MOTION-01 • from 83c4884** Checked the first turn from the actual player position against expanded footprints. Made the comparison redraw after repeated graphics losses. NileWalk now starts at the pump observation area. Added RiverRecovery through contextual Dump, retry, assisted pumping and planting. Out-and-back traces now reject incomplete travel.
+## 16 December 2026 • corrective V2
 
-**V2 • WORLD-02 • from 4dc6b1c** Grouped low rooftops near the river and varied setbacks around orchard lanes. Opened the sightline over the opposite bank with terraced strips, staggered trees and a distant tree belt. Kept the existing four batches, animated sailboats, materials, estate boundaries and number of balcony planting calls.
-
-**V2 • UI-01, NAV-01, NAV-02 • from b871a97** Reframed the live orbit, kept other residents out of Play, compacted the carousel and HUD. Added floor plans, doorway and stair transfers, people and street symbols, thinner gold directions, tapered callouts and grid visibility shortcuts shared with guidance.
-
-**V2 • CHOICE-01, CHOICE-02, FILM-01 • from bd23e7f** Both water decisions now derive a sealed symbol from the active save. Bottles keep the sorted tote. Dump requires an explicit action by the quay. A branch symbol, ripple, spreading plume, moving fish and care sequence share replay and retry logic. Added an adult trolley lesson and pump detail using the same equipment.
-
-**V2 • WORLD-01 • from 9914f3f** Replaced the blocked west fence section with swinging leaves and a deck threshold. Added continuous walks, protected zebra, pedestrian priority, quay barrier and a true Nile destination. Kept the market gate and produce stall.
-
-**V2 • TOOL-01 • from bb0ba86** Matched the packed right hand to a tilted D grip in both views. Added finger lever, articulated padded jaws and one grip-to-load offset for practice and film.
-
-**V2 • HOME-01, HOME-02, MOTION-01 • from 51f3de1** Align both rear walls behind the staircase. Expand the house, guard and landing, reshape bedding and redirect both aisles. Keep crop beds non-walkable with a 319 mm boundary and tangent-limited controller requests. Add PatioSide and PatioFront.
-
-**V2 • STATE-01 • from ba6729d** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief.
+- [51f3de1](https://github.com/mqindil/G1/commit/51f3de1b5608d78c80082d8b0debcc383bb55648) **STATE-01** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief.
+- [bb0ba86](https://github.com/mqindil/G1/commit/bb0ba861499b0a805421862bf0a131d4799a5a49) **HOME-01, HOME-02, MOTION-01** Align both rear walls behind the staircase. Expand the house, guard and landing, reshape bedding and redirect both aisles. Keep crop beds non-walkable with a 319 mm boundary and tangent-limited controller requests. Add PatioSide and PatioFront.
+- [9914f3f](https://github.com/mqindil/G1/commit/9914f3f44e54825beffe06cf5b786adee659298b) **TOOL-01** Matched the packed right hand to a tilted D grip in both views. Added finger lever, articulated padded jaws and one grip-to-load offset for practice and film.
+- [bd23e7f](https://github.com/mqindil/G1/commit/bd23e7fd74b5a687d27beba44b027c9494719ae4) **WORLD-01** Replaced the blocked west fence section with swinging leaves and a deck threshold. Added continuous walks, protected zebra, pedestrian priority, quay barrier and a true Nile destination. Kept the market gate and produce stall.
+- [b871a97](https://github.com/mqindil/G1/commit/b871a9747d31c96c0c5058b66dac7f611abf526e) **CHOICE-01, CHOICE-02, FILM-01** Both water decisions now derive a sealed symbol from the active save. Bottles keep the sorted tote. Dump requires an explicit action by the quay. A branch symbol, ripple, spreading plume, moving fish and care sequence share replay and retry logic. Added an adult trolley lesson and pump detail using the same equipment.
+- [4dc6b1c](https://github.com/mqindil/G1/commit/4dc6b1c9229930096cbf5a5ec36cd2a29fe2f38f) **UI-01, NAV-01, NAV-02** Reframed the live orbit, kept other residents out of Play, compacted the carousel and HUD. Added floor plans, doorway and stair transfers, people and street symbols, thinner gold directions, tapered callouts and grid visibility shortcuts shared with guidance.
+- [83c4884](https://github.com/mqindil/G1/commit/83c48847fcb2865747eeb5f6f8ac9feee25ea403) **WORLD-02** Grouped low rooftops near the river and varied setbacks around orchard lanes. Opened the sightline over the opposite bank with terraced strips, staggered trees and a distant tree belt. Kept the existing four batches, animated sailboats, materials, estate boundaries and number of balcony planting calls.
+- [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1) **NAV-01, STATE-01, CHOICE-02, MOTION-01** Checked the first turn from the actual player position against expanded footprints. Made the comparison redraw after repeated graphics losses. NileWalk now starts at the pump observation area. Added RiverRecovery through contextual Dump, retry, assisted pumping and planting. Out-and-back traces now reject incomplete travel.
 
 ## Corrective update • 15 December 2026
 

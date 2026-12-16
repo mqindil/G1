@@ -1,5 +1,11 @@
 # Issues and limitations
 
+## Corrective V2 • open player checks
+
+The original leg collapse and comparison freeze remain open pending actual device evidence. The earlier APK views do not identify the tested revision. A synthetic loss of both render targets and an injected exception cannot reproduce every OS pause or process death. Test the choice before travel, replay after return, repeat tap, completed handoff and next task with an isolated real profile.
+
+Compare both sight lines along the stairs, camera when turning through doorways, planter contact under sustained diagonal input, foot support at curb transitions, traffic reservations, trolley docking, both grabber grips, label clearance, distant field visibility and the live map at narrow and wide aspect ratios. Check English and retained Arabic paths. No native player build or Unity Cloud status was verified in this pass.
+
 ## Corrective update • open validation for 93f5ffb
 
 - The conflicting touch guards were reproducible by source inspection. A real touch run through What If, rapid taps, OS suspension and recovery remains open. Verify a failed film resumes the last durable checkpoint via Continue. Time spent choosing must never expire.

@@ -1,20 +1,11 @@
 # نقطة الاستكمال
 
-**V2 • NAV-01, STATE-01, CHOICE-02, MOTION-01 • from 83c4884** Recheck the final tree in a clean checkout. Run ReviewResume, RiverRecovery, StairRun and PatioRun in Unity. These player scenarios have only been compiled here.
+## بعد [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1) • ١٦ ديسمبر ٢٠٢٦
 
-**V2 • WORLD-02 • from 4dc6b1c** Re-run the clean integrated tests. On device capture NearCurb, FarCurb and NileWalk, inspect the bank, field legibility, traffic and cost with the actual shaders.
-
-**V2 • UI-01, NAV-01, NAV-02 • from b871a97** Review low-rise village backdrop. In Unity exercise swipe, touch, expanded map, return, rotation and off-axis markers on the stairs and at the gate.
-
-**V2 • CHOICE-01, CHOICE-02, FILM-01 • from bd23e7f** Run PumpDemo steps 1–4, PumpTransit, PumpRun, NileWalk, WaterRetry, RetryToPlant, ReviewTouch and ReviewResume. Check real grips, camera clearance and touch. Next refine HUD and route.
-
-**V2 • WORLD-01 • from 9914f3f** Run NileRoute, NearCurb, FarCurb and NileWalk in a development player. Confirm the car stop, hinge, feet and crossing. Bind Dump to actual arrival.
-
-**V2 • TOOL-01 • from bb0ba86** Walk the physical west gate and crossing. In Unity inspect both wrists through pickup, sorting, camera and tool switches.
-
-**V2 • HOME-01, HOME-02, MOTION-01 • from 51f3de1** Inspect StairRun and all three Patio probes on device. Fit an ergonomic grabber to the measured wrist.
-
-**V2 • STATE-01 • from ba6729d** Expand the stairwell and both bedrooms, then test the reported planter edge and grip.
+1. هات آخر نسخة من `feature/maadi-restoration` وقارن بصمة مجلد اللعبة بـ [نقطة التسليم](HANDOVER.md). افتح Unity 6000.0.58f2 وشغّل كل تجربة من Growing Street → Inspect Courtyard في جلسة Play منفصلة.
+2. ابدأ بـ ReviewTouch ثم ReviewResume وRiverRecovery. جرّب اختيار الجد الأول كمان. اختبر الرجوع بعد قفل التطبيق من القرار، أثناء الفيلم، عند المقارنة وبعد Continue. راجع الست قطع، حالة الخزان، النقاط والوصول للزراعة مرة واحدة.
+3. سجّل StairRun وPatioRun وPatioFront وPatioSide وقارن صور الرجلين وملفات CSV. جرّب السلم في الاتجاهين، البلكونتين، الفرش، الكاميرا والملقاط من المنظورين. امشِ من الجنينة للنيل وارجع. راقب البوابة والممر والعربيات ومكان ظهور Dump.
+4. راجع اللوبي والكروت الخمسة، الخريطة والرجوع منها، أول مرة لعب، كل عروض الأدوات، نمو الشجرة، التدوير والتحدي المحلي. قِس الأداء في تجربة عادية على الموبايل وسجّل رقم النسخة والصور والنتائج في [الجدول](ROADMAP.md). صاحب المشروع هيتولى البناء بنفسه.
 
 ## بعد [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622)
 

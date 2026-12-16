@@ -14,6 +14,8 @@ The full actions, constraints and camera intent are preserved in [the brief](MAS
 - Find the marked soil and collect a planting kit. The lesson demonstrates a site, soil, roots, clean water and care. Select a trowel to dig, the sapling to place, then the trowel to cover. Fill at the front of the blue tap and water once. Each step owns a tool and visible world change. Return on foot at night and sleep by the bed. A slightly taller sapling precedes repeated light and care over four weeks. It remains a young fig. Award 50 points after the sequence.
 - Revisit the stored materials for reuse, recycling and safe disposal. The introductory examples should not disclose the answers. Give both choices equal weight. Selecting a route provides no points. After an accepted handoff, compare the real outcome with an imagined alternative. After an unsuitable choice, use a safe lookout, watch the same film and retry with the earlier deliveries intact. Offer a still and optional replay when the child has seen that consequence already.
 
+The route to the Nile uses the family gate, two sidewalks and a protected zebra crossing. Only at the overlook can the child confirm Dump. The fictional branch uses a projection and a temporary river effect. The adult remains responsible for the real tank. Return to the decision with no award. A correct choice still presents the unseen alternative and allows replay.
+
 | Material | Real action | Alternative and possible impact |
 | --- | --- | --- |
 | Paper | Walk to paper desk and hand over sheets | Watch smoke affect the air from safety. No ignition or instructions |

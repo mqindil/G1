@@ -1,5 +1,11 @@
 # Decision record
 
+## 16 December 2026 • V2
+
+- Keep one reverse field for the ground route. Test the first shortcut from the controller position because a centre-only test missed a pump corner at 24 Hz. Use the same flight and gate geometry for travel and display.
+- Derive the sealed prop from saved decisions. Gate Dump by destination and user action. Share the water consequence across the two water decisions and retain the existing four-bit history.
+- Keep the player's comparison wait untimed. Guard active playback, restore a lost render pair and recover through the pending save on failure. Keep all 13 acceptance cases open until device evidence is available.
+
 ## 15 December 2026 • corrective decisions
 
 A waiting What If comparison owns its buttons even while world input is locked. Consume one release immediately. Persist the watched film separately from closing the comparison. Run cutscenes with capped unscaled deltas and recover to the saved profile on errors or an active playback timeout. Waiting for the child has no timeout.

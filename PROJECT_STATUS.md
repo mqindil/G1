@@ -1,22 +1,12 @@
-# Our Growing Street · 15 ديسمبر 2026
+# Our Growing Street · 16 ديسمبر 2026
 
-**V2 • NAV-01, STATE-01, CHOICE-02, MOTION-01 • from 83c4884** Checked the first turn from the actual player position against expanded footprints. Made the comparison redraw after repeated graphics losses. NileWalk now starts at the pump observation area. Added RiverRecovery through contextual Dump, retry, assisted pumping and planting. Out-and-back traces now reject incomplete travel. Device open.
+## تحديث V2 على [فرع التطوير](https://github.com/mqindil/G1/tree/feature/maadi-restoration)
 
-**V2 • WORLD-02 • from 4dc6b1c** Grouped low rooftops near the river and varied setbacks around orchard lanes. Opened the sightline over the opposite bank with terraced strips, staggered trees and a distant tree belt. Kept the existing four batches, animated sailboats, materials, estate boundaries and number of balcony planting calls. Device open.
+آخر كود اتفحص من نسخة نظيفة هو [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1). التعديلات شملت استرجاع القرار، البيت والسلم، حركة حمزة وقبضة الملقاط، طريق النيل والعبور، المضخة، اللوبي والخريطة. كل بنود [المتابعة](ROADMAP.md) محتاجة تجربة فعلية. [نتائج الفحص](TEST_REPORT.md) بتفرّق بين اختبار الكود والمعاينات الهندسية وتجربة الموبايل.
 
-**V2 • UI-01, NAV-01, NAV-02 • from b871a97** Reframed the live orbit, kept other residents out of Play, compacted the carousel and HUD. Added floor plans, doorway and stair transfers, people and street symbols, thinner gold directions, tapered callouts and grid visibility shortcuts shared with guidance. Device open.
+ما اتعملش بناء أو رفع على Unity. حالة Android #12 تحت تخص نسخة أقدم. أول تجربة في Unity هي ReviewTouch وبعدها ReviewResume وRiverRecovery. [خطوات التنفيذ](NEXT_STEPS.md).
 
-**V2 • CHOICE-01, CHOICE-02, FILM-01 • from bd23e7f** Both water decisions now derive a sealed symbol from the active save. Bottles keep the sorted tote. Dump requires an explicit action by the quay. A branch symbol, ripple, spreading plume, moving fish and care sequence share replay and retry logic. Added an adult trolley lesson and pump detail using the same equipment. Device open.
-
-**V2 • WORLD-01 • from 9914f3f** Replaced the blocked west fence section with swinging leaves and a deck threshold. Added continuous walks, protected zebra, pedestrian priority, quay barrier and a true Nile destination. Kept the market gate and produce stall. Device open.
-
-**V2 • TOOL-01 • from bb0ba86** Matched the packed right hand to a tilted D grip in both views. Added finger lever, articulated padded jaws and one grip-to-load offset for practice and film. Device open.
-
-**V2 • HOME-01, HOME-02, MOTION-01 • from 51f3de1** Align both rear walls behind the staircase. Expand the house, guard and landing, reshape bedding and redirect both aisles. Keep crop beds non-walkable with a 319 mm boundary and tangent-limited controller requests. Add PatioSide and PatioFront. Device open.
-
-**V2 • STATE-01 • from ba6729d** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief. Device open.
-
-## التحديث التصحيحي على [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration)
+## التحديث التصحيحي السابق على [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration)
 
 آخر كود اتراجع من نسخة نظيفة هو [93f5ffb](https://github.com/mqindil/G1/commit/93f5ffb3aecf8adadcc7c3ee4c1e89b1dfc69622). [سجل التسليم](HANDOVER.md) فيه السبع مراحل والنتايج.
 

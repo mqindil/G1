@@ -2,7 +2,7 @@
 
 ## Corrective V2 • 16 December 2026
 
-The seven new APK views are the visual baseline. They do not identify a commit or demonstrate What If completion. Start from ba6729d, last game change 93f5ffb. Each item stays open through actual player verification. See [evidence](TEST_REPORT.md) and [handover](HANDOVER.md).
+The seven new APK views are the visual baseline. They do not identify a commit or demonstrate What If completion. Baseline `ba6729d`, current tested source [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1). Each item stays open through actual player verification. See [evidence](TEST_REPORT.md) and [handover](HANDOVER.md).
 
 | ID | Device acceptance | Source under Assets/Scripts | Progress |
 | --- | --- | --- |

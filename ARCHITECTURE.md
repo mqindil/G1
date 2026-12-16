@@ -6,6 +6,12 @@ The Unity root is GrowingStreetUnity. ProjectSettings/ProjectVersion.txt records
 
 Assets/Editor/StreetRenderSetup.cs creates StreetRenderer and StreetURP in Assets/Rendering plus Resources/Art/CourtyardLit.mat, applies them across quality settings and handles WebGL compilation. StreetEditor.cs provides project menu actions. Keep transient Library caches, machine settings, credentials, logs and exports out of source.
 
+## V2 integration
+
+- The house local axes use Bedroom.Origin. The two storeys share one rear wall plane. Walkable treads, foot support, landing points, minimap and ground ribbon use the same FlightZ and measured run. GardenReach.AlongRim removes inward horizontal movement before the capsule sweep.
+- PatioRoute reserves the road except at the crossing. Straight tests every touched survey cell, FirstTurn checks continuous departure, and NeighbourhoodTraffic plus MovePlayer reserve the crossing at runtime. The camera and edge hint never own the destination transform. MaadiSkyline still emits four distant batches.
+- Restoration derives RiverToken and AtRiverBranch from the v1 fields. StreetDecisions drives nested Film and Review iterators through DecisionPlayback. Active playback has a watchdog. ReviewInput owns the unlimited choice wait. StreetInspection injects input through the normal hit areas and shadows saves only in development.
+
 ## Runtime ownership
 
 All paths below are in Assets/Scripts. The partial GardenGame MonoBehaviour is launched after Courtyard loads. Awake loads the interface and adventure. EnsureGarden constructs a single shared scene. Update dispatches input, interaction and CharacterController movement. LateUpdate poses actors and frames the view. OnGUI paints IMGUI controls within the safe area. busy blocks conflicting commands during action coroutines. No server or personal account is required in the game.
