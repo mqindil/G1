@@ -1,5 +1,9 @@
 # Change history
 
+## V3 • STATE-01 • GARDEN-01 • UX-01
+
+Isolated later crops, their colliders and foot constraints. Added film pause, loss-tolerant comparisons, branch traces and lesson icons.
+
 ## 16 December 2026 • corrective V2
 
 - [51f3de1](https://github.com/mqindil/G1/commit/51f3de1b5608d78c80082d8b0debcc383bb55648) **STATE-01** Guard nested playback, camera disposal, mobile graphics loss and re-entry after interruption. Add ReviewResume and record the owner’s V2 brief.

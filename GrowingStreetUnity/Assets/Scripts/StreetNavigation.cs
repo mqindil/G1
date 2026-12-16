@@ -73,7 +73,13 @@ namespace GrowingStreet
 
         public void Dispose()
         {
-            while(stack.Count>0) (stack.Pop() as IDisposable)?.Dispose();
+            Exception first=null;
+            while(stack.Count>0)
+            {
+                try { (stack.Pop() as IDisposable)?.Dispose(); }
+                catch(Exception error) { first??=error; }
+            }
+            if(first!=null) throw first;
         }
     }
 

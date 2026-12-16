@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • STATE-01 • GARDEN-01 • UX-01
+
+Run OpenLawn, ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, ReviewTouch and ReviewResume on device. Confirm pause, replay, two releases and the next saved task. Freeze cause unconfirmed. Next implement MAP and NAV.
+
 ## Corrective V2 • open player checks
 
 The original leg collapse and comparison freeze remain open pending actual device evidence. The earlier APK views do not identify the tested revision. A synthetic loss of both render targets and an injected exception cannot reproduce every OS pause or process death. Test the choice before travel, replay after return, repeat tap, completed handoff and next task with an isolated real profile.

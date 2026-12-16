@@ -1,5 +1,9 @@
 # Delivery roadmap
 
+## V3 • STATE-01 • GARDEN-01 • UX-01
+
+Source only. Isolated later crops, their colliders and foot constraints. Added film pause, loss-tolerant comparisons, branch traces and lesson icons. Run OpenLawn, ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, ReviewTouch and ReviewResume on device. Confirm pause, replay, two releases and the next saved task. Freeze cause unconfirmed. Next implement MAP and NAV.
+
 ## Corrective V2 • 16 December 2026
 
 The seven new APK views are the visual baseline. They do not identify a commit or demonstrate What If completion. Baseline `ba6729d`, current tested source [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1). Each item stays open through actual player verification. See [evidence](TEST_REPORT.md) and [handover](HANDOVER.md).

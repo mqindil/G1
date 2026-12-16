@@ -16,7 +16,35 @@ namespace GrowingStreet
         int selectedOption=-1, filmKind;
         readonly ReviewInput review=new();
         int comparing=>review.Decision;
-        bool ButtonsActive=>review.AllowsButtons(busy,demonstration!=null);
+        bool filmHeld;
+        bool CanPauseFilm=>negative && playback!=null && comparing<0;
+        bool ButtonsActive=>CanPauseFilm || review.AllowsButtons(busy,demonstration!=null);
+
+        void ToggleFilm()
+        {
+            if(!CanPauseFilm) return;
+            filmHeld=!filmHeld;
+            buttons.Clear();
+            touchButtons.Clear();
+        }
+
+        void TraceReview(string phase,int decision)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Debug.Log($"WhatIf {phase} id={decision} task={Step} water={story.waterPlan} delivered={story.delivered} seen={story.seen} pending={story.pendingReview} points={story.Points}");
+#endif
+        }
+
+        bool StillReady(int i)=>cards[i] && cards[i].IsCreated();
+        bool PrepareStill(int slot)
+        {
+            try
+            {
+                if(!cards[slot]) cards[slot]=new RenderTexture(384,240,16){name="Destination "+slot};
+                return StillReady(slot) || cards[slot].Create();
+            }
+            catch(System.Exception error) { Debug.LogException(error); return false; }
+        }
 
         void AnswerReview(bool replay)
         {
@@ -29,12 +57,7 @@ namespace GrowingStreet
         // readback, continuous minimap cameras or duplicated destination assets.
         IEnumerator Photograph(int slot,Vector3 from,Vector3 aim,float fov=47)
         {
-            if(!cards[slot])
-            {
-                cards[slot]=new RenderTexture(384,240,16){name="Destination "+slot};
-            }
-            if(!cards[slot].IsCreated() && !cards[slot].Create())
-                throw new System.InvalidOperationException("Cannot render destination");
+            if(!PrepareStill(slot)) yield break;
             var cameraObject=new GameObject("Choice still");
             cameraObject.transform.SetParent(transform,false);
             var cam=cameraObject.AddComponent<Camera>();
@@ -103,7 +126,14 @@ namespace GrowingStreet
                 bool selected=!comparison && i==selectedOption;
                 Plate(card,selected?Sand:Panel,selected?Sand:Edge,h*.026f);
                 Rect picture=Area(card,.028f,.04f,.944f,.705f);
-                if(cards[i]) GUI.DrawTexture(picture,cards[i],ScaleMode.ScaleToFit,false);
+                if(StillReady(i)) GUI.DrawTexture(picture,cards[i],ScaleMode.ScaleToFit,false);
+                else
+                {
+                    bool service=comparison?i==0:i==(decision&1);
+                    Glyph symbol=service?(decision==4?Glyph.Duo:Glyph.Dump):
+                        decision==0?Glyph.Sun:decision==2?Glyph.Home:Glyph.Map;
+                    Icon(Around(picture.center,picture.height*.53f),symbol,selected?Ink:Ivory);
+                }
                 string label=comparison?(i==0?Healthy[decision]:Risks[Restoration.Film(decision)]):Options[decision*2+i];
                 DrawText(Area(card,.02f,.766f,.96f,.193f),null,label,.05f*h,selected?Ink:Ivory,true);
                 if(comparison)
@@ -117,13 +147,13 @@ namespace GrowingStreet
             }
             if(comparison)
             {
-                Button(Area(r,.177f,.797f,.29f,.146f),890,null,"Replay",()=>AnswerReview(true));
-                Button(Area(r,.537f,.797f,.29f,.146f),891,null,"Continue",()=>AnswerReview(false),true);
+                Button(Area(r,.177f,.797f,.29f,.146f),890,null,"Replay",()=>AnswerReview(true),false,Glyph.Replay);
+                Button(Area(r,.537f,.797f,.29f,.146f),891,null,"Continue",()=>AnswerReview(false),true,Glyph.Play);
             }
             else
             {
                 if(selectedOption>=0)
-                    Button(Area(r,.35f,.797f,.30f,.146f),42,null,"Go",()=>ChooseRoute(selectedOption),true);
+                    Button(Area(r,.35f,.797f,.30f,.146f),42,null,"Go",()=>ChooseRoute(selectedOption),true,Glyph.Play);
                 RoundButton(new Rect(r.x,r.y,.12f*h,.12f*h),44,Glyph.Back,Resume);
             }
         }
@@ -331,7 +361,7 @@ namespace GrowingStreet
             review.Reset();
             buttons.Clear();
             touchButtons.Clear();
-            negative=storyCamera=busy=false;
+            filmHeld=negative=storyCamera=busy=false;
             outcomeLabel=null;
             cutFade=lesson=0;
         }
@@ -350,7 +380,7 @@ namespace GrowingStreet
             var run=playback=new DecisionPlayback(action);
             while(playback==run)
             {
-                if(applicationPaused) { yield return null; continue; }
+                if(applicationPaused || filmHeld) { yield return null; continue; }
                 object frame;
                 try
                 {
@@ -362,6 +392,7 @@ namespace GrowingStreet
                 }
                 catch(System.Exception error)
                 {
+                    TraceReview("recover",comparing);
                     Debug.LogException(error);
                     CancelDecision();
                     RecoverDecision();
@@ -381,6 +412,7 @@ namespace GrowingStreet
 
         IEnumerator WrongTurn(int decision)
         {
+            TraceReview("retry",decision);
             // Repeated choices show the brief symbolic response only. The
             // first visit and the alternate preview share the complete film.
             if(story.AtRiverBranch && story.Watched(decision))
@@ -436,16 +468,15 @@ namespace GrowingStreet
                 buttons.Clear();
                 touchButtons.Clear();
                 review.Open(decision);
+                TraceReview("open",decision);
                 int failures=0;
                 while(review.Waiting)
                 {
-                    // A mobile graphics context can discard both stills. Redraw
-                    // after each loss without consuming Continue. Repeated
-                    // allocation failures return to the saved comparison.
-                    if(cards[0].IsCreated() && cards[1].IsCreated()) failures=0;
-                    else
+                    // After context loss try twice, then keep the labelled
+                    // controls usable even if the GPU cannot allocate a still.
+                    if(StillReady(0) && StillReady(1)) failures=0;
+                    else if(failures++<2)
                     {
-                        if(++failures>2) throw new System.InvalidOperationException("Comparison textures unavailable");
                         review.Reset();
                         buttons.Clear();
                         touchButtons.Clear();
@@ -457,6 +488,7 @@ namespace GrowingStreet
                     yield return null;
                 }
                 bool replay=review.Replay;
+                TraceReview(replay?"replay":"continue",decision);
                 review.Reset();
                 if(!replay) break;
                 yield return Simulation(film);

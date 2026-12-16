@@ -174,8 +174,8 @@ static class StoryTest
             }
             Check(side>0?x>PatioRoute.NearCurb:x<PatioRoute.FarCurb,"Failed to cross");
         }
-        Check(layouts.Length==2 && paths==2*26*25,"Incomplete reachability matrix");
-        Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, 10 observer-to-quay traces including traffic holds, both trolley locations");
+        Check(layouts.Length==4 && paths==4*26*25,"Incomplete reachability matrix");
+        Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, 20 observer-to-quay traces including traffic holds, both trolley locations with and without crop beds");
     }
 
     static void PlaybackTests()
@@ -214,6 +214,22 @@ static class StoryTest
             run.Dispose();
             Check(disposed==2*(mode+1) && !run.Next(0,true,out _),"cancel closes each iterator once");
         }
+        System.Collections.IEnumerator BrokenCleanup()
+        {
+            try { yield return null; }
+            finally { throw new InvalidOperationException("cleanup"); }
+        }
+        bool restored=false;
+        System.Collections.IEnumerator Host()
+        {
+            try { yield return BrokenCleanup(); }
+            finally { restored=true; }
+        }
+        var broken=new DecisionPlayback(Host());
+        broken.Next(.01f,false,out _);
+        try { broken.Dispose(); }
+        catch(InvalidOperationException e) when(e.Message=="cleanup") { }
+        Check(restored && !broken.Next(0,true,out _),"restore even after nested cleanup failure");
         Console.WriteLine("Nested playback passed cancel, 90 s choice, exception, watchdog and double disposal");
     }
 

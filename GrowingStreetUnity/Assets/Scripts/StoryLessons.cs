@@ -44,16 +44,17 @@ namespace GrowingStreet
                 Fill(bar,i<index?Mint:Edge,.005f*h);
                 if(i==index) Fill(Area(bar,0,0,d.MotionTime,1),Sand,.005f*h);
             }
-            if(d.Index>0) Button(Area(r,.027f,.834f,.218f,.15f),820,null,"Previous",()=>LessonInput(-1));
-            Button(Area(r,.26f,.834f,.205f,.15f),821,null,"Replay",()=>LessonInput(0));
-            if(d.Phase<1) Button(Area(r,.48f,.834f,.20f,.15f),823,null,d.Paused?"Resume":"Pause",d.TogglePause);
+            if(d.Index>0) Button(Area(r,.027f,.834f,.218f,.15f),820,null,"Previous",()=>LessonInput(-1),false,Glyph.Back);
+            Button(Area(r,.26f,.834f,.205f,.15f),821,null,"Replay",()=>LessonInput(0),false,Glyph.Replay);
+            if(d.Phase<1) Button(Area(r,.48f,.834f,.20f,.15f),823,null,d.Paused?"Resume":"Pause",d.TogglePause,false,d.Paused?Glyph.Play:Glyph.Pause);
             var next=Area(r,.695f,.834f,.278f,.15f);
             string label=d.Result?"Start Task":"Next";
-            if(d.Phase>=1) Button(next,822,null,label,()=>LessonInput(1),true);
+            if(d.Phase>=1) Button(next,822,null,label,()=>LessonInput(1),true,d.Result?Glyph.Play:Glyph.Next);
             else
             {
                 Plate(next,Panel,Edge,.04f*h);
-                DrawText(next,null,label,h*.059f,new Color(.8f,.86f,.83f,.65f),true);
+                Icon(Area(next,.065f,.25f,.15f,.5f),d.Result?Glyph.Play:Glyph.Next,Edge);
+                DrawText(Area(next,.205f,0,.76f,1),null,label,h*.059f,new Color(.8f,.86f,.83f,.65f),true);
             }
         }
 

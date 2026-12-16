@@ -15,7 +15,8 @@ namespace GrowingStreet
             PlantingDemo, Dig, Fill, Water, WasteDemo, Resume, BeanDemo, HarvestDemo, FullMap, FullInventory, LocalReady, Kitchen, LobbyProfile, LobbyBack, LunchDemo, StairRun, PatioRun, GripView, Onboarding, BrothersBalcony, GrandparentsRoom,
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
             PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
-            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront, NileWalk, NearCurb, FarCurb, RiverRecovery
+            MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront, NileWalk, NearCurb, FarCurb, RiverRecovery,
+            ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, OpenLawn
         }
 
         Inspection inspect;
@@ -118,6 +119,10 @@ namespace GrowingStreet
                 if(inspect==Inspection.LunchDemo) PlayerPrefs.SetInt(CompletedKey,2);
                 if(inspect==Inspection.HarvestDemo) PlayerPrefs.SetInt("bed1",6);
             }
+            int branch=(int)inspect-(int)Inspection.ReviewPaper;
+            if(branch>=0 && branch<4)
+                seed=new Restoration {task=branch==3?TaskId.Done:TaskId.Choose,sorted=63,
+                    delivered=branch+1,pendingReview=branch+1,seen=(1<<branch)-1};
             if(!seed.Valid()) throw new System.InvalidOperationException("Invalid inspection state");
             PlayerPrefs.SetString(StoryKey,JsonUtility.ToJson(seed));
             capturePending=true;
@@ -398,6 +403,12 @@ namespace GrowingStreet
                             }
                             yield return TouchProbe(false);
                             break;
+                        case Inspection.ReviewPaper:
+                        case Inspection.ReviewPlastic:
+                        case Inspection.ReviewDrain:
+                        case Inspection.ReviewTank:
+                            yield return TouchProbe(true,(int)inspect-(int)Inspection.ReviewPaper);
+                            break;
                         case Inspection.ReviewTouch:
                             yield return TouchProbe(true);
                             break;
@@ -448,10 +459,23 @@ namespace GrowingStreet
                             break;
                         case Inspection.BrothersBalcony: SetInspectionPose(Bedroom.Upstairs+new Vector3(-1.76f,.035f,5.09f),180); break;
                         case Inspection.GrandparentsRoom: SetInspectionPose(Bedroom.Upstairs+new Vector3(1.76f,.035f,1.07f),0); break;
+                        case Inspection.OpenLawn:
+                            if(cropGarden.gameObject.activeInHierarchy || hamza.RaisedBeds)
+                                throw new System.InvalidOperationException("Opening planters active");
+                            SetInspectionPose(new Vector3(0,.04f,-1.25f),0);
+                            for(int frame=0;frame<180 && hero.position.z<1;frame++)
+                            {
+                                MovePlayer(new Vector3(0,-.04f,.033f));
+                                if(hero.position.y>.14f) throw new System.InvalidOperationException("Invisible bed surface");
+                                yield return null;
+                            }
+                            if(hero.position.z<1) throw new System.InvalidOperationException("Blocked opening lawn");
+                            break;
                         case Inspection.StairRun:
                         case Inspection.PatioSide:
                         case Inspection.PatioFront:
                         case Inspection.PatioRun:
+                            if(inspect!=Inspection.StairRun) StartGarden();
                             yield return WalkProbe(inspect==Inspection.StairRun);
                             break;
                         case Inspection.GrabberView:
@@ -623,18 +647,31 @@ namespace GrowingStreet
 
         // Tap the real IMGUI hit areas through the same dispatch as Android.
         // Two simultaneous releases must produce a single transition.
-        IEnumerator TouchProbe(bool replay)
+        IEnumerator TouchProbe(bool replay,int branch=4)
         {
+            int prior=story.Points;
+            bool paused=false;
             for(int pass=replay?0:1;pass<2;pass++)
             {
                 bool played=false;
                 for(int i=0;i<1350 && !review.Waiting;i++)
                 {
                     played|=negative;
+                    if(!paused && CanPauseFilm)
+                    {
+                        ToggleFilm();
+                        OnApplicationPause(true);
+                        yield return null;
+                        OnApplicationPause(false);
+                        yield return null;
+                        if(!negative || !filmHeld || story.Points!=prior) throw new System.InvalidOperationException("Film advanced during pause");
+                        ToggleFilm();
+                        paused=true;
+                    }
                     yield return null;
                 }
                 yield return new WaitForEndOfFrame();
-                if(!review.Waiting || comparing!=4 || !busy || replay!=played)
+                if(!review.Waiting || comparing!=branch || !busy || replay!=played)
                     throw new System.InvalidOperationException("Review playback or wait mismatch");
                 int target=pass==0?890:891;
                 var hit=buttons.Find(b=>b.Target==target);
@@ -649,6 +686,14 @@ namespace GrowingStreet
             }
             for(int i=0;i<60 && busy;i++) yield return null;
             var saved=LoadStory();
+            if(branch!=4)
+            {
+                if(busy || storyCamera || !paused || !saved.Watched(branch) || saved.Points!=prior ||
+                    saved.delivered!=branch+1 || saved.pendingReview!=0 || saved.sorted!=63 ||
+                    (branch==3 ? !inLobby || !saved.ReadyForNextLevel : mode!=ScreenMode.Play || Step!=TaskId.Choose))
+                    throw new System.InvalidOperationException($"Comparison {branch} did not return to its saved task");
+                yield break;
+            }
             if(busy || storyCamera || mode!=ScreenMode.Play || saved.pendingReview!=0 ||
                 !saved.Watched(4) || saved.sorted!=63 || !saved.TankFull || Step!=TaskId.PlantKit)
                 throw new System.InvalidOperationException("Player not released for planting");

@@ -2551,3 +2551,214 @@ Where runtime access does not exist, run targeted source/geometry/regression che
 - Continue through all feasible acceptance items, not only the first defect. Save frequently so another authorized session can resume after credit exhaustion. If a runtime blocker remains, explicitly distinguish implemented-but-unverified from verified fixes. Never announce full completion while mandatory items are still open.
 
 Report progress concisely in Egyptian Arabic, focusing on what changed, supporting evidence, remaining issues and the next action. **Begin actual targeted implementation immediately.**
+
+# OUR GROWING STREET
+## Corrective Update V3 — Interactive Map, House, Unified Planting Site & Cinematic Quality
+
+**Project:** Existing Unity 6 URP Android adventure
+**Repository:** https://github.com/mqindil/G1
+**Basis:** Latest user feedback and seven gameplay screenshots, 16 December 2026. The latest observed Android delivery is Android5 / 7a43f8f; verify the actual current source, repository, active branch and APK revision before editing. Do not revert to this historical revision if newer valid work exists.
+
+This document supplements all previous approved instructions. Its explicit corrections take precedence over conflicting previous choices. The user likes the existing visual style, character, lobby foundation and many of the latest improvements. This is targeted refinement of the real game, not a new project.
+
+**Preserve → Reuse → Improve → Replace only when necessary.**
+
+## 1. Recover the latest state and act on observed defects
+
+- Read current repository instructions, handover, milestone records and previous approved briefs; inspect the latest actual implementation and the supplied screenshots. Do not assume that earlier tasks are complete merely because they were reported as done.
+- Preserve the current successful character, UI improvements, roads, assets, materials, textures, vegetation, house style, animations, mission logic, navigation, checkpoint data and educational content unless explicitly changed below.
+- Use the latest screenshots as defect evidence. Fix root causes rather than covering problems with new HUD elements, changing the camera arbitrarily or modifying unrelated systems.
+- Maintain a compact checklist of each defect with implementation status, actual evidence, affected files, revision and next action. Continue through all feasible tasks. Do not stop after a single correction.
+- Do not start a separate Three.js game or rebuild the whole Unity project.
+
+## 2. Real interactive map (not an enlarged minimap)
+
+There must be two distinct map experiences based on the same accurate world data.
+
+### A. Gameplay minimap
+
+- Refine the compact map in the upper left into a clear, readable open-world-style navigation radar, inspired by the clarity of GTA V without copying its visual assets or exact interface.
+- Use a clean, compact preferably circular or softly rounded radar frame, a distinct player heading arrow, legible roads, walkable paths, building outlines, river and recognizable destination markers. Prioritize the immediate surrounding area instead of an overcrowded floor plan.
+- Indoors, display the correct floor and useful corridor, doorway and stair information. Transition to the exterior navigation map when the player exits. North/heading, floor indication, player location and destination must remain accurate.
+- Make useful route information visible at a glance. Avoid large empty margins, unclear shapes and unexplained initials. Use intuitive icons for relevant family members only when introduced.
+- Maintain the existing compact points, backpack, camera, route toggle and distance indicators. Do not revert them to oversized text panels.
+
+### B. Expanded interactive map
+
+- Opening the map must NOT simply magnify the small top-left minimap. Implement a dedicated interactive map presentation with the actual village geography, readable terrain and accurate locations.
+- Show the property, streets, sidewalks, crossing, Nile, nearby buildings/shops, accessible paths, current player position and active mission destination. The map must be grounded in the actual playable geometry.
+- Support one-finger dragging/panning, pinch zoom and sensible zoom bounds. Support selecting available locations or waypoints where allowed by the existing progression, a recenter-on-player action and a clear Back action. Locked or unavailable locations should be recognizable and should not start unsupported missions.
+- Use current objective and GPS route as a distinct connected line. Do not replace a mandatory mission target with an arbitrary waypoint. Show the player's position even when the map is panned or zoomed out, with a recenter control.
+- From the lobby, first selecting or swiping to Map replaces the central preview with the real interactive map overview while the five bottom category cards remain visible. Second selecting Map opens the full-screen interactive map without the lobby navigation bar. Back restores the preview. From gameplay, tapping the minimap opens the dedicated full map and returning restores the exact gameplay state.
+- No dimmed half-screen, unrelated overlay, duplicated HUD, inaccessible controls or loss of progression. Preserve Play, Inventory, Progress and Challenge interactions.
+- Keep the final ten-station story/map distribution deferred; this task improves the real present map, local wayfinding and organization, not an invented complete campaign layout.
+
+## 3. Navigation arrows and the missing door marker
+
+The screenshot introducing the door shows a callout pointing at a tiny or missing target marker. Other screenshots show a circular downward icon apparently over the character or floor rather than above the actual intended objective. Distinguish the following three visual systems; never treat them as interchangeable.
+
+### Tutorial identification arrows
+- Use a clean literal arrow with a shaft, clear arrowhead, smooth shape, dark/contrasting outline and restrained warm yellow accent. A subtle curved doodle style is acceptable if consistent.
+- The arrow must point exactly to the named object, interface element, character or destination. Position the short label beside it, without covering the object, face, hand or action.
+- In the Destination onboarding step, show both the actual door and its visible fixed destination marker. The child should clearly learn what the marker means. Do not point to empty space or a barely visible artifact.
+
+### Fixed mission destination marker
+- Replace unclear circular/downward icons with an attractive, immediately recognizable original mission marker: a clean downward arrow/chevron, legible silhouette, consistent contrast and subtle motion if helpful.
+- Anchor the marker at the actual destination, just above the door, stairs entry, NPC, equipment or other relevant target. The marker must never appear attached to Hamza, float at his feet or follow the camera.
+- Check target transforms, floor coordinates, visibility distance, depth/occlusion, render layers, UI projection and scale. Fix the missing/intersecting door marker in the screenshot. A marker behind a wall may use a separate unobtrusive screen-edge indicator, not an incorrectly positioned target marker.
+- Use a single active source of truth for the actual mission target. During floor transitions, guide to the proper stair/door route without falsely indicating a point directly through the floor. Update only when the objective changes or is completed.
+
+### Continuous ground GPS
+- Preserve the existing useful connected route but improve its appearance: a neat thin gold path, gentle corners where safe, well-sized directional chevrons at appropriate intervals, limited visual clutter and readable contrast. Avoid huge white triangle meshes, inconsistent orientation, heavy glow and z-fighting.
+- Route continuously through actual walkable space around furniture, through accessible doorways, stairs, gates, both sidewalks and crosswalks to the real active target. No passing through beds, walls, trees, fences or river.
+- Keep map, marker, route and remaining distance synchronized. Maintain the route toggle, recalculate efficiently on deviations or target changes, and test in both first- and third-person modes.
+
+## 4. Enlarge and improve the family house — physical layout and decoration
+
+Current screenshots show tree branches crowding and penetrating the balcony view; narrow rooms/camera clipping; a bed with poor placement; and outdoor decorative pennants extending into the interior. Correct the actual geometry and arrangement, not only the visual framing.
+
+### House dimensions and rooms
+- Increase the real house footprint and useful internal room areas to make it feel like a believable two-story family home with generous circulation for Hamza, brother, Grandpa and Grandma. Reuse the current attractive exterior materials and architectural style.
+- Keep two upper bedrooms: shared boys' room with two single beds, two desks, chairs and a suitable wardrobe/storage; grandparents' room with one properly modeled double bed, two bedside tables and wardrobe.
+- Position the bed headboards against suitable solid walls. Do not leave furniture arbitrarily facing open circulation, place a bed in front of a wardrobe, obstruct access to its doors, or overlap furniture. Leave adequate walking and camera clearance around beds and bedside tables.
+- Improve bed proportions, mattress, bedding, pillows, headboards and frames where necessary. Use existing reusable models/materials first. Improve wall art/picture frames and simple interior decor; mount pictures correctly on walls at coherent heights, not floating or intersecting the surface. Match decoration with each room's function.
+- Ensure both balconies remain genuinely accessible and have correct doors, railings and standing space. Align the external windows, doors, balconies, roof and interior dimensions.
+- Enlarge the ground floor, keeping a comfortable simple living area, dining table and chairs, kitchen, entrance and traversable staircase. Maintain believable furniture spacing, usable doors and clear travel between rooms. Do not add expensive irrelevant rooms.
+
+### Trees and exterior decoration
+- Reposition the two trees nearest the house balconies, preserving their existing attractive models and completing their visible crowns where necessary. Place them where trunks, branches and foliage do not penetrate either balcony, windows, walls, roof, indoor rooms or camera travel space. Consider the full bounds of foliage, not merely the trunks.
+- Audit exterior strings of flags/pennants, ornamental beams, fences, lights, flower boxes and other props. Move the decoration shown intruding into the house entirely outdoors or remove that particular conflicting decoration.
+- Resolve clipping, z-fighting, mismatched geometry and unrealistic hanging/framing. Use natural intentional overlaps only.
+
+### Camera, staircase and traversal
+- Refine camera collision and close-range framing so the third-person camera does not become buried in Hamza's back/backpack, furniture or walls. Allow smooth recovery after a tight turn. Do not make the camera clip through the house to avoid an obstacle.
+- Preserve the established locomotion, fix any remaining step/foot glitches and check sufficient stair width, landing and camera headroom. Keep the previously approved slightly faster natural stair descent.
+- Walk through both bedrooms, balconies, stairs, living room and garden in both camera modes; inspect view from inside and outside. When Unity runtime is available, verify actual rendering, not merely source dimensions.
+
+## 5. One approved planting site — no more misleading raised beds
+
+**Mandatory design correction:** The existing central natural ground restoration area is now the only approved location for the first tree-planting mission. The three raised planting platforms shown in the screenshots are not approved as first-mission planting destinations.
+
+- Remove the three raised planting beds/platforms from the current garden's visible Level 1 layout. Reuse their visual space as organized lawn, simple greenery or clean open ground, choosing the least costly coherent layout. The user explicitly authorizes their visual removal. Do not reintroduce them as planting destinations for the first mission.
+- Preserve reusable later agricultural mechanics, assets, crop logic, save data and approved curriculum for future activities without requiring those three beds to remain physically present in the opening garden. If older progression references those objects, migrate or remap safely rather than breaking saves or deleting later mission code.
+- Make the natural central neglected soil patch the single source of truth for first-mission cleanup, waste removal, stagnant-water removal, soil preparation, planting and follow-up care. Use a stable site/anchor reference in the existing mission system.
+- Tutorial camera, object positions, lesson props, map pin, world-space marker, GPS destination, interaction/collision target, planting hole and actual sapling growth must all refer to THAT SAME LOCATION.
+- Do not demonstrate planting on a raised platform and send the player somewhere else. Do not give instructions about three unused beds. Do not introduce an unexplained circle or raised border around the young tree; planting is directly in the ground.
+- Keep the remainder of the garden organized, accessible, attractive and consistent with the previously approved family garden.
+
+## 6. Correct the planting demonstration and actual planting animation
+
+The current Cover roots tutorial shows a raised bed, largely featureless soil and a small tool/prop appearing without a clear planting action. It is not an understandable visual lesson.
+
+- Rework the existing planting animation, camera, props and timing. Use the approved tree/sapling species and existing game assets. Show the relevant objects clearly within the actual restored ground area.
+- Present a clear numbered sequence, one action per step: identify the appropriate soil and tool; dig the required planting hole; place the sapling with visible roots/root ball; cover the roots while keeping the trunk above ground; obtain clean water and water the soil appropriately; show the planted young sapling and correct final appearance.
+- Use a properly posed complete character (or a carefully staged object-only demonstration) with identifiable tools and appropriate contact. Never show a disconnected floating arm, unexplained floating tool, invisible sapling, instant fully mature tree or a prop moving without a clear purpose.
+- Make soil opening, sapling placement, covering and watering visually distinct via mesh/state animation, appropriate camera close-ups and economical soil/water effects. The real gameplay should make the same physical changes after the player performs each step.
+- Keep the lesson demonstration separate from persistent gameplay state; it must not award points or complete the task for the player. Replay/Previous/Next/Start Task must work and return the player with the correct real site and objective.
+- Preserve the approved gradual plant growth, sunset/night and next-day inspection, and all other already approved mission content. No use of contaminated water for irrigation.
+
+## 7. Complete pump trolley and improve water animation
+
+- Keep the existing adult-assisted pump scenario. The entire pump system must move together as one coherent wheeled assembly: pump/motor, frame, wheels, collection tank/container and associated visible hose/attachments as appropriate. Do not make separate necessary components appear later or teleport independently.
+- Grandpa retrieves and guides the complete moving assembly to the SAME actual stagnant-water patch. Wheels contact the ground and rotate plausibly; the assembly does not pass through walls, plants, furniture or the character. Reuse the existing model and NPC animations.
+- At the correct position, animate the adult-assisted operation from a safe distance: visible coherent connection to the relevant collection equipment, synchronized decreasing puddle level and increasing contained water/gauge, and an understandable completed state. Avoid invisible fluid transfer, unexplained disappearance or unsynchronized animations.
+- Improve the dirty-water appearance as a contained, visibly different stagnant puddle, including believable shallow edges, color, lightweight surface motion and water-level change. Improve the Nile surface separately, with restrained directional ripples, natural color and reflections appropriate to URP/mobile.
+- Keep contaminated water sealed and separate from clean irrigation. The fictional incorrect branch still uses the previous player-controlled travel to the river, contextual Dump action and consequence cinematic, with safe retry. Do not create unsafe real-world operating instructions.
+
+## 8. Cinematic upgrade — short video clips where genuinely better
+
+The latest What If clinic screenshot looks like two characters standing in front of an isolated flat wall and sign; the environment and animation do not communicate the intended consequence convincingly. Improve ALL educational and environmental films, beginning with the weak ones. The user is open to pre-rendered video rather than the current crude runtime scenes.
+
+### Select the best practical production method
+- Inspect actual available tooling and existing assets. Choose the least costly method that achieves a clear professional result: improved in-engine cinematics (Unity cameras/Timeline/animation), or short pre-rendered animated videos using the game's own models, rigs, textures and environments.
+- If Unity Editor is not available but Blender is available, consider building small reusable scripted shot scenes using the established assets and rendering frames/animation through Blender's background/CLI rendering. Encode locally with an available tool such as FFmpeg. Inspect a low-resolution animatic and representative frames before spending resources on a final render.
+- If an authorized video generation tool is genuinely available, investigate whether it can produce consistent short clips with character/object continuity and the approved visual style. Do not invent access to a video generator or assume an external repository is installed. Do not download huge model weights, install arbitrary unverified software, use paid video APIs or purchase assets without authorization.
+- Do not abandon Unity or switch to another game engine. Do not depend on network streaming for essential lessons. No unrelated stock footage, inconsistent photorealistic characters or copyright-restricted assets.
+- Useful verified documentation for implementation:
+  - Blender background/command-line rendering: https://docs.blender.org/manual/en/latest/advanced/command_line/render.html
+  - Unity video compatibility for target devices: https://docs.unity3d.com/6000.0/Documentation/Manual/video-sources-compatibility-target-platforms.html
+  - Verify installed versions and supported features before selecting an implementation.
+
+### Video playback and interaction
+- If using video, integrate a reusable presentation layer into the existing tutorial/consequence system. Keep numbered steps, minimal identifying labels, visual callout arrows, replay, previous/next, pause and Start Task/Continue as applicable. Videos replace poor presentation, not the actual hands-on activity or decision logic.
+- Prefer short mobile-friendly landscape MP4 clips (H.264 where supported) and reasonable resolution/bitrate appropriate for target Android devices. Verify native decoding on the actual target platform. Keep APK size, memory and startup costs practical; load only the current needed clip. Preserve source assets and reproducible render instructions.
+- Test clip preparation, completion, error callbacks, pause/resume, replay, skipping where permitted and application background/resume. Ensure a failed or unavailable clip has a meaningful fallback and cannot block the mission. Release video resources and restore exact camera/HUD/input/mission state when leaving playback.
+- Do not report a static concept image, an unrendered script, an animatic or placeholder wall scene as a completed cinematic.
+
+### Content and storytelling
+- Use short coherent shots with deliberate camera framing, clear motion, believable actors and real cause-and-effect. The clinic, if used, must have a recognizable clean interior with appropriate furniture, staff/patient staging and natural gestures; no empty wall with floating scenery or sky appearing through the sides.
+- For the incorrect water choice, show a clear fictional environmental consequence: pollution enters and spreads in river water, possible effects on aquatic life and health if untreated contaminated water is consumed. A brief clinic shot can show possible illness and care, without graphic suffering, exaggerated inevitable effects or a medical lecture.
+- For waste disposal, preserve the approved non-interactive environmental consequence of improper disposal, smoke and possible harm. No detailed fire-starting instructions or negative stereotypes.
+- Correct choices must still show the alternate What If outcome when not yet viewed. Wrong choices continue through their actual interactive route before the film, followed by retry of the current decision only. Keep all earlier valid progress.
+- For instruction clips, use real recognizable tools/objects stylized consistently with the game, clear movement and numbered steps. No NPC lectures, excessive text or floating human limbs.
+
+## 9. What If progression blocker — verify every branch
+
+The user reports that at least one What If sequence may still be broken; the exact branch is not confirmed. Investigate all existing branches rather than guessing one.
+
+- Inspect the real mission state machine and consequence playback lifecycle, completion/error events, input locks, time-scale, camera/HUD transitions, retry and persistence. Reuse and fix the current infrastructure, not an incompatible second mission system.
+- Ensure every branch has a deterministic exit and restores control, even if an animation/video fails or the user pauses/resumes the app. Completion must happen at most once.
+- Test correct choice → positive result → unseen What If → Continue; incorrect choice → actual interaction → negative consequence → retry → correct choice; replay, repeated taps, save/resume, and subsequent planting progression. Verify each existing water, paper, plastic, mixed-waste and drainage branch as applicable.
+- Do not award points for watching a clip or choosing a harmful option. Preserve prior items, legitimate rewards and completed stages. Do not force repeat full mandatory consequence viewing if it has already been seen; allow voluntary replay.
+- Log the exact branch, state and reproduction steps for any remaining issue. Never mark a runtime freeze resolved solely because code compiles.
+
+## 10. World layout, river craft and village coherence
+
+- Preserve the successful existing environment while organizing the whole current playable village more deliberately: appropriate house footprints and property boundaries, family garden, village lanes, small shops, sidewalks on BOTH sides of roads, safe designated crossing, riverbank and existing mission locations.
+- Improve boat models and their placement, proportions, silhouettes, hulls/sails where relevant, alignment to water level, motion and spacing. Reuse existing usable meshes and materials; avoid floating boats, sinking hulls, repetitive identical placement or unnecessary heavy simulation. Do not prioritize unnecessary boat gameplay.
+- Improve the village identity with varied scale/density of contemporary low-rise housing, modest agricultural fields, trees and natural horizon context across the river and beyond roads. Fill visually empty distant areas using low-cost reusable geometry/vegetation and LODs. Do not build a completely new world.
+- Inspect every modified location for random, purposeless, intersecting or illogically placed objects. Keep the playable map orderly and spatially legible, with coherent routes and believable surroundings. Avoid exaggerated cultural stereotypes and unnecessary ornaments.
+
+## 11. Icons, tutorial visual hierarchy and transitions
+
+- Keep the useful existing instruction design, but improve its presentation so a Grade 1 learner can understand the action without fluent reading.
+- Use recognizable 3D object close-ups, purposeful lighting, readable labels, consistent arrow styles, clean negative space and clear camera composition. Introduce one object/action at a time; show the expected result before Start Task.
+- Present two-choice options with a clear representative icon or visual thumbnail plus a short action label. Both options must receive neutral equal visual emphasis BEFORE choosing; do not reveal the correct answer through green/red color, checkmarks or reward indicators beforehand.
+- Add consistent icons alongside the actual words for navigation and transition controls: Previous (left chevron), Replay (circular arrow), Pause (pause), Next (right chevron), Start Task/Continue (play or forward). Show meaningful enabled/disabled states and preserve actual touch behavior. Do not use decorative icons without meaning.
+- Improve step numbers, progress indicators, spacing, alignment, panel typography and animation transitions. Keep buttons sufficiently large for mobile while avoiding oversized panels masking the action. Keep the interface English-first and preserve localization.
+- Use brief in-engine or video-based visual education, not lengthy dialogue from Grandpa or Grandma. Do not show callouts over faces or important tools. Review the entire tutorial flow and the player's comprehension, not just individual screenshots.
+
+## 12. Actual visual inspection and acceptance tests
+
+**Visual development loop is mandatory where the environment supports it:**
+
+Implement → Render/run actual output → Inspect images and motion → Identify defects → Correct → Retest.
+
+- Capture genuine before/after renders from reproducible cameras and relevant actual gameplay moments. Use existing diagnostic scripts, scene-generation pipelines, Blender inspectors or Unity Editor/batch mode where supported.
+- For moving interactions, inspect multiple frames or real recordings (planting, full pump movement, water transfer, camera, stairs, video transitions), not only a single still image.
+- An isolated Blender render or geometry inspection is useful but does not prove Unity runtime, Android performance or interaction correctness. A generated concept image is a target only, never proof of completed work.
+- If Unity/runtime is unavailable, make justified code and geometry fixes using available evidence, prepare targeted runtime tests and continue other feasible work. Record each unverified item explicitly. Do not block the entire update because of one unavailable tool.
+
+| ID | Acceptance requirement |
+| --- | --- |
+| MAP-01 | Interactive full map supports pan/zoom/recenter; lobby Map preview retains bottom bar and full view removes it. Actual location and paths remain accurate. |
+| MAP-02 | Gameplay radar is compact, recognizable, floor-aware and synchronized with player heading, destination and GPS. |
+| NAV-01 | Door marker is clearly visible during its introduction; markers never follow Hamza; instructional arrows and continuous ground path point to the valid target. |
+| HOME-01 | House is visibly and physically larger; beds have sensible wall placement, rooms and balconies are walkable, decor is correctly mounted, both trees and outdoor pennants are clear of interiors. |
+| HOME-02 | Stair and camera traversal remain natural without object/wall clipping or leg glitches. |
+| GARDEN-01 | Three raised beds are absent from opening garden; later educational functionality is preserved; all first-mission instruction, navigation, planting and growth target the same natural ground site. |
+| PLANT-01 | Every planting step visibly demonstrates the correct tool, sapling, roots, soil and immediate result; actual player actions reproduce the same changes. |
+| PUMP-01 | Entire wheeled assembly arrives together; plausible motion, connected collection process and synchronized water-level effects; correct adult assistance. |
+| FILM-01 | Believable, clear, short animated lessons and consequence films with consistent art, meaningful cause-and-effect and no isolated floating arms or placeholder scenery. |
+| FILM-02 | If pre-rendered videos are adopted, playback is reliable on the target platform with controls, completion/error recovery and offline availability. |
+| STATE-01 | Every What If branch exits correctly; retries preserve prior progress, inventory and points; no deadlock or duplicated rewards. |
+| WORLD-01 | Organized village layout, navigable sidewalks/crossing, natural water and believable boat geometry/placement; no visible random intersections or empty horizon gaps. |
+| UX-01 | Clear icons with short labels for choice cards and transition controls; instructional steps remain uncluttered and understandable. |
+
+## 13. Execution order, credit efficiency and continuous handover
+
+1. Recover active source and identify the exact remaining defects using screenshot evidence and targeted source inspection. Prioritize the What If blocker and actual planting-site inconsistencies.
+2. Fix the map interactions, arrow targeting, and navigation route. Restructure house layout, trees, decoration and camera. Remove the three raised platforms and reconnect the soil/task anchors.
+3. Correct planting animations, full pump assembly animation and water appearance.
+4. Improve educational/What If cinematics with the best feasible production method. Implement one reusable playback/presentation solution instead of one new system per clip. Improve choice icons and controls.
+5. Refine boats and village organization, run integration and regression checks. Preserve all earlier valid gameplay and saves.
+
+- Reuse existing assets, meshes, shaders, materials, textures, scripts, scene builders, characters, rigs, animations, mission state machine, camera, navigation, save infrastructure and tests. Preserve GUIDs and metadata.
+- Avoid repeated full-repo scans, redundant asset downloads, unnecessary model regeneration, overlong reports, uncontrolled high-cost renders, speculative experiments and expensive new dependencies. Inspect prototype frames first; render reusable short final clips only when justified.
+- Do not use paid third-party services or purchase assets without permission.
+- **Do not trigger Unity Cloud builds or upload builds to Unity. The user handles building separately.** Prepare build-compatible source and document what is ready for the next Android test.
+- Save and push meaningful recoverable milestones to the actual authorized development branch, verify remote persistence, keep existing state/next-step/handover/test records current and never include credentials. Do not reset/delete unrelated work or merge automatically without authorization.
+- Treat credit exhaustion as expected. Record completed, partial, blocked and unverified acceptance IDs and precise next action at every checkpoint. Continue all remaining feasible requirements, not just one task. Do not declare complete while mandatory defects remain unresolved.
+- Report concise Egyptian Arabic updates based on actual evidence. Preserve the approved scope and the previous successful visual/playable experience.
+
+**Begin actual corrective implementation immediately.**

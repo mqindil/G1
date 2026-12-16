@@ -1,5 +1,9 @@
 # Our Growing Street · 16 ديسمبر 2026
 
+## V3 • STATE-01 • GARDEN-01 • UX-01
+
+Isolated later crops, their colliders and foot constraints. Added film pause, loss-tolerant comparisons, branch traces and lesson icons. See [checks](TEST_REPORT.md).
+
 ## تحديث V2 على [فرع التطوير](https://github.com/mqindil/G1/tree/feature/maadi-restoration)
 
 آخر كود اتفحص من نسخة نظيفة هو [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1). التعديلات شملت استرجاع القرار، البيت والسلم، حركة حمزة وقبضة الملقاط، طريق النيل والعبور، المضخة، اللوبي والخريطة. كل بنود [المتابعة](ROADMAP.md) محتاجة تجربة فعلية. [نتائج الفحص](TEST_REPORT.md) بتفرّق بين اختبار الكود والمعاينات الهندسية وتجربة الموبايل.

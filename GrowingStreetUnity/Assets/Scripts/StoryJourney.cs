@@ -141,6 +141,7 @@ namespace GrowingStreet
             adultSurvey=0;
             Tool? selected=lobbyChoice;
             StartGarden();
+            ShowCrops(false);
             onMission=true;
             body.enabled=false;
             hero.position=Step switch

@@ -298,6 +298,9 @@ if len(sys.argv)>1:
         base=fixtures+[[*trolley,.38,.38]]
         targets=spots+[adult,(store[0]-gap_to_bar,store[1]),(pt("Stand")[0],pt("Stand")[1]+1.25)]
         cases.append([base,targets])
+        beds=[[x,z,w,d] for label,x,z,w,d in b if label=='bed']
+        assert len(beds)==3
+        cases.append([[f for f in base if f not in beds], targets])
     Path(sys.argv[2]).write_text(json.dumps(cases))
 
 # Project the packed Hamza silhouette into the same padded landscape safe area.

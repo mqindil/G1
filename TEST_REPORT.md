@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • STATE-01 • GARDEN-01 • UX-01
+
+Parent `7a43f8fff`. Development C# reference build passed. Nested cleanup fault, five input locks, 720 orders and 2600 trips across four layouts passed. Unity and phone pending. Files changed — Space.py, StoryTest.cs, AdventureScreens.cs, FamilyWalk.cs, GardenGame.cs, StoryFilm.cs, StoryHud.cs, StoryJourney.cs, StoryLessons.cs, StreetDecisions.cs, StreetInspection.cs, StreetInterface.cs, StreetNavigation.cs.
+
 ## Corrective V2 • 16 December 2026
 
 Clean detached worktree at [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1), project tree `1c0099213edfa38337764dd60f03b80a1fe02221`. Git integrity, whitespace and clean status passed. Recovery.py checked 398 tracked files, 14 records, 179 unique GUIDs and 115 Resources paths. Space.py supplied both trolley layouts to StrideTest. RuntimeCheck compiled 3 times with UNITY_ANDROID, UNITY_WEBGL and DEVELOPMENT_BUILD separately, zero errors and warnings. These are .NET 8 compile checks with UnityEngine.Modules 2021.3.33 references. They exclude Unity Editor scripts, the Unity 6 conditional path, actual URP rendering, IL2CPP and device execution.

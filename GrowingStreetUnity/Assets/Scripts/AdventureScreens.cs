@@ -116,7 +116,7 @@ namespace GrowingStreet
 
         void BuildPlanter(Vector3 p)
         {
-            var planter = Group(transform, "Sandstone planter", p);
+            var planter = Group(cropGarden, "Sandstone planter", p);
             Box(planter, "Planter base",0,.112f,0,1.67f,.224f,1.22f,"AA8062");
             // Continuous boundary up to the actual soil top, including recessed stages.
             var boundary=planter.gameObject.AddComponent<BoxCollider>();

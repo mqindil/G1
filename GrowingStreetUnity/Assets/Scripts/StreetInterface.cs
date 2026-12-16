@@ -5,7 +5,7 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
-        enum Glyph { Menu, Map, Bag, Camera, Back, Check, Lock, Plus, Minus, Language, Play, Duo, Sun, Basket, Home, Leaf, Dump }
+        enum Glyph { Menu, Map, Bag, Camera, Back, Check, Lock, Plus, Minus, Language, Play, Duo, Sun, Basket, Home, Leaf, Dump, Replay, Pause, Next }
         static readonly Color Ink = ColorOf("0D2123"), Sand = ColorOf("FFBE4D"), Ivory = ColorOf("FFF9E8"),
             Mint = ColorOf("A4E1C2"), Panel = new(.028f,.104f,.115f,.93f), Edge = new(1,.96f,.81f,.28f);
         static readonly string[] Numbers = { "1","2","3","4","5","6","7","8","9","10" };
@@ -55,9 +55,18 @@ namespace GrowingStreet
         }
         void Icon(Rect r, Glyph g, Color tint)
         {
-            if(g!=Glyph.Dump) { Sprite(r,symbols,(int)g,4,tint); return; }
+            if((int)g<(int)Glyph.Dump) { Sprite(r,symbols,(int)g,4,tint); return; }
             Vector2 P(float x,float y)=>new(r.x+r.width*x,r.y+r.height*y);
             void Bar(float x,float y,float a,float b)=>Stroke(P(x,y),P(a,b),r.height*.063f,tint);
+            if(g==Glyph.Next) { Bar(.33f,.15f,.69f,.50f); Bar(.69f,.5f,.33f,.85f); return; }
+            if(g==Glyph.Pause) { Bar(.34f,.16f,.34f,.84f); Bar(.66f,.16f,.66f,.84f); return; }
+            if(g==Glyph.Replay)
+            {
+                Vector2 Rim(float a)=>P(.5f+.36f*Mathf.Cos(a),.5f+.36f*Mathf.Sin(a));
+                for(int i=0;i<21;i++) Stroke(Rim(2.48f-i*.25f),Rim(2.23f-i*.25f),r.height*.075f,tint);
+                Bar(.195f,.17f,.195f,.39f); Bar(.195f,.39f,.41f,.36f);
+                return;
+            }
             Bar(.1f,.24f,.9f,.24f); Bar(.39f,.11f,.61f,.11f);
             Bar(.20f,.24f,.26f,.89f); Bar(.74f,.89f,.80f,.24f); Bar(.26f,.89f,.74f,.89f);
             Bar(.41f,.41f,.43f,.73f); Bar(.59f,.41f,.57f,.73f);

@@ -1,5 +1,9 @@
 # Decision record
 
+## V3 • STATE-01 • GARDEN-01 • UX-01
+
+Keep the runtime films offline and reuse the character rigs, real mission state and camera. Later crops use a separate active root. Preserve v1 save fields.
+
 ## 16 December 2026 • V2
 
 - Keep one reverse field for the ground route. Test the first shortcut from the controller position because a centre-only test missed a pump corner at 24 Hz. Use the same flight and gate geometry for travel and display.

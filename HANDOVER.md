@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## V3 • STATE-01 • GARDEN-01 • UX-01
+
+Isolated later crops, their colliders and foot constraints. Added film pause, loss-tolerant comparisons, branch traces and lesson icons. Run OpenLawn, ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, ReviewTouch and ReviewResume on device. Confirm pause, replay, two releases and the next saved task. Freeze cause unconfirmed. Next implement MAP and NAV.
+
 ## 16 December 2026 • corrective V2
 
 Fetch [feature/maadi-restoration](https://github.com/mqindil/G1/tree/feature/maadi-restoration) before editing. The last tested game commit is [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1). Compare `git rev-parse HEAD:GrowingStreetUnity` with `1c0099213edfa38337764dd60f03b80a1fe02221`. Documentation may advance independently. Preserve newer changes and inspect any delta. The owner controls builds.

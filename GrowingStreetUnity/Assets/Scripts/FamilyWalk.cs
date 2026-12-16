@@ -4,6 +4,7 @@ namespace GrowingStreet
 {
     sealed partial class FamilyRig
     {
+        public bool RaisedBeds;
         readonly Vector3[] contacts=new Vector3[2];
         readonly bool[] supported=new bool[2];
         readonly bool[] planted=new bool[2];
@@ -136,7 +137,7 @@ namespace GrowingStreet
                     correction*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(stance,stance-.085f,p));
                     sole+=new Vector3(correction.x,0,correction.z);
                 }
-                if(!levelPatio) sole=GardenGame.ClearPlanters(sole,model.forward,scale);
+                if(!levelPatio) sole=GardenGame.ClearPlanters(sole,model.forward,scale,RaisedBeds);
                 contacts[leg]=sole;
                 planted[leg]=locked;
                 Vector3 hip=model.position+model.right*((.085f*side-.012f*weight)*scale);
@@ -223,7 +224,7 @@ namespace GrowingStreet
             for(int i=0;i<2;i++)
             {
                 var sole=model.TransformPoint(new Vector3(i==0?-.108f:.108f,0,(i==0?1:-1)*(.075f*down+.043f*deep)));
-                sole=GardenGame.ClearPlanters(sole,model.forward,model.lossyScale.y);
+                sole=GardenGame.ClearPlanters(sole,model.forward,model.lossyScale.y,RaisedBeds);
                 if(Physics.Raycast(sole+Vector3.up*.16f,Vector3.down,out var hit,.37f,1,QueryTriggerInteraction.Ignore))
                     sole.y=hit.point.y;
                 Step(i,sole,0);

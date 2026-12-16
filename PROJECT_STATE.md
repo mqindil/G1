@@ -1,5 +1,9 @@
 # Project state • 16 December 2026
 
+## V3 • STATE-01 • GARDEN-01 • UX-01
+
+Isolated later crops, their colliders and foot constraints. Added film pause, loss-tolerant comparisons, branch traces and lesson icons. Base `7a43f8fff`. Unity and device validation pending.
+
 ## Corrective V2 • [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1)
 
 Branch `feature/maadi-restoration`, project tree `1c0099213edfa38337764dd60f03b80a1fe02221`. Source checks passed after eight incremental changes. The [handover](HANDOVER.md) identifies the next player tests and [test report](TEST_REPORT.md) records each revision. No change to the packed family assets, package versions, mission order or serialized v1 fields. The external tests cannot confirm animation, mobile interaction or cloud build state. The 13 owner acceptance checks remain open.

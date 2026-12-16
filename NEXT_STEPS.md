@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • STATE-01 • GARDEN-01 • UX-01
+
+Run OpenLawn, ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, ReviewTouch and ReviewResume on device. Confirm pause, replay, two releases and the next saved task. Freeze cause unconfirmed. Next implement MAP and NAV.
+
 ## بعد [9f6ca93](https://github.com/mqindil/G1/commit/9f6ca9303e604dff4569ecccc4eac511be8250b1) • ١٦ ديسمبر ٢٠٢٦
 
 1. هات آخر نسخة من `feature/maadi-restoration` وقارن بصمة مجلد اللعبة بـ [نقطة التسليم](HANDOVER.md). افتح Unity 6000.0.58f2 وشغّل كل تجربة من Growing Street → Inspect Courtyard في جلسة Play منفصلة.

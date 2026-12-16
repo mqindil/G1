@@ -206,7 +206,7 @@ namespace GrowingStreet
                     if(Step>=TaskId.Cover) Block(Plot.x,Plot.z,.67f,.67f,Mint);
                     if(Step<=TaskId.Pump) Block(Pool.x,Pool.z,1.46f,1.48f,WaterTint);
                     if(!story.Complete) Block(tank.position.x,tank.position.z,.76f,.75f,WaterTint);
-                    foreach(var bed in Beds) Block(bed.x,0,1.74f,1.29f,WoodTint);
+                    if(hamza.RaisedBeds) foreach(var bed in Beds) Block(bed.x,0,1.74f,1.29f,WoodTint);
                     Block(-10.82f,-7,.24f,10.95f,RoofTint);
                     Block(-10.82f,6.64f,.24f,11.77f,RoofTint);
                     Block(10.82f,0,.24f,25,RoofTint);

@@ -42,6 +42,9 @@ namespace GrowingStreet
                 if(negative)
                 {
                     Fill(Full,new Color(.21f,.17f,.49f,.116f));
+                    if(CanPauseFilm)
+                        RoundButton(Around(Area(r,.887f,.872f,0,0).center,h*.127f),892,
+                            filmHeld?Glyph.Play:Glyph.Pause,ToggleFilm,filmHeld);
                     var fork=Area(r,.122f,.873f,0,0).center;
                     Plate(Around(fork,h*.122f),Panel,Edge,h*.061f);
                     Stroke(fork+Vector2.up*(.035f*h),fork,h*.007f,Ivory);

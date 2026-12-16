@@ -13,6 +13,13 @@ namespace GrowingStreet
         static readonly Vector3[] Beds = { new(-2.7f, 0, 0), Vector3.zero, new(2.7f, 0, 0) };
         static Vector3 Tap => StreetDetails.WaterPoint;
         readonly Dictionary<string, Texture2D> labels = new();
+        Transform cropGarden;
+        void ShowCrops(bool enabled)
+        {
+            cropGarden.gameObject.SetActive(enabled);
+            hamza.RaisedBeds=enabled;
+        }
+
         readonly Transform[] bedRoots = new Transform[3];
         Transform hero, hand, held, scenery;
         FamilyRig hamza;
@@ -88,11 +95,13 @@ namespace GrowingStreet
             CourtyardArt.Build(scenery);
             BuildTraffic();
             BuildGate();
+            cropGarden=Group(transform,"Later crops and challenge",Vector3.zero);
+            cropGarden.gameObject.SetActive(false);
             for (int i = 0; i < Beds.Length; i++)
             {
                 var p = Beds[i];
                 BuildPlanter(p);
-                bedRoots[i] = Group(transform, "Bed contents", p);
+                bedRoots[i] = Group(cropGarden, "Bed contents", p);
             }
             BuildTap();
             BuildHerbShelf();
@@ -144,7 +153,7 @@ namespace GrowingStreet
         void MovePlayer(Vector3 displacement)
         {
             var start=hero.position;
-            if(start.y<.54f && Mathf.Abs(start.z)<1.65f)
+            if(hamza.RaisedBeds && start.y<.54f && Mathf.Abs(start.z)<1.65f)
                 foreach(var bed in Beds)
                 {
                     var local=start-bed;
@@ -156,10 +165,10 @@ namespace GrowingStreet
             body.Move(displacement);
         }
 
-        internal static Vector3 ClearPlanters(Vector3 sole,Vector3 forward,float scale)
+        internal static Vector3 ClearPlanters(Vector3 sole,Vector3 forward,float scale,bool raisedBeds)
         {
             float pad=.19f*scale;
-            foreach(var bed in Beds)
+            if(raisedBeds) foreach(var bed in Beds)
             {
                 float x=sole.x-bed.x, z=sole.z-bed.z;
                 if(Mathf.Abs(z)>GardenReach.HalfDepth+pad || Mathf.Abs(x)>GardenReach.HalfWidth+pad) continue;
@@ -849,6 +858,7 @@ namespace GrowingStreet
             focusUntil = 0;
             hero.rotation = Quaternion.Euler(0, yaw, 0);
             timerStart = Mathf.FloorToInt(Time.time);
+            ShowCrops(true);
             RefreshBeds();
             gardenFocus.Select(chosen);
             Tool suggested = beds[chosen] switch { 1 => Tool.Seed, 3 => Tool.Can, 6 => Tool.Hand, _ => Tool.Trowel };
@@ -1067,6 +1077,7 @@ namespace GrowingStreet
             lookFinger = -1;
             LeaveOverview();
             EnsureGarden();
+            ShowCrops(false);
             savedSeeds = PlayerPrefs.GetInt("seeds",3);
             savedHarvest = PlayerPrefs.GetInt("harvest",0);
             savedDay = PlayerPrefs.GetInt("day",1);
