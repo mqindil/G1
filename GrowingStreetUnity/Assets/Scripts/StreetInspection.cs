@@ -355,7 +355,7 @@ namespace GrowingStreet
                             SetInspectionPose(Bedroom.Origin+new Vector3(0,.042f,3.42f),180,21);
                             break;
                         case Inspection.GrandparentsBalcony:
-                            SetInspectionPose(Bedroom.Upstairs+new Vector3(1.76f,.035f,5.09f),180);
+                            SetInspectionPose(Bedroom.Upstairs+new Vector3(1.98f,.035f,5.09f),180);
                             break;
                         case Inspection.PumpTransit:
                             SetInspectionPose(Observer+Vector3.up*.042f,-130,21);
@@ -465,8 +465,8 @@ namespace GrowingStreet
                         case Inspection.PendingReview:
                             yield return DecisionProbe();
                             break;
-                        case Inspection.BrothersBalcony: SetInspectionPose(Bedroom.Upstairs+new Vector3(-1.76f,.035f,5.09f),180); break;
-                        case Inspection.GrandparentsRoom: SetInspectionPose(Bedroom.Upstairs+new Vector3(1.76f,.035f,1.07f),0); break;
+                        case Inspection.BrothersBalcony: SetInspectionPose(Bedroom.Upstairs+new Vector3(-1.98f,.035f,5.09f),180); break;
+                        case Inspection.GrandparentsRoom: SetInspectionPose(Bedroom.Upstairs+new Vector3(1.48f,.035f,1.34f),51); break;
                         case Inspection.DoorMarker:
                             GuideUpdate();
                             yield return new WaitForEndOfFrame();

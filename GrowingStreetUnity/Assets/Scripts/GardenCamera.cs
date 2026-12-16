@@ -81,8 +81,10 @@ namespace GrowingStreet
         void ResetBoom()
         {
             floorSet=false;
-            cameraReach=boomLift=0;
+            cameraReach=boomLift=boomYaw=0;
         }
+
+        float boomYaw;
 
         float SmoothFloor(float y)
         {
@@ -118,6 +120,26 @@ namespace GrowingStreet
             if(boomLift>.009f)
             {
                 arm.y+=boomLift;
+                free=FreeDistance(target,arm);
+            }
+            // Slide along a nearby wall if there is useful room on one
+            // shoulder. Cast the interpolated arm too, even during recovery.
+            float turn=0;
+            if(free<1.46f && !timeLapse)
+            {
+                float best=free+.19f;
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float yaw=side*44;
+                    float reach=FreeDistance(target,Quaternion.Euler(0,yaw,0)*arm);
+                    if(boomYaw*side>0) reach+=.15f;
+                    if(reach>best) { best=reach; turn=yaw; }
+                }
+            }
+            boomYaw=Mathf.MoveTowards(boomYaw,turn,Time.deltaTime*(turn==0?84:194));
+            if(Mathf.Abs(boomYaw)>.01f)
+            {
+                arm=Quaternion.Euler(0,boomYaw,0)*arm;
                 free=FreeDistance(target,arm);
             }
             cameraReach=Stride.FollowLength(cameraReach,free,Time.deltaTime);

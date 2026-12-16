@@ -670,14 +670,14 @@ namespace GrowingStreet
                 // Preserve the shadow while the lens is inside the actor. The
                 // second threshold prevents rapid switching along a wall.
                 bool hidden=hamza.Skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-                if(hidden ? cameraReach>.55f : cameraReach<.38f)
+                if(hidden ? cameraReach>1.19f : cameraReach<.94f)
                     hamza.Skin.shadowCastingMode=hidden ? UnityEngine.Rendering.ShadowCastingMode.On
                         : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             }
             float shoulder=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.35f,2.3f,cameraReach));
             Vector3 framing=rotation*Vector3.right*(.28f*shoulder*(1-shot))+viewLead*shoulder;
             // A compressed boom previously aimed above the hands, behind the belt.
-            framing-=Vector3.up*(1-shoulder)*.164f*(1-skyView);
+            if(!first) framing+=Vector3.up*(1-shoulder)*.168f*(1-skyView);
             view.transform.SetPositionAndRotation(target + offset,
                 first ? rotation : Quaternion.LookRotation(target + framing + Vector3.up*(skyView*.86f) - (target + offset)));
             if (!busy || timeLapse) CarryTool();

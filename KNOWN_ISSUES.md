@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • HOME-01 • HOME-02 • NAV-01
+
+Walk both balconies, wardrobes, stairs, arch and west gate in both views. Check compression, hands, soles and canopy sway. Next connect the fig lesson and trolley.
+
 ## V3 • MAP-01 • MAP-02 • NAV-01
 
 Check MapReturn, MapResume and DoorMarker on device, pinch and drag with both hands, then rotate on each landing. Next enlarge home and inspect occlusion.

@@ -269,12 +269,12 @@ namespace GrowingStreet
                 }
                 // Plant behind the stone return. Leave the lantern, the tiled pier
                 // and the whole moving gate clear, even during wind animation.
-                var vine=new Vector3(side*2.80f,0,StreetDetails.GateZ+.32f);
+                var vine=new Vector3(side<0?-1.72f:2.80f,0,StreetDetails.GateZ+.32f);
                 Limb(root,vine,vine+Vector3.up*1.39f,.068f);
                 for(int j=0;j<4;j++)
                     Fan(j%3==0?0:1,vine+Vector3.up*(.12f+j*.34f),.67f,3,23);
                 for(int i=0;i<4;i++)
-                    Fan(i==0?0:1,new Vector3(side*(2.45f+i*.18f),1.32f,StreetDetails.GateZ+.19f),
+                    Fan(i==0?0:1,new Vector3(side<0?-1.72f+i*.035f:2.45f+i*.18f,1.32f,StreetDetails.GateZ+.19f),
                         Range(.56f,.81f),3,28);
             }
             for(int i=0;i<7;i++) Fan(1,new Vector3(4.12f+i*.47f,2.42f,5),.96f,4,78);
@@ -294,8 +294,8 @@ namespace GrowingStreet
         }
 
         public static readonly Vector3[] PatioTrees={
-            new(-2.12f,0,-5.32f), new(5.5f,0,-4.2f), new(-7.62f,0,3.18f),
-            new(7.81f,0,-.8f), new(-8.33f,0,-1.55f)
+            new(-4.52f,0,-.36f), new(5.5f,0,-4.2f), new(-7.62f,0,3.18f),
+            new(7.81f,0,-.8f), new(-8.44f,0,1.12f)
         };
         static readonly float[] TrunkScale={1.13f,1.20f,1.31f,1.02f,1.15f};
 
@@ -304,7 +304,7 @@ namespace GrowingStreet
             for(int i=0;i<4;i++) Ficus(root,PatioTrees[i],TrunkScale[i]);
             Ficus(root,new Vector3(2.36f,0,9.42f),1.07f);
             Ficus(root,PatioTrees[4],TrunkScale[4]);
-            Palm(root,new Vector3(-2.36f,0,-11.10f),5.6f);
+            Palm(root,new Vector3(-1.55f,0,-11.57f),5.6f);
             Palm(root,new Vector3(-7.9f,0,7.3f),4.9f);
             Palm(root,new Vector3(10.1f,0,-5.25f),6.1f);
             Palm(root,new Vector3(8.45f,0,8.2f),6.65f);
@@ -327,7 +327,7 @@ namespace GrowingStreet
             for(int side=-1;side<=1;side+=2)
             {
                 // Planter under the paired windows on the approach to the market.
-                float x=side<0?-2.51f:3.27f;
+                float x=side<0?-1.55f:3.27f;
                 Box(root,"Front stone",x,.16f,StreetDetails.VillaZ,.59f,.32f,3.31f,"BC966C",true);
                 Box(root,"Border earth",x,.323f,StreetDetails.VillaZ,.51f,.022f,3.2f,"79553E");
                 for(int i=-3;i<=3;i++)
@@ -372,7 +372,7 @@ namespace GrowingStreet
             // Cull individual *triangles*, not tree origins. The inflated envelope
             // includes the roof, both rooms, balcony rails and maximum shader sway.
             int keep=0;
-            var clear=new Bounds(Bedroom.Origin+new Vector3(0,3.17f,1.49f),new Vector3(8.16f,6.97f,9.58f));
+            var clear=new Bounds(Bedroom.Origin+new Vector3(0,3.17f,1.49f),new Vector3(9.13f,6.97f,9.96f));
             for(int i=0;i<triangles.Count;i+=3)
             {
                 var face=new Bounds(positions[triangles[i]],Vector3.zero);

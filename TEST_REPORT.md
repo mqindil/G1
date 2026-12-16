@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • HOME-01 • HOME-02 • NAV-01
+
+Parent `cf0a3646c`. Blender geometry review from six angles. Crown harness inspected 52703 triangles and 246 limb axes. Corrected a west gate shortcut and a market bypass. Space, development reference compilation and 2600 trips including 125240 links passed. Unity and phone pending. Files changed — Space.py, StoryTest.cs, Bedroom.cs, Canopy.cs, CourtyardArt.cs, GardenCamera.cs, GardenGame.cs, Limestone.cs, PatioRoute.cs, StoryHud.cs, StoryJourney.cs, StreetDetails.cs, StreetGuidance.cs, StreetInspection.cs.
+
 ## V3 • MAP-01 • MAP-02 • NAV-01
 
 Parent `90fb1c7ad`. Projected the radar drawing routines for upstairs, hall and outdoor routes. Corrected vertical recenter math. Development reference compilation and 2600 trips passed. Unity and phone pending. Files changed — AdventureScreens.cs, DistrictMap.cs, GardenGame.cs, GardenOverview.cs, MaadiLobby.cs, StoryHud.cs, StoryJourney.cs, StreetGuidance.cs, StreetInspection.cs, StreetInterface.cs.

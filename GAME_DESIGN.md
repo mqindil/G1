@@ -1,5 +1,9 @@
 # Our Growing Street
 
+## V3 • HOME-01 • HOME-02 • NAV-01
+
+The shared room opens along the centre aisle. The grandparents’ double bed rests against the outer wall. The market gate is forward of the enlarged home. The destination arrow remains on the named object or landing.
+
 ## Experience
 
 A primary-school child explores a sunny Maadi neighbourhood in landscape orientation. Hamza is the playable child. Omar is Hamza’s brother, Grandpa and Grandma model care in the family garden, a vendor runs the produce stall and an adult oversees water collection. Keep the family approachable and proportionate for grades 1–6. Avoid babyish poses or a lecture. Emphasize faces, natural strides, real object contact, courtyard stone, glazed tiles, wood, palms, flowering trellises, Nile light, shaded balconies and familiar stalls.

@@ -120,8 +120,8 @@ static class StoryTest
                             {
                                 float u=Math.Max(0,Math.Abs(px-f[0])-f[2]);
                                 float v=Math.Max(0,Math.Abs(pz-f[1])-f[3]);
-                                Check(u*u+v*v>GardenReach.ControllerRadius*GardenReach.ControllerRadius,
-                                    "Shortcut cuts fixture");
+                                if(u*u+v*v<=GardenReach.ControllerRadius*GardenReach.ControllerRadius)
+                                    throw new Exception($"Shortcut {px},{pz} cuts {f[0]},{f[1]} from {PatioRoute.X(a)},{PatioRoute.Z(a)} to {PatioRoute.X(b)},{PatioRoute.Z(b)}");
                             }
                         }
                         a=b;
@@ -135,7 +135,7 @@ static class StoryTest
                         float x=PatioRoute.X(i),z=PatioRoute.Z(i);
                         float dx=PatioRoute.X(next)-x,dz=PatioRoute.Z(next)-z;
                         Check(Math.Abs(dx)<=.25f && Math.Abs(dz)<=.25f,"GPS jump");
-                        if(Math.Abs(z+6.85f)<.16f && Math.Abs(x)<.65f) crossed=true;
+                        if(Math.Abs(z-PatioRoute.MarketGateZ)<.16f && Math.Abs(x)<.65f) crossed=true;
                         if(Math.Abs(x+10.82f)<.16f && Math.Abs(z-PatioRoute.GateZ)<.64f) west=true;
                         if(x<PatioRoute.NearCurb && x>PatioRoute.FarCurb)
                         {
@@ -155,7 +155,7 @@ static class StoryTest
                     Check(Error(i,to)<.32f,$"Unreachable endpoint {to[0]},{to[1]}");
                     if(Math.Min(from[0],to[0])<-18.6f && Math.Max(from[0],to[0])>-10.3f)
                         Check(west && zebra,"Bypassed west gate or zebra");
-                    if(from[1]>-6 && to[1]<-13) Check(crossed,"Route bypassed market gate");
+                    if(from[1]>PatioRoute.MarketGateZ && to[1]<-13) Check(crossed,$"Route bypassed market gate {from[0]},{from[1]} to {to[0]},{to[1]}");
                     paths++;
                 }
             }

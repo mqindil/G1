@@ -1,5 +1,9 @@
 # Our Growing Street · 16 ديسمبر 2026
 
+## V3 • HOME-01 • HOME-02 • NAV-01
+
+Widened the home from 7.53 to 8.48 m, opened both bedroom aisles, remounted the art, moved foliage, kept the market flags and adjusted collision-aware camera recovery. Closed gate bypasses and checked straight route segments against actual footprints. See [checks](TEST_REPORT.md).
+
 ## V3 • MAP-01 • MAP-02 • NAV-01
 
 Live village overview in lobby and gameplay with drag, pinch, recenter, stage directory and GPS. Local radar and solid room-side door arrow. Removed the misleading screen-space chevron. See [checks](TEST_REPORT.md).

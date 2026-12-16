@@ -206,6 +206,15 @@ namespace GrowingStreet
                     "BF9976", true, true);
                 Box(gate, "Stone coping", side<0?-2.25f:2.39f, 1.28f, 0, side<0?1.31f:1.59f, .12f, .57f, "CFAA87");
             }
+            // Follow the new setback to the house and the east flower bed.
+            // These returns close the two shortcuts behind the gate pillars.
+            foreach(int side in new[]{-1,1})
+            {
+                float x=side<0?-2.31f:3.06f;
+                float length=side<0?1.16f:1.69f;
+                Box(gate,"Garden return",x,.59f,-.225f-length*.5f,.224f,1.18f,length,"BF9976",true,true);
+                Box(gate,"Return cap",x,1.217f,-.225f-length*.5f,.254f,.074f,length,"CFAA87");
+            }
             Boulevard.Put(gate,"Gate");
             foreach(int side in new[]{-1,1})
                 Box(gate,"Frosted lantern",side*1.89f,1.794f,0,.189f,.314f,.189f,"FFE6AD");
@@ -266,10 +275,10 @@ namespace GrowingStreet
             house.localScale=new Vector3(1.13f,1.18f,1.09f);
             float h = floors * 2.45f;
             string plaster = palette[variant % 4], green = shutters[variant % 4];
-            bool home=x==-StreetDetails.VillaX && z==StreetDetails.VillaZ;
+            bool home=x==-StreetDetails.HomeX && z==StreetDetails.VillaZ;
             if(home)
             {
-                house.localScale=new Vector3(1.42f,1.18f,1.09f);
+                house.localScale=new Vector3(1.60f,1.18f,1.09f);
                 plaster="ECD4AF";
                 green="367066";
                 Bedroom.Shell(house,plaster,h);

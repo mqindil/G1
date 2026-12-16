@@ -51,14 +51,12 @@ namespace GrowingStreet
             {
                 var tap=StreetDetails.WaterPoint;
                 float a=Mathf.Abs(x);
-                Contact(x,z,GardenReach.HalfWidth,GardenReach.HalfDepth,.39f,.42f);
-                Contact(a-2.7f,z,GardenReach.HalfWidth,GardenReach.HalfDepth,.39f,.42f);
                 Contact(x-tap.x,z-tap.z,.49f,.32f,.38f,.35f);
                 Contact(x-tap.x+.29f,z-tap.z+1.8f,.61f,.21f,.39f,.32f);
                 Contact(a-6.55f,z+1,.66f,3.7f,.39f,.31f);
                 Contact(x-5.55f,z-5.66f,.94f,.27f,.43f,.29f);
                 Contact(a-2.12f,z-StreetDetails.GateZ,1,.30f,.43f,.33f);
-                Contact(a-StreetDetails.VillaX,z-StreetDetails.VillaZ,x<0?3.45f:3.03f,2.28f,.61f,.35f);
+                Contact(a-(x<0?StreetDetails.HomeX:StreetDetails.VillaX),z-StreetDetails.VillaZ,x<0?3.97f:3.03f,2.28f,.61f,.35f);
                 foreach(Vector3 tree in Canopy.PatioTrees)
                     Contact(x-tree.x,z-tree.z,.12f,.12f,.73f,.38f);
             }

@@ -362,37 +362,37 @@ namespace GrowingStreet
             houseCount=0;
             var pos=hero.position-Bedroom.Origin;
             bool upstairs=pos.y>Bedroom.Rise*.5f;
-            bool inStairwell=pos.z<Bedroom.FlightZ+.78f && pos.z>Bedroom.FlightZ-.78f && Mathf.Abs(pos.x)<3.55f;
+            bool inStairwell=pos.z<Bedroom.FlightZ+.78f && pos.z>Bedroom.FlightZ-.78f && Mathf.Abs(pos.x)<3.96f;
             bool ascending=Step==TaskId.Sleep;
             void Upper(float x,float z)=>housePath[houseCount++]=Bedroom.Upstairs+new Vector3(x,0,z);
             if(upstairs && !inStairwell)
             {
-                // Round the double bed via the open east aisle, then use
-                // either door to reach the unobstructed cross landing.
+                // Round the foot of the east-facing headboard along the
+                // west aisle. Keep the first turn clear of the nightstands.
                 if(pos.z>.18f && pos.x>0)
                 {
-                    float aisle=pos.x<.71f && pos.z<3.96f?.398f:3.15f;
-                    if(pos.z>3.77f)
+                    if(pos.z>4.55f) Upper(1.98f,5.06f);
+                    if(pos.z>3.32f)
                     {
-                        if(pos.z>4.55f) Upper(1.76f,5.06f);
-                        if(pos.z>4.14f) Upper(1.76f,4.09f);
-                        Upper(aisle,4.09f);
+                        if(pos.z>4.55f) Upper(1.98f,4.04f);
+                        Upper(1.48f,4.04f);
                     }
-                    if(pos.z>1.32f) Upper(aisle,1.258f);
-                    Upper(1.76f,1.258f);
-                    Upper(1.76f,-.38f);
+                    if(pos.x>1.8f && pos.z<1.73f) Upper(1.98f,1.18f);
+                    else if(pos.z>1.2f) Upper(1.48f,1.22f);
+                    Upper(1.98f,.94f);
+                    Upper(1.98f,-.38f);
                 }
                 if(ascending)
                 {
-                    if(pos.x>=0 || pos.z<.3f) Upper(-1.76f,-.38f);
-                    else if(pos.z>4.55f) Upper(-1.76f,5.06f);
+                    if(pos.x>=0 || pos.z<.3f) Upper(-1.98f,-.38f);
+                    else if(pos.z>4.55f) Upper(-1.98f,5.06f);
                     housePath[houseCount++]=Bedroom.Bedside;
                     return;
                 }
                 if(pos.z>.18f && pos.x<=0)
                 {
-                    if(pos.z>4.55f) Upper(-1.76f,5.06f);
-                    Upper(-1.76f,-.38f);
+                    if(pos.z>4.55f) Upper(-1.98f,5.06f);
+                    Upper(-1.98f,-.38f);
                 }
             }
             if(!upstairs && !inStairwell && !ascending) return;
@@ -411,7 +411,7 @@ namespace GrowingStreet
             else if(Mathf.Abs(hero.position.x-HouseLinks[begin].x)<.21f && pos.z<.21f) begin+=ascending?-1:1;
             for(int i=begin;i>=0 && i<4;i+=ascending?-1:1)
                 housePath[houseCount++]=HouseLinks[i];
-            if(ascending) { Upper(-1.76f,-.38f); housePath[houseCount++]=Bedroom.Bedside; }
+            if(ascending) { Upper(-1.98f,-.38f); housePath[houseCount++]=Bedroom.Bedside; }
             else housePath[houseCount++]=Bedroom.Door;
         }
 

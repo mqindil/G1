@@ -99,7 +99,7 @@ namespace GrowingStreet
             }
             Vector3 local=hero.position-Bedroom.Origin;
             bool upper=local.y>Bedroom.Rise*.5f;
-            bool indoors=Mathf.Abs(local.x)<3.69f && local.z>=-2.96f &&
+            bool indoors=Mathf.Abs(local.x)<4.12f && local.z>=-2.96f &&
                 local.z<(upper?5.86f:2.18f);
             bool floorPlan=indoors || !full;
             float size=Mathf.Min(h*.316f,r.width*.329f-d*1.11f);
@@ -107,12 +107,12 @@ namespace GrowingStreet
             if(indoors)
             {
                 if(full) map=Around(Area(r,.35f,.502f,0,0).center,Mathf.Min(.925f*h,r.width*.55f));
-                map.width*=upper?.884f:1.05f;
+                map.width*=upper?.986f:1.16f;
                 if(!upper) map.height*=.78f;
             }
             var o=Bedroom.Origin;
             var centre=indoors?new Vector2(o.x,o.z+(upper?1.37f:-.28f)):new Vector2(Mathf.Clamp(hero.position.x,-13,3),Mathf.Clamp(hero.position.z,-10,6));
-            float scale=indoors?Mathf.Min(map.width/8.12f,map.height/(upper?9.42f:6.18f)):
+            float scale=indoors?Mathf.Min(map.width/8.94f,map.height/(upper?9.42f:6.18f)):
                 Mathf.Min(map.width/24f,map.height/24f);
             float dot=h*(full?.008f:.0048f);
             Vector2 Project(float x,float z)=>map.center+new Vector2(x-centre.x,centre.y-z)*scale;
@@ -142,40 +142,41 @@ namespace GrowingStreet
                 if(indoors)
                 {
                     void Room(float x,float z,float w,float depth,Color tone)=>Block(o.x+x,o.z+z,w,depth,tone);
-                    Room(0,upper?1.38f:-.49f,7.39f,upper?8.78f:4.98f,LawnTint);
+                    Room(0,upper?1.38f:-.49f,8.34f,upper?8.78f:4.98f,LawnTint);
                     Room(0,Bedroom.FlightZ,3.6f,1.54f,WoodTint);
                     for(int i=0;i<Bedroom.Treads;i++)
                         Room(-Bedroom.HalfRun+(i+.5f)*2*Bedroom.HalfRun/Bedroom.Treads,
                             Bedroom.FlightZ,.05f,1.51f,RoofTint);
-                    Room(upper?-.86f:.86f,-1.23f,5.34f,.106f,Ivory);
+                    Room(upper?-1.08f:1.08f,-1.23f,5.78f,.106f,Ivory);
                     if(upper)
                     {
                         Room(0,2.47f,.135f,4.16f,Ivory);
                         for(int side=-1;side<=1;side+=2)
                         {
-                            float axis=1.76f*side;
-                            Room(axis,5.12f,3.46f,1.06f,WalkTint);
-                            Room(.62f*side,.719f,.747f,.446f,WoodTint);
+                            float axis=1.98f*side;
+                            Room(axis,5.12f,3.93f,1.06f,WalkTint);
+                            if(side<0) Room(-3.70f,2.92f,.446f,.714f,WoodTint);
+                            else Room(.756f,.728f,.714f,.446f,WoodTint);
                             for(int j=-1;j<=1;j+=2)
                             {
-                                Room(axis+1.15f*j,.426f,1.17f,.125f,Ivory);
-                                Room(axis+1.15f*j,4.545f,1.17f,.128f,Ivory);
+                                Room(axis+1.261f*j,.426f,1.392f,.125f,Ivory);
+                                Room(axis+1.261f*j,4.545f,1.392f,.128f,Ivory);
                                 if(side<0)
                                 {
-                                    Room(axis+j*1.1f,2,.91f,1.96f,WalkTint);
-                                    Room(axis+j*1.1f,1.38f,.73f,.36f,Ivory);
-                                    Room(axis+j*1.15f,4.115f,.838f,.55f,WoodTint);
+                                    Room(axis+j*1.27f,1.505f,.91f,1.96f,WalkTint);
+                                    Room(axis+j*1.27f,.851f,.73f,.36f,Ivory);
+                                    Room(axis+j*1.261f,4.115f,.838f,.55f,WoodTint);
                                 }
                             }
                         }
-                        Room(1.76f,2.66f,1.49f,1.96f,RoofTint);
-                        Room(1.41f,2,.59f,.33f,Ivory);
-                        Room(2.11f,2,.59f,.33f,Ivory);
-                        Room(1.76f,3.09f,1.49f,.39f,Pine);
+                        Room(2.925f,2.48f,1.96f,1.49f,RoofTint);
+                        Room(3.6f,2.12f,.33f,.59f,Ivory);
+                        Room(3.6f,2.84f,.33f,.59f,Ivory);
+                        Room(2.25f,2.48f,.39f,1.49f,Pine);
                     }
                     else
                     {
-                        Room(3.028f,.53f,.79f,1.86f,WalkTint);
+                        Room(3.458f,.53f,.79f,1.86f,WalkTint);
                         Room(-1.91f,1.47f,1.64f,.59f,WoodTint);
                         Room(1.473f,.525f,.739f,1.079f,RoofTint);
                         Room(.838f,.542f,.39f,.409f,WalkTint);
@@ -196,7 +197,7 @@ namespace GrowingStreet
                     Block(0,-1.19f,10.71f,.84f,WalkTint);
                     Block(-5.15f,2.35f,1.04f,7.7f,WalkTint);
                     Block(5.14f,1.32f,1.12f,6.23f,WalkTint);
-                    Block(o.x,o.z-.52f,7.526f,5.05f,RoofTint);
+                    Block(o.x,o.z-.52f,8.48f,5.05f,RoofTint);
                     Block(o.x,o.z+1.83f,1.21f,.65f,Mint);
                     Block(6.68f,-9.16f,6,4.36f,RoofTint);
                     Block(-5.15f,8.83f,3.4f,3.65f,RoofTint);

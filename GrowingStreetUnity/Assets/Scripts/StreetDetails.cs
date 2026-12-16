@@ -67,11 +67,11 @@ namespace GrowingStreet
         }
 
         // The playable island, map, and road loop all use the same survey, in metres.
-        public const float EdgeX=10.82f, EdgeZ=12.54f, VillaX=6.68f, VillaZ=-9.16f;
+        public const float EdgeX=10.82f, EdgeZ=12.54f, VillaX=6.68f, HomeX=6.20f, VillaZ=-9.16f;
         public const float StreetX=13.61f, StreetZ=21.65f, RoadWidth=5.2f;
         // Garden plan viewed from above, north up. The nursery and river
         // are west of the beds. The tap is east, the market is south.
-        public const float GateZ=-6.85f;
+        public const float GateZ=PatioRoute.MarketGateZ;
         public static readonly Vector3 Stand=new(1.45f,0,-16.74f);
         public static readonly Vector3 Nursery=new(-5.15f,0,8.83f);
         public static readonly Vector3 WaterPoint=new(5.10f,0,1.60f);
@@ -151,7 +151,7 @@ namespace GrowingStreet
 
         public static void Build(Transform root,Canopy canopy)
         {
-            House(root,canopy,-VillaX,VillaZ,2,0);
+            House(root,canopy,-HomeX,VillaZ,2,0);
             House(root,canopy, VillaX,VillaZ,2,1);
             foreach(int side in new[]{-1,1})
             {
@@ -257,7 +257,7 @@ namespace GrowingStreet
             Glasshouse(root);
             Promenade(root);
             // Both ends of each rope are embedded in masonry between side windows.
-            Boulevard.Put(root,"Bunting").localPosition=new Vector3(0,0,VillaZ);
+            // Keep the outdoor strand across the market only.
             var marketFlags=Boulevard.Put(root,"Bunting");
             marketFlags.localPosition=new Vector3(0,0,-16.35f);
             marketFlags.localScale=new Vector3(1.215f,1,1);
