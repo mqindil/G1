@@ -1,5 +1,9 @@
 # Our Growing Street · 16 ديسمبر 2026
 
+## V3 • MAP-01 • STATE-01 • parent 177f48596
+
+The lobby map now uses the actual resume position, draws the current story route and restores the display pose on exit. Pending comparisons take precedence over later stage unlocks, including legacy progress counters. Run MapReturn from a fresh profile and FinalReview from the terminal checkpoint. Check returning to Play, comparison completion, inventory and preserved earned stages.
+
 ## V3 • STATE-01 • FILM-01 • UX-01 • parent 54412a4eb
 
 Optional replay of a viewed consequence now returns to the same neutral choice and selection. Added road, river and call icons for the thumbnail and missing-image paths. No save schema or scoring changes. Start with WaterRetry and RetryDelivery in Unity development mode. These now dispatch Replay and check selection, memory and saved JSON. Next ReviewResume, ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank and RetryToPlant. Then GardenGPS, MapReturn, MapResume and StairRun. See TEST_REPORT for offline coverage.

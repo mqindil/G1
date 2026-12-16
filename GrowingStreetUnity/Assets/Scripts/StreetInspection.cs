@@ -288,6 +288,10 @@ namespace GrowingStreet
                     TapPoint(card);
                     if(mode!=ScreenMode.Home || page!=LobbyPage.Map)
                         throw new System.InvalidOperationException("First Map tap skipped the preview");
+                    yield return new WaitForEndOfFrame();
+                    if(hero.position!=StorySpawn || course.Count<2 || course[0]!=StorySpawn ||
+                        onMission || body.enabled || JsonUtility.ToJson(story)!=initial)
+                        throw new System.InvalidOperationException("Preview did not use the saved start");
                     yield return null;
                     TapPoint(card);
                     yield return new WaitForEndOfFrame();
@@ -311,6 +315,10 @@ namespace GrowingStreet
                     if(onMission || !inLobby || mode!=ScreenMode.Home || page!=LobbyPage.Map ||
                         initial!=JsonUtility.ToJson(story))
                         throw new System.InvalidOperationException("Back lost the Map preview or changed the save");
+                    SelectPage(LobbyPage.Play);
+                    if(hero.position!=LobbyStand || tank.gameObject.activeSelf || overhead)
+                        throw new System.InvalidOperationException("Preview leaked into the lobby");
+                    SelectPage(LobbyPage.Map);
                 }
                 else if(inspect is Inspection.LobbyProfile or Inspection.LobbyBack)
                 {
@@ -454,7 +462,7 @@ namespace GrowingStreet
                                 if(negative) throw new System.InvalidOperationException("Repeated water film");
                                 yield return null;
                             }
-                            if(comparing!=3 || story.ReadyForNextLevel || LoadStory().Points!=110)
+                            if(comparing!=3 || story.ReadyForNextLevel || StreetProgress!=0 || LoadStory().Points!=110)
                                 throw new System.InvalidOperationException("Final comparison lost on resume");
                             break;
                         case Inspection.MeetOmar:

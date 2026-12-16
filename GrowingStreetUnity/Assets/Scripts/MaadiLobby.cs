@@ -45,8 +45,8 @@ namespace GrowingStreet
             selectionTime=Time.unscaledTime;
             touchButtons.Clear();
             buttons.Clear();
-            if(page==LobbyPage.Inventory && story.Complete && inspected>Tool.Hand) inspected=Tool.Trowel;
-            if(page==LobbyPage.Inventory && !story.Complete && !CanEquip(inspected))
+            if(page==LobbyPage.Inventory && story.ReadyForNextLevel && inspected>Tool.Hand) inspected=Tool.Trowel;
+            if(page==LobbyPage.Inventory && !story.ReadyForNextLevel && !CanEquip(inspected))
                 inspected=CanEquip(Needed)?Needed:Tool.Hand;
             if(page!=LobbyPage.Map) LeaveOverview();
             else { ResetMap(); selectedStage=CurrentStage; }
@@ -115,6 +115,8 @@ namespace GrowingStreet
             backstage.Clear();
         }
 
+        static readonly Vector3 LobbyStand=new(-2.38f,.024f,1.94f);
+
         void EnterLobby()
         {
             view.cullingMask = ~0;
@@ -145,7 +147,7 @@ namespace GrowingStreet
             body.enabled = false;
             hamza.ResetPose();
             hamza.SetHipHeight(0);
-            hero.position = new Vector3(-2.38f,.024f,1.94f);
+            hero.position = LobbyStand;
             basket.SetParent(transform,false);
             basket.SetPositionAndRotation(BasketHome,Quaternion.identity);
             basketCollider.enabled = true;
@@ -251,7 +253,7 @@ namespace GrowingStreet
 
         bool CanEquip(Tool item)
         {
-            if(story.Complete) return item<=Tool.Hand;
+            if(story.ReadyForNextLevel) return item<=Tool.Hand;
             if(Step==TaskId.Sort) return item==Tool.Grabber;
             return item switch
             {
@@ -323,17 +325,17 @@ namespace GrowingStreet
                 string title,detail,stat,action;
                 if(page==LobbyPage.Play)
                 {
-                    title=story.pendingReview!=0 ? "What if?" : story.Complete ? (StreetProgress>=3?"Family garden":LevelNames[CurrentStage]) :
+                    title=story.pendingReview!=0 ? "What if?" : story.ReadyForNextLevel ? (StreetProgress>=3?"Family garden":LevelNames[CurrentStage]) :
                         story.Restored ? "Waste and reuse" : "Restore the garden";
-                    detail=story.pendingReview!=0 ? "Compare outcomes" : story.Complete ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
+                    detail=story.pendingReview!=0 ? "Compare outcomes" : story.ReadyForNextLevel ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
                         Step==TaskId.Pump ? WaterGoals[story.waterPlan] : Step==TaskId.Travel ? Destinations[story.delivered*2+story.choice] : Goals[(int)Step];
-                    stat=story.Complete ? savedHarvest+" picked" : story.Restored ?
+                    stat=story.ReadyForNextLevel ? savedHarvest+" picked" : story.Restored ?
                         story.delivered+" / 4 delivered" : story.Deposits+" / 6 sorted";
                     action=StreetProgress>=3?"Free garden":Step==TaskId.Door && story.guide<=1?"Play":"Continue";
                 }
                 else if(page==LobbyPage.Progress)
                 {
-                    title=story.Complete?"Level 1 complete":story.Restored?"Garden restored":
+                    title=story.pendingReview!=0?"What if?":story.ReadyForNextLevel?"Level 1 complete":story.Restored?"Garden restored":
                         Step>=TaskId.Home?"Fig watered":Step>=TaskId.Cover?"Fig planted":"My garden";
                     detail=StreetProgress+" / "+Sites.Length+" stops   ·   "+story.Points+" pts";
                     stat=savedSeeds+" seeds   ·   "+savedHarvest+" picked";
@@ -392,7 +394,7 @@ namespace GrowingStreet
             var title=Area(r,full?.107f:.015f,.019f,full?.185f:.266f,.106f);
             Plate(title,Glass,Rim,h*.021f);
             DrawText(title,"inventory","INVENTORY",h*.056f,Ivory,true);
-            Tool[] slots=story.Complete?GardenTools:StoryTools;
+            Tool[] slots=story.ReadyForNextLevel?GardenTools:StoryTools;
             var list=Area(r,.015f,.15f,.26f,full?.817f:.63f);
             for(int i=0;i<slots.Length;i++)
             {
@@ -413,7 +415,7 @@ namespace GrowingStreet
             DrawText(Area(panel,.05f,.05f,.9f,.24f),null,EquipmentName(inspected),.059f*h,Ivory,true);
             string info=inspected switch
             {
-                Tool.Grabber=>"Collect safe litter",Tool.Sapling=>"Place the root ball",Tool.Can=>story.Complete?savedWater+" / 3 water":Step==TaskId.Irrigate?"One clean dose":"Fill at the clean tap",
+                Tool.Grabber=>"Collect safe litter",Tool.Sapling=>"Place the root ball",Tool.Can=>story.ReadyForNextLevel?savedWater+" / 3 water":Step==TaskId.Irrigate?"One clean dose":"Fill at the clean tap",
                 Tool.Seed=>savedSeeds+" bean seeds",Tool.Trowel=>"Dig and cover",_=>"Carry or harvest"
             };
             DrawText(Area(panel,.05f,.32f,.9f,.167f),null,info,.039f*h,Mint);

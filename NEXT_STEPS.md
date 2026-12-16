@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • MAP-01 • STATE-01 • parent 177f48596
+
+Run MapReturn from a fresh profile and FinalReview from the terminal checkpoint. Check returning to Play, comparison completion, inventory and preserved earned stages.
+
 ## V3 • STATE-01 • FILM-01 • UX-01 • parent 54412a4eb
 
 Start with WaterRetry and RetryDelivery in Unity development mode. These now dispatch Replay and check selection, memory and saved JSON. Next ReviewResume, ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank and RetryToPlant. Then GardenGPS, MapReturn, MapResume and StairRun. See TEST_REPORT for offline coverage.

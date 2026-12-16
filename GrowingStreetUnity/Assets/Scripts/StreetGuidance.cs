@@ -174,7 +174,7 @@ namespace GrowingStreet
 
         // The radar and the world ribbon use the same survey and landing points.
         // Straighten only through visible cells of the expanded collision survey.
-        void TraceCourse()
+        void TraceCourse(bool previewStory=false)
         {
             course.Clear();
             courseCell=startCell;
@@ -199,7 +199,7 @@ namespace GrowingStreet
             }
             // Continue the outdoor return through the ground-floor survey,
             // up the flight and through the brothers' door on the upper deck.
-            if(!onMission) return;
+            if(!onMission && !previewStory) return;
             if(Step==TaskId.Sleep && course.Count>0 && Flat(course[course.Count-1],hallExit)<.28f)
             {
                 for(int i=HouseLinks.Length-1;i>=0;i--) course.Add(HouseLinks[i]);

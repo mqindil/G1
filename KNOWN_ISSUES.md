@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • MAP-01 • STATE-01 • parent 177f48596
+
+No Unity or device run. Confirm the upper-floor route under the roof and the active household NPC after opening and closing the lobby map.
+
 ## V3 • STATE-01 • FILM-01 • UX-01 • parent 54412a4eb
 
 Exact cause of the reported hang remains unconfirmed. Device input, full scene composition, animation contact, performance and URP remain open. Neither Player nor Cloud Build was run.

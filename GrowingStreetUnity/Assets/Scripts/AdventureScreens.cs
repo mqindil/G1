@@ -18,7 +18,7 @@ namespace GrowingStreet
         Texture2D mapArt;
         int finishedStages, selectedStage;
         Tool bagChoice;
-        int StreetProgress => story.Complete?finishedStages:0;
+        int StreetProgress => story.UnlockedStages(finishedStages);
         int CurrentStage => Mathf.Min(StreetProgress, 2);
         bool GardenComplete => finishedStages >= 2;
 
@@ -33,7 +33,7 @@ namespace GrowingStreet
             routeVisible=PlayerPrefs.GetInt("street.gps",1)!=0;
             if(!PlayerPrefs.HasKey(StoryKey) && !PlayerPrefs.HasKey(StoryKey+".previous") && finishedStages==0 && legacy==0)
                 story.guide=1;
-            if(story.Complete) finishedStages=Mathf.Max(1,finishedStages);
+            if(story.ReadyForNextLevel) finishedStages=Mathf.Max(1,finishedStages);
             // One new English launch for returning players. Respect later language choices.
             if (!PlayerPrefs.HasKey("street.maadiLanguage"))
             {

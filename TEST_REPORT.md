@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • MAP-01 • STATE-01 • parent 177f48596
+
+Isolated .NET 8 exercises zero and three previously unlocked stages across pending and closed comparisons. All five decisions, 35 clips, 2,924 directed trips and 136,346 route links passed. Space.py passed. Roslyn syntax checked. Unity inspection code added, not executed.
+
 ## V3 • STATE-01 • FILM-01 • UX-01 • parent 54412a4eb
 
 Isolated .NET 8 passed matching and mismatched replay eligibility for all five decisions, interrupted reviews, duplicate releases, reward checks and 35 clips. Roslyn parsed Android, development and editor configurations. No Unity semantic build. Space.py also verified two balcony approaches, 17 treads, kitchen, 101 trolley positions, soil, pier and boat envelopes. Earlier project renders referenced below are historical. This recovery rendered Hamza only.

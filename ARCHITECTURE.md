@@ -1,5 +1,9 @@
 # Runtime and asset architecture
 
+## V3 • MAP-01 • STATE-01 • parent 177f48596
+
+StorySpawn, GardenSpawn and MarketSpawn are shared by lobby preview and gameplay. PreviewCheckpoint positions the disabled lobby actor once on entry and uses the story survey. LeaveOverview restores the stand. UnlockedStages gates saved counts on ReadyForNextLevel.
+
 ## V3 • NAV-01 • STATE-01 • UX-01
 
 StreetGuidance now shares PatioRoute, course and the dynamic ground mesh between story and single-player garden navigation. GardenRouting excludes the lobby and challenge. DistrictMap offsets orthographic pan about the moving pinch centre. RevisitOutcome runs through DecisionRun and Simulation without advancing Restoration. Comparison image repair keeps ReviewInput open.

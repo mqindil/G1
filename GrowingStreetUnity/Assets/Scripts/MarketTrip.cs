@@ -112,7 +112,7 @@ namespace GrowingStreet
             if(!GardenComplete) return;
             StartGarden();
             body.enabled=false;
-            hero.position=new Vector3(0,.05f,-3.32f);
+            hero.position=MarketSpawn;
             body.enabled=true;
             GuideMarket();
         }

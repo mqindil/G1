@@ -48,6 +48,7 @@ namespace GrowingStreet
             return true;
         }
         public bool ReadyForNextLevel=>Complete && pendingReview==0;
+        public int UnlockedStages(int saved)=>ReadyForNextLevel?Math.Max(1,saved):0;
         // Missing fields in older v1 saves default to false. Old harvest
         // counters alone never reveal the end of the new story.
         public bool harvestedLater, packedLater;

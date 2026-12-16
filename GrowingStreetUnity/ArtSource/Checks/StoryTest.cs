@@ -413,9 +413,12 @@ static class StoryTest
                     !test.Advance(TaskId.Choose,1) && !test.CloseReview(4) && !test.ReadyForNextLevel,"resume interrupted film");
                 if(!wrong) Check(!test.CloseReview(k) && test.RecordFilm(k),"require first view");
                 test=JsonSerializer.Deserialize<Restoration>(JsonSerializer.Serialize(test,save),save);
+                Check(test.UnlockedStages(3)==0,"saved count bypassed comparison");
                 Check(!test.RecordFilm(k) && test.pendingReview==k+1 && test.Watched(k),"resume after movie");
                 Check(test.CloseReview(k) && !test.CloseReview(k) && test.Points==65+15*k &&
                     test.Watched(k) && test.Valid() && test.ReadyForNextLevel==(k==3),"exactly one reward");
+                Check(test.UnlockedStages(0)==(k==3?1:0) && test.UnlockedStages(3)==(k==3?3:0),
+                    "finished stages were lost or released early");
             }
         }
         Console.WriteLine("Five decisions, both first choices, interrupted reviews, shared film and no duplicate awards passed");

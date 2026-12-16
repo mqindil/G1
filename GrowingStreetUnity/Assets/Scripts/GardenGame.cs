@@ -844,7 +844,7 @@ namespace GrowingStreet
             }
             ShowHarvest();
             body.enabled = false;
-            hero.position = new Vector3(0, .05f, 2.08f);
+            hero.position = GardenSpawn;
             body.enabled = true;
             carrying = false;
             basket.SetParent(transform, false);

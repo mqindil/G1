@@ -65,9 +65,9 @@ namespace GrowingStreet
             }
             Vector2 playerAt=EdgePin(hero.position);
             Vector3 target=game?(marketTrip?StreetDetails.Stand:GardenPin):Plot;
-            bool mission=onMission || (inLobby && !story.Complete);
+            bool mission=onMission || (inLobby && !story.Complete && story.pendingReview==0);
             if(mission) target=Step==TaskId.Pickup && piece<0?Plot:MarkerAnchor;
-            if(game && (onMission || GardenRouting) && routeVisible)
+            if((mission || (game && GardenRouting)) && routeVisible)
             {
                 var from=ProjectMap(hero.position);
                 for(int i=0;i<course.Count;i++)
@@ -117,7 +117,9 @@ namespace GrowingStreet
             {
                 Button(Area(r,.01f,.866f,.234f,.122f),8,"level_map","All 10 stops",ToggleDistrict,false,Glyph.Map);
                 var play=Area(r,.31f,.866f,.38f,.122f);
-                if(selectedStage<=StreetProgress && selectedStage<3)
+                if(story.pendingReview!=0 && selectedStage==0)
+                    Button(play,5,null,"What if?",MapAction,true,Glyph.Play);
+                else if(selectedStage<=StreetProgress && selectedStage<3)
                     Button(play,5,StageKeys[selectedStage],LevelNames[selectedStage],MapAction,true,Glyph.Play);
                 else Button(play,5,StageKeys[selectedStage],LevelNames[selectedStage],ToggleDistrict,false,Glyph.Lock);
             }
@@ -159,10 +161,38 @@ namespace GrowingStreet
             }
         }
 
+        // The lobby avatar is posed for the carousel. The map instead shows
+        // the same checkpoint used on Play, without entering the mission.
+        int previewStage=-1;
+        void PreviewCheckpoint()
+        {
+            int stage=story.ReadyForNextLevel && selectedStage==2 && StreetProgress>=2?2:0;
+            if(previewStage==stage) return;
+            previewStage=stage;
+            hero.position=story.ReadyForNextLevel?(stage==2?MarketSpawn:GardenSpawn):StorySpawn;
+            hero.rotation=Quaternion.Euler(0,story.ReadyForNextLevel?180:StoryYaw,0);
+            course.Clear();
+            if(story.ReadyForNextLevel || story.pendingReview!=0) return;
+            tank.gameObject.SetActive(true);
+            pipe.gameObject.SetActive(true);
+            RouteToGoal(false);
+            TraceCourse(true);
+        }
+
         void LeaveOverview()
         {
             if(!overhead) return;
             overhead=false;
+            if(previewStage>=0)
+            {
+                previewStage=-1;
+                hero.position=LobbyStand;
+                hero.rotation=Quaternion.Euler(0,stageAngle,0);
+                tank.gameObject.SetActive(false);
+                pipe.gameObject.SetActive(false);
+                course.Clear();
+                courseDirty=true;
+            }
             if(first) hand.gameObject.SetActive(true);
             if(first && carrying) basket.gameObject.SetActive(true);
             view.orthographic=false;
@@ -188,7 +218,12 @@ namespace GrowingStreet
             }
             view.cullingMask=~0;
             view.orthographic=true;
-            if(LiveMap) { AimVillage(); return; }
+            if(LiveMap)
+            {
+                if(inLobby) PreviewCheckpoint();
+                AimVillage();
+                return;
+            }
             Rect safe=Layout;
             bool inGame=mode==ScreenMode.GardenMap;
             Vector2 center=Area(safe,0,0,.69f,inGame?1:.85f).center;

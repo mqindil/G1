@@ -118,7 +118,7 @@ namespace GrowingStreet
         {
             PlayerPrefs.SetString(StoryKey+".previous",before);
             PlayerPrefs.SetString(StoryKey,JsonUtility.ToJson(story));
-            if(story.Complete)
+            if(story.ReadyForNextLevel)
             {
                 finishedStages=Mathf.Max(1,finishedStages);
                 PlayerPrefs.SetInt(CompletedKey,finishedStages);
@@ -138,6 +138,20 @@ namespace GrowingStreet
             SyncProps();
         }
 
+        static readonly Vector3 GardenSpawn=new(0,.05f,2.08f);
+        static readonly Vector3 MarketSpawn=new(0,.05f,-3.32f);
+        float StoryYaw=>Step is TaskId.Door or TaskId.Visit?180:0;
+        Vector3 StorySpawn=>Step switch
+        {
+            TaskId.Door or TaskId.Visit=>Bedroom.Wake,
+            TaskId.Garden=>Bedroom.Door,
+            TaskId.Home=>Plot+new Vector3(0,.045f,-.79f),
+            TaskId.Sleep=>Bedroom.Origin+new Vector3(0,.04f,1.34f),
+            TaskId.Pump=>Observer+Vector3.up*.035f,
+            TaskId.Travel or TaskId.Choose or TaskId.Done=>Station+Vector3.up*.035f,
+            _=>GardenSpawn
+        };
+
         void StartStory()
         {
             framedGuide=-1;
@@ -148,18 +162,9 @@ namespace GrowingStreet
             ShowCrops(false);
             onMission=true;
             body.enabled=false;
-            hero.position=Step switch
-            {
-                TaskId.Door or TaskId.Visit=>Bedroom.Wake,
-                TaskId.Garden=>Bedroom.Door,
-                TaskId.Home=>Plot+new Vector3(0,.045f,-.79f),
-                TaskId.Sleep=>Bedroom.Origin+new Vector3(0,.04f,1.34f),
-                TaskId.Pump=>Observer+Vector3.up*.035f,
-                TaskId.Travel or TaskId.Choose=>Station+Vector3.up*.035f,
-                _=>new Vector3(0,.05f,2.08f)
-            };
+            hero.position=StorySpawn;
             body.enabled=true;
-            yaw=desiredYaw=Step is TaskId.Door or TaskId.Visit?180:0;
+            yaw=desiredYaw=StoryYaw;
             hero.rotation=Quaternion.Euler(0,yaw,0);
             Equip(selected.HasValue && CanEquip(selected.Value) ? selected.Value :
                 Step is TaskId.Pickup or TaskId.Sort ? Tool.Grabber : Tool.Hand);
