@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • FILM-01 • FILM-02 • STATE-01
+
+Use AirFilm, BottleFilm, DrainFilm and ClinicFilm with -streetStep 1, 2 and 3. Check gestures, tones and controls, then ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, ReviewResume and RetryToPlant in a development player. Next WORLD-01.
+
 ## V3 • PUMP-01
 
 Run PumpDemo, PumpTransit, PumpRun, RiverRecovery, RetryToPlant and the service pickup on device. Verify continuous ground, switch and palm contact, pauses and the return route. Next FILM-01.

@@ -177,6 +177,21 @@ namespace GrowingStreet
         Color32[] bare,coated,nearBare,nearCoated;
         Mesh closeGrip;
         bool protectedHands;
+        public void SeatedVisitor(float t)
+        {
+            Idle(t*3,0);
+            // Support the pelvis on the cushion, then solve both shoes to the floor.
+            SetHipHeight(.447f-.71f);
+            for(int i=0;i<2;i++)
+                Step(i,model.TransformPoint(new Vector3(i==0?-.108f:.108f,0,i==0?.362f:.313f)),0);
+            float ease=Mathf.SmoothStep(0,1,t);
+            Chest.localRotation=Quaternion.Euler(17-10*ease,3,0);
+            Head.localRotation=Quaternion.Euler(12-16*ease,9+26*ease,0);
+            Grip(Chest.TransformPoint(new(.011f,.111f,.139f)),model.rotation*Quaternion.Euler(0,0,-57));
+            Reach(3,model.TransformPoint(new(-.124f,.554f,.247f)),-model.right-model.forward,
+                model.rotation*Quaternion.Euler(-56,0,0));
+        }
+
         public void ProtectHands(bool wear)
         {
             if(wear==protectedHands || bare==null) return;

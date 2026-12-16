@@ -1,5 +1,9 @@
 # Decision record
 
+## V3 • FILM-01 • FILM-02 • STATE-01
+
+Use short live sequences for all comparisons. Shared packed skins and the same camera and cancellable decision iterator allow resumption without video download, duplicated movie bytes or a second playback state machine. FILM-02 video decoder checks apply only if encoded assets are introduced.
+
 ## V3 • STATE-01 • GARDEN-01 • UX-01
 
 Keep the runtime films offline and reuse the character rigs, real mission state and camera. Later crops use a separate active root. Preserve v1 save fields.

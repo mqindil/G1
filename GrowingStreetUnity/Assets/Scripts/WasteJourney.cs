@@ -252,12 +252,16 @@ namespace GrowingStreet
                 };
             }
             Transform backwater=null;
+            Transform[] rain=null;
             var fish=river?RiverLife(root):null;
             AirScene air=kind==0?new AirScene(root,walks[3].rig):null;
             if(kind==2)
             {
                 if(!drainWater) drainWater=Contour("Trapped rain",1.33f,1.04f,.045f,"587580","829691");
                 backwater=StreetMesh.Place(root,drainWater,Vector3.up*.006f);
+                rain=new Transform[22];
+                for(int i=0;i<rain.Length;i++)
+                    rain[i]=Ball(root,"Rain",Vector3.zero,Vector3.one,"ABDADE");
             }
             for(float t=still?.73f:0;t<1;t+=FilmDelta/(kind==0?6.55f:kind==3?5.68f:4.91f))
             {
@@ -280,6 +284,17 @@ namespace GrowingStreet
                     Shot(anchor+new Vector3(-1.21f,1.63f,-1.19f+t*.59f),anchor,55);
                     float level=Ease(t,.41f,.89f);
                     backwater.localScale=new Vector3(level,level,level);
+                    // A downpour meets the already blocked grate. Each drop
+                    // flattens to a small surface splash on impact.
+                    for(int j=0;j<rain.Length;j++)
+                    {
+                        float fall=Mathf.Repeat(t*9+j*.537f,1);
+                        float splash=Ease(fall,.82f,.97f);
+                        rain[j].localPosition=new(.91f*Mathf.Sin(17*j+.76f),.052f+1.46f*Mathf.Max(0,1-fall/.82f),
+                            .74f*Mathf.Sin(23*j)+.14f*fall);
+                        rain[j].localScale=Vector3.Lerp(new(.011f,.133f,.011f),new(.093f,.007f,.054f),splash)
+                            *Ease(t,.26f,.43f)*(1-Ease(t,.84f,.99f));
+                    }
                 }
                 for(int i=0;i<moving.Length;i++)
                 {
@@ -288,8 +303,12 @@ namespace GrowingStreet
                     Vector3 radial=new(Mathf.Sin(i*2.4f),0,Mathf.Cos(i*2.4f));
                     if(kind==0)
                     {
-                        obj.localScale=Vector3.one*f*(.31f+.58f*t);
-                        obj.localPosition=radial*f*.39f+new Vector3(t*f*2.08f,.18f+f*(.92f+i*.219f)+t*.42f,0);
+                        float age=Mathf.Repeat(t*1.57f+i*.327f,1);
+                        float size=(.22f+.54f*age)*Ease(age,0,.24f)*(1-Ease(age,.65f,1))*
+                            Ease(t,0,.11f)*(1-Ease(t,.73f,1));
+                        obj.localScale=new Vector3(1.25f,.77f,1)*size;
+                        obj.localPosition=radial*age*.27f+new Vector3(2.11f*age*age,
+                            .13f+2.24f*age,.131f*Mathf.Sin(14*t+i));
                     }
                     else if(kind==3)
                     {
@@ -309,8 +328,13 @@ namespace GrowingStreet
                         obj.localScale=Vector3.one*f;
                         Vector3 flow=kind==2?Vector3.forward*1.7f:Vector3.right*2.94f;
                         obj.localPosition=radial*(kind==2?.275f:.73f+.039f*i)*f+
-                            Vector3.up*(kind==2?.024f+i*.012f:.032f+.015f*Mathf.Sin(14*t+i))+flow*(1-f);
-                        obj.localRotation=Quaternion.Euler(0,57*i+t*26,0);
+                            Vector3.up*(kind==2?.024f+i*.009f:-.007f+.013f*Mathf.Sin(14*t+i))+flow*(1-f);
+                        if(kind==1)
+                        {
+                            obj.localPosition+=Vector3.forward*(.093f*Mathf.Sin(7*t+i)*f);
+                            obj.localRotation=Quaternion.Euler(6*Mathf.Sin(14*t+i),57*i+t*34,9*Mathf.Cos(i+12*t));
+                        }
+                        else obj.localRotation=Quaternion.Euler(0,57*i+f*32,0);
                     }
                 }
                 if(still) break;

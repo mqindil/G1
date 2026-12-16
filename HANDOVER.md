@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## V3 • FILM-01 • FILM-02 • STATE-01
+
+Stage the isolated clinic with the existing visitor and care worker skins, a seated floor-constrained pose, supportive shoulder gesture and a furnished treatment room. Link rain to the blocked drain, animate the retreating shoal, float bottles at the waterline and dissipate smoke. In-engine playback stays offline. No encoded-video dependency. Use AirFilm, BottleFilm, DrainFilm and ClinicFilm with -streetStep 1, 2 and 3. Check gestures, tones and controls, then ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, ReviewResume and RetryToPlant in a development player. Next WORLD-01.
+
 ## V3 • PUMP-01
 
 Keep tank, motor, gauge, controls, wheels and reel on the same trolley from storage through collection. Roll wheel hubs with travel and turn, unwind the inlet down to the actual pool, animate reflections and use the family supervisor in the lesson. Restore his pose and location on exit. Run PumpDemo, PumpTransit, PumpRun, RiverRecovery, RetryToPlant and the service pickup on device. Verify continuous ground, switch and palm contact, pauses and the return route. Next FILM-01.

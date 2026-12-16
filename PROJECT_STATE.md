@@ -1,5 +1,9 @@
 # Project state • 16 December 2026
 
+## V3 • FILM-01 • FILM-02 • STATE-01
+
+Stage the isolated clinic with the existing visitor and care worker skins, a seated floor-constrained pose, supportive shoulder gesture and a furnished treatment room. Link rain to the blocked drain, animate the retreating shoal, float bottles at the waterline and dissipate smoke. In-engine playback stays offline. No encoded-video dependency. Base `0c70f411c`. Unity and device validation pending.
+
 ## V3 • PUMP-01
 
 Keep tank, motor, gauge, controls, wheels and reel on the same trolley from storage through collection. Roll wheel hubs with travel and turn, unwind the inlet down to the actual pool, animate reflections and use the family supervisor in the lesson. Restore his pose and location on exit. Base `4c42290c7`. Unity and device validation pending.

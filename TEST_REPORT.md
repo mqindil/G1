@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • FILM-01 • FILM-02 • STATE-01
+
+Parent `0c70f411c`. Three Blender proxy poses using packed Vendor and Walker vertices showed the first hand too low and the wall sign clipped. Reframed and adjusted the contact pose, rerendered three frames. Floor and reach residual below 1 mm in this approximation. Added runtime contact assertions. Development reference compile, seven lessons, all five review paths, 12 retries, 2600 trips and stride passed outside Unity. Mobile cinematics and touch remain open. Unity and phone pending. Files changed — FamilyRig.cs, StreetInspection.cs, StreetOutcomes.cs, WasteJourney.cs.
+
 ## V3 • PUMP-01
 
 Parent `4c42290c7`. The first four-frame Blender geometry check showed the line hanging in waves during deployment. A second export shows the remaining coil resting by the intake and the gauge rising as the patch shrinks. Space checks the docking sweep, support position and switch span. Development reference build, 2600 route trips (125028 links), story and stride passed. No Unity or phone test. Unity and phone pending. Files changed — Space.py, RecoveryYard.cs, StoryGarden.cs, StoryLessons.cs, StreetDecisions.cs, StreetInspection.cs, StreetWalks.cs.

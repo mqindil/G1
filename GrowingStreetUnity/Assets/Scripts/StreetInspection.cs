@@ -456,7 +456,15 @@ namespace GrowingStreet
                             busy=true;
                             string beforeFilm=JsonUtility.ToJson(story);
                             StartCoroutine(ProbeFilm((int)inspect-(int)Inspection.AirFilm,beforeFilm));
-                            int wait=inspect==Inspection.ClinicFilm?630:inspect==Inspection.AirFilm?481:inspect==Inspection.BottleFilm?261:145;
+                            // Step one preserves the establishing frame. Steps two
+                            // and three sample contact/response at the same 60 Hz.
+                            int filmSample=Mathf.Clamp(inspectStep-1,0,2);
+                            int wait=inspect switch {
+                                Inspection.ClinicFilm=>filmSample==0?630:filmSample==1?696:757,
+                                Inspection.AirFilm=>filmSample==0?481:filmSample==1?340:514,
+                                Inspection.BottleFilm=>filmSample==0?261:filmSample==1?166:370,
+                                _=>filmSample==0?145:filmSample==1?81:259
+                            };
                             for(int i=0;i<wait;i++) yield return null;
                             break;
                         case Inspection.PumpRun:
