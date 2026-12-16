@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+Resume from the tip of feature/maadi-restoration. Verified implementation commits are 02089e962 (trolley), 39d373dc9 (fig) and 9da6896f8 (Nile). See TEST_REPORT.md for the isolated HLSL checks and NEXT_STEPS.md for outstanding Unity acceptance.
+
 ## V3 • NILE • moving boats and river review • parent 39d373dc9
 
 After 02089e962 (pump) and 39d373dc9 (fig), both feluccas follow separate loops with their bows facing forward. Added bench supports. Fish now turn continuously away from pollution and keep their last pose during result capture. Run NileWalk and RiverRecovery in Unity URP first. Inspect both boats through a full 83-second cycle. Confirm fish continuity into the result photo for plastic and wastewater. Exercise Replay, Continue, retry, resume and RetryToPlant, followed by FigPractice, PumpTransit, PumpRun, map and house checks. Do not initiate cloud builds.

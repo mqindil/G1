@@ -2,7 +2,7 @@
 
 ## V3 • NILE • moving boats and river review • parent 39d373dc9
 
-Space.py passed conservative circular envelopes and 360 forward steps per boat, including pier and bank clearance. Isolated C# passed 3,000 swim steps with minimum centre spacing 0.615 m. ReviewProbe.py passed 25 simulated runs. Roslyn syntax and whitespace passed. Shader math checked offline only.
+Space.py passed conservative circular envelopes and 360 forward steps per boat, including pier and bank clearance. Isolated C# passed 3,000 swim steps with minimum centre spacing 0.615 m. ReviewProbe.py passed 25 simulated runs. Roslyn syntax and whitespace passed. At 9da6896f8, shaderc compiled the extracted Distance HLSL vertex and fragment entry points to SPIR-V in both gamma and linear variants. Unity transform, view and color helpers were stubbed. ShaderLab, URP integration and device rendering remain untested.
 
 ## V3 • FIG • root clearance • parent 02089e962
 

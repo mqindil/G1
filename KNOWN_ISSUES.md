@@ -2,7 +2,7 @@
 
 ## V3 • NILE • moving boats and river review • parent 39d373dc9
 
-No Unity editor, shader compiler, gameplay capture or Android profiling. The sampled path tests do not verify rendering, camera occlusion, device frame pacing, fish tails or input. Phone and visual acceptance remain open.
+No Unity Editor, URP compilation, gameplay capture or Android profiling. Standalone shaderc checks used substitute Unity helpers. The sampled path tests do not verify rendering, camera occlusion, device frame pacing, fish tails or input. Phone and visual acceptance remain open.
 
 ## V3 • FIG • root clearance • parent 02089e962
 
