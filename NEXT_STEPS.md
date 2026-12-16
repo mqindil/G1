@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • WORLD-01
+
+Walk both curbs, stop for traffic and reach the Nile marker. Inspect dusk and noon from NearCurb, FarCurb, NileWalk and RiverRecovery. Check URP compilation, water shimmer, culling, hull immersion and frame timing on device.
+
 ## V3 • FILM-01 • FILM-02 • STATE-01
 
 Use AirFilm, BottleFilm, DrainFilm and ClinicFilm with -streetStep 1, 2 and 3. Check gestures, tones and controls, then ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, ReviewResume and RetryToPlant in a development player. Next WORLD-01.

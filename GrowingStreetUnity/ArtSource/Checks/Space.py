@@ -324,6 +324,24 @@ if len(sys.argv)>1:
         cases.append([[f for f in base if f not in beds], targets])
     Path(sys.argv[2]).write_text(json.dumps(cases))
 
+# Check the local-to-west transform against both shader displacement limits.
+sky=Path('Assets/Scripts/MaadiSkyline.cs').read_text()
+shader=Path('Assets/Resources/Maadi/Distance.shader').read_text()
+boats=[tuple(map(float,v)) for v in re.findall(r'Felucca\(([-.\d]+)f?,([.\d]+)f?,([.\d]+)f\);',sky)]
+travel=float(re.search(r'world.z\+=([.\d]+)\*sin',shader)[1])
+bob=float(re.search(r'world.y\+=([.\d]+)\*sin',shader)[1])
+wave=float(re.search(r'world.y\+=([.\d]+)\*glint',shader)[1])
+keel=float(re.search(r'Hull\(stations\[j\]\*\.88f,-([.\d]+)f',sky)[1])
+assert len(boats)==2
+for x,z,scale in boats:
+    beam=.624*scale
+    assert abs(x)+travel+2.68*scale<var('RiverEnd')
+    assert var('Bank')+4.95<z-beam and z+beam<var('across',sky)
+    assert keel*scale>bob+wave and .33*scale-bob-wave>.18
+    assert abs(z-31)>beam # both ends receive identical shader phase
+assert abs(boats[0][1]-boats[1][1])>.624*sum(v[2] for v in boats)
+print("Two boat envelopes clear the pier, banks and one another, with submerged keels")
+
 # Project the packed Hamza silhouette into the same padded landscape safe area.
 # Static bind pose only. Animation and occlusion require an actual Game view.
 import gzip,struct

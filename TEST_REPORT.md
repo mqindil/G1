@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • WORLD-01
+
+Parent `b6f3c9eb1`. Blender near and bank views revealed a cropped sail, then showed both complete hulls and sails after adjusting the near pass. 6816 west mesh vertices. Envelope checks pass for the full shader drift, bob, banks and pier. Space, reference development C# build, 2600 trips and 20 crossing traces passed. Shader execution and phone performance untested. Unity and phone pending. Files changed — Space.py, Distance.shader, MaadiSkyline.cs.
+
 ## V3 • FILM-01 • FILM-02 • STATE-01
 
 Parent `0c70f411c`. Three Blender proxy poses using packed Vendor and Walker vertices showed the first hand too low and the wall sign clipped. Reframed and adjusted the contact pose, rerendered three frames. Floor and reach residual below 1 mm in this approximation. Added runtime contact assertions. Development reference compile, seven lessons, all five review paths, 12 retries, 2600 trips and stride passed outside Unity. Mobile cinematics and touch remain open. Unity and phone pending. Files changed — FamilyRig.cs, StreetInspection.cs, StreetOutcomes.cs, WasteJourney.cs.

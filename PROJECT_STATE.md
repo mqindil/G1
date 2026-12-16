@@ -1,5 +1,9 @@
 # Project state • 16 December 2026
 
+## V3 • WORLD-01
+
+Reshape both feluccas in the existing west mesh with submerged tapered hulls, painted gunwales, bench seats and split lateen sails. Separate opposite headings, fill two vacant field boundaries, shorten water strips and add a low amplitude directional ripple to the existing distance shader. Base `b6f3c9eb1`. Unity and device validation pending.
+
 ## V3 • FILM-01 • FILM-02 • STATE-01
 
 Stage the isolated clinic with the existing visitor and care worker skins, a seated floor-constrained pose, supportive shoulder gesture and a furnished treatment room. Link rain to the blocked drain, animate the retreating shoal, float bottles at the waterline and dissipate smoke. In-engine playback stays offline. No encoded-video dependency. Base `0c70f411c`. Unity and device validation pending.

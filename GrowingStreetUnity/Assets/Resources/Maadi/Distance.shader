@@ -29,18 +29,24 @@ Shader "GrowingStreet/Distance"
                     world.z+=3.6*sin(phase);
                     world.y+=.024*sin(phase*13);
                 }
+                half water=1-step(.10h,color.a);
+                half glint=0;
+                if(water>0)
+                {
+                    // Constant shoreline and small waves under the floating props.
+                    glint=sin(world.z*1.24+world.x*2.05-_Time.y*1.31);
+                    world.y+=.004*glint;
+                }
                 o.clip = TransformWorldToHClip(world);
                 float distanceToEye = length(GetWorldSpaceViewDir(world));
                 half haze = smoothstep(14,96,distanceToEye);
                 // Only the Nile ribbons carry zero alpha. Vary their
                 // luminance in the vertex pass, without a second water camera.
-                half water=1-step(.10h,color.a);
-                half glint=sin(world.x*2.81+world.z*.84+_Time.y*1.28);
                 half shimmer=glint*glint;
                 if(water>0)
                 {
                     half horizon=1-saturate(abs(normalize(GetWorldSpaceViewDir(world)).y));
-                    half ripple=sin(world.z*2.3-world.x*1.42+_Time.y*.87);
+                    half ripple=sin(world.z*1.94-world.x*.64-_Time.y*.87);
                     half reflection=horizon*horizon*(.13h+.05h*ripple);
                     color.rgb=lerp(color.rgb,half3(.71,.86,.94),reflection);
                 }

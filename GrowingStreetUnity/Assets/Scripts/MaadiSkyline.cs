@@ -150,14 +150,17 @@ namespace GrowingStreet
             for(int i=0;i<32;i++)
             {
                 float depth=(across-shore)/32;
-                Ribbon(-end,shore+i*depth,2*end,depth,
-                    Color.Lerp(teal,blueWater,Mathf.Clamp01(.15f+i*.022f+Pick(-.09f,.09f))),y);
+                var band=Color.Lerp(teal,blueWater,Mathf.Clamp01(.15f+i*.022f+Pick(-.043f,.043f)));
+                // Short spans let the existing vertex shader carry coherent
+                // ripples along the river instead of flashing 60 m strips.
+                for(int strip=0;strip<15;strip++)
+                    Ribbon(-end+strip*4,shore+i*depth,4,depth,band,y);
             }
             for(int i=0;i<285;i++)
             {
                 float z=Pick(shore+.35f,across-.22f);
-                Ribbon(Pick(-29,28),z,Pick(.23f,1.96f),Pick(.037f,.145f),
-                    Color.Lerp(teal,sparkle,Pick(.08f,.74f)),y+.018f);
+                Ribbon(Pick(-29,28),z,Pick(.17f,1.28f),Pick(.024f,.087f),
+                    Color.Lerp(teal,sparkle,Pick(.08f,.62f)),y+.012f);
             }
             // The towpath meets the crop terraces. Protect the open view
             // over the field opposite the interaction point.
@@ -173,33 +176,57 @@ namespace GrowingStreet
                 Orchard(x,across+Pick(.71f,1.71f),Pick(2.6f,4.4f));
                 if(i%3==0) Orchard(x+2.37f,across+1.98f,Pick(2.06f,3.08f));
             }
+            // Plant the two unoccupied field boundaries, leaving the central
+            // gap open for the river interaction and its reverse camera.
+            Orchard(-9.08f,across+1.13f,3.17f);
+            Orchard(9.08f,across+1.22f,3.82f);
             Solid(-6.7f,.25f,shore,2.22f,.14f,4.95f,ColorOf("85573C"));
             foreach(int side in new[]{-1,1})
                 for(int i=0;i<3;i++) Solid(-6.7f+side*.99f,y,21+i*2,.16f,.88f,.15f,shade);
             floating=true;
-            Felucca(-9.4f,27.5f,1);
+            Felucca(-4.2f,29.5f,.89f);
             Felucca(9.4f,35,.79f);
             floating=false;
         }
 
         void Felucca(float x,float z,float scale)
         {
-            Vector3 Hull(float a,float b,float c)=>new(x+a*scale,-.157f+b*scale,z+c*scale);
-            var wood=ColorOf("784D31");
-            var sail=ColorOf("FFF2CE");
-            for(int s=-1;s<=1;s+=2)
+            // Reserve a continuous submerged keel through both phases of
+            // the small shader bob. Reverse the distant boat on the return run.
+            float heading=z>31?-1:1;
+            Vector3 Hull(float a,float b,float c)=>new(x+heading*a*scale,-.09f+b*scale,z+heading*c*scale);
+            Color wood=ColorOf("774832"),deck=ColorOf("BB8250"),sail=ColorOf("FFF2CE");
+            var paint=ColorOf(heading>0?"1D5E6A":"264D77");
+            float[] stations={-2.68f,-2.21f,-1.39f,.24f,1.54f,2.08f,2.45f};
+            float[] breadth={.009f,.347f,.556f,.624f,.519f,.289f,.012f};
+            float[] rail={.53f,.42f,.35f,.33f,.38f,.46f,.59f};
+            Vector3 Rim(int k,int side,float inset,float drop)=>
+                Hull(stations[k],rail[k]-drop,side*breadth[k]*inset);
+            for(int k=0;k<stations.Length-1;k++)
             {
-                Face(Hull(-2.68f,.51f,0),Hull(-1.68f,.02f,s*.51f),Hull(1.73f,.02f,s*.51f),
-                    Hull(2.40f,.43f,0),wood);
-                Face(Hull(-2.68f,.51f,0),Hull(-1.72f,.41f,s*.56f),Hull(1.69f,.40f,s*.56f),
-                    Hull(2.40f,.43f,0),blue);
-                Face(Hull(-1.72f,.41f,s*.56f),Hull(-1.68f,.02f,s*.51f),Hull(1.73f,.02f,s*.51f),
-                    Hull(1.69f,.40f,s*.56f),blue);
+                int n=k+1;
+                for(int s=-1;s<=1;s+=2)
+                {
+                    Vector3 Keel(int j)=>Hull(stations[j]*.88f,-.134f,s*breadth[j]*.64f);
+                    Face(Keel(k),Keel(n),Rim(n,s,.97f,.109f),Rim(k,s,.97f,.109f),paint);
+                    Face(Rim(k,s,.97f,.109f),Rim(n,s,.97f,.109f),Rim(n,s,1,.041f),Rim(k,s,1,.041f),ivory);
+                    Face(Rim(k,s,1,.041f),Rim(n,s,1,.041f),Rim(n,s,1,0),Rim(k,s,1,0),wood);
+                    Face(Rim(k,s,1,0),Rim(n,s,1,0),Rim(n,s,.84f,.082f),Rim(k,s,.84f,.082f),deck);
+                }
+                Face(Rim(k,-1,.84f,.082f),Rim(n,-1,.84f,.082f),Rim(n,1,.84f,.082f),Rim(k,1,.84f,.082f),wood);
             }
-            Solid(x-.54f*scale,.2f,z,.085f*scale,4.22f*scale,.095f*scale,wood);
+            for(int i=0;i<4;i++)
+            {
+                float u=-1.32f+i*.81f;
+                Face(Hull(u,.351f,-.493f),Hull(u+.17f,.351f,-.493f),Hull(u+.17f,.351f,.493f),Hull(u,.351f,.493f),deck);
+            }
+            Solid(x-heading*.54f*scale,-.09f+.237f*scale,z-.043f*scale,.084f*scale,3.49f*scale,.086f*scale,wood);
+            // The yard crosses the mast. The two panels share a curved seam.
             Face(Hull(-1.56f,5.62f,0),Hull(-1.47f,5.68f,0),Hull(.82f,.92f,0),Hull(.75f,.86f,0),wood);
-            Face(Hull(-1.43f,5.54f,0),Hull(.76f,1,0),Hull(2.12f,1.4f,.12f),Hull(.32f,3.72f,.52f),sail);
+            Face(Hull(-1.44f,5.53f,0),Hull(-.38f,3.32f,0),Hull(.81f,3.21f,.34f),Hull(-.38f,4.64f,.17f),sail);
+            Face(Hull(-.38f,3.32f,0),Hull(.76f,1,0),Hull(2.09f,1.35f,.112f),Hull(.81f,3.21f,.34f),ColorOf("F3DCB4"));
             Face(Hull(-1.49f,5.58f,0),Hull(-.61f,4.58f,0),Hull(-.61f,4.82f,0),Hull(-1.49f,5.74f,0),ColorOf("B14536"));
+            Face(Hull(2.09f,1.35f,.112f),Hull(2.11f,1.35f,.112f),Hull(2.01f,.42f,.02f),Hull(1.99f,.42f,.02f),wood);
         }
 
         void Apartment(float x,float z,float width,int floors,bool near)
