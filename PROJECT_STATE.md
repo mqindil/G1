@@ -1,5 +1,9 @@
 # Project state • 16 December 2026
 
+## V3 • GARDEN-01 • PLANT-01
+
+Read the fig anchor on demand from the live plot. Reuse the same soil boundary, root clump, trowel, lifted earth and covering motion for demonstration and practice. Show the tool before digging. Base `216166b85`. Unity and device validation pending.
+
 ## V3 • HOME-01 • HOME-02 • NAV-01
 
 Widened the home from 7.53 to 8.48 m, opened both bedroom aisles, remounted the art, moved foliage, kept the market flags and adjusted collision-aware camera recovery. Closed gate bypasses and checked straight route segments against actual footprints. Base `cf0a3646c`. Unity and device validation pending.

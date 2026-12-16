@@ -393,7 +393,7 @@ namespace GrowingStreet
             {
                 var sapling=Group(held,"Sapling",Vector3.down*GardenReach.StemGrip);
                 StreetMesh.Place(sapling,youngTree,Vector3.zero).localScale=Vector3.one*.334f;
-                Ball(sapling,"Root ball",Vector3.down*.064f,new(.24f,.15f,.24f),"4F392A");
+                FigRoots(sapling,Vector3.up*(BulbHeight-FigHeight));
             }
             if (tool == Tool.Grabber) grabber=MakeGrabber(held,true);
             if (tool == Tool.Trowel) Boulevard.Put(held,"Scoop");

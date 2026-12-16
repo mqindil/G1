@@ -78,6 +78,7 @@ namespace GrowingStreet
                 case Clip.BringTank: Point(tank.position+Vector3.up*1.2f,"Tank"); break;
                 case Clip.Supervise: Point(attendant.position+Vector3.up*1.49f,"Adult"); break;
                 case Clip.Sealed: Point(TankBase+Vector3.up*1.14f,"Sealed tank"); break;
+                case Clip.Site:
                 case Clip.Dig:
                 case Clip.Cover:
                     if(t<.46f) Point(held.TransformPoint(ScoopTip*.67f),"Trowel");
@@ -138,7 +139,7 @@ namespace GrowingStreet
                         Equip(clip switch {
                             Clip.Lift or Clip.Sort=>Tool.Grabber,
                             Clip.Sow=>Tool.Seed,
-                            Clip.Dig or Clip.Cover=>Tool.Trowel,
+                            Clip.Site or Clip.Dig or Clip.Cover=>Tool.Trowel,
                             Clip.Fill or Clip.Pour=>Tool.Can,
                             _=>Tool.Hand
                         });
@@ -299,34 +300,33 @@ namespace GrowingStreet
         void FigShot(Clip clip,float t)
         {
             var p=RootPoint;
-            bool dig=clip==Clip.Dig, set=clip==Clip.Set, cover=clip==Clip.Cover;
+            bool site=clip==Clip.Site, dig=clip==Clip.Dig, set=clip==Clip.Set, cover=clip==Clip.Cover;
             bool fill=clip==Clip.Fill, result=clip==Clip.Moist;
-            bool work=dig || cover;
-            float stroke=Ease(t,.16f,.43f)*(1-Ease(t,.57f,.86f));
-            float travel=Ease(t,.33f,.74f);
+            bool work=site || dig || cover;
+            float stroke=site?0:Ease(t,.14f,.35f)*(1-Ease(t,.68f,.91f));
+            float travel=Ease(t,.32f,.73f);
             float progress=Ease(t,.16f,.83f);
-            float wet=result?1:clip==Clip.Pour?progress:0;
-            float cap=dig?1-travel:cover?travel:set?0:1;
-            plotMarker.gameObject.SetActive((dig || set || cover) && cap<.85f);
-            earthCap.gameObject.SetActive(cap>0);
-            earthCap.localPosition=Vector3.up*(SoilHeight-.14f*(1-cap));
-            Dampen(wet);
-            tree.gameObject.SetActive(!dig);
+            float above=set?.326f*(1-progress):0;
+            FigSoil(dig?travel:cover?1-travel:set?1:0,set || cover,above);
+            Dampen(result?1:clip==Clip.Pour?progress:0);
+            tree.gameObject.SetActive(!dig && !site);
             tree.localScale=Vector3.one*.334f;
-            float above=set?.42f*(1-progress):0;
             tree.localPosition=Vector3.up*(FigHeight+above);
-            rootBall.gameObject.SetActive(set || cover && cap<.95f);
-            rootBall.localPosition=Vector3.up*(BulbHeight+above);
             if(fill)
                 Shot(TapOutlet+new Vector3(-.89f,.43f,.78f),TapOutlet-Vector3.up*.24f);
             else
-                Shot(p+new Vector3(1.09f-.19f*t,work?.82f:.91f,-1.23f),
-                    p+Vector3.up*(set?.37f:work?.12f:.25f));
+            {
+                // Hold the crown below the label, including the raised root ball.
+                float focus=set?.43f:dig || site?.113f:.29f;
+                float range=set?1.82f:dig || site?1.04f:1.48f;
+                var aim=p+Vector3.up*focus;
+                Shot(aim+new Vector3(.54f-.084f*t,dig || site?.67f:.40f,-.86f)*range,aim);
+            }
             if(work)
             {
-                var rot=Quaternion.Euler(Mathf.Lerp(24,GardenReach.GroundTilt,stroke),-16,0);
-                var tip=p+new Vector3(cover?.31f-.225f*travel:.05f,.159f-.20f*stroke,
-                    -.07f-.12f*(dig?travel:1-travel));
+                var rot=Quaternion.Euler(Mathf.Lerp(19,GardenReach.GroundTilt,stroke),-43,0);
+                float x=site?.16f:cover?.305f-.222f*travel:.025f+.236f*travel;
+                var tip=p+new Vector3(x,.148f-.171f*stroke+.048f*travel,-.065f);
                 DemoGrip(tip-rot*(ScoopTip*held.localScale.z),rot);
             }
             else if(!set && !result) WaterShot(p,t,travel,progress,fill);

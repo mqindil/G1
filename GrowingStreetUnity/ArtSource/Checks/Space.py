@@ -208,6 +208,10 @@ for x,length in [(-2.31,1.16),(3.06,1.69)]:
 rect('pocket door',hx+1.32,hz+1.918,1.259,.086)
 s=Path('Assets/Scripts/StoryJourney.cs').read_text()
 def loc(n):
+    if n in ('Plot','Pool'):
+        cx,cz=loc('SoilCentre')
+        dx,dz=row(s,n+r'=>SoilCentre\+new Vector3\(([-.0-9]+)f,0,([-.0-9]+)f')
+        return cx+dx,cz+dz
     return tuple(float(v.rstrip('f')) for v in re.search(r'\b'+n+r'=new\(([-.0-9f]+),[^,]+,([-.0-9f]+)\)',s).groups())
 def locations(n):
     section=s.split(n+'={')[1].split('};')[0]
@@ -250,7 +254,11 @@ for path in [[(0,-6.05),(0,-10.23),services[2]],
 print("Gate, crossing, three disposal approaches and produce stall clear")
 # Check the uneven planting margin against the route to the tap, trays and basket.
 yard=Path('Assets/Scripts/RecoveryYard.cs').read_text()
-cx,cz=row(yard,r'middle=new\(([-.0-9]+)f,.027f,([.0-9]+)f')
+cx,cz=loc('SoilCentre')
+assert 'middle=SoilCentre+Vector3.up' in yard
+orchard=Path('Assets/Scripts/Orchard.cs').read_text()
+assert 'Vector3 RootPoint=>Plot+Vector3.up*FigHeight' in orchard
+assert 'Group(transform,"Restored ground",Plot)' in orchard
 rx,rz=row(yard,r'radius=new Vector3\(([.0-9]+)f\*Mathf.Sin\(a\),0,([.0-9]+)f')
 soil=[]
 for i in range(64):

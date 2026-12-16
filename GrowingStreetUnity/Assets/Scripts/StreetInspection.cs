@@ -620,6 +620,11 @@ namespace GrowingStreet
         {
             for(var task=TaskId.Dig;task<=TaskId.Irrigate;task++)
             {
+                if(Flat(tree.position,RootPoint)>.002f || Flat(rootBall.position,RootPoint)>.002f ||
+                    Flat(plotMarker.position,RootPoint)>.002f || cropGarden.gameObject.activeSelf ||
+                    rootBall.gameObject.activeSelf!=(task==TaskId.Cover) ||
+                    plotMarker.gameObject.activeSelf!=(task is TaskId.Place or TaskId.Cover))
+                    throw new System.InvalidOperationException("Inconsistent fig site at "+task);
                 if(Step!=task || tree.gameObject.activeSelf!=(task>=TaskId.Cover) ||
                     moisture.gameObject.activeSelf || puddle.gameObject.activeSelf || !story.TankFull)
                     throw new System.InvalidOperationException("Early plant or water result at "+task);

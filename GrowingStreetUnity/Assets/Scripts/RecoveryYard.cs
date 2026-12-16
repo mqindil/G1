@@ -209,7 +209,7 @@ namespace GrowingStreet
             var vertices=new Vector3[1+sides*rings];
             var uv=new Vector2[vertices.Length];
             var faces=new int[3*sides*(2*rings-1)];
-            Vector3 middle=new(-.15f,.027f,4.11f);
+            Vector3 middle=SoilCentre+Vector3.up*.027f;
             vertices[0]=middle;
             var grass=new StreetMesh();
             int n=0;

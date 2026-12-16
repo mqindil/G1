@@ -1,5 +1,9 @@
 # Delivery roadmap
 
+## V3 • GARDEN-01 • PLANT-01
+
+Source only. Read the fig anchor on demand from the live plot. Reuse the same soil boundary, root clump, trowel, lifted earth and covering motion for demonstration and practice. Show the tool before digging. Check PlantingDemo steps 1–7, FigPractice and replay after a saved dig, cover or watering on device. Next PUMP-01.
+
 ## V3 • HOME-01 • HOME-02 • NAV-01
 
 Source only. Widened the home from 7.53 to 8.48 m, opened both bedroom aisles, remounted the art, moved foliage, kept the market flags and adjusted collision-aware camera recovery. Closed gate bypasses and checked straight route segments against actual footprints. Walk both balconies, wardrobes, stairs, arch and west gate in both views. Check compression, hands, soles and canopy sway. Next connect the fig lesson and trolley.

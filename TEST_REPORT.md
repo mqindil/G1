@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • GARDEN-01 • PLANT-01
+
+Parent `216166b85`. An isolated C# declaration-order probe reproduced (0, .058, 0) when Orchard came first. Both orders now give (1.85, .058, 4.25). Development reference compile, Space, 2600 trips, story and stride checks passed. These are source checks. Unity framing, hand contact and device acceptance remain open. Unity and phone pending. Files changed — Space.py, StoryTest.cs, GardenActions.cs, GardenGame.cs, LessonSequence.cs, Orchard.cs, RecoveryYard.cs, StoryJourney.cs, StoryLessons.cs, StreetInspection.cs.
+
 ## V3 • HOME-01 • HOME-02 • NAV-01
 
 Parent `cf0a3646c`. Blender geometry review from six angles. Crown harness inspected 52703 triangles and 246 limb axes. Corrected a west gate shortcut and a market bypass. Space, development reference compilation and 2600 trips including 125240 links passed. Unity and phone pending. Files changed — Space.py, StoryTest.cs, Bedroom.cs, Canopy.cs, CourtyardArt.cs, GardenCamera.cs, GardenGame.cs, Limestone.cs, PatioRoute.cs, StoryHud.cs, StoryJourney.cs, StreetDetails.cs, StreetGuidance.cs, StreetInspection.cs.

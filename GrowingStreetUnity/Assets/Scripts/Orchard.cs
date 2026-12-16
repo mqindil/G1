@@ -9,7 +9,44 @@ namespace GrowingStreet
         Transform tree,rootBall,earthCap,moisture,plotMarker;
         Mesh youngTree;
         const float FigHeight=GardenReach.FigHeight, BulbHeight=.042f, SoilHeight=.034f;
-        static readonly Vector3 RootPoint=Plot+Vector3.up*FigHeight;
+        // A field initializer in another partial can read Plot before its
+        // initializer and silently put the entire lesson at the world origin.
+        static Vector3 RootPoint=>Plot+Vector3.up*FigHeight;
+        readonly Transform[] crumbs=new Transform[7];
+
+        static Transform FigRoots(Transform host,Vector3 at)
+        {
+            var clump=Group(host,"Fig roots",at);
+            Ball(clump,"Root ball",Vector3.zero,new(.236f,.143f,.223f),"61402C");
+            for(int i=0;i<6;i++)
+            {
+                var outwards=Quaternion.Euler(0,i*60+13,0)*Vector3.forward;
+                var bend=outwards*.091f+Vector3.up*.046f;
+                Rod(clump,Vector3.up*.059f,bend,.008f,"C59158");
+                Rod(clump,bend,outwards*.118f-Vector3.up*(.042f+.009f*(i%3)),.006f,"AF7946");
+            }
+            return clump;
+        }
+
+        // Absolute sample, shared by practice, seek, replay and checkpoint restore.
+        void FigSoil(float open,bool showRoots,float lift=0)
+        {
+            plotMarker.gameObject.SetActive(open>.01f);
+            plotMarker.localScale=new(open,1,open);
+            earthCap.gameObject.SetActive(open<.99f);
+            earthCap.localScale=new(1-open,.96f-.63f*open,1-open);
+            rootBall.gameObject.SetActive(showRoots && open>.16f);
+            rootBall.localPosition=Vector3.up*(BulbHeight+lift-.044f*(1-open));
+            for(int i=0;i<crumbs.Length;i++)
+            {
+                var part=crumbs[i];
+                part.gameObject.SetActive(open>.005f);
+                float u=Ease(open,0,.80f+(i%3)*.1f);
+                float arc=Mathf.Sin(u*Mathf.PI);
+                part.localPosition=new Vector3(.047f+u*(.189f+.063f*(i%2)),
+                    .032f+.029f*u+arc*(.042f+.009f*(i%3)),(i-3)*(.022f+.035f*u));
+            }
+        }
 
         // Uneven feathered contours for soil, pooled water and spreading silt.
         static Transform Patch(Transform parent,string name,float y,float x,float z,float relief,
@@ -85,10 +122,13 @@ namespace GrowingStreet
         {
             youngTree=FigTree();
             var bed=Group(transform,"Restored ground",Plot);
-            plotMarker=Patch(bed,"Open soil",SoilHeight,.205f,.172f,.006f,"35271F","6D4E39");
+            plotMarker=Patch(bed,"Open soil",SoilHeight+.004f,.226f,.199f,.004f,"241715","704A31");
             earthCap=Patch(bed,"Crumbled soil",SoilHeight,.29f,.254f,.054f,"705039","906647");
             moisture=Patch(bed,"Damp earth",SoilHeight+.005f,.42f,.37f,.061f,"483225","72503B");
-            rootBall=Ball(bed,"Root ball",new(0,BulbHeight,0),new(.241f,.132f,.241f),"4F392A");
+            rootBall=FigRoots(bed,Vector3.up*BulbHeight);
+            for(int i=0;i<crumbs.Length;i++)
+                crumbs[i]=Ball(bed,"Loose earth",Vector3.zero,new(.104f+.032f*(i%3),.066f+.02f*(i%2),.105f),
+                    i%2==0?"936441":"755039");
             tree=StreetMesh.Place(bed,youngTree,Vector3.up*FigHeight);
             var trunk=bed.gameObject.AddComponent<CapsuleCollider>();
             trunk.center=new(.015f,.35f,.012f);
@@ -109,11 +149,10 @@ namespace GrowingStreet
         {
             bool planted=Step>=TaskId.Cover;
             tree.gameObject.SetActive(planted);
-            rootBall.gameObject.SetActive(Step==TaskId.Cover);
+            FigSoil(Step is TaskId.Place or TaskId.Cover?1:0,Step==TaskId.Cover);
             figGuard.enabled=planted;
             earthCap.gameObject.SetActive(Step==TaskId.Dig || Step>TaskId.Cover);
             Dampen(Step>=TaskId.Home?1:0);
-            plotMarker.gameObject.SetActive(Step==TaskId.Place || Step==TaskId.Cover);
             float growth=story.Restored?.79f+.069f*story.delivered+.06f*StreetProgress:
                 Step==TaskId.Visit?.343f:.334f;
             tree.localScale=Vector3.one*growth;
@@ -146,10 +185,11 @@ namespace GrowingStreet
                     hand.SetPositionAndRotation(Vector3.Lerp(rest,RootPoint+Vector3.up*GardenReach.StemGrip,bend),hero.rotation);
                     if(!first) FitTool();
                     // Keep the trunk in the grip until planted, then release it as the arm rises.
-                    if(f>=1) cutting.position=RootPoint;
+                    if(f>=1) cutting.SetPositionAndRotation(RootPoint,hero.rotation);
                     yield return null;
                 }
                 cutting.localPosition=Vector3.down*GardenReach.StemGrip;
+                cutting.localRotation=Quaternion.identity;
                 ReachGround(0);
                 workCamera=0;
             }

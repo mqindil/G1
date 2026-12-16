@@ -331,8 +331,8 @@ static class StoryTest
             foreach(Practice kind in Enum.GetValues<Practice>())
                 Check(sequence.Ready(task,kind)==(kind==sequence.activity),"wrong practice activity");
         }
-        Check(clips==34,"lesson coverage");
-        Console.WriteLine("7 lessons and 34 clips passed pause, recap, replay, back, early skip and result checks");
+        Check(clips==35,"lesson coverage");
+        Console.WriteLine("7 lessons and 35 clips passed pause, recap, replay, back, early skip and result checks");
         var save=new JsonSerializerOptions{IncludeFields=true};
         var intro=new Restoration {guide=1};
         Check(!intro.PracticedMove(0,.9f) && !intro.PracticedMove(.7f,0) &&

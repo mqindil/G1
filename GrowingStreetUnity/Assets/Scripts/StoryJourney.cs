@@ -13,9 +13,11 @@ namespace GrowingStreet
         Transform bedroomDoor;
         static readonly Vector3 Arrival=new(-2.87f,.024f,2.27f);
         static readonly Vector3 Kiosk=new(-5.15f,.024f,5.92f);
-        static readonly Vector3 Plot=new(1.85f,0,4.25f);
+        // All surface contacts are relative to the same strip of bare soil.
+        static readonly Vector3 SoilCentre=new(-.15f,0,4.11f);
+        static Vector3 Plot=>SoilCentre+new Vector3(2f,0,.14f);
         static readonly Vector3 Station=new(-3.14f,.024f,5.71f);
-        static readonly Vector3 Pool=new(-1.05f,0,4.35f);
+        static Vector3 Pool=>SoilCentre+new Vector3(-.90f,0,.24f);
         static readonly Vector3[] Pieces={
             new(-2.88f,.034f,3.54f),new(.45f,.034f,4.72f),new(3.12f,.034f,4.07f),
             new(-2.55f,.034f,4.61f),new(.18f,.034f,2.84f),new(1.31f,.034f,5.41f)
@@ -57,7 +59,7 @@ namespace GrowingStreet
             TaskId.CleanKit or TaskId.PlantKit=>Kiosk+Vector3.forward*.68f,
             TaskId.Pump when story.waterPlan is 1 or 2=>Goal,
             TaskId.Travel when story.ServiceRoute=>Desk(story.delivered),
-            TaskId.Pool or TaskId.Pump=>Pool+Vector3.back*.912f,
+            TaskId.Pool or TaskId.Pump=>Pool,
             TaskId.Fill=>Tap,
             TaskId.Sort or TaskId.Collection or TaskId.Choose=>Bay(1),
             TaskId.Dig or TaskId.Place or TaskId.Cover or TaskId.Irrigate or TaskId.Visit=>Plot,

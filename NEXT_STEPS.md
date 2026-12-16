@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • GARDEN-01 • PLANT-01
+
+Check PlantingDemo steps 1–7, FigPractice and replay after a saved dig, cover or watering on device. Next PUMP-01.
+
 ## V3 • HOME-01 • HOME-02 • NAV-01
 
 Walk both balconies, wardrobes, stairs, arch and west gate in both views. Check compression, hands, soles and canopy sway. Next connect the fig lesson and trolley.
