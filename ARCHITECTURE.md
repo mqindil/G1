@@ -1,5 +1,9 @@
 # Runtime and asset architecture
 
+## V3 • HOME-01 • HOME-02 • parent 11160745d
+
+Bedroom retains the shared shell, baked static furniture and existing colliders. The adornments add no colliders. The Blender validation image lives outside Assets.
+
 ## V3 • STATE-01 • FILM-01 • parent 6c86aa2a8
 
 DecisionPlayback.OptionalStill bounds only the nested snapshot renderer to four yielded frames and disposes it independently. The full educational film, watch flag and review commit remain owned by DecisionRun. A failed still leaves the comparison interactive.

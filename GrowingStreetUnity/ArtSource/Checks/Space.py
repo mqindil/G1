@@ -157,6 +157,20 @@ assert inside <= flight-.745 and flight+.77<=-1.26+1e-5
 assert (4.9-.084)*1.18-.024-rise>2.5
 assert 'floor.size=new Vector3(Mathf.Sqrt(run*run+Rise*Rise),.1f,1.54f)' in room
 print("Aligned stair walls, measured width",round(-1.277-inside,3),"and upper headroom",round((4.9-.084)*1.18-.024-rise,3))
+# Measure the pendant from the same shell datum as the walkable deck.
+def vertical_box(label):
+    y,height=row(room,r'Box\(bay,"'+label+r'",0,([.\d]+)f,[.\d]+f,[.\d]+f,([.\d]+)f')
+    return y-height/2,y+height/2
+plate=vertical_box('Ceiling plate')
+stem=vertical_box('Pendant stem')
+shade,half_shade=row(room,r'Shape\(bay,"Lamp",PrimitiveType.Cylinder,new\(0,([.\d]+)f,[.\d]+f\),new\([.\d]+f,([.\d]+)f')
+assert abs(plate[1]-((4.9-.084)*1.18-.024-rise))<.005
+assert stem[1]>=plate[0] and shade+half_shade>=stem[0] and shade-half_shade>2.35
+first,spacing,y,width,height=row(room,r'"Linen fold",j\*\(([.\d]+)f\+([.\d]+)f\*fold\),([.\d]+)f,.*?\n\s*([.\d]+)f,([.\d]+)f')
+assert first-width/2>.8 and first+5*spacing+width/2<1.9
+assert y-height/2>.895+.055/2 and y+height/2>=vertical_box('Curtain pole')[0]
+assert 'Flat woven rug' not in room and room.count('"Woven bedside mat"')==1
+print('Upper pendants connected, curtain panels clear of sills and balcony opening, single bedside rug')
 # Clearance checks per floor, reserving the other storey for its own furniture.
 outer=b.copy()
 b[:]=[a for a in b if a[0] not in ['front','garden strip']]

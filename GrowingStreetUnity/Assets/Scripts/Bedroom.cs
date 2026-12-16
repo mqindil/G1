@@ -207,7 +207,6 @@ namespace GrowingStreet
                     Ball(bed,"Teal cushion",new(x*.72f,.686f,-.50f),new(.435f,.326f,.222f),n==0?cover:"266763")
                         .localRotation=Quaternion.Euler(-18,9*n-4,0);
             }
-            if(shared) Box(bed,"Flat woven rug",0,.011f,.42f,2.35f,.008f,2.256f,"C79D6F");
         }
 
         static void Study(Transform room,float x,int sign)
@@ -258,7 +257,16 @@ namespace GrowingStreet
                     Box(bay,"Open balcony door",j*.96f,1.067f,4.655f,.787f,.064f,.047f,wood);
                     Box(bay,"Door runner",j*.617f,1.066f,4.655f,.045f,2.10f,.047f,teal);
                     Box(bay,"Balcony pull",j*.66f,.978f,4.616f,.025f,.225f,.034f,"E3B25D");
-                    Box(bay,"Curtain",j*1.424f,1.566f,4.398f,.149f,1.36f,.087f,side<0?teal:"CE8750");
+                    // Short gathered panels stop above the desks and sill.
+                    // Keep both the clear opening and handle accessible.
+                    Box(bay,"Curtain bracket",j*1.69f,2.268f,4.413f,.048f,.052f,.168f,wood);
+                    for(int fold=0;fold<6;fold++)
+                    {
+                        bool front=fold%2==0;
+                        string fabric=side<0?(front?"44877E":"326B68"):(front?"E9AD62":"CA8043");
+                        Box(bay,"Linen fold",j*(1.338f+.073f*fold),1.59f,front?4.322f:4.357f,
+                            .086f,1.314f,.048f,fabric);
+                    }
                     Box(bay,"Sliding track",0,2.18f,j<0?.426f:4.545f,3.935f,.06f,.17f,wood);
                     Box(bay,"Lintel",0,2.48f,j<0?.426f:4.545f,3.935f,.56f,.14f,cream,true,true);
                     if(side<0) Study(bay,dx,j);
@@ -273,7 +281,8 @@ namespace GrowingStreet
                         Box(table,"Drawer",dx,.419f,-.50f,.233f,.18f,.028f,"D59963");
                         Ball(table,"Brass pull",new(dx,.42f,-.47f),new(.064f,.064f,.047f),"E8C479");
                         Shape(table,"Lamp shade",PrimitiveType.Cylinder,new(dx,.873f,-.728f),new(.244f,.10f,.244f),cream);
-                        Box(table,"Lamp stem",dx,.698f,-.728f,.049f,.20f,.049f,teal);
+                        Shape(table,"Lamp foot",PrimitiveType.Cylinder,new(dx,.635f,-.728f),new(.149f,.013f,.149f),teal);
+                        Box(table,"Lamp stem",dx,.722f,-.728f,.049f,.152f,.049f,teal);
                     }
                 }
                 // Sliding fronts open into the aisle, away from the headboards.
@@ -290,8 +299,11 @@ namespace GrowingStreet
                 rail.gameObject.AddComponent<BoxCollider>().size=new(3.96f,1.106f,.092f);
                 Box(rail,"Oak rail",0,.542f,0,3.96f,.072f,.093f,wood);
                 for(int j=-15;j<=15;j++) Box(rail,"Baluster",j*.13f,0,0,.037f,1.09f,.037f,teal);
-                Box(bay,"Ceiling plate",0,2.69f,2.45f,.217f,.089f,.217f,wood);
-                Shape(bay,"Lamp",PrimitiveType.Cylinder,new(0,2.577f,2.45f),new(.394f,.095f,.394f),"FFE6AD");
+                Box(bay,"Curtain pole",0,2.258f,4.339f,3.72f,.041f,.045f,wood);
+                // The underside of the shell is 2.768 m above the upper deck.
+                Box(bay,"Ceiling plate",0,2.746f,2.45f,.217f,.048f,.217f,wood);
+                Box(bay,"Pendant stem",0,2.655f,2.45f,.025f,.15f,.025f,wood);
+                Shape(bay,"Lamp",PrimitiveType.Cylinder,new(0,2.495f,2.45f),new(.42f,.096f,.42f),"FFE6AD");
             }
             for(int i=-1;i<=1;i++)
             {
@@ -321,7 +333,10 @@ namespace GrowingStreet
             Box(print,"Light on water",-.31f,-.192f,.055f,.209f,.012f,.009f,"F8D19E");
             Box(room,"Woven bedside mat",2.58f,.012f,2.48f,2.65f,.012f,2.44f,"DCC4A0");
             foreach(int side in new[]{-1,1})
-                Box(room,"Border stripe",2.58f,.02f,2.48f+side*1.124f,2.51f,.006f,.031f,teal);
+            {
+                Box(room,"Border stripe",2.58f,.020f,2.48f+side*1.124f,2.51f,.004f,.031f,teal);
+                Box(room,"Border return",2.58f+side*1.2395f,.020f,2.48f,.031f,.004f,2.217f,teal);
+            }
             var windows=Group(world,"Front room windows",Origin);
             foreach(int side in new[]{-1,1})
             {

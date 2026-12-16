@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+## V3 • HOME-01 • HOME-02 • parent 11160745d
+
+Run GrandparentsRoom, BrothersBalcony, GrandparentsBalcony and StairRun in Unity. Also run MapReturn, GardenGPS, ReviewResume, FinalReview and RetryToPlant before phone acceptance.
+
 ## V3 • STATE-01 • FILM-01 • parent 6c86aa2a8
 
 From GrowingStreetUnity run python ArtSource/Checks/ReviewProbe.py with .NET 8 on PATH. In a Unity development player run ReviewResume, ReviewTouch, FinalReview and RetryToPlant. Check background/resume during still repair, Continue and the next playable objective.

@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • HOME-01 • HOME-02 • parent 11160745d
+
+Exported Bedroom.Shell and Furnish from current C# via a temporary transform adapter. Inspected the same two angles before and after at 560 × 320. [Bedroom geometry](docs/validation/bedroom-geometry-2026-12-16.jpg) shows the final Blender 4.3 Cycles study from local (0.39, 1.47, 1.46) toward (2.8, .99, 2.62) and (1.62, 1.37, .65) toward (1.96, 1.19, 4.51), 17 mm. Simplified materials, test light, no surrounding village or Unity camera. New Space.py lamp and curtain checks, 17 treads, both balcony paths and Roslyn syntax passed. Exported route fixtures match the 2,924-trip run byte for byte.
+
 ## V3 • STATE-01 • FILM-01 • parent 6c86aa2a8
 
 ReviewProbe.py reproduced loss of the paper comparison before the patch when a previously viewed film's optional still threw. After the patch 25 runs passed (5 decisions × normal, missing images, throwing still, required film error, stalled still). Actual DecisionRun, Review, ResumeReview and WatchOnce iterators with simulated timing, pictures, camera, persistence and host recovery. Also ran isolated story, stride, packed grip and Roslyn syntax checks. No Unity execution.

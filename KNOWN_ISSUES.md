@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • HOME-01 • HOME-02 • parent 11160745d
+
+Bedroom evidence is a geometry render only. Verify the exterior view through both openings, light intensity and narrow camera transitions on Android.
+
 ## V3 • STATE-01 • FILM-01 • parent 6c86aa2a8
 
 The failure was injected in an isolated harness. No evidence yet that this was the same incident as the Android hang. Verify URP texture recreation, real inputs and device performance.

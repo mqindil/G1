@@ -1,5 +1,9 @@
 # Change history
 
+## V3 • HOME-01 • HOME-02 • parent 11160745d
+
+Replaced overlapping rugs with a single edged mat. Hung pleated curtains clear of both balcony doors and added supports for the ceiling and bedside lamps.
+
 ## V3 • STATE-01 • FILM-01 • parent 6c86aa2a8
 
 Optional comparison thumbnail exceptions and stalls now fall back to an icon. A failed required film still returns to its unconsumed checkpoint. Removed the duplicate route rebuild on review resume.
