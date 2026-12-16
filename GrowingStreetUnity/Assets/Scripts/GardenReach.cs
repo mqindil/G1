@@ -15,6 +15,29 @@ namespace GrowingStreet
         public const float GroundLean=67, GroundDrop=.085f, GroundTilt=51;
         public const float PlantReach=.52f, StemGrip=.216f, GroundReach=.64f;
 
+        // Local to the trolley. Keep the two windings ahead of the coupling.
+        // Paying out the tail must never pull the intake back through the motor.
+        public const int HoseLinks=34;
+        public static (float x,float y,float z) HoseJoint(int i,float extension,float depth)
+        {
+            if(i==0) return (.049f,.373f,.396f);
+            const int lastTurn=25;
+            if(i<=lastTurn)
+            {
+                float u=(i-1f)/(lastTurn-1);
+                float angle=4*MathF.PI*u, radius=.162f*(1-extension);
+                return (.049f+radius*MathF.Sin(angle),.373f+radius*(1-MathF.Cos(angle)),
+                    .453f+.114f*u);
+            }
+            float along=(i-lastTurn)/(float)(HoseLinks-lastTurn);
+            float paid=along*extension;
+            float drop=Math.Min(1,paid/.35f);
+            float y=.373f-.348f*drop*drop*(3-2*drop);
+            // The mesh intake is 10 mm deeper than the rubber line.
+            if(i==HoseLinks) y=Math.Max(y,.035f);
+            return (.049f*(1-paid),y,.567f+.072f*along+(depth-.639f)*paid);
+        }
+
         public const float BedTop=.319f;
         // A rounded capsule can roll over a lip even above stepOffset. Restrict
         // the requested displacement to the bed's near tangent plane before

@@ -1,5 +1,9 @@
 # Project state • 16 December 2026
 
+## V3 • PUMP • service trolley • parent 5c80fd0b9
+
+Moved the stored intake clear of the motor, smoothed two turns, added a screened intake and synchronized paused trolley poses with the lesson clock. See [isolated trolley views](docs/validation/pump-hose.jpg). Run PumpDemo, PumpTransit and PumpRun in Unity. Pause, step back to the trolley shot, resume and watch the handle, feet, puddle and hose during collection and retraction. Check FigPractice next.
+
 ## V3 • HOME-01 • HOME-02 • parent 11160745d
 
 Replaced overlapping rugs with a single edged mat. Hung pleated curtains clear of both balcony doors and added supports for the ceiling and bedside lamps. Run GrandparentsRoom, BrothersBalcony, GrandparentsBalcony and StairRun in Unity. Also run MapReturn, GardenGPS, ReviewResume, FinalReview and RetryToPlant before phone acceptance.

@@ -1,5 +1,9 @@
 # Runtime and asset architecture
 
+## V3 • PUMP • service trolley • parent 5c80fd0b9
+
+GardenReach.HoseJoint supplies the same 34 local links to RecoveryYard and StrideTest. The first joint attaches to the outlet and the tail travels along the dock axis. The trolley and pusher share the absolute pose during paused lesson seeks.
+
 ## V3 • HOME-01 • HOME-02 • parent 11160745d
 
 Bedroom retains the shared shell, baked static furniture and existing colliders. The adornments add no colliders. The Blender validation image lives outside Assets.

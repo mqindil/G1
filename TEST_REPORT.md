@@ -1,5 +1,9 @@
 # Verification ledger
 
+## V3 • PUMP • service trolley • parent 5c80fd0b9
+
+101 C# extension samples passed forward motion, clearance bounds and pool alignment. Centreline length 2.085–2.176 m. Roslyn syntax, isolated checks and whitespace passed. Blender CPU renders used the extracted C# assembly and hose with a proxy lawn, flat colors and no characters or effects.
+
 ## V3 • HOME-01 • HOME-02 • parent 11160745d
 
 Exported Bedroom.Shell and Furnish from current C# via a temporary transform adapter. Inspected the same two angles before and after at 560 × 320. [Bedroom geometry](docs/validation/bedroom-geometry-2026-12-16.jpg) shows the final Blender 4.3 Cycles study from local (0.39, 1.47, 1.46) toward (2.8, .99, 2.62) and (1.62, 1.37, .65) toward (1.96, 1.19, 4.51), 17 mm. Simplified materials, test light, no surrounding village or Unity camera. New Space.py lamp and curtain checks, 17 treads, both balcony paths and Roslyn syntax passed. Exported route fixtures match the 2,924-trip run byte for byte.

@@ -1,5 +1,9 @@
 # Change history
 
+## V3 • PUMP • service trolley • parent 5c80fd0b9
+
+Moved the stored intake clear of the motor, smoothed two turns, added a screened intake and synchronized paused trolley poses with the lesson clock. See [isolated trolley views](docs/validation/pump-hose.jpg).
+
 ## V3 • HOME-01 • HOME-02 • parent 11160745d
 
 Replaced overlapping rugs with a single edged mat. Hung pleated curtains clear of both balcony doors and added supports for the ceiling and bedside lamps.

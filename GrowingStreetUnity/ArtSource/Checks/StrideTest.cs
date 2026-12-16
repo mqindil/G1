@@ -293,8 +293,41 @@ class Verify
         Console.WriteLine($"{cases} paired hip, shoulder and planted-step samples passed");
     }
 
+    static void IntakeMotion()
+    {
+        float previous=0, shortest=float.MaxValue, longest=0;
+        const float depth=2.45f;
+        for(int frame=0;frame<=100;frame++)
+        {
+            float length=0;
+            V3 last=default;
+            for(int j=0;j<=GardenReach.HoseLinks;j++)
+            {
+                var p=GardenReach.HoseJoint(j,frame/100f,depth);
+                var v=new V3(p.x,p.y,p.z);
+                if(j>0)
+                {
+                    if(v.Z<=last.Z || v.Z<.449f || v.Y<.024f || Math.Abs(v.X)>.215f)
+                        throw new Exception("Intake intersects trolley or lawn");
+                    length+=V3.Distance(last,v);
+                }
+                last=v;
+            }
+            if(last.Z<=previous || last.Z<.63f || last.Y<.034f)
+                throw new Exception("Intake head reversed or buried");
+            if(frame==100 && V3.Distance(last,new V3(0,.035f,depth))>.0001f)
+                throw new Exception("Intake missed pool");
+            previous=last.Z;
+            shortest=Math.Min(shortest,length);
+            longest=Math.Max(longest,length);
+        }
+        Console.WriteLine($"101 hose samples, length {shortest:F3} to {longest:F3} m");
+        if(longest>shortest*1.06f) throw new Exception("Hose stretched");
+    }
+
     static void Main(string[] args)
     {
+        IntakeMotion();
         StoryTest.Run();
         if(args.Length>1) StoryTest.Routes(args[1]);
         int frames=0;

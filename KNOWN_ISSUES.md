@@ -1,5 +1,9 @@
 # Issues and limitations
 
+## V3 • PUMP • service trolley • parent 5c80fd0b9
+
+Hose is a segmented animation with approximately 4.4% length variation. Validate mobile cost and full-scene contact in Unity. No build requested.
+
 ## V3 • HOME-01 • HOME-02 • parent 11160745d
 
 Bedroom evidence is a geometry render only. Verify the exterior view through both openings, light intensity and narrow camera transitions on Android.

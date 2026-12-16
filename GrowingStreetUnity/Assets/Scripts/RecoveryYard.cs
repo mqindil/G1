@@ -17,7 +17,7 @@ namespace GrowingStreet
         Transform deliveryHose,pumpLight;
         const float PumpYaw=112;
         static Vector3 SwitchPoint=>TankBase+TrolleyFloor+new Vector3(-.237f,.612f,.331f);
-        readonly Transform[] casters=new Transform[4],reel=new Transform[24],glints=new Transform[9];
+        readonly Transform[] casters=new Transform[4],reel=new Transform[GardenReach.HoseLinks],glints=new Transform[9];
         Transform strainer;
         float hoseOut=-1;
         bool cartMoving,cartParked;
@@ -383,6 +383,8 @@ namespace GrowingStreet
             for(int i=0;i<reel.Length;i++)
                 reel[i]=Shape(pipe,"Intake hose",PrimitiveType.Cylinder,Vector3.zero,Vector3.one,"21414B");
             strainer=Shape(pipe,"Intake head",PrimitiveType.Cylinder,Vector3.zero,new(.106f,.034f,.106f),"A8BABC");
+            Shape(strainer,"Intake screen",PrimitiveType.Cylinder,Vector3.zero,new(1.035f,.61f,1.035f),"38565A");
+            Shape(strainer,"Safety cap",PrimitiveType.Cylinder,Vector3.up,new(.76f,.12f,.76f),"E0A447");
             deliveryHose=Group(pipe,"Connected collar",new(.049f,.373f,.399f));
             Rod(deliveryHose,Vector3.zero,Vector3.forward*.046f,.043f,"F0B44D");
             DeployHose(0);
@@ -426,21 +428,16 @@ namespace GrowingStreet
         {
             if(Mathf.Approximately(hoseOut,extension)) return;
             hoseOut=extension;
-            Vector3 outlet=new(.049f,.373f,.396f);
-            var previous=outlet;
+            float depth=Pool.z-TankBase.z;
+            Vector3 Joint(int index)
+            {
+                var point=GardenReach.HoseJoint(index,extension,depth);
+                return new Vector3(point.x,point.y,point.z);
+            }
+            var previous=Joint(0);
             for(int i=1;i<=reel.Length;i++)
             {
-                float u=i/(float)reel.Length;
-                // The free length rests on the lawn as the remaining coil
-                // unwinds. Interpolating two whole shapes suspended the hose.
-                float paid=Mathf.Min(u,extension);
-                var end=Vector3.Lerp(outlet,Pool-TankBase+Vector3.up*.041f,paid);
-                float fall=Ease(paid,0,.35f);
-                end.y=.041f+.332f*(1-fall);
-                float rest=u-paid, angle=rest*4*Mathf.PI;
-                float loop=.151f*(1-Mathf.Cos(angle));
-                end+=new Vector3(.139f*Mathf.Sin(angle),loop*(1-fall)+rest*.036f*fall,
-                    loop*fall-.065f*rest*(1-fall));
+                var end=Joint(i);
                 var segment=reel[i-1];
                 segment.localPosition=(previous+end)*.5f;
                 segment.localRotation=Quaternion.FromToRotation(Vector3.up,end-previous);

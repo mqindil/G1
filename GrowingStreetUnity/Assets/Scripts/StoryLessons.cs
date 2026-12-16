@@ -277,7 +277,14 @@ namespace GrowingStreet
                     caretaker.ResetSteps();
                 }
                 if(!demonstration.Paused) Transport(attendant,caretaker,cart,facing);
-                else caretaker.PushBar(tank);
+                else
+                {
+                    // Previous can enter this shot while paused at the dock.
+                    tank.SetPositionAndRotation(cart+TrolleyFloor,facing);
+                    attendant.SetPositionAndRotation(tank.position+tank.forward*PusherGap,
+                        facing*Quaternion.Euler(0,180,0));
+                    caretaker.PushBar(tank);
+                }
                 var centre=tank.position+Vector3.up*.73f;
                 Shot(centre+new Vector3(.31f+1.38f*advance,1.14f,-2.74f),
                     centre+facing*Vector3.forward*.31f,52);
