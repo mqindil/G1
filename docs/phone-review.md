@@ -55,3 +55,15 @@ Five short story lessons show three motions each with no compulsory recap, keepi
 Five short sequences and optional review, all 35 original clips, 70 simulated comparison/replay paths, 284 shaped cells and 157 live labels passed. Motion timing, beak contact, clinic framing, the care gesture and comprehension require device review.
 
 Phone — approach the garden and tap Explore. Use Next through the three movements. On the last, try Review for the long version or Start Task to return to the nursery objective. After planting, cover the roots and check for the clean tap demonstration. During the dirty-water branch watch for the bird at the Nile, the same bird at the clinic and a return to the choice or comparison. Ask what hurt the bird before reading the caption.
+
+## 6 · Preview a route before Go
+
+From 1410b44, tap either stacked destination to see a small animated prediction beside it on the next repaint. Tap the other card to compare freely. Go starts the selected route. The preview uses existing English and shaped Arabic comparison captions, even if a destination photo fails. It creates no camera, changes no world objects and never marks a film watched. Back cancels. Full character reactions, retry and comparison stay with the real interaction. No new reward or v1 field. The planting and care milestone still pays 50 and each completed delivery pays 15.
+
+Phone check in Growing Street Test, landscape, in both languages
+
+1. After sorting six items, inspect the pool and tap Choose. Tap Take to the river for Dirty water. Tap Ask an adult for Clean ground. Switch twice. Expect no movement, points, film or Replay unlock. Hold Go and tap the other row with another finger before releasing Go. Expect to stay on the cards.
+2. Tap Ask an adult → Go. Walk to Grandpa, tap Ask, follow him and tap Watch. Check the sealed tank and the first What if? film, then Continue. For the alternate path use Take to the river → Go, walk to the overlook and tap Dump. Retry without losing the six sorted items.
+3. At the paper decision tap Leave outside for Smoke, then Paper collection for Paper collected. Tap Go, walk to the paper desk and tap Deliver. Expect 50 to become 65 only at handoff. Replay and Continue must leave 65. At the bottle decision the collection option is on the bottom. Check Plastic in water versus Bottles collected. Check Clear drain versus Blocked drain and Dirty water versus Tank collected on the final two decisions.
+
+ReviewProbe.py passed 10 simulated predictions with switching, stale input and double Go, 55 comparison and 15 replay paths. SaveProbe, PhoneUI, Space and the no-argument StrideTest including StoryTest passed. These are isolated checks. Measure tap-to-preview under 0.3 seconds, Arabic fit, touch accuracy and comprehension on device. No Unity, APK or device acceptance yet. Next planned batch is the phone visual review in item 7.

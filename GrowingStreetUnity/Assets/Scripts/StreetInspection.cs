@@ -479,9 +479,11 @@ namespace GrowingStreet
                             {
                                 UseStory();
                                 for(int i=0;i<60 && (busy || mode!=ScreenMode.Decision);i++) yield return null;
+                                PreviewRoute(1);
                                 ChooseRoute(1);
                             }
                             yield return DecisionProbe();
+                            PreviewRoute(0);
                             ChooseRoute(0);
                             var adult=neighbours[2];
                             SetInspectionPose(adult.position+adult.forward*.94f+Vector3.up*.04f,180);
@@ -914,7 +916,7 @@ namespace GrowingStreet
                     yield return new WaitForEndOfFrame();
                     string checkpoint=JsonUtility.ToJson(saved);
                     var replayPoint=buttons.Find(b=>b.Target==893).Rect.center;
-                    selectedOption=1;
+                    PreviewRoute(1);
                     Pointer(703,replayPoint,TouchPhase.Began);
                     Pointer(703,replayPoint,TouchPhase.Ended);
                     if(!busy || playback==null) throw new System.InvalidOperationException("Retry replay unavailable");

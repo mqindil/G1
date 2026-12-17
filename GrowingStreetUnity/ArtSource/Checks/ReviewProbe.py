@@ -15,7 +15,9 @@ with tempfile.TemporaryDirectory() as work:
     (root/'Test.csproj').write_text("""<Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
 <LangVersion>9</LangVersion><NoWarn>CS0649</NoWarn></PropertyGroup></Project>""")
-    methods=['IEnumerator DecisionRun','IEnumerator WatchOnce','IEnumerator ResumeReview',
+    labels=source[source.index('        static readonly string[] Healthy'):source.index('        readonly RenderTexture')]
+    methods=['void PreviewRoute','static string OutcomeCaption','void ChooseRoute','void DrawPrediction',
+             'IEnumerator DecisionRun','IEnumerator WatchOnce','IEnumerator ResumeReview',
              'IEnumerator Review','void AnswerReview','void RecoverDecision',
              'IEnumerator RevisitOutcome','IEnumerator ReviewPhoto','void OnApplicationPause']
     (root/'Test.cs').write_text("""
@@ -53,7 +55,29 @@ class Probe
     int fault,selectedOption=-1,offered,attempts;
     int failedSlots,failedSequences;
     void OnApplicationFocus(bool focus){if(!focus)touchButtons.Clear();}
-    void Resume(){}
+    enum ScreenMode { Decision, Play }
+    ScreenMode mode=ScreenMode.Decision;
+    bool AtGoal=true;
+    bool WaterChoice=>story.task==TaskId.Pump;
+    int commits;
+    void Resume(){mode=ScreenMode.Play;}
+    void Checkpoint(TaskId task,int slot){
+        Check(story.Advance(task,slot),"route refused");
+        commits++;
+    }
+    struct Rect { public float height; public int center; }
+    struct Color {
+        public Color(float r,float g,float b){}
+        public static Color gray=>default;
+    }
+    static class Time { public static float unscaledTime; }
+    static class Mathf { public static float Sin(float t)=>MathF.Sin(t); }
+    Color Ink,Ivory,Mint,Sand;
+    string caption;
+    Rect Around(int p,float size)=>new Rect{height=size};
+    Rect Area(Rect r,float x,float y,float w,float h)=>new Rect{height=r.height*h};
+    void Fill(Rect r,Color c,float radius){}
+    void DrawText(Rect r,string key,string text,float size,Color color,bool bold){caption=text;}
     void OfferDecision(){offered++;selectedOption=-1;}
     bool showDecisionRecovery;
     enum LobbyPage { Play }
@@ -98,7 +122,7 @@ class Probe
     }
     void PictureFailed(Exception error){failedSequences++;pictures[1]=false;}
     void DiscardPhoto(int slot,Exception error){failedSlots|=1<<slot;pictures[slot]=false;}
-""" + ''.join(map(method,methods)) + """
+""" + labels + ''.join(map(method,methods)) + """
     static void Check(bool value,string reason){if(!value)throw new Exception(reason);}
     void Run(int id,int condition){
         int n=id==4?0:id+1;
@@ -172,12 +196,37 @@ class Probe
             offered==1 && selectedOption==1 && original==saved && JsonUtility.ToJson(story)==original,
             "voluntary replay lost choice");
     }
+    void Predict(int id,int option){
+        story=new Restoration{task=id==4?TaskId.Pump:TaskId.Choose,sorted=63,delivered=id==4?0:id};
+        string before=JsonUtility.ToJson(story);
+        int points=story.Points;
+        ChooseRoute(option);
+        PreviewRoute(1-option);
+        touchButtons.Add(42);
+        PreviewRoute(option);
+        Check(touchButtons.Count==0,"held Go survived switch");
+        PreviewRoute(option);
+        bool service=option==(id&1);
+        DrawPrediction(new Rect{height=80},id,service);
+        string[] expected={"Paper collected","Smoke","Plastic in water","Bottles collected",
+            "Clear drain","Blocked drain","Dirty water","Tank collected","Clean ground","Dirty water"};
+        Check(caption==expected[id*2+option],"wrong prediction");
+        ChooseRoute(1-option);
+        Check(selectedOption==option && commits==0 && animations==0 && saved==null &&
+              before==JsonUtility.ToJson(story),"preview changed progress");
+        ChooseRoute(option);
+        ChooseRoute(option);
+        Check(commits==1 && story.Points==points && story.seen==0 && story.pendingReview==0 &&
+              (id==4?story.waterPlan==option+1:story.task==TaskId.Travel && story.ServiceRoute==service),
+              "Go skipped travel or awarded progress");
+    }
     static void Main(){
         for(int id=0;id<5;id++){
+            for(int slot=0;slot<2;slot++)new Probe().Predict(id,slot);
             for(int fault=0;fault<11;fault++)new Probe().Run(id,fault);
             foreach(int fault in new[]{0,7,8})new Probe().Revisit(id,fault);
         }
-        Console.WriteLine("55 comparison and 15 voluntary replay runs passed with simulated frames, images and persistence");
+        Console.WriteLine("10 predictions, 55 comparison and 15 voluntary replay runs passed with simulated frames, images and persistence");
     }
 }
 """)

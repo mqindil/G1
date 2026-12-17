@@ -135,6 +135,97 @@ namespace GrowingStreet
             for(int i=0;i<2;i++) DestinationPhoto(i,DecisionId,i==(DecisionId&1));
         }
 
+        void PreviewRoute(int slot)
+        {
+            if(selectedOption==slot) return;
+            selectedOption=slot;
+            // A second finger may still be holding Go for the previous card.
+            touchButtons.Clear();
+        }
+
+        static string OutcomeCaption(int decision,bool service)
+        {
+            return service?Healthy[decision]:Risks[Restoration.Film(decision)];
+        }
+
+        // Draw only in the card. No world changes, film playback or checkpoint.
+        void DrawPrediction(Rect picture,int decision,bool service)
+        {
+            float h=picture.height;
+            Fill(picture,Ink,.05f*h);
+            DrawText(Area(picture,.03f,0,.94f,.23f),null,"What if?",.17f*h,Sand,true);
+            DrawText(Area(picture,.02f,.73f,.96f,.26f),null,OutcomeCaption(decision,service),.19f*h,Ivory,true);
+
+            Rect scene=Around(picture.center,.51f*h);
+            float wave=.5f+.5f*Mathf.Sin(Time.unscaledTime*3f);
+            Color water=new(.25f,.74f,.96f);
+            Color mud=new(.72f,.49f,.29f);
+            void Box(float x,float y,float w,float height,Color color,float radius=.04f)
+                =>Fill(Area(scene,x,y,w,height),color,radius*scene.height);
+            void Bottle(float x,float y)
+            {
+                Box(x+.08f,y,.14f,.13f,Sand);
+                Box(x,y+.11f,.30f,.44f,Ivory,.09f);
+                Box(x,y+.25f,.30f,.16f,water);
+            }
+
+            int film=Restoration.Film(decision);
+            if(film==2)
+            {
+                // Rain passes through the open grate or pools behind the wrapper.
+                Box(-.24f,.49f,1.48f,.22f,Ivory);
+                for(int i=0;i<6;i++) Box(-.17f+i*.24f,.53f,.14f,.14f,Ink);
+                for(int i=0;i<3;i++)
+                    Box(.02f+i*.43f,.05f+wave*.14f,.08f,service?.23f:.12f,water);
+                if(service)
+                    for(int i=0;i<3;i++) Box(.12f+i*.34f,.74f+wave*.06f,.09f,.15f,water);
+                else
+                {
+                    Box(-.25f,.32f,1.5f,.17f,water);
+                    Box(.14f,.34f,.72f,.29f,Sand);
+                }
+            }
+            else if(service && film<2)
+            {
+                float y=.03f+.19f*wave;
+                if(film==1) Bottle(.35f,y);
+                else
+                {
+                    Box(.26f,y,.48f,.52f,Ivory);
+                    for(int i=0;i<2;i++) Box(.33f,y+.09f+i*.11f,.34f,.04f,Ink);
+                }
+                Box(.02f,.48f,.96f,.45f,Mint);
+                Box(-.05f,.44f,1.1f,.10f,water);
+            }
+            else if(service)
+            {
+                // The garden pump fills a sealed tank. Later it leaves on wheels.
+                float x=decision==Restoration.WaterDecision?0:.32f*wave-.16f;
+                Box(x+.13f,.68f,.25f,.25f,Ivory,.13f);
+                Box(x+.62f,.68f,.25f,.25f,Ivory,.13f);
+                Box(x+.35f,.04f,.30f,.14f,Mint);
+                Box(x-.08f,.16f,1.16f,.61f,Mint,.19f);
+                Box(x+.15f,.34f,.70f,.20f,Ink);
+                Box(x+.18f,.38f,decision==Restoration.WaterDecision?.32f+.3f*wave:.64f,.12f,mud);
+            }
+            else if(film==0)
+            {
+                Box(.14f,.69f,.72f,.20f,Ivory);
+                for(int i=0;i<3;i++)
+                    Box(.18f+i*.14f,.47f-i*.19f-wave*.08f,.32f+i*.09f,.25f,Color.gray,.13f);
+            }
+            else
+            {
+                Box(-.32f,.48f,1.64f,.4f,water,.12f);
+                if(film==1) Bottle(.35f,.12f+.1f*wave);
+                else
+                {
+                    Box(.38f,.06f,.24f,.58f,mud);
+                    Box(.23f-.22f*wave,.48f,.54f+.44f*wave,.24f,mud,.12f);
+                }
+            }
+        }
+
         void ChoicePictures(Rect r,int decision,bool comparison)
         {
             float h=r.height;
@@ -145,10 +236,11 @@ namespace GrowingStreet
             for(int i=0;i<2;i++)
             {
                 int slot=i;
-                Rect card=Area(r,.058f+.455f*i,.196f,.429f,.552f);
+                Rect card=comparison?Area(r,.058f+.455f*i,.196f,.429f,.552f)
+                    :Area(r,.055f,.183f+.307f*i,.89f,.278f);
                 bool selected=!comparison && i==selectedOption;
                 Plate(card,selected?Sand:Panel,selected?Sand:Edge,h*.026f);
-                Rect picture=Area(card,.028f,.04f,.944f,.705f);
+                Rect picture=comparison?Area(card,.028f,.04f,.944f,.705f):Area(card,.014f,.06f,.258f,.88f);
                 bool service=comparison?i==0:i==(decision&1);
                 Glyph symbol=service?(decision==4?Glyph.Duo:decision==3?Glyph.Phone:Glyph.Dump):
                     Restoration.Film(decision) is 1 or 3?Glyph.River:Glyph.Road;
@@ -163,8 +255,11 @@ namespace GrowingStreet
                     }
                 }
                 else Icon(Around(picture.center,picture.height*.53f),symbol,selected?Ink:Ivory);
-                string label=comparison?(i==0?Healthy[decision]:Risks[Restoration.Film(decision)]):Options[decision*2+i];
-                DrawText(Area(card,.02f,.766f,.96f,.193f),null,label,.05f*h,selected?Ink:Ivory,true);
+                string label=comparison?OutcomeCaption(decision,service):Options[decision*2+i];
+                Rect caption=comparison?Area(card,.02f,.766f,.96f,.193f)
+                    :Area(card,.285f,.1f,selected?.375f:.69f,.8f);
+                DrawText(caption,null,label,.05f*h,selected?Ink:Ivory,true);
+                if(selected) DrawPrediction(Area(card,.67f,.045f,.32f,.91f),decision,service);
                 if(comparison)
                 {
                     var badge=new Rect(card.x+.021f*h,card.y+.021f*h,.095f*h,.095f*h);
@@ -172,7 +267,7 @@ namespace GrowingStreet
                     if(i==0) Icon(Inset(badge,h*.015f),Glyph.Check,Ink);
                     else DrawText(badge,null,"X",.058f*h,Ink,true);
                 }
-                else Hit(card,40+i,()=>selectedOption=slot);
+                else Hit(card,40+i,()=>PreviewRoute(slot));
             }
             if(comparison)
             {
@@ -183,8 +278,9 @@ namespace GrowingStreet
             {
                 if(story.CanReplayChoice(decision))
                     Button(Area(r,.054f,.797f,.265f,.146f),893,null,"Replay",ReplayChoice,false,Glyph.Replay);
-                if(selectedOption>=0)
-                    Button(Area(r,.35f,.797f,.30f,.146f),42,null,"Go",()=>ChooseRoute(selectedOption),true,Glyph.Play);
+                int option=selectedOption;
+                if(option>=0)
+                    Button(Area(r,.35f,.797f,.30f,.146f),42,null,"Go",()=>ChooseRoute(option),true,Glyph.Play);
                 RoundButton(new Rect(r.x,r.y,.12f*h,.12f*h),44,Glyph.Back,Resume);
             }
         }
@@ -214,7 +310,7 @@ namespace GrowingStreet
 
         void ChooseRoute(int option)
         {
-            if(busy || mode!=ScreenMode.Decision || !AtGoal || option<0 || option>1) return;
+            if(busy || mode!=ScreenMode.Decision || !AtGoal || option!=selectedOption || option<0 || option>1) return;
             Resume();
             Checkpoint(WaterChoice?TaskId.Pump:TaskId.Choose,option);
         }
