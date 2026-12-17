@@ -284,12 +284,16 @@ namespace GrowingStreet
         // Pre-shaped Arabic atlas. The interface uses the existing Latin font for English.
         void MarketText(Rect rect,int row,string english,float size,Color color)
         {
-            if(arabic && !marketArabic) marketArabic=Resources.Load<Texture2D>("Maadi/MarketAR");
-            if(!arabic || !marketArabic) { DrawText(rect,null,english,size,color); return; }
-            float height=Mathf.Min(Mathf.Min(size*1.82f,rect.height),rect.width/8);
-            Rect uv=new(.5f*(row%2),1-(row/2+1)/16f,.5f,1/16f);
+            if(!marketArabic) marketArabic=Resources.Load<Texture2D>("Maadi/MarketAR");
+            if(!marketArabic) { DrawText(rect,null,english,size,color); return; }
+            float width=MarketWidth[row],em=64f/MarketSize[row],ratio=width/64;
+            PairBoxes(rect,english,ratio*em*1.06f,ref size,out var latin,out var rtl);
+            DrawLatin(latin,english,size,color,true,TextAnchor.MiddleCenter);
+            rect=rtl;
+            float height=Mathf.Min(Mathf.Min(size*1.06f*em,rect.height),rect.width/ratio);
+            Rect uv=new(.5f*(row%2)+(512-width)/2048,1-(row/2+1)/16f,width/1024,1/16f);
             GUI.color=color;
-            GUI.DrawTextureWithTexCoords(new Rect(rect.center.x-height*4,rect.center.y-height/2,height*8,height),marketArabic,uv);
+            GUI.DrawTextureWithTexCoords(new Rect(rect.center.x-height*ratio*.5f,rect.center.y-height/2,height*ratio,height),marketArabic,uv);
             GUI.color=Color.white;
         }
 

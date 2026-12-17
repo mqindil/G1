@@ -15,11 +15,13 @@ img=Image.open("Assets/Resources/Maadi/StoryAR.png").getchannel("A")
 assert img.size==(2048,2048)
 heights=numbers("ArabicHeight")
 assert len(heights)==len(keys)
-prev=0
+occupied=Image.new("1",img.size)
 for key,n,w,h in zip(keys,origins,widths,heights):
     x,y=n%2048,n//2048
-    assert n>=prev and x+w<=2048 and y+h<=2048,key
-    prev=n+w
+    assert x+w<=2048 and y+h<=2048,key
+    cell=(x,y,x+w,y+h)
+    assert not occupied.crop(cell).getbbox(),key
+    occupied.paste(1,cell)
     ink=img.crop((x,y,x+w,y+h)).getbbox()
     assert ink and ink[0]>0 and ink[1]>0 and ink[2]<w and ink[3]<h,key
 face=ImageFont.truetype("Assets/Resources/Maadi/BarlowCondensed_700Bold.ttf",12)
@@ -74,3 +76,17 @@ for i,(x,y) in enumerate(pins):
 for script in ("MaadiLobby","GardenOverview","DistrictMap"):
     assert not re.search(r'(/10\b|of 10\b|10 stops|StageKeys)',read(script))
 print("12 unique bilingual stations and separate default map targets passed")
+sizes=numbers("ArabicSize")
+assert len(sizes)==len(keys) and min(sizes)>0
+for name in names:
+    i=keys.index(name)
+    # Minimum Arabic em at 16:9 on the narrower lobby and map cards.
+    assert widths[i]*.034/sizes[i] <= 16/9*.339*.932,name
+    assert heights[i]*.034/sizes[i] <= .489*.265*.49,name
+market=Image.open("Assets/Resources/Maadi/MarketAR.png").getchannel("A")
+assert len(numbers("MarketWidth"))==len(numbers("MarketSize"))==32
+for i,w in enumerate(numbers("MarketWidth")):
+    x,y=i%2*512,i//2*64
+    left,_,right,_=market.crop((x,y,x+512,y+64)).getbbox()
+    assert 256-w/2<left<right<256+w/2
+print("12 Arabic title bounds and 32 market cells passed")

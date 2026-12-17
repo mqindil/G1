@@ -723,7 +723,7 @@ namespace GrowingStreet
                 var labelBox=Area(r,.395f,.81f,.21f,.106f);
                 Plate(labelBox,Panel,Edge,r.height*.052f);
                 Icon(Area(labelBox,.07f,.19f,.24f,.62f),night>.55f?Glyph.Leaf:Glyph.Sun,Sand);
-                DrawText(Area(labelBox,.31f,.04f,.59f,.92f),null,arabic?"@Day="+day:"DAY "+day,r.height*.058f,Ivory,true);
+                DrawText(Area(labelBox,.31f,.04f,.59f,.92f),null,"@Day="+day,r.height*.058f,Ivory,true);
                 return;
             }
             float h=r.height, d=Mathf.Min(h*.138f,r.width*.114f);
@@ -745,8 +745,8 @@ namespace GrowingStreet
             {
                 var goal=GardenGoal();
                 DrawText(Area(objective,.04f,.055f,.92f,.365f),null,
-                    arabic ? (duel?"@Player="+(player+1)+"|@Misses="+mistakes:"@Day="+day+"|"+(chosen==3?"Tap":"@Bed="+Numbers[chosen])) : duel ? "P"+(player+1)+"   /   "+(Mathf.FloorToInt(Time.time)-timerStart)+"s   /   "+mistakes+" misses"
-                    : "DAY "+day+"    /    "+(chosen==3?"WATER TAP":"BED "+Numbers[chosen]),
+                    duel?"@Player="+(player+1)+"|@Misses="+mistakes+"|"+(Mathf.FloorToInt(Time.time)-timerStart)+"s":
+                    "@Day="+day+"|"+(chosen==3?"Tap":"@Bed="+Numbers[chosen]),
                     h*.038f,Mint,true);
                 DrawText(Area(objective,.032f,.396f,.936f,.49f),goal.key,goal.title,h*.051f,Ivory);
                 if(chosen<Beds.Length)

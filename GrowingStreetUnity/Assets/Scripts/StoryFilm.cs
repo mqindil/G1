@@ -28,7 +28,7 @@ namespace GrowingStreet
             {
                 var weekBox=Area(r,.306f,.797f,.388f,.126f);
                 Plate(weekBox,Panel,Edge,h*.04f);
-                DrawText(weekBox,null,filmTime<.13f?"NEXT DAYS":"WEEK   "+(1+Mathf.FloorToInt(filmTime*4)),.055f*h,Ivory,true);
+                DrawText(weekBox,null,filmTime<.13f?"NEXT DAYS":"@Week="+(1+Mathf.FloorToInt(filmTime*4)),.055f*h,Ivory,true);
             }
             if(lesson==8)
             {

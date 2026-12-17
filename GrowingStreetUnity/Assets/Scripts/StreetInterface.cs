@@ -6,8 +6,8 @@ namespace GrowingStreet
     public sealed partial class GardenGame
     {
         enum Glyph { Menu, Map, Bag, Camera, Back, Check, Lock, Plus, Minus, Language, Play, Duo, Sun, Basket, Home, Leaf, Dump, Replay, Pause, Next, Center, River, Road, Phone }
-        static readonly Color Ink = ColorOf("0D2123"), Sand = ColorOf("FFBE4D"), Ivory = ColorOf("FFF9E8"),
-            Mint = ColorOf("A4E1C2"), Panel = new(.028f,.104f,.115f,.93f), Edge = new(1,.96f,.81f,.28f);
+        static readonly Color Ink = ColorOf("0B292B"), Sand = ColorOf("FFCA60"), Ivory = ColorOf("FFF7E1"),
+            Mint = ColorOf("A5E6CB"), Panel = new(.033f,.145f,.154f,.95f), Edge = new(1,.96f,.81f,.28f);
         static readonly string[] Numbers = { "1","2","3","4","5","6","7","8","9","10","11","12" };
         Texture2D symbols, tools;
         Font headline, bodyFont;
@@ -110,20 +110,71 @@ namespace GrowingStreet
         void DrawTool(Rect r, Tool item) => Sprite(r,tools,(int)item,2,Color.white);
 
         Texture2D storyArabic;
-        bool StoryLabel(Rect box,string key,string caption,float size,Color tint)
+        // Each Arabic run is already shaped. Fit the two scripts as a pair,
+        // keeping digits in a separate LTR run and never tracking the Arabic.
+        void PairBoxes(Rect box,string english,float arabicWidth,ref float size,out Rect latin,out Rect rtl)
         {
-            if(key=="stage1") caption=LevelNames[0];
-            if(key=="stage2") caption=LevelNames[1];
-            if(caption==null || !ArabicIndex.TryGetValue(caption,out int id)) return false;
-            if(!storyArabic) storyArabic=Resources.Load<Texture2D>("Maadi/StoryAR");
-            if(!storyArabic) return false;
-            int origin=ArabicOrigin[id];
-            float width=ArabicWidth[id], height=ArabicHeight[id], ratio=width/height;
-            float h=Mathf.Min(Mathf.Min(size*1.78f,box.height),box.width/ratio);
-            var uv=new Rect((origin%2048)/2048f,1-(origin/2048+height)/2048,width/2048,height/2048);
+            textBuffer.text=english;
+            label.font=headline;
+            label.fontSize=32;
+            label.wordWrap=false;
+            float latinWidth=label.CalcSize(textBuffer).x/32;
+            float minimum=Screen.height*.034f/1.06f;
+            float gap=Mathf.Min(Screen.height*.013f,box.width*.05f);
+            float sum=latinWidth+arabicWidth;
+            float beside=(box.width-gap)/Mathf.Max(1,sum);
+            if(beside<minimum && box.height>=minimum*2.48f)
+            {
+                latin=Area(box,0,arabic?.51f:0,1,.49f);
+                rtl=Area(box,0,arabic?0:.51f,1,.49f);
+                size=Mathf.Min(size,box.width/Mathf.Max(latinWidth,arabicWidth));
+            }
+            else
+            {
+                float w=(box.width-gap)*latinWidth/Mathf.Max(1,sum);
+                latin=new Rect(box.x,box.y,w,box.height);
+                rtl=new Rect(box.x+w+gap,box.y,box.width-w-gap,box.height);
+                size=Mathf.Min(size,beside);
+            }
+            size=Mathf.Max(minimum,Mathf.Min(size,latin.height*.77f));
+        }
+
+        bool PairedLabel(ref Rect box,string key,string english,ref float size,Color tint)
+        {
+            if(string.IsNullOrEmpty(english)) return false;
+            Texture2D texture;
+            Rect uv=new(0,0,1,1);
+            float ratio,em;
+            if(ArabicIndex.TryGetValue(english,out int id))
+            {
+                if(!storyArabic) storyArabic=Resources.Load<Texture2D>("Maadi/StoryAR");
+                texture=storyArabic;
+                int origin=ArabicOrigin[id];
+                float width=ArabicWidth[id],height=ArabicHeight[id];
+                ratio=width/height;
+                em=height/ArabicSize[id];
+                uv=new Rect((origin%2048)/2048f,1-(origin/2048+height)/2048,width/2048,height/2048);
+            }
+            else
+            {
+                if(string.IsNullOrEmpty(key)) return false;
+                if(!labels.TryGetValue(key,out texture))
+                    labels[key]=texture=Resources.Load<Texture2D>("Arabic/"+key);
+                if(!texture) return false;
+                ratio=(float)texture.width/texture.height;
+                em=1.5f;
+            }
+            if(!texture) return false;
+            PairBoxes(box,english,ratio*em*1.06f,ref size,out var latin,out var rtl);
+            float h=Mathf.Min(Mathf.Min(rtl.height,rtl.width/ratio),em*Mathf.Max(size*1.06f,.034f*Screen.height));
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            if(h/em+.5f<Screen.height*.034f && smallArabic.Count<96 && smallArabic.Add(english))
+                Debug.LogWarning("Check Arabic size on this viewport: "+english);
+#endif
             GUI.color=tint;
-            GUI.DrawTextureWithTexCoords(new Rect(box.center.x-h*ratio*.5f,box.center.y-h*.5f,h*ratio,h),storyArabic,uv);
+            GUI.DrawTextureWithTexCoords(new Rect(rtl.center.x-h*ratio*.5f,rtl.center.y-h*.5f,h*ratio,h),texture,uv);
             GUI.color=Color.white;
+            box=latin;
             return true;
         }
 
@@ -132,47 +183,41 @@ namespace GrowingStreet
         {
             // Composite counters are laid out right to left. Keep each number
             // and ratio intact instead of reversing digits or shaping them as text.
-            if(arabic && english!=null && english.Length>0 && english[0]=='@')
+            if(!string.IsNullOrEmpty(english) && english[0]=='@')
             {
                 int split=english.IndexOf('|');
                 if(split>0)
                 {
-                    DrawText(Area(box,.505f,0,.495f,1),null,english.Substring(0,split),size,color,display);
-                    DrawText(Area(box,0,0,.495f,1),null,english.Substring(split+1),size,color,display);
+                    float width=english.IndexOf('|',split+1)>0?1f/3:.5f;
+                    DrawText(Area(box,arabic?1-width:0,0,width-.006f,1),null,english.Substring(0,split),size,color,display);
+                    DrawText(Area(box,arabic?0:width,0,1-width-.006f,1),null,english.Substring(split+1),size,color,display);
                     return;
                 }
                 int at=english.IndexOf('=');
                 if(at>1)
                 {
-                    DrawText(Area(box,.48f,0,.52f,1),null,english.Substring(1,at-1),size,color,display);
-                    DrawText(Area(box,0,0,.48f,1),null,english.Substring(at+1),size,color,display);
+                    float digits=Mathf.Clamp((english.Length-at-1)*size*.53f/box.width,.15f,.39f);
+                    DrawText(Area(box,arabic?digits:0,0,1-digits,1),null,english.Substring(1,at-1),size,color,display);
+                    DrawText(Area(box,arabic?0:1-digits,0,digits,1),null,english.Substring(at+1),size,color,true);
                     return;
                 }
             }
-            if(arabic && StoryLabel(box,key,english,size,color)) return;
-            if ((arabic || key == "arabic") && !string.IsNullOrEmpty(key))
-            {
-                if (!labels.TryGetValue(key, out var texture))
-                    labels[key] = texture = Resources.Load<Texture2D>("Arabic/" + key);
-                if (texture)
-                {
-                    float h = Mathf.Min(box.height, size * 1.6f);
-                    GUI.color = color;
-                    GUI.DrawTexture(new Rect(box.x,box.center.y-h*.5f,box.width,h),texture,ScaleMode.ScaleToFit,true);
-                    GUI.color = Color.white;
-                    return;
-                }
-            }
+            bool paired=PairedLabel(ref box,key,english,ref size,color);
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
-            if(arabic && !string.IsNullOrEmpty(english) && english!="English" &&
+            if(!paired && !string.IsNullOrEmpty(english) && english!="English" &&
                 missingArabic.Count<96 && english.Length<64 && english[0]>='A' && english[0]<='z' && missingArabic.Add(english))
                 Debug.LogWarning("Missing Arabic UI label: "+english);
 #endif
+            DrawLatin(box,english,size,color,paired || display,paired?TextAnchor.MiddleCenter:align);
+        }
+
+        void DrawLatin(Rect box,string english,float size,Color color,bool display,TextAnchor align)
+        {
             textBuffer.text = english;
             label.font = display ? headline : bodyFont;
             label.normal.textColor = color;
             label.alignment = align;
-            int minimum=Mathf.Max(12,Mathf.RoundToInt(Screen.height*.024f));
+            int minimum=Mathf.Max(9,Mathf.RoundToInt(Screen.height*.028f));
             label.fontSize=Mathf.Max(minimum,Mathf.RoundToInt(size));
             label.wordWrap=false;
             float width=label.CalcSize(textBuffer).x;
@@ -191,14 +236,14 @@ namespace GrowingStreet
         }
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
-        readonly System.Collections.Generic.HashSet<string> missingArabic=new();
+        readonly System.Collections.Generic.HashSet<string> missingArabic=new(),smallArabic=new();
 #endif
 
         // Give visible targets priority. A near miss only goes to the nearest
         // edge in the extended area, never through an adjacent visible button.
         int ButtonAt(Vector2 point)
         {
-            float minimum=Screen.dpi>0?Screen.dpi*.30f:Screen.height*.13f;
+            float minimum=Screen.dpi>0?Screen.dpi*.32f:Screen.height*.13f;
             minimum=Mathf.Clamp(minimum,Mathf.Min(44,Screen.height*.15f),Screen.height*.17f);
             int closest=-1;
             float gap=float.PositiveInfinity;
@@ -279,9 +324,10 @@ namespace GrowingStreet
             if (icon.HasValue)
             {
                 float side = Mathf.Min(r.height*.51f,r.width*.19f);
-                Icon(Around(new Vector2(r.x+r.width*.085f+side*.5f,r.center.y),side),icon.Value,color);
-                if(arabic) caption.xMax=r.xMax-side*.5f-r.width*.134f;
-                else caption.xMin=r.x+side*.5f+r.width*.134f;
+                float margin=r.width*.038f;
+                Icon(Around(new Vector2(arabic?r.xMax-margin-side*.5f:r.x+margin+side*.5f,r.center.y),side),icon.Value,color);
+                if(arabic) caption.xMax=r.xMax-side-2*margin;
+                else caption.xMin=r.x+side+2*margin;
             }
             DrawText(caption,key,title,r.height*(hot ? .56f : .41f),color,hot);
         }

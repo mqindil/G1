@@ -1,5 +1,7 @@
 # Project state • 17 December 2026
 
+**18 December 2026** — C12 and the C04 fix are on 4813ad0. Lighting through bilingual presentation now have source changes. Device acceptance is open. [Visual checkpoint](docs/visual.md)
+
 **17 December · V2** — The story reaches C12 in a session. After process loss the saved meal unlocks C03 again. [Recovery, evidence and phone checks](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Earlier plans below are historical.
 
 **Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.
