@@ -69,3 +69,9 @@ Offline — C08 station tests plus preceding station regressions passed. 406 atl
 Parent `a294159cac6b10fdd4f535ca54ef05e08dd3cc4c`. At the service marker tap If it burns. The paper pile shrinks only on the diagram while smoke rises. Tap At collection → Bottle to see the worker referral. Tap Paper → Book collection. The receipt should say Waiting for pickup. Hand it over confirms actual collection in the model. Both routes and 5,192 navigation trips passed. This is a visiting service on the far pavement with a symbolic worker. No fire, score, emissions estimate or What If edits.
 
 Offline — C09 station tests plus preceding station regressions passed. 406 atlas cells and 236 live labels passed. Engine layout and touch still need Android.
+
+## C10 · Test a shaded rest stop and defer the hottest trip
+
+Parent `7704dafcc62a144d494f11053010096913e94aaf`. At the palm tap Choose a rest spot → In the sun, then Rest in shade → Drink from your bottle. Go later → A cooler time is another plan. The harder scenario selected on entry requires postponement. This represents a hypothetical hot day, no weather data or global clock change. Both routes, incompatible confirmations and the extra heat constraint passed plus 5,484 surveyed trips.
+
+Offline — C10 station tests plus preceding station regressions passed. 406 atlas cells and 243 live labels passed. Engine layout and touch still need Android.

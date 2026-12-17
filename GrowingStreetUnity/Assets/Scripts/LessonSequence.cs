@@ -18,6 +18,7 @@ namespace GrowingStreet
             (-11.70f,2.25f), // landward kerb
             (-18.40f,2.25f), // marked crossing exit
             (-18.72f,3.50f), // visiting collection service, beyond the crossing
+            (-18.87f,6.36f), // clear side of the existing palm
         };
         public int Stop=>Number switch
         {
@@ -28,6 +29,7 @@ namespace GrowingStreet
             7=>5,
             8=>Phase<2?6:7,
             9=>8,
+            10=>9,
             _=>-1
         };
         public void ResumeFromMeal(bool meal)
@@ -90,6 +92,7 @@ namespace GrowingStreet
             Result=Feedback=null;
             Phase=0;
             Number++;
+            if(Number==10) ExtremeHeat=Grade>=5;
             Revision++;
         }
 
@@ -103,6 +106,7 @@ namespace GrowingStreet
             7=>Phase==0?"Move the sign":"Test the sign",
             8=>Phase switch {0=>"Meet Grandpa",1=>"Point the arrow",_=>"Follow the sign"},
             9=>Phase switch {0=>"Compare the air",1=>"Match the bag",_=>"Ask the collector"},
+            10=>Phase==0?"Choose a rest spot":Later?"A cooler time":"Drink from your bottle",
             _=>null
         };
 
@@ -121,6 +125,7 @@ namespace GrowingStreet
                 case 7: Sign(slot); break;
                 case 8: Crossing(slot); break;
                 case 9: Air(slot); break;
+                case 10: Rest(slot); break;
                 case 2: Soil(slot); break;
                 case 3: Table(slot); break;
             }
@@ -374,6 +379,28 @@ namespace GrowingStreet
                 Feedback=Result;
             }
             else Feedback=Prompt;
+        }
+
+        public bool Later { get; private set; }
+        public bool Shaded { get; private set; }
+        public bool ExtremeHeat { get; private set; }
+        public bool Rested { get; private set; }
+
+        void Rest(int slot)
+        {
+            if(Phase==0)
+            {
+                if(slot==0) { Feedback=ExtremeHeat?"Go later":"Rest in shade"; return; }
+                if(slot==1 && ExtremeHeat) { Feedback="Go later"; return; }
+                if(slot!=1 && slot!=2) { Feedback=Prompt; return; }
+                Later=slot==2;
+                Shaded=!Later;
+                Phase=1;
+                return;
+            }
+            if(slot!=(Later?4:3) || !Packed) { Feedback=Prompt; return; }
+            Rested=true;
+            Result=Later?"A cooler time":"Rest in shade";
         }
 
         void Soil(int slot)

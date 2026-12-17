@@ -189,6 +189,7 @@ namespace GrowingStreet
                 case 7: DrawSign(r); break;
                 case 8: DrawCrossing(r); break;
                 case 9: DrawAir(r); break;
+                case 10: DrawRest(r); break;
                 case 2: DrawMoisture(r); break;
                 case 3: DrawPortions(r); break;
             }
@@ -452,6 +453,35 @@ namespace GrowingStreet
             {
                 Piece(r,0,2,4,"Hand it over",Glyph.Duo);
                 Piece(r,1,2,5,"Book collection",Glyph.Phone);
+            }
+        }
+
+        void DrawRest(Rect r)
+        {
+            float h=r.height;
+            if(project.Phase==0)
+            {
+                if(project.ExtremeHeat)
+                    DrawText(Area(r,.23f,.203f,.54f,.108f),null,"Extreme heat",.05f*h,Sand,true);
+                else if(project.Booked)
+                    DrawText(Area(r,.23f,.203f,.54f,.108f),null,"Waiting for pickup",.045f*h,Ivory,true);
+                Piece(r,0,3,0,"In the sun",Glyph.Sun);
+                Rect shade=Tile(r,1,3);
+                ObjectTap(shade,1);
+                Fill(Area(shade,.15f,.12f,.7f,.15f),Mint,h*.026f);
+                Fill(Area(shade,.77f,.21f,.054f,.38f),Sand);
+                Fill(Area(shade,.24f,.47f,.42f,.083f),Ivory);
+                for(int i=0;i<2;i++) Fill(Area(shade,.27f+i*.31f,.54f,.047f,.115f),Ivory);
+                ObjectName(shade,"Rest in shade");
+                Piece(r,2,3,2,"Go later",Glyph.Next);
+            }
+            else if(project.Later) Piece(r,0,1,4,"A cooler time",Glyph.Duo);
+            else
+            {
+                Rect bottle=Tile(r,0,1);
+                ObjectTap(bottle,3);
+                ItemIcon(Area(bottle,.5f,.35f,0,0).center,1,.184f*h);
+                ObjectName(bottle,"Drink from your bottle");
             }
         }
 

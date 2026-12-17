@@ -25,6 +25,7 @@ static class StationTest
                 6=>new[]{0,0,1,2,7},
                 7=>grade>=5?new[]{1,3,0,2,3}:new[]{1,3},
                 8=>new[]{0,1,3},
+                9=>new[]{1,2,4},
                 _=>throw new Exception("Missing playable path C"+p.Number)
             };
             foreach(int move in moves) p.Act(move,p.Revision);
@@ -197,6 +198,24 @@ static class StationTest
         Console.WriteLine("C09 passed");
     }
 
+    static void C10()
+    {
+        foreach(int grade in new[]{1,6})
+        foreach(bool later in new[]{false,true})
+        {
+            var p=At(10,grade);
+            void Tap(int i)=>p.Act(i,p.Revision);
+            Tap(0); Check(!p.Rested && p.Phase==0,"no exposed waiting");
+            if(p.ExtremeHeat) { Tap(1); Check(p.Phase==0,"postpone extreme heat"); }
+            bool delay=later || p.ExtremeHeat;
+            Tap(delay?2:1); Tap(delay?3:4);
+            Check(!p.Finished,"confirm the selected plan");
+            Tap(delay?4:3);
+            Check(p.Rested && p.Shaded!=delay && p.Later==delay,"safe rest or return");
+        }
+        Console.WriteLine("C10 passed");
+    }
+
     public static void Corner()
     {
         C02();
@@ -207,6 +226,7 @@ static class StationTest
         C07();
         C08();
         C09();
+        C10();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};
