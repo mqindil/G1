@@ -630,8 +630,10 @@ namespace GrowingStreet
             hand.position=hamza.Grip(hand.position,grip);
         }
 
+        static readonly int SightLine=Shader.PropertyToID("_StreetSight");
         void LateUpdate()
         {
+            Shader.SetGlobalVector(SightLine,Vector4.zero);
             if(!gardenReady) return;
 #if UNITY_EDITOR
             if(PlasticPreviewReady) { TickPlasticPreview(); return; }
@@ -698,6 +700,8 @@ namespace GrowingStreet
             if(!first)
             {
                 offset=ClearBoom(target,offset);
+                if(!busy && !timeLapse && cameraReach>1.5f)
+                    Shader.SetGlobalVector(SightLine,new Vector4(target.x,target.y,target.z,1));
                 // Preserve the shadow while the lens is inside the actor. The
                 // second threshold prevents rapid switching along a wall.
                 bool hidden=hamza.Skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;

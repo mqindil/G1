@@ -275,7 +275,7 @@ namespace GrowingStreet
             TraceCourse();
             pathShape.Clear();
             float remaining=.64f;
-            Color32 outer=ColorOf("644621"), inner=ColorOf("F9C452"), sign=ColorOf("FFE097");
+            Color32 outer=ColorOf("153F40"), inner=ColorOf("FFCA54"), sign=ColorOf("FFF4CB");
             for(int i=1;i<course.Count;i++)
             {
                 var a=course[i-1];
@@ -290,7 +290,7 @@ namespace GrowingStreet
                 for(int j=1;j<=pieces;j++)
                 {
                     var end=PavedPoint(Vector3.Lerp(a,b,j/(float)pieces));
-                    var across=right*.029f;
+                    var across=right*(stairs?.029f:.039f);
                     // Split exactly at risers. The ribbon runs along both treads and risers.
                     if(Mathf.Abs(start.y-end.y)>.10f)
                     {
@@ -306,7 +306,7 @@ namespace GrowingStreet
                         start=upper;
                     }
                     if(!stairs) pathShape.Panel(start-across,end-across,end+across,start+across,outer);
-                    var side=right*(stairs?.025f:.020f);
+                    var side=right*(stairs?.025f:.026f);
                     var lift=Vector3.up*.004f;
                     pathShape.Panel(start-side+lift,end-side+lift,end+side+lift,start+side+lift,inner);
                     start=end;

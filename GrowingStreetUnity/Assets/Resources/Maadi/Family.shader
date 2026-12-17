@@ -78,8 +78,22 @@ Shader "GrowingStreet/Family"
                 skin=lerp(skin,baseTone*(.97h-.64h*lid),blink*eye);
                 return lerp(baseTone,lerp(skin,baseTone,.09h),i.color.a);
             }
+            float4 _StreetSight;
             half4 Frag(Varying i) : SV_Target
             {
+                // Screen-door fade along the third-person boom. Leave the
+                // player, shadow casters, overhead maps and cutscenes intact.
+                if (_StreetSight.w > 0 && unity_OrthoParams.w == 0)
+                {
+                    float3 arm = _WorldSpaceCameraPos - _StreetSight.xyz;
+                    float3 delta = i.world - _StreetSight.xyz;
+                    float t = saturate(dot(delta,arm)/max(dot(arm,arm),.001));
+                    float3 radial = delta - t*arm;
+                    float fade = (1-smoothstep(.06,.22,dot(radial,radial)))
+                               * smoothstep(.81,1.32,dot(delta,delta))*step(.15,t);
+                    float noise = frac(52.982*frac(dot(floor(i.p.xy),float2(.06711,.00584))));
+                    clip(noise-.85*fade);
+                }
                 half3 color=i.color.rgb;
                 if(i.uv.z>1.5)
                     color=Portrait(i);

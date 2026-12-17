@@ -251,12 +251,12 @@ namespace GrowingStreet
                     for(int side=-1;side<=1;side+=2)
                     {
                         int a=side>0?i:j,b=side>0?j:i;
-                        arrow.Panel(Vertex(a,side,false),Vertex(b,side,false),Vertex(b,side,true),Vertex(a,side,true),ColorOf("4A311E"));
+                        arrow.Panel(Vertex(a,side,false),Vertex(b,side,false),Vertex(b,side,true),Vertex(a,side,true),ColorOf("113F42"));
                     }
                 }
                 for(int s=-1;s<=1;s+=2)
                 {
-                    var face=ColorOf("FFCB41");
+                    var face=ColorOf("FFDA63");
                     arrow.Triangle(Vertex(0,s,true),Vertex(s>0?1:6,s,true),Vertex(s>0?6:1,s,true),face);
                     arrow.Panel(Vertex(s>0?2:5,s,true),Vertex(s>0?3:4,s,true),
                         Vertex(s>0?4:3,s,true),Vertex(s>0?5:2,s,true),face);
@@ -272,7 +272,7 @@ namespace GrowingStreet
                 Step==TaskId.Pump && story.waterPlan==1?1.86f:Step==TaskId.Door?.68f:1.17f);
             else if(marketTrip) destination.position=StreetDetails.Stand+Vector3.up*1.61f;
             else destination.position=GardenPin;
-            float markerScale=door?1:Mathf.Clamp(Vector3.Distance(view.transform.position,destination.position)*.175f,.75f,1.27f);
+            float markerScale=door?1:Mathf.Clamp(Vector3.Distance(view.transform.position,destination.position)*.185f,.82f,1.4f);
             destination.localScale=Vector3.one*markerScale*(1+.023f*Mathf.Sin(Time.time*3.1f));
             // Face the current lens without moving the pin off the actual target.
             var sight=destination.position-view.transform.position;
