@@ -75,3 +75,9 @@ Offline — C09 station tests plus preceding station regressions passed. 406 atl
 Parent `7704dafcc62a144d494f11053010096913e94aaf`. At the palm tap Choose a rest spot → In the sun, then Rest in shade → Drink from your bottle. Go later → A cooler time is another plan. The harder scenario selected on entry requires postponement. This represents a hypothetical hot day, no weather data or global clock change. Both routes, incompatible confirmations and the extra heat constraint passed plus 5,484 surveyed trips.
 
 Offline — C10 station tests plus preceding station regressions passed. 406 atlas cells and 243 live labels passed. Engine layout and touch still need Android.
+
+## C11 · Observe a bird and reeds from either protected Nile viewpoint
+
+Parent `3526de2d6d77405a82be0ae9c15d312b31cefdca`. Choose Next for the second point or follow the first marker. From behind the rail tap Use binoculars, wait for wing movement and tap the bird, then the reeds. Picture gives the immediate, larger-target alternative, including during the wait. Grade 1 only requires the bird. The illustrated close view is an animated field diagram. No live zoom, tracking, species claim or protected camera modification. Both vantage points, early input, long resume delta, fallback and 6,092 route trips passed.
+
+Offline — C11 station tests plus preceding station regressions passed. 406 atlas cells and 250 live labels passed. Engine layout and touch still need Android.

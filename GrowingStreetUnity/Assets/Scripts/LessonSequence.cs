@@ -19,6 +19,8 @@ namespace GrowingStreet
             (-18.40f,2.25f), // marked crossing exit
             (-18.72f,3.50f), // visiting collection service, beyond the crossing
             (-18.87f,6.36f), // clear side of the existing palm
+            (-19.46f,-.40f), // behind the Nile rail, existing lookout
+            (-19.46f,1.15f), // a second observation angle
         };
         public int Stop=>Number switch
         {
@@ -30,6 +32,7 @@ namespace GrowingStreet
             8=>Phase<2?6:7,
             9=>8,
             10=>9,
+            11=>OtherView?11:10,
             _=>-1
         };
         public void ResumeFromMeal(bool meal)
@@ -107,6 +110,7 @@ namespace GrowingStreet
             8=>Phase switch {0=>"Meet Grandpa",1=>"Point the arrow",_=>"Follow the sign"},
             9=>Phase switch {0=>"Compare the air",1=>"Match the bag",_=>"Ask the collector"},
             10=>Phase==0?"Choose a rest spot":Later?"A cooler time":"Drink from your bottle",
+            11=>Phase switch {0=>"Watch from the rail",1=>"Watch for movement",_=>"Plant life"},
             _=>null
         };
 
@@ -126,6 +130,7 @@ namespace GrowingStreet
                 case 8: Crossing(slot); break;
                 case 9: Air(slot); break;
                 case 10: Rest(slot); break;
+                case 11: Wildlife(slot); break;
                 case 2: Soil(slot); break;
                 case 3: Table(slot); break;
             }
@@ -323,6 +328,7 @@ namespace GrowingStreet
             var point=Stops[Stop];
             float dx=x-point.x,dz=z-point.z;
             if(dx*dx+dz*dz>=.74f*.74f) return false;
+            if(Number==11 && x< -20.05f) return false;
             if(Number==8)
                 return Math.Abs(z-PatioRoute.CrossZ)<=PatioRoute.HalfCross-.34f &&
                     (Phase<2?x>=PatioRoute.NearCurb+.28f:x<=PatioRoute.FarCurb-.28f);
@@ -401,6 +407,48 @@ namespace GrowingStreet
             if(slot!=(Later?4:3) || !Packed) { Feedback=Prompt; return; }
             Rested=true;
             Result=Later?"A cooler time":"Rest in shade";
+        }
+
+        public bool OtherView { get; private set; }
+        public bool PictureMode { get; private set; }
+        public bool SawBird { get; private set; }
+        public bool SawPlant { get; private set; }
+        public float WatchTime { get; private set; }
+        public void ChangeView()
+        {
+            if(Number!=11 || Phase!=0) return;
+            OtherView=!OtherView;
+            Revision++;
+        }
+
+        public void Watch(float elapsed)
+        {
+            if(Number==11 && Phase==1 && elapsed>0)
+                WatchTime=Math.Min(2,WatchTime+Math.Min(elapsed,.08f));
+        }
+
+        void Wildlife(int slot)
+        {
+            if(Phase==0 && (slot==0 || slot==1))
+            {
+                PictureMode=slot==1;
+                Phase=1;
+                return;
+            }
+            if(slot==1 && Phase==1)
+            {
+                PictureMode=true;
+                Feedback="Picture";
+                return;
+            }
+            if(Phase==1 && slot==2 && (PictureMode || WatchTime>=.65f))
+            {
+                SawBird=true;
+                Phase=2;
+            }
+            else if(Phase==2 && slot==3) SawPlant=true;
+            else { Feedback=Prompt; return; }
+            if(SawBird && (SawPlant || Grade==1)) Result="Watch from a distance";
         }
 
         void Soil(int slot)

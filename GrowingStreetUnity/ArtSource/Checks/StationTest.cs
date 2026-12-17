@@ -26,6 +26,7 @@ static class StationTest
                 7=>grade>=5?new[]{1,3,0,2,3}:new[]{1,3},
                 8=>new[]{0,1,3},
                 9=>new[]{1,2,4},
+                10=>grade>=5?new[]{2,4}:new[]{1,3},
                 _=>throw new Exception("Missing playable path C"+p.Number)
             };
             foreach(int move in moves) p.Act(move,p.Revision);
@@ -216,6 +217,25 @@ static class StationTest
         Console.WriteLine("C10 passed");
     }
 
+    static void C11()
+    {
+        foreach(bool second in new[]{false,true})
+        foreach(bool card in new[]{false,true})
+        {
+            var p=At(11);
+            if(second) p.ChangeView();
+            float z=second?1.15f:-.4f;
+            Check(p.InRange(-19.46f,.1f,z) && !p.InRange(-20.15f,0,z),"inside rail");
+            void Tap(int i)=>p.Act(i,p.Revision);
+            Tap(0); p.Watch(60); Tap(2);
+            Check(!p.SawBird,"no instant observation on resume");
+            if(card) Tap(1); else for(int i=0;i<25;i++) p.Watch(1f/30);
+            Tap(2); Tap(3);
+            Check(p.SawBird && p.SawPlant && p.Finished,"habitat and movement");
+        }
+        Console.WriteLine("C11 passed");
+    }
+
     public static void Corner()
     {
         C02();
@@ -227,6 +247,7 @@ static class StationTest
         C08();
         C09();
         C10();
+        C11();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};

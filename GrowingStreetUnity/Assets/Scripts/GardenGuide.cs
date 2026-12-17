@@ -54,6 +54,8 @@ namespace GrowingStreet
                 DrawText(Area(pair,.227f,0,.741f,1),null,
                     hero.position.x>=PatioRoute.NearCurb && !CrossingClear()?"Wait with Grandpa":"Walk with Grandpa",.042f*h,Ivory,true);
             }
+            if(project.Number==11 && project.Phase==0)
+                Button(Area(r,.338f,.177f,.324f,.145f),951,null,project.OtherView?"Previous":"Next",project.ChangeView,false,Glyph.Center);
             if(project.CanReorder)
                 Button(Area(r,.332f,.18f,.336f,.145f),950,null,project.AtLight?"Find the drip":"Empty room",project.OtherRoom);
             if(project.Number==5)
@@ -131,6 +133,7 @@ namespace GrowingStreet
                 return recap.Showing!=0;
             }
             if(!projectOpen) return false;
+            if(!choosingHelp) project.Watch(Time.unscaledDeltaTime);
             if(Input.GetKeyDown(KeyCode.Escape)) CloseProject();
             else ReadButtons();
             return true;
@@ -190,11 +193,12 @@ namespace GrowingStreet
                 case 8: DrawCrossing(r); break;
                 case 9: DrawAir(r); break;
                 case 10: DrawRest(r); break;
+                case 11: DrawWildlife(r); break;
                 case 2: DrawMoisture(r); break;
                 case 3: DrawPortions(r); break;
             }
             if(project.Feedback!=null)
-                DrawText(project.Number==7?Area(r,.06f,.792f,.518f,.121f):Area(r,.14f,.82f,.72f,.125f),null,project.Feedback,h*.051f,Sand,true);
+                DrawText(project.Number is 7 or 11?Area(r,.06f,.792f,.518f,.121f):Area(r,.14f,.82f,.72f,.125f),null,project.Feedback,h*.051f,Sand,true);
         }
 
         Rect Tile(Rect r,int at,int count)=>Area(r,.07f+at*.87f/count,.339f,.85f/count,.407f);
@@ -483,6 +487,51 @@ namespace GrowingStreet
                 ItemIcon(Area(bottle,.5f,.35f,0,0).center,1,.184f*h);
                 ObjectName(bottle,"Drink from your bottle");
             }
+        }
+
+        void DrawWildlife(Rect r)
+        {
+            if(project.Phase==0)
+            {
+                Piece(r,0,2,0,"Use binoculars",Glyph.Center);
+                Piece(r,1,2,1,"Picture",Glyph.Camera);
+                return;
+            }
+            float h=r.height;
+            float t=project.PictureMode?1:Mathf.Clamp01(project.WatchTime*.79f);
+            var field=Area(r,.075f,.226f,.85f,.496f);
+            Fill(field,Pine,h*.042f);
+            for(int i=0;i<3;i++)
+                Fill(Area(field,.064f,.66f+.095f*i,.87f,.019f),Edge,h*.009f);
+            int side=project.OtherView?1:0;
+            var bird=Area(field,.065f+.493f*side,.012f,.385f,.91f);
+            var reeds=Area(field,.065f+.493f*(1-side),.012f,.385f,.91f);
+            int rev=project.Revision;
+            Hit(bird,922,()=>ProjectTap(2,rev));
+            Hit(reeds,923,()=>ProjectTap(3,rev));
+            var centre=Area(bird,.29f+t*.34f,.45f-t*.14f,0,0).center;
+            float wing=h*(.042f+.039f*Mathf.Sin(t*12));
+            foreach(int dir in new[]{-1,1})
+            {
+                var joint=centre+new Vector2(dir*h*.052f,-wing);
+                Stroke(centre,joint,.019f*h,Ivory);
+                Stroke(joint,joint+new Vector2(dir*h*.052f,.017f*h),.014f*h,Ivory);
+            }
+            for(int j=0;j<5;j++)
+            {
+                var stem=Area(reeds,.32f+.085f*j,.72f,0,0).center;
+                var tip=stem+new Vector2((j-2)*.021f,-.115f-.036f*(j%3))*h;
+                Stroke(stem,tip,.013f*h,Mint);
+                Fill(Around(tip,h*.033f),Sand,h*.014f);
+            }
+            if(project.Guided || project.PictureMode)
+            {
+                ObjectName(bird,"Bird");
+                ObjectName(reeds,"Plant life");
+            }
+            if(project.SawBird) Icon(Around(Area(bird,.83f,.23f,0,0).center,h*.087f),Glyph.Check,Sand);
+            if(!project.PictureMode && !project.SawBird)
+                Button(Area(r,.697f,.752f,.23f,.146f),921,null,"Picture",()=>ProjectTap(1,rev));
         }
 
         void DrawMoisture(Rect r)
