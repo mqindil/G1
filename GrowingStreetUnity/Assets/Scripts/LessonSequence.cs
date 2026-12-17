@@ -17,6 +17,7 @@ namespace GrowingStreet
             (-8.86f,-9.12f), // far end of the open lounge aisle
             (-11.70f,2.25f), // landward kerb
             (-18.40f,2.25f), // marked crossing exit
+            (-18.72f,3.50f), // visiting collection service, beyond the crossing
         };
         public int Stop=>Number switch
         {
@@ -26,6 +27,7 @@ namespace GrowingStreet
             6=>4,
             7=>5,
             8=>Phase<2?6:7,
+            9=>8,
             _=>-1
         };
         public void ResumeFromMeal(bool meal)
@@ -100,6 +102,7 @@ namespace GrowingStreet
             6=>Phase==0?"Pack your bag":"Carry, write, drink",
             7=>Phase==0?"Move the sign":"Test the sign",
             8=>Phase switch {0=>"Meet Grandpa",1=>"Point the arrow",_=>"Follow the sign"},
+            9=>Phase switch {0=>"Compare the air",1=>"Match the bag",_=>"Ask the collector"},
             _=>null
         };
 
@@ -117,6 +120,7 @@ namespace GrowingStreet
                 case 6: Packing(slot); break;
                 case 7: Sign(slot); break;
                 case 8: Crossing(slot); break;
+                case 9: Air(slot); break;
                 case 2: Soil(slot); break;
                 case 3: Table(slot); break;
             }
@@ -339,6 +343,37 @@ namespace GrowingStreet
                 Result="Clear path";
             }
             else Feedback="Steps ahead";
+        }
+
+        public bool SeenSmoke { get; private set; }
+        public bool ForAdult { get; private set; }
+        public bool Collected { get; private set; }
+        public bool Booked { get; private set; }
+
+        void Air(int slot)
+        {
+            if(Phase==0 && slot==0)
+            {
+                SeenSmoke=true;
+                Feedback="Smoke spreads";
+                return;
+            }
+            if(Phase==0 && slot==1) Phase=1;
+            else if(Phase==1 && slot==2) Phase=2;
+            else if(Phase==1 && slot==3)
+            {
+                ForAdult=true;
+                Feedback="Ask the collector";
+            }
+            else if(Phase==2 && (slot==4 || slot==5))
+            {
+                Collected=slot==4;
+                Booked=!Collected;
+                Result=Collected?"Paper collected":"Waiting for pickup";
+                actions.Add((null,Collected?"Hand it over":"Book collection"));
+                Feedback=Result;
+            }
+            else Feedback=Prompt;
         }
 
         void Soil(int slot)

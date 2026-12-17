@@ -24,6 +24,7 @@ static class StationTest
                 5=>new[]{0,1,2},
                 6=>new[]{0,0,1,2,7},
                 7=>grade>=5?new[]{1,3,0,2,3}:new[]{1,3},
+                8=>new[]{0,1,3},
                 _=>throw new Exception("Missing playable path C"+p.Number)
             };
             foreach(int move in moves) p.Act(move,p.Revision);
@@ -180,6 +181,22 @@ static class StationTest
         Console.WriteLine("C08 passed");
     }
 
+    static void C09()
+    {
+        foreach(bool book in new[]{false,true})
+        {
+            var p=At(9);
+            void Tap(int i)=>p.Act(i,p.Revision);
+            Tap(0); Tap(0); Tap(5);
+            Check(p.SeenSmoke && !p.Collected && !p.Booked && p.Phase==0,"comparison is hypothetical");
+            Tap(1); Tap(3); Tap(4);
+            Check(p.ForAdult && !p.Finished,"not accepted here");
+            Tap(2); Tap(book?5:4); Tap(4);
+            Check(p.Finished && p.Collected!=book && p.Booked==book,"pending pickup stays pending");
+        }
+        Console.WriteLine("C09 passed");
+    }
+
     public static void Corner()
     {
         C02();
@@ -189,6 +206,7 @@ static class StationTest
         C06();
         C07();
         C08();
+        C09();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};

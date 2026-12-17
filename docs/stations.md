@@ -63,3 +63,9 @@ Offline — C07 station tests plus preceding station regressions passed. 406 atl
 Parent `2317a25bede4fb18045985bff4ef776c794b4dfb`. Meet Grandpa → Wait with Grandpa → try Steps ahead, then Clear path or Get adult help. Walk the marked crossing when clear. Tap Follow the sign only on the far pavement. The adult is represented by the companion cue, not a new escort actor. Actual collision, car holds and crossing boundaries remain authoritative. Tests rejected actions in the road and outside the crossing, checked two valid plans and exercised 4,908 surveyed routes. Device review must confirm the hold and the marker from both directions.
 
 Offline — C08 station tests plus preceding station regressions passed. 406 atlas cells and 227 live labels passed. Engine layout and touch still need Android.
+
+## C09 · Separate smoke comparison from immediate and booked collection
+
+Parent `a294159cac6b10fdd4f535ca54ef05e08dd3cc4c`. At the service marker tap If it burns. The paper pile shrinks only on the diagram while smoke rises. Tap At collection → Bottle to see the worker referral. Tap Paper → Book collection. The receipt should say Waiting for pickup. Hand it over confirms actual collection in the model. Both routes and 5,192 navigation trips passed. This is a visiting service on the far pavement with a symbolic worker. No fire, score, emissions estimate or What If edits.
+
+Offline — C09 station tests plus preceding station regressions passed. 406 atlas cells and 236 live labels passed. Engine layout and touch still need Android.

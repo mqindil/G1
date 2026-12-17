@@ -188,6 +188,7 @@ namespace GrowingStreet
                 case 6: DrawPacking(r); break;
                 case 7: DrawSign(r); break;
                 case 8: DrawCrossing(r); break;
+                case 9: DrawAir(r); break;
                 case 2: DrawMoisture(r); break;
                 case 3: DrawPortions(r); break;
             }
@@ -413,6 +414,45 @@ namespace GrowingStreet
                     Icon(Around(Area(r,.10f,.545f,0,0).center,h*.084f),Glyph.Pause,Sand);
             }
             else Piece(r,0,1,3,project.Assisted?"Get adult help":"Clear path",Glyph.Next,true);
+        }
+
+        void DrawAir(Rect r)
+        {
+            float h=r.height;
+            if(project.Phase==0)
+            {
+                var model=Tile(r,0,2);
+                ObjectTap(model,0);
+                int sheets=project.SeenSmoke?1:4;
+                for(int i=0;i<sheets;i++)
+                    ItemIcon(Area(model,.31f+.108f*i,.53f,0,0).center,0,h*.089f);
+                if(project.SeenSmoke)
+                    for(int i=0;i<4;i++)
+                    {
+                        float t=Mathf.Repeat(Time.unscaledTime*.51f+i*.25f,1);
+                        Fill(Around(Area(model,.42f+t*.27f,.46f-.36f*t,0,0).center,h*(.04f+t*.047f)),Edge,h*.05f);
+                    }
+                ObjectName(model,"If it burns");
+                Piece(r,1,2,1,"At collection",Glyph.Bag);
+            }
+            else if(project.Phase==1)
+            {
+                ItemIcon(Area(r,.5f,.265f,0,0).center,0,h*.10f);
+                for(int i=0;i<2;i++)
+                {
+                    var bag=Tile(r,i,2);
+                    ObjectTap(bag,2+i);
+                    if(i==1 && project.ForAdult)
+                        Icon(Around(Area(bag,.5f,.33f,0,0).center,h*.13f),Glyph.Duo,Mint);
+                    else ItemIcon(Area(bag,.5f,.33f,0,0).center,i,h*.163f);
+                    ObjectName(bag,i==0?"Paper":"Bottle");
+                }
+            }
+            else
+            {
+                Piece(r,0,2,4,"Hand it over",Glyph.Duo);
+                Piece(r,1,2,5,"Book collection",Glyph.Phone);
+            }
         }
 
         void DrawMoisture(Rect r)
