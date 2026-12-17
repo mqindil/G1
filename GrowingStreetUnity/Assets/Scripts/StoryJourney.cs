@@ -76,19 +76,75 @@ namespace GrowingStreet
         }) && (Step==TaskId.Pump && story.waterPlan==1?
             ClearRequest():!Physics.Linecast(hero.position+Vector3.up*.8f,Goal+Vector3.up*.8f,1,QueryTriggerInteraction.Ignore));
 
-        static Restoration LoadStory()
+        // Keep the last confirmed transition available to recovery even if the
+        // platform rejects a write. Never serialize transient camera/gesture state.
+        string pendingStory, pendingBackup;
+        bool flushFailed;
+        float retrySaveAt;
+
+        static Restoration DecodeCheckpoint(string json)
         {
-            foreach(string key in new[]{StoryKey,StoryKey+".previous"})
+            if(string.IsNullOrWhiteSpace(json)) return null;
+            // A partial object can deserialize to plausible defaults. Require
+            // the original v1 core, but allow all later fields to be absent.
+            foreach(string name in new[]{"version","task","sorted","delivered","carried","choice"})
+                if(json.IndexOf("\""+name+"\"",System.StringComparison.Ordinal)<0) return null;
+            try
             {
-                if(!PlayerPrefs.HasKey(key)) continue;
-                try
-                {
-                    var state=JsonUtility.FromJson<Restoration>(PlayerPrefs.GetString(key));
-                    if(state!=null && state.Valid()) return state;
-                }
-                catch(System.ArgumentException) { }
+                var state=JsonUtility.FromJson<Restoration>(json);
+                return state!=null && state.Valid()?state:null;
             }
-            return new Restoration();
+            catch(System.ArgumentException) { return null; }
+        }
+
+        Restoration LoadStory()
+        {
+            return DecodeCheckpoint(pendingStory) ??
+                DecodeCheckpoint(PlayerPrefs.GetString(StoryKey)) ??
+                DecodeCheckpoint(PlayerPrefs.GetString(StoryKey+".previous")) ?? new Restoration();
+        }
+
+        void QueueStory(string before)
+        {
+            if(!story.Valid() || DecodeCheckpoint(before)==null)
+                throw new System.InvalidOperationException("Invalid checkpoint transition");
+            string next=JsonUtility.ToJson(story);
+            if(DecodeCheckpoint(next)==null)
+                throw new System.InvalidOperationException("Invalid checkpoint serialization");
+            pendingBackup=before;
+            pendingStory=next;
+        }
+
+        void FlushCheckpoint()
+        {
+            try
+            {
+                if(pendingStory!=null)
+                {
+                    PlayerPrefs.SetString(StoryKey+".previous",pendingBackup);
+                    PlayerPrefs.SetString(StoryKey,pendingStory);
+                    if(story.ReadyForNextLevel)
+                    {
+                        finishedStages=Mathf.Max(1,finishedStages);
+                        PlayerPrefs.SetInt(CompletedKey,finishedStages);
+                    }
+                }
+                PlayerPrefs.Save();
+                pendingStory=pendingBackup=null;
+                flushFailed=false;
+            }
+            catch(System.Exception error)
+            {
+                if(!flushFailed) Debug.LogException(error);
+                flushFailed=true;
+                retrySaveAt=Time.unscaledTime+2;
+            }
+        }
+
+        void RetryCheckpoint(bool leaving)
+        {
+            if(flushFailed && (leaving || (Time.unscaledTime>=retrySaveAt && playback==null)))
+                FlushCheckpoint();
         }
 
         void Checkpoint(TaskId step,int input=-1)
@@ -98,7 +154,6 @@ namespace GrowingStreet
             string before=JsonUtility.ToJson(story);
             if(!story.Advance(step,input)) return;
             PersistStory(before);
-            PlayerPrefs.Save();
             SyncStory();
             if(!story.Complete) RouteToGoal(true);
         }
@@ -109,20 +164,15 @@ namespace GrowingStreet
             string before=JsonUtility.ToJson(story);
             if(!story.MarkLaterVisit(lunch)) return;
             // Save() flushes story and the legacy harvest/lunch keys together.
-            PersistStory(before);
+            QueueStory(before);
             ShowTree();
             ShowResults();
         }
 
         void PersistStory(string before)
         {
-            PlayerPrefs.SetString(StoryKey+".previous",before);
-            PlayerPrefs.SetString(StoryKey,JsonUtility.ToJson(story));
-            if(story.ReadyForNextLevel)
-            {
-                finishedStages=Mathf.Max(1,finishedStages);
-                PlayerPrefs.SetInt(CompletedKey,finishedStages);
-            }
+            QueueStory(before);
+            FlushCheckpoint();
         }
 
         void SlideDoor(float amount)

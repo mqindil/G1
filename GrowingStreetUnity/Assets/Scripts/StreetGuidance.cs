@@ -26,7 +26,6 @@ namespace GrowingStreet
             story.guide++;
             touchButtons.Clear();
             PersistStory(previous);
-            PlayerPrefs.Save();
             if(Guide==5) { storyCamera=false; ResetBoom(); }
             if(Guide==11)
             {

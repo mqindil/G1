@@ -291,6 +291,12 @@ namespace GrowingStreet
             }
             float fade = 1-Mathf.Clamp01((Time.unscaledTime-entered)/.20f);
             if (fade>0) Fill(Full,new Color(.02f,.08f,.085f,.51f*fade));
+            if(flushFailed)
+            {
+                Rect warning=Area(r,.28f,.17f,.44f,.086f);
+                Plate(warning,Ink,Sand,.02f*r.height);
+                DrawText(warning,null,"Saving… Keep the game open",.041f*r.height,Sand,true);
+            }
 #if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
             if(inspect==Inspection.Off && (mode==ScreenMode.Pause ||
                 (mode==ScreenMode.Home && page==LobbyPage.Play)))

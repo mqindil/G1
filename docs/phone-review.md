@@ -21,3 +21,11 @@ Operator instructions in [BUILD_GUIDE](../BUILD_GUIDE.md). The approved Android 
 Phone check once delivered — install Growing Street Test alongside the game. Open Play, walk for 30 seconds, tap ☰ → Copy report. Expect Copied. Paste in chat and attach an Android screenshot if useful. At the lobby the button is on the Play page. Confirm version suffix, resolution, target 30, frames, p50/p95, max and peak MiB. Repeat after a What If replay. Report access during a hard freeze is not guaranteed.
 
 Offline checks passed for a temporary Git export, dirty checkout refusal, rejection of an incomplete APK fixture, deterministic .NET timing histogram and C# syntax. No available activated builder. The command, IL2CPP import, signing, clipboard, Arabic layout and frame rate still need real verification.
+
+## 2 · Checkpoint integrity
+
+Preserve both v1 records and existing unlock keys. Validate the original core before accepting a save. Serialize before touching either slot. Group the viewed flag, pending state and unlock with a single flush per transition. A reported write failure leaves the latest transition in memory for retry at rest or when leaving. No redundant pause flush during an already committed What If. If the warning persists, keep the app open and check free storage.
+
+Run ArtSource/Checks/SaveProbe.py from GrowingStreetUnity with .NET 8 and Python 3. It passed 41 cold loads, five malformed primaries and four injected write failures including the final unlock. ReviewProbe passed all 70 cases. These doubles test game logic, not Android filesystem durability. There is no v2 migration or guarantee against both records being destroyed, a silent OS write failure or force-stop before a successful flush. Unfinished actions restart at their last confirmed boundary.
+
+Phone — after a successful sort, note the counter. Open Recents, swipe the test game away, reopen Growing Street Test → Play → Continue. Expect the same deposits. Repeat during a comparison, tap Continue twice and relaunch. Expect one handoff, one reward and the next objective.

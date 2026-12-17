@@ -62,6 +62,7 @@ class Probe
     Restoration story;
     DecisionPlayback playback;
     void TraceReview(string phase,int index){}
+    void RetryCheckpoint(bool leaving){}
     void PersistStory(string before){saved=JsonUtility.ToJson(story);}
     Restoration LoadStory()=>JsonSerializer.Deserialize<Restoration>(saved,JsonUtility.settings);
     void Home(){home=true;}

@@ -388,11 +388,7 @@ namespace GrowingStreet
             if(playback!=null) TraceReview(paused?"pause":"resume",comparing);
             if(!paused) return;
             OnApplicationFocus(false);
-            if(playback!=null)
-            {
-                PlayerPrefs.Save();
-                TraceReview("pause-flushed",comparing);
-            }
+            RetryCheckpoint(true);
         }
 
         void OnDisable()
@@ -475,7 +471,7 @@ namespace GrowingStreet
             yield return Simulation(Restoration.Film(decision));
             // Losing focus at the comparison must not force a second playback.
             string before=JsonUtility.ToJson(story);
-            if(story.RecordFilm(decision)) { PersistStory(before); PlayerPrefs.Save(); }
+            if(story.RecordFilm(decision)) PersistStory(before);
         }
 
         IEnumerator WrongTurn(int decision)
@@ -595,7 +591,6 @@ namespace GrowingStreet
             if(!story.CloseReview(decision))
                 throw new System.InvalidOperationException("Comparison has no matching viewed checkpoint");
             PersistStory(before);
-            PlayerPrefs.Save();
             storyCamera=false;
             ResetBoom();
             if(!story.Complete) RouteToGoal(true);
