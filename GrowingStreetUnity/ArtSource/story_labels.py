@@ -239,7 +239,7 @@ Left outside|اتساب برّه
 Later • smoke|بعد شوية ظهر دخان
 Untreated water • possible illness|الميّه الملوّثة ممكن تتعبنا
 Care at the clinic|العلاج في العيادة
-All 10 stops|كل المحطات
+All 12 stops|كل المحطات الـ 12
 Tap|الحنفية
 GARDEN MAP|خريطة الجنينة
 Find bed|حدّد الحوض
@@ -412,6 +412,19 @@ Ready|جاهز
 Try it|جرّب
 Choose a symbol|اختار علامة
 Help|مساعدة""".splitlines()
+titles="""The family home and the planting corner|بيت العيلة وركن الزرع
+The bean beds|أحواض الفول
+A meal without waste|وجبة من غير هدر
+The toolbox works again|الصندوق يرجع يشتغل
+The drip and the light|التنقيط والنور
+A bag only as big as the need|شنطة على قد الحاجة
+The invitation board|لوحة الدعوة
+The way for visitors|الطريق للزوار
+From the pile to the air|من الكومة للهوا
+A rest in the shade|استراحة في الظل
+A note by the Nile|ملاحظة عند النيل
+The seed swap table|طاولة تبادل البذور""".splitlines()
+station_rows+=titles+["Locked|مقفولة","Complete|تمّت","View|اعرض"]
 pairs=[s.split('|') for s in rows]
 legacy={key for key,_ in pairs}
 pairs.extend(row.split('|') for row in station_rows if row.split('|')[0] not in legacy)
@@ -427,7 +440,7 @@ x=y=0
 for i,(en,ar) in enumerate(pairs):
     if i==len(rows):
         x,y=0,y+52
-    height=52 if i<len(rows) else 30
+    height=52 if i<len(rows) else 29
     for size in range(33 if height==52 else 22,14,-1):
         face=ImageFont.truetype(font,size)
         l,t,r,b=draw.textbbox((0,0),ar,font=face,direction='rtl')
@@ -452,6 +465,7 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
+        static readonly string[] LevelNames={"""+",".join(json.dumps(row.split("|")[0]) for row in titles)+"""};
         static readonly Dictionary<string,int> ArabicIndex=new()
         {
 """+indices+"""        };

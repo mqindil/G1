@@ -92,7 +92,8 @@ namespace GrowingStreet
             Fill(Full,new Color(0,0,0,.55f));
             var panel=Area(r,.074f,.018f,.852f,.964f);
             Plate(panel,Panel,Edge,.04f*h);
-            DrawText(Area(panel,.12f,.018f,.76f,.111f),null,"What you did",h*.064f,Ivory,true);
+            DrawText(Area(panel,.02f,.018f,.29f,.111f),null,"What you did",h*.046f,Mint,true);
+            DrawText(Area(panel,.32f,.018f,.66f,.111f),null,LevelNames[Mathf.Max(0,recap.Showing-2)],h*.046f,Ivory,true);
             listArea=Area(panel,arabic?.162f:.02f,.148f,.818f,.582f);
             for(int j=0;j<VisibleRows && j+topRow<recap.Lines.Count;j++)
             {

@@ -7,12 +7,6 @@ namespace GrowingStreet
     {
         const string CompletedKey = "street.completedStages";
         const string LanguageKey = "street.language";
-        static readonly string[] LevelNames =
-        {
-            "Restore the garden", "Grow and harvest", "Pack a lunchbox", "Compost food scraps",
-            "Repair a toy", "Donate a toy", "Save water", "Save electricity",
-            "Save seeds", "Exchange seeds"
-        };
         static readonly string[] ToolKeys = { "trowel", "seeds", "can", "hand" };
         static readonly string[] ToolNames = { "Trowel", "Seeds", "Can", "Hand" };
         Texture2D mapArt;
@@ -20,6 +14,10 @@ namespace GrowingStreet
         Tool bagChoice;
         int StreetProgress => story.UnlockedStages(finishedStages);
         int CurrentStage => Mathf.Min(StreetProgress, 2);
+        // The persisted meal unlocks C03's kitchen step. Only its recap completes C03.
+        int StationProgress=>StreetProgress<3?StreetProgress:project.Visiting?LevelNames.Length:
+            Mathf.Max(2,project.Number-(project.Finished?0:1));
+        int CurrentStation=>Mathf.Min(StationProgress,LevelNames.Length-1);
         bool GardenComplete => finishedStages >= 2;
 
         void LoadAdventure()
@@ -59,7 +57,7 @@ namespace GrowingStreet
             district=stationDetail=false;
             view.cullingMask=~0;
             mapFinger=-1;
-            selectedStage = CurrentStage;
+            selectedStage = CurrentStation;
             mode = ScreenMode.Map;
         }
 

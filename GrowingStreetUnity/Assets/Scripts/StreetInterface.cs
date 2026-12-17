@@ -8,7 +8,7 @@ namespace GrowingStreet
         enum Glyph { Menu, Map, Bag, Camera, Back, Check, Lock, Plus, Minus, Language, Play, Duo, Sun, Basket, Home, Leaf, Dump, Replay, Pause, Next, Center, River, Road, Phone }
         static readonly Color Ink = ColorOf("0D2123"), Sand = ColorOf("FFBE4D"), Ivory = ColorOf("FFF9E8"),
             Mint = ColorOf("A4E1C2"), Panel = new(.028f,.104f,.115f,.93f), Edge = new(1,.96f,.81f,.28f);
-        static readonly string[] Numbers = { "1","2","3","4","5","6","7","8","9","10" };
+        static readonly string[] Numbers = { "1","2","3","4","5","6","7","8","9","10","11","12" };
         Texture2D symbols, tools;
         Font headline, bodyFont;
         GUIContent textBuffer = new GUIContent();

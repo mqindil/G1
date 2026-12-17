@@ -59,3 +59,18 @@ for script,start,end in (("GardenGuide","readonly CornerProject project","float 
     required.update(x for x in re.findall(r'"([^"\n]+)"',region) if re.match(r"[A-Za-z]",x) and not re.fullmatch("[0-9A-F]{6}",x))
 assert not required-set(keys),sorted(required-set(keys))
 print(len(keys),"atlas cells and",len(required),"live labels passed. Engine layout and touch still need Android.")
+
+# The shared bilingual directory, numbered rail and surveyed callouts agree.
+names=re.findall(r'"([^"]+)"',source.split('LevelNames={')[1].split('}')[0])
+assert len(names)==len(set(names))==12 and set(names)<=set(keys)
+digits=re.findall(r'"(\d+)"',read("StreetInterface").split("Numbers = {")[1].split("}")[0])
+assert digits==list(map(str,range(1,len(names)+1)))
+district=read("DistrictMap")
+pins=[tuple(map(float,p)) for p in re.findall(r'new\(([-.\d]+)f,([-.\d]+)f\)',district.split('Callouts={')[1].split('}')[0])]
+assert len(pins)==len(names)==len(district.split('Approaches={')[1].split('}')[0].split(','))
+for i,(x,y) in enumerate(pins):
+    assert abs(x)<.5 and -.41<y<.28
+    assert all((x-a)**2+(y-b)**2>(.099*1.20)**2 for a,b in pins[:i])
+for script in ("MaadiLobby","GardenOverview","DistrictMap"):
+    assert not re.search(r'(/10\b|of 10\b|10 stops|StageKeys)',read(script))
+print("12 unique bilingual stations and separate default map targets passed")

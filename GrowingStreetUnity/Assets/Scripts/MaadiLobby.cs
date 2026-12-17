@@ -9,9 +9,6 @@ namespace GrowingStreet
             "Use the trowel", "Sow one bean",
             "Fill the watering can", "Pick ripe beans"
         };
-        static readonly string[] StageKeys = { "stage1","stage2","stage3","stage4","stage5",
-            "stage6","stage7","stage8","stage9","stage10" };
-
         bool inLobby;
         int turnFinger = -1;
         float turnX, turnSpeed, stageAngle = 9;
@@ -49,7 +46,7 @@ namespace GrowingStreet
             if(page==LobbyPage.Inventory && !story.ReadyForNextLevel && !CanEquip(inspected))
                 inspected=CanEquip(Needed)?Needed:Tool.Hand;
             if(page!=LobbyPage.Map) LeaveOverview();
-            else { ResetMap(); selectedStage=CurrentStage; }
+            else { ResetMap(); selectedStage=CurrentStation; }
             if(page==LobbyPage.Map && !mapArt) mapArt=Resources.Load<Texture2D>("Maadi/District");
             if(page==LobbyPage.Inventory) InspectTool(inspected);
             else
@@ -309,7 +306,7 @@ namespace GrowingStreet
                 DrawVillage(r);
                 var tag=Area(r,.017f,.022f,.304f,.105f);
                 Plate(tag,Glass,Rim,.021f*h);
-                DrawText(Inset(tag,.01f*h),null,(arabic?"@MAADI="+StreetProgress+"/10":"MAADI    /    "+StreetProgress+" of "+Sites.Length+" complete"),.041f*h,Ivory);
+                DrawText(Inset(tag,.01f*h),null,(arabic?"@MAADI="+StationProgress+"/12":"MAADI    /    "+StationProgress+" of "+LevelNames.Length+" complete"),.041f*h,Ivory);
                 Button(Area(r,.755f,.02f,.23f,.118f),4,"level_map","Open map",OpenCategory,true,Glyph.Map);
             }
             else if(page==LobbyPage.Inventory) DrawKit(r,false);
@@ -326,9 +323,8 @@ namespace GrowingStreet
                 string title,detail,stat,action;
                 if(page==LobbyPage.Play)
                 {
-                    title=story.pendingReview!=0 ? "What if?" : story.ReadyForNextLevel ? (StreetProgress>=3?"Family garden":LevelNames[CurrentStage]) :
-                        story.Restored ? "Waste and reuse" : "Restore the garden";
-                    detail=story.pendingReview!=0 ? "Compare outcomes" : story.ReadyForNextLevel ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
+                    title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
+                    detail=StreetProgress>=3?"Our corner":story.pendingReview!=0 ? "Compare outcomes" : story.ReadyForNextLevel ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
                         Step==TaskId.Pump ? WaterGoals[story.waterPlan] : Step==TaskId.Travel ? Destinations[story.delivered*2+story.choice] : Goals[(int)Step];
                     stat=story.ReadyForNextLevel ? (arabic?"@Picked="+savedHarvest:savedHarvest+" picked") : story.Restored ?
                         (arabic?"@DELIVERED="+story.delivered+"/4":story.delivered+" / 4 delivered") : (arabic?"@Sort="+story.Deposits+"/6":story.Deposits+" / 6 sorted");
@@ -337,9 +333,8 @@ namespace GrowingStreet
                 }
                 else if(page==LobbyPage.Progress)
                 {
-                    title=story.pendingReview!=0?"What if?":story.ReadyForNextLevel?"Level 1 complete":story.Restored?"Garden restored":
-                        Step>=TaskId.Home?"Fig watered":Step>=TaskId.Cover?"Fig planted":"My garden";
-                    detail=(arabic?"@Stops="+StreetProgress+"/10|@Points="+story.Points:StreetProgress+" / "+Sites.Length+" stops   ·   "+story.Points+" pts");
+                    title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
+                    detail=(arabic?"@Stops="+StationProgress+"/12|@Points="+story.Points:StationProgress+" / "+LevelNames.Length+" stops   ·   "+story.Points+" pts");
                     stat=arabic?"@Seeds="+savedSeeds+"|@Picked="+savedHarvest:savedSeeds+" seeds   ·   "+savedHarvest+" picked";
                     action="Open journal";
                 }
@@ -451,8 +446,8 @@ namespace GrowingStreet
             Rect box = Area(r,.19f,.04f,.62f,.92f);
             Plate(box,Panel,Edge,r.height*.05f);
             RoundButton(new Rect(r.x,r.y,.14f*r.height,.14f*r.height),1,Glyph.Back,Home);
-            DrawText(Area(box,.1f,.018f,.80f,.107f),"collection","MY GARDEN",.096f*r.height,Ivory,true);
-            DrawText(Area(box,.08f,.125f,.84f,.063f),null,(arabic?"@Day="+savedDay+"|@Stops="+StreetProgress+"/10":"Day "+savedDay+"     /     "+StreetProgress+" of 10 stations"),r.height*.042f,Mint);
+            DrawText(Area(box,.1f,.018f,.80f,.107f),null,LevelNames[CurrentStation],.057f*r.height,Ivory,true);
+            DrawText(Area(box,.08f,.125f,.84f,.063f),null,(arabic?"@Day="+savedDay+"|@Stops="+StationProgress+"/12":"Day "+savedDay+"     /     "+StationProgress+" of 12 stations"),r.height*.042f,Mint);
             for (int i=0;i<3;i++)
             {
                 Rect cell = Area(box,.064f+i*.30f,.198f,.27f,.236f);

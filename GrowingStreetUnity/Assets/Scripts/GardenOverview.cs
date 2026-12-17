@@ -88,7 +88,7 @@ namespace GrowingStreet
                 for(int i=0;i<3;i++)
                 {
                     int index=i;
-                    Vector3 site=i==0?Bedroom.Door:i==1?Plot:StreetDetails.Stand;
+                    Vector3 site=StationSite(i);
                     var point=ProjectMap(site);
                     if(!field.Contains(point) || (point-playerAt).sqrMagnitude<d*d*.49f ||
                         (mission && (point-EdgePin(target)).sqrMagnitude<d*d*.49f)) continue;
@@ -115,13 +115,13 @@ namespace GrowingStreet
             if(game) GuidanceSwitch(new Rect(r.x,r.y+d*1.12f,d,d));
             if(!game)
             {
-                Button(Area(r,.01f,.866f,.234f,.122f),8,"level_map","All 10 stops",ToggleDistrict,false,Glyph.Map);
+                Button(Area(r,.01f,.866f,.234f,.122f),8,"level_map","All 12 stops",ToggleDistrict,false,Glyph.Map);
                 var play=Area(r,.31f,.866f,.38f,.122f);
                 if(story.pendingReview!=0 && selectedStage==0)
                     Button(play,5,null,"What if?",MapAction,true,Glyph.Play);
-                else if(selectedStage<=StreetProgress && selectedStage<3)
-                    Button(play,5,StageKeys[selectedStage],LevelNames[selectedStage],MapAction,true,Glyph.Play);
-                else Button(play,5,StageKeys[selectedStage],LevelNames[selectedStage],ToggleDistrict,false,Glyph.Lock);
+                else if(CanEnterStation)
+                    Button(play,5,null,LevelNames[selectedStage],MapAction,true,Glyph.Play);
+                else Button(play,5,null,LevelNames[selectedStage],ToggleDistrict,false,Glyph.Lock);
             }
             else if(!onMission)
             {
@@ -140,19 +140,15 @@ namespace GrowingStreet
         }
         float oldFogStart,oldFogEnd;
         bool overhead;
-        static readonly string[] Stories={
-            "The little seed","The lunchbox","The toy hospital","Home inspectors","Seeds we share"
-        };
-
         void ToggleDistrict()
         {
             district=!district;
             if(district)
             {
                 if(!mapArt) mapArt=Resources.Load<Texture2D>("Maadi/District");
-                LeaveOverview();
-                view.cullingMask=0;
                 ResetMap();
+                CacheDistrict();
+                PositionOverview();
             }
             else
             {
@@ -218,6 +214,14 @@ namespace GrowingStreet
             }
             view.cullingMask=~0;
             view.orthographic=true;
+            if(mode==ScreenMode.Map && district)
+            {
+                var board=Board;
+                float units=36/board.height;
+                view.orthographicSize=Screen.height*.5f*units;
+                view.transform.SetPositionAndRotation(new Vector3(-9-pan.x*units,35,-7+pan.y*units),Quaternion.Euler(90,0,0));
+                return;
+            }
             if(LiveMap)
             {
                 if(inLobby) PreviewCheckpoint();
@@ -244,36 +248,6 @@ namespace GrowingStreet
             return new Vector2(p.x,Screen.height-p.y);
         }
 
-        // Match the selected stop on the illustration to its live 3D counterpart.
-        // Crop a neighbourhood detail without stretching it on narrower phones.
-        void NeighbourhoodDetail(Rect panel)
-        {
-            if(!mapArt) return;
-            float width=.575f;
-            float height=width*mapArt.width*panel.height/(mapArt.height*panel.width);
-            float top=Mathf.Clamp(.77f-height*.55f,0,1-height);
-            GUI.DrawTextureWithTexCoords(panel,mapArt,new Rect(0,1-top-height,width,height));
-            float d=Mathf.Min(.141f*panel.width,.385f*panel.height);
-            Vector2 previous=Vector2.zero;
-            for(int i=0;i<3;i++)
-            {
-                int stop=i;
-                var pos=panel.position+Vector2.Scale(panel.size,new Vector2(Sites[i].x/width,(Sites[i].y-top)/height));
-                if(i>0)
-                {
-                    float step=d*.28f/Vector2.Distance(previous,pos);
-                    for(float u=step*2;u<1-step*2;u+=step)
-                        Fill(Around(Vector2.Lerp(previous,pos,u),d*.116f),Ivory,d*.06f);
-                }
-                previous=pos;
-                Rect pin=Around(pos,d);
-                bool active=selectedStage==i;
-                Plate(pin,active?Sand:i<StreetProgress?Mint:Ink,Ivory,d*.5f);
-                DrawText(pin,null,Numbers[i],d*.62f,active || i<StreetProgress?Ink:Ivory,true);
-                Hit(Around(pos,d*1.12f),80+i,()=>selectedStage=stop);
-            }
-        }
-
         void DrawOverview(Rect r,bool inGame)
         {
             float h=r.height;
@@ -285,12 +259,12 @@ namespace GrowingStreet
             RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,inGame?Resume:Home);
             if(!inGame)
             {
-                Button(Area(r,.105f,.006f,.215f,.107f),2,"level_map","All 10 stops",ToggleDistrict,false,Glyph.Map);
+                Button(Area(r,.105f,.006f,.215f,.107f),2,"level_map","All 12 stops",ToggleDistrict,false,Glyph.Map);
                 var detail=Area(side,.035f,.025f,.93f,.285f);
-                NeighbourhoodDetail(detail);
+                DrawText(detail,null,LevelNames[selectedStage],.045f*h,Sand,true);
                 var marker=Area(r,.362f,.009f,.28f,.092f);
                 Plate(marker,Panel,Edge,.031f*h);
-                DrawText(marker,null,arabic?"@MAADI="+StreetProgress+"/10":"MAADI    /    "+StreetProgress+" of 10",.04f*h,Ivory,true);
+                DrawText(marker,null,"@MAADI="+StationProgress+"/12",.04f*h,Ivory,true);
                 for(int i=0;i<3;i++)
                 {
                     int index=i;
@@ -298,7 +272,7 @@ namespace GrowingStreet
                     bool active=selectedStage==i;
                     Plate(card,active?Sand:Ink,active?Ivory:Edge,h*.021f);
                     DrawText(Area(card,.055f,.08f,.12f,.84f),null,Numbers[i],.077f*h,active?Ink:Sand,true);
-                    DrawText(Area(card,.20f,.08f,.62f,.84f),StageKeys[i],LevelNames[i],h*.038f,active?Ink:Ivory);
+                    DrawText(Area(card,.20f,.08f,.62f,.84f),null,LevelNames[i],h*.038f,active?Ink:Ivory);
                     Icon(Area(card,.84f,.24f,.13f,.52f),StreetProgress>i?Glyph.Check:StreetProgress<i?Glyph.Lock:Glyph.Leaf,active?Ink:Mint);
                     Hit(card,12+i,()=>selectedStage=index);
                 }
@@ -310,16 +284,16 @@ namespace GrowingStreet
                 else DrawText(play,"story","Complete both missions",.044f*h,Sand);
                 Rect route=Area(r,0,.853f,1,.147f);
                 Plate(route,Panel,Edge,.026f*h);
-                for(int i=0;i<10;i++)
+                for(int i=0;i<LevelNames.Length;i++)
                 {
                     int index=i;
-                    Vector2 point=Area(route,.1f*i,0,.1f,1).center;
-                    float size=Mathf.Min(.101f*h,r.width*.082f);
+                    Vector2 point=Area(route,(float)i/LevelNames.Length,0,1f/LevelNames.Length,1).center;
+                    float size=Mathf.Min(.101f*h,r.width*.065f);
                     Rect pin=Around(point,size);
                     bool current=selectedStage==i;
-                    Fill(pin,current?Sand:i<StreetProgress?Mint:Ink,size/2);
-                    DrawText(pin,null,Numbers[i],.061f*h,current||i<StreetProgress?Ink:Ivory,true);
-                    if(i>StreetProgress || i>=3)
+                    Fill(pin,current?Sand:i<StationProgress?Mint:Ink,size/2);
+                    DrawText(pin,null,Numbers[i],.061f*h,current||i<StationProgress?Ink:Ivory,true);
+                    if(i>StationProgress)
                     {
                         Rect lockPin=Around(point+new Vector2(.36f,.28f)*size,size*.42f);
                         Fill(lockPin,Ink,size*.23f);

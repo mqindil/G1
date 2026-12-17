@@ -4,14 +4,42 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
-        // Normalized coordinates in the uncropped district illustration, from its top left.
-        static readonly Vector2[] Sites =
-        {
-            new(.134f,.795f),new(.231f,.764f),new(.465f,.773f),new(.707f,.708f),new(.899f,.789f),
-            new(.833f,.368f),new(.611f,.536f),new(.49f,.338f),new(.639f,.146f),new(.182f,.173f)
+        // Callouts use screen-height units. Leaders terminate at the actual
+        // entrances even where C01 and C06 share a doorway.
+        static readonly Vector2[] Callouts={
+            new(.22f,.05f),new(.34f,-.25f),new(.06f,.24f),new(.36f,.23f),
+            new(-.09f,.14f),new(.07f,-.08f),new(-.10f,-.01f),new(-.09f,-.31f),
+            new(-.46f,-.22f),new(-.31f,-.35f),new(-.33f,-.045f),new(.105f,-.32f)
         };
-        static readonly string[] Places = { "Family garden / beds","Family garden / blue tap","Fruit market","Pocket park",
-            "Repair shop","School yard","Corner house","The villa","Greenhouse","Riverside square" };
+        static readonly int[] Approaches={-1,-1,0,1,2,4,5,6,8,9,10,12};
+        static Vector3 StationSite(int i)
+        {
+            if(i==0) return Bedroom.Door;
+            if(i==1) return Beds[1]+Vector3.forward*1.15f;
+            var site=CornerProject.Stops[Approaches[i]];
+            return new Vector3(site.x,0,site.z);
+        }
+        bool CanEnterStation=>selectedStage<3?selectedStage<=StreetProgress:
+            selectedStage==CurrentStation && StreetProgress>=3 && !project.Finished;
+        readonly System.Collections.Generic.List<(Vector3 a,Vector3 b,int stop)> legs=new();
+        void CacheDistrict()
+        {
+            legs.Clear();
+            var grid=new PatioRoute();
+            Survey(grid,null);
+            for(int i=1;i<LevelNames.Length;i++)
+            {
+                Vector3 from=StationSite(i-1),to=StationSite(i);
+                grid.Plan(to.x,to.z);
+                int cell=grid.Start(from.x,from.z);
+                while(cell>=0 && grid.Next(cell)>=0 && grid.Next(cell)!=cell)
+                {
+                    int next=grid.Straight(cell);
+                    legs.Add((RoutePoint(cell),RoutePoint(next),i));
+                    cell=next;
+                }
+            }
+        }
         float mapZoom=1;
         Vector2 pan, mapDown, panStart;
         int mapFinger=-1;
@@ -43,7 +71,7 @@ namespace GrowingStreet
                 return;
             }
             Rect old=Board;
-            Vector2 focus=Vector2.Scale(Sites[selectedStage]-Vector2.one*.5f,old.size);
+            Vector2 focus=Callouts[selectedStage]*old.height;
             float prev=mapZoom;
             mapZoom=Mathf.Clamp(mapZoom*amount,1,2.9f);
             pan=mapZoom==1?Vector2.zero: -focus*(mapZoom/prev);
@@ -122,7 +150,14 @@ namespace GrowingStreet
 
         void MapAction()
         {
-            if(selectedStage>=3 || selectedStage>StreetProgress) return;
+            if(!CanEnterStation) return;
+            if(StreetProgress>=3 && selectedStage==CurrentStation)
+            {
+                StartGarden();
+                project.ResumeFromMeal(true);
+                StartProjectRoute();
+                return;
+            }
             if(district) { district=false; stationDetail=true; PositionOverview(); return; }
             if(!story.ReadyForNextLevel) { StartStory(); return; }
             if(selectedStage==2) { StartMarket(); return; }
@@ -141,31 +176,30 @@ namespace GrowingStreet
                 }
         }
 
-        // Both views share the original illustration, route and lock state.
-        void DrawDistrict(Rect board,Rect r,bool interactive)
+        void DrawDistrict(Rect board,Rect r)
         {
-            float h=r.height;
-            GUI.DrawTexture(board,mapArt,ScaleMode.StretchToFill,false);
-            float size=Mathf.Min(h*.104f,board.width*.091f);
-            Vector2 Point(int i) => board.position+Vector2.Scale(Sites[i],board.size);
-            for(int i=1;i<Sites.Length;i++)
+            float h=r.height,size=.099f*h;
+            Fill(Full,new Color(.97f,.89f,.72f,.37f));
+            Vector2 Point(int i)=>board.center+Callouts[i]*board.height;
+            foreach(var leg in legs)
             {
-                Vector2 a=Point(i-1), b=Point(i);
-                int count=Mathf.CeilToInt((a-b).magnitude/(h*.033f));
-                for(int j=1;j<count;j++)
-                {
-                    Vector2 p=Vector2.Lerp(a,b,j/(float)count);
-                    if(!Full.Contains(p)) continue;
-                    Fill(Around(p,h*.016f),Ink,h*.009f);
-                    Fill(Around(p,h*.010f),i<=StreetProgress?Sand:Ivory,h*.006f);
-                }
+                var a=ProjectMap(leg.a);
+                var b=ProjectMap(leg.b);
+                Stroke(a,b,h*.015f,Ink);
+                Stroke(a,b,h*.008f,leg.stop<=StationProgress?Sand:Ivory);
             }
-            for(int i=0;i<Sites.Length;i++)
+            for(int i=0;i<LevelNames.Length;i++)
+            {
+                var at=ProjectMap(StationSite(i));
+                Stroke(at,Point(i),h*.004f,Ink);
+                Plate(Around(at,h*.023f),Sand,Ink,h*.012f);
+            }
+            for(int i=0;i<LevelNames.Length;i++)
             {
                 int index=i;
                 Vector2 point=Point(i);
-                if(!Full.Contains(point) || interactive && point.y>r.y+h*.848f) continue;
-                bool selected=i==(interactive?selectedStage:CurrentStage),done=i<StreetProgress,available=i<3 && i<=StreetProgress;
+                if(!Full.Contains(point) || point.y>r.y+h*.80f) continue;
+                bool selected=i==selectedStage,done=i<StationProgress,available=i<=StationProgress;
                 Rect pin=Around(point,size);
                 if(selected)
                 {
@@ -180,7 +214,7 @@ namespace GrowingStreet
                     Fill(badge,Ink,size*.23f);
                     Icon(Inset(badge,size*.049f),done?Glyph.Check:Glyph.Lock,done?Mint:Ivory);
                 }
-                if(interactive) Hit(Around(point,size*1.20f),100+i,()=>selectedStage=index);
+                Hit(Around(point,size*1.20f),100+i,()=>selectedStage=index);
             }
         }
 
@@ -190,7 +224,7 @@ namespace GrowingStreet
             if(!district) { DrawOverview(r,false); return; }
             float h=r.height;
             Rect board=Board;
-            DrawDistrict(board,r,true);
+            DrawDistrict(board,r);
             float d=h*.122f;
             RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,Home);
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Plus,ZoomIn);
@@ -200,17 +234,17 @@ namespace GrowingStreet
             Rect bar=new(r.x,r.yMax-h*.151f,r.width,h*.151f);
             Plate(bar,Panel,Edge,.024f*h);
             DrawText(Area(bar,.018f,.02f,.208f,.5f),"level_map","MAADI",h*.059f,Ivory,true);
-            DrawText(Area(bar,.018f,.50f,.208f,.397f),null,StreetProgress+" / 10",h*.044f,Mint);
+            DrawText(Area(bar,.018f,.50f,.208f,.397f),null,StationProgress+" / "+LevelNames.Length,h*.044f,Mint);
             Fill(Area(bar,.239f,.2f,.0015f,.6f),Edge);
-            DrawText(Area(bar,.262f,.045f,.44f,.535f),StageKeys[selectedStage],Numbers[selectedStage]+"   "+LevelNames[selectedStage],h*.055f,Ivory);
-            DrawText(Area(bar,.26f,.54f,.44f,.37f),null,Stories[selectedStage/2]+"   /   "+Places[selectedStage],h*.039f,Sand);
+            DrawText(Area(bar,.26f,.045f,.45f,.91f),null,LevelNames[selectedStage],h*.05f,Ivory,true);
             Rect enter=Area(bar,.735f,.095f,.25f,.81f);
-            if (selectedStage < 3 && selectedStage <= StreetProgress)
-                Button(enter,5,null,selectedStage==2?"VIEW MARKET":"VIEW GARDEN",MapAction,true,Glyph.Map);
+            if(CanEnterStation)
+                Button(enter,5,null,selectedStage>=3 || selectedStage==2 && StreetProgress>=3?"Continue":"View",MapAction,true,Glyph.Map);
             else
             {
-                Icon(Area(enter,.04f,.21f,.24f,.58f),Glyph.Lock,Sand);
-                DrawText(Area(enter,.26f,0,.74f,1),selectedStage==1?"story":"stage_locked",selectedStage==1?"Complete both missions":selectedStage==2?"Harvest first":"Coming soon",h*.04f,Ivory);
+                bool done=selectedStage<StationProgress;
+                Icon(Area(enter,.04f,.21f,.24f,.58f),done?Glyph.Check:Glyph.Lock,Sand);
+                DrawText(Area(enter,.26f,0,.74f,1),null,done?"Complete":"Locked",h*.04f,Ivory);
             }
         }
     }
