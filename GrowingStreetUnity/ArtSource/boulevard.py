@@ -61,7 +61,7 @@ def rosette(x,y,z,size):
     pole((x,y,z-.002),(x,y,z+.004),size*.19,ink)
 
 start('Gate')
-ring(0,2.09,0,1.16,1.15,.419,.67,19,['D9AC7B','F0CE99','EABE89','DDA979'])
+ring(0,2.09,0,1.16,1.15,.419,.67,19,['D7B38B','F1D9B5','E7C9A5','DFC097'])
 ring(0,2.09,0,1.126,1.116,.056,.716,27,[lime,'EBD1AB'])
 ring(0,2.09,0,1.542,1.529,.085,.718,27,[lime])
 for s in (-1,1):
@@ -72,7 +72,7 @@ for s in (-1,1):
         box(x,1.11,k*.329,.287,1.265,.036,ink)
         for i in range(5):
             y=.62+i*.244
-            box(x,y,k*.353,.214,.216,.028,'378680' if i%2 else '2E696B')
+            box(x,y,k*.353,.214,.216,.028,'487E77' if i%2 else '356764')
             if k>0:rosette(x,y,.371,.10)
         # Wall-mount sconce on the outer return.
         x=1.89*s
@@ -153,12 +153,12 @@ for x,y,r,c in [(-.093,2.745,.129,'FFB13F'),(.11,2.719,.114,'F57540')]:
         face([a,a+b*.48-e,a+b,a+b*.48+e],'9CC549',sign<0)
 # Ridged crates, turned fruit, small twigs, folded awning edging.
 for i in range(-5,6):
-    c='DF863F' if i%2==0 else 'FFE9BC'
+    c='E6AE52' if i%2==0 else 'FFF2D4'
     x=.266*i
     for j in range(7):
-        def hem(k):return (x+.131*cos(pi*k/7),1.97-.077*sin(pi*k/7),1.1519)
-        face([(x,1.97,1.1519),hem(j+1),hem(j)],c)
-        face([(x,1.97,1.1519),hem(j),hem(j+1)],c)
+        def hem(k):return (x+.131*cos(pi*k/7),1.97-.089*sin(pi*k/7),1.152)
+        face([(x,1.97,1.152),hem(j+1),hem(j)],c)
+        face([(x,1.97,1.152),hem(j),hem(j+1)],c)
 for s in (-1,1):
     x=s*1.29
     pole((x,1.728,-.26),(x,2.15,1.119),.035,cedar)
@@ -168,6 +168,10 @@ for k in (-1,0,1):
     center=k*.88
     box(center,.941,.392,.825,.080,.057,'DBA266')
     box(center,.775,.49,.226,.144,.026,ink)
+    # Thin return lips and corner pins on the three existing produce trays.
+    for side in (-1,1):
+        box(center+side*.401,.935,0,.028,.060,.73,'BD895B')
+        pole((center+side*.372,.943,.418),(center+side*.372,.943,.426),.012,gold,n=6)
     for i in range(4):
         x=center+(i-1.5)*.197
         for j in range(3):

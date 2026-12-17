@@ -45,6 +45,11 @@ Shader "GrowingStreet/Limestone"
                 half lawn=1-step(.1h,abs(i.color.a-.5h));
                 float2 groundUV=lerp(i.uv,i.world.xz*1.7,lawn);
                 half3 stone=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,groundUV).rgb*i.color.rgb;
+                // Fade the eased stone edge away at sub-pixel scale.
+                float2 rim=min(i.uv,1-i.uv);
+                half joint=min(rim.x,rim.y);
+                half fade=1-saturate(12*max(fwidth(i.uv.x),fwidth(i.uv.y)));
+                stone*=1-(1-lawn)*fade*.18h*(1-smoothstep(.001h,.018h,joint));
                 // Brass and blue-green diamonds at the entrance and on the market edge.
                 half2 q=abs(i.uv-.5);
                 half diamond=q.x+q.y;

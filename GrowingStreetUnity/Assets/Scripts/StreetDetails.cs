@@ -380,9 +380,9 @@ namespace GrowingStreet
                 Box(stall,"Cedar post",side*1.29f,1.23f,-.31f,.092f,2.46f,.092f,"855236");
             for(int j=0;j<11;j++)
             {
-                string stripe=j%2==0?"DF863F":"FFE9BC";
+                string stripe=j%2==0?"E6AE52":"FFF2D4";
                 Box(stall,"Canvas",.266f*(j-5),2.34f,.27f,.266f,.044f,1.78f,stripe).localRotation=Quaternion.Euler(12,0,0);
-                Box(stall,"Valance",.266f*(j-5),2.061f,1.13f,.264f,.198f,.043f,stripe);
+                Box(stall,"Valance",.266f*(j-5),2.061f,1.13f,.266f,.198f,.043f,stripe);
             }
             for(int j=-1;j<=1;j++)
             {

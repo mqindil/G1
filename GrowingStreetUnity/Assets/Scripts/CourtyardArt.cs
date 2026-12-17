@@ -32,15 +32,16 @@ namespace GrowingStreet
             mat = template ? new Material(template) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
             mat.name=key;
             bool metal=hex is "B3A071" or "D7A65B" or "398C89" or "A9BAB8";
-            mat.SetFloat("_Metallic",metal ? .47f:0);
-            mat.SetFloat("_Smoothness",metal ? .49f:hex=="274856" ? .77f:.13f);
+            mat.SetFloat("_Metallic",metal ? .38f:0);
+            mat.SetFloat("_Smoothness",metal ? .39f:hex=="274856" ? .61f:
+                texture=="Loam" ? .025f:texture=="Plaster" ? .065f:texture=="Cedar" ? .20f:.105f);
             mat.enableInstancing=true;
             Color color=ColorOf(hex);
             if(texture!=null)
             {
                 mat.SetTexture("_BaseMap",Surface(texture));
-                if (texture=="Loam") color=hex=="5D4939"?ColorOf("988D89"):Color.white;
-                else color=Color.Lerp(color,Color.white,hex=="859564" ? .08f:texture=="Cedar" ? .70f:texture=="Plaster" ? .43f:.56f);
+                if (texture=="Loam") color=hex=="5D4939"?ColorOf("A5907F"):Color.white;
+                else color=Color.Lerp(color,Color.white,hex=="859564" ? .08f:texture=="Cedar" ? .52f:texture=="Plaster" ? .34f:.56f);
                 if(texture=="Plaster") mat.SetTextureScale("_BaseMap",new Vector2(3,3));
             }
             mat.color=color;
@@ -50,14 +51,14 @@ namespace GrowingStreet
 
         static string Detail(string label,bool stone) => label switch
         {
-            "Room wall" or "Entry wall" or "Upper rear wall" or "Upper facade" or "Header" or
+            "Pilaster" or "Roof parapet" or "Room wall" or "Entry wall" or "Upper rear wall" or "Upper facade" or "Header" or
             "Rear wall" or "Stair wall" or "Stair riser" or
             "Plaster volume" or "Garden wall" or "West boundary" or "East boundary" or "Far boundary" => "Plaster",
             "Soil" or "Soil shoulder" or "Soil rim" or "Recess base" or "Border earth" => "Loam",
             "Dining top" or "Dining leg" or "Stool leg" or "Oak plank" or "Oak tread" or "Oak rail" or "Handrail" or "Family shelf" or
             "Cedar beam" or "Cedar post" or "Overhead trellis" or "Door" or "Cedar bench" or "Bark" or
-            "Backrest" or "Seat" or "Handle" or "Counter" or "Woven side" or "Woven base" or "Crate" => "Cedar",
-            "Stone counter" or "Stone base" or "Limestone splashback" or "Left stone" or "Right stone" or "Front stone" or
+            "Slat" or "Backrest" or "Seat" or "Handle" or "Counter" or "Woven side" or "Woven base" or "Crate" => "Cedar",
+            "Hood" or "Sill" or "Stone counter" or "Stone base" or "Limestone splashback" or "Left stone" or "Right stone" or "Front stone" or
             "Back stone" or "Step" or "Terracotta paver" or "Earth foundation" => "Stone",
             _ => stone ? "Stone" : null
         };

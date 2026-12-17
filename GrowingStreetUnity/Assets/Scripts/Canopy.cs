@@ -17,7 +17,7 @@ namespace GrowingStreet
         void Frond(int kind,Vector3 origin,Quaternion orientation,float width,float height,float bow)
         {
             int start=positions.Count;
-            float brightness=Range(.77f,1f);
+            float brightness=Range(.77f,1f)*(kind==1?1.08f:1f);
             for(int j=0;j<4;j++)
             {
                 float t=j/3f;
@@ -215,7 +215,7 @@ namespace GrowingStreet
                 float fall=Range(.87f,1.12f)*(.67f+1.81f*age);
                 float curl=Range(-.29f,.29f);
                 float green=Range(.89f,1.12f);
-                Color tone=new(.352f-.099f*age,.592f-.155f*age,.20f-.047f*age);
+                Color tone=new(.39f-.15f*age,.59f-.19f*age,.215f-.054f*age);
                 var start=crown+ray*.055f-Vector3.up*(age*.31f);
                 int count=inside?13:9;
                 for(int j=0;j<=count;j++)

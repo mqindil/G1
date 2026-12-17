@@ -78,8 +78,8 @@ Shader "GrowingStreet/Canopy"
                     +sun.color*sun.shadowAttenuation*(.41h+.24h*sky);
                 // Thin leaves scatter warm sunlight towards the viewer.
                 half through=saturate(dot(sun.direction,-GetWorldSpaceNormalizeViewDir(i.world)));
-                tint+=half3(.31,.23,.035)*through*through*sky*sun.shadowAttenuation;
-                return half4(MixFog(albedo*i.color.rgb*tint*lerp(half3(1,1,1),half3(.16,.22,.36),_StreetNight),i.fog),1);
+                tint+=half3(.31,.23,.035)*through*through*sky*sun.shadowAttenuation*(1-_StreetNight);
+                return half4(MixFog(albedo*i.color.rgb*tint*lerp(half3(1,1,1),half3(.23,.31,.42),_StreetNight),i.fog),1);
             }
             ENDHLSL
         }
