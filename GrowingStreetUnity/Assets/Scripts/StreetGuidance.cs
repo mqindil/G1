@@ -9,7 +9,7 @@ namespace GrowingStreet
         int Guide=>onMission?story.guide:0;
         bool Introducing=>Guide>=8 && Guide<=10;
         static readonly string[] FamilyNames={"Omar","Grandma","Grandpa"};
-        static readonly string[] GuideNames={"","Move","Backpack","Hand","Destination","Map","Follow the path","Go downstairs"};
+        static readonly string[] GuideNames={"","Swipe to move","Open the bag","Hand","Find the door","Check the map","Follow the path","Go downstairs"};
         readonly System.Collections.Generic.List<Vector3> course=new(192);
         readonly StreetMesh pathShape=new();
         Mesh pathMesh;

@@ -14,8 +14,8 @@ namespace GrowingStreet
             "Ask an adult","Take to the river"
         };
         static readonly string[] Destinations={
-            "Paper desk","Street lookout","Nile overlook","Bottle desk",
-            "Waste bin","Street corner","Nile overlook","Service call point"
+            "Find paper desk","Go to the lookout","Go to the river","Find bottle desk",
+            "Find the bin","Go to the corner","Go to the river","Find the phone"
         };
         static readonly string[] Consequences={
             "Smoke can make breathing harder","Plastic can harm fish",

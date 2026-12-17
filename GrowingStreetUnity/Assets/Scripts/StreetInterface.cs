@@ -117,9 +117,10 @@ namespace GrowingStreet
             if(caption==null || !ArabicIndex.TryGetValue(caption,out int id)) return false;
             if(!storyArabic) storyArabic=Resources.Load<Texture2D>("Maadi/StoryAR");
             if(!storyArabic) return false;
-            float width=ArabicWidth[id], ratio=width/64;
+            int origin=ArabicOrigin[id];
+            float width=ArabicWidth[id], ratio=width/52;
             float h=Mathf.Min(Mathf.Min(size*1.78f,box.height),box.width/ratio);
-            var uv=new Rect((512*(id%4)+256-width*.5f)/2048,1-(id/4+1)/32f,width/2048,1/32f);
+            var uv=new Rect((origin%2048)/2048f,1-(origin/2048+1)*52f/2048,width/2048,52f/2048);
             GUI.color=tint;
             GUI.DrawTextureWithTexCoords(new Rect(box.center.x-h*ratio*.5f,box.center.y-h*.5f,h*ratio,h),storyArabic,uv);
             GUI.color=Color.white;
@@ -129,7 +130,26 @@ namespace GrowingStreet
         void DrawText(Rect box, string key, string english, float size, Color color,
             bool display = false, TextAnchor align = TextAnchor.MiddleCenter)
         {
-            if(arabic && (onMission || key=="stage1" || key=="stage2" || key=="story") && StoryLabel(box,key,english,size,color)) return;
+            // Composite counters are laid out right to left. Keep each number
+            // and ratio intact instead of reversing digits or shaping them as text.
+            if(arabic && english!=null && english.Length>0 && english[0]=='@')
+            {
+                int split=english.IndexOf('|');
+                if(split>0)
+                {
+                    DrawText(Area(box,.505f,0,.495f,1),null,english.Substring(0,split),size,color,display);
+                    DrawText(Area(box,0,0,.495f,1),null,english.Substring(split+1),size,color,display);
+                    return;
+                }
+                int at=english.IndexOf('=');
+                if(at>1)
+                {
+                    DrawText(Area(box,.48f,0,.52f,1),null,english.Substring(1,at-1),size,color,display);
+                    DrawText(Area(box,0,0,.48f,1),null,english.Substring(at+1),size,color,display);
+                    return;
+                }
+            }
+            if(arabic && StoryLabel(box,key,english,size,color)) return;
             if ((arabic || key == "arabic") && !string.IsNullOrEmpty(key))
             {
                 if (!labels.TryGetValue(key, out var texture))
@@ -143,23 +163,61 @@ namespace GrowingStreet
                     return;
                 }
             }
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            if(arabic && !string.IsNullOrEmpty(english) && english!="English" &&
+                missingArabic.Count<96 && english.Length<64 && english[0]>='A' && english[0]<='z' && missingArabic.Add(english))
+                Debug.LogWarning("Missing Arabic UI label: "+english);
+#endif
             textBuffer.text = english;
             label.font = display ? headline : bodyFont;
-            label.fontSize = Mathf.Max(9, Mathf.RoundToInt(size));
             label.normal.textColor = color;
             label.alignment = align;
-            float width = label.CalcSize(textBuffer).x;
-            if (width > box.width)
-                label.fontSize = Mathf.Max(8,Mathf.FloorToInt(label.fontSize*box.width/width));
-            GUI.Label(box, textBuffer, label);
+            int minimum=Mathf.Max(12,Mathf.RoundToInt(Screen.height*.024f));
+            label.fontSize=Mathf.Max(minimum,Mathf.RoundToInt(size));
+            label.wordWrap=false;
+            float width=label.CalcSize(textBuffer).x;
+            if(width>box.width)
+            {
+                // Use a second line before reducing type. Never shrink to unreadable glyphs.
+                label.wordWrap=true;
+                if(label.CalcHeight(textBuffer,box.width)>box.height)
+                {
+                    int fit=Mathf.FloorToInt(label.fontSize*box.width/width);
+                    label.fontSize=Mathf.Max(minimum,fit);
+                    label.wordWrap=fit<minimum;
+                }
+            }
+            GUI.Label(box,textBuffer,label);
         }
 
-        bool OverUI(Vector2 point)
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        readonly System.Collections.Generic.HashSet<string> missingArabic=new();
+#endif
+
+        // Give visible targets priority. A near miss only goes to the nearest
+        // edge in the extended area, never through an adjacent visible button.
+        int ButtonAt(Vector2 point)
         {
-            for (int i=buttons.Count-1;i>=0;i--)
-                if (buttons[i].Rect.Contains(point)) return true;
-            return false;
+            float minimum=Screen.dpi>0?Screen.dpi*.30f:Screen.height*.13f;
+            minimum=Mathf.Clamp(minimum,Mathf.Min(44,Screen.height*.15f),Screen.height*.17f);
+            int closest=-1;
+            float gap=float.PositiveInfinity;
+            for(int i=buttons.Count-1;i>=0;i--)
+            {
+                var r=buttons[i].Rect;
+                if(r.Contains(point)) return i;
+                var delta=point-r.center;
+                float dx=Mathf.Abs(delta.x),dy=Mathf.Abs(delta.y);
+                if(dx>.5f*Mathf.Max(minimum,r.width) || dy>.5f*Mathf.Max(minimum,r.height)) continue;
+                dx=Mathf.Max(0,dx-r.width*.5f);
+                dy=Mathf.Max(0,dy-r.height*.5f);
+                float distance=dx*dx+dy*dy;
+                if(distance<gap){ gap=distance; closest=i; }
+            }
+            return closest;
         }
+
+        bool OverUI(Vector2 point)=>ButtonAt(point)>=0;
 
         void Pointer(int id, Vector2 point, TouchPhase phase)
         {
@@ -171,24 +229,22 @@ namespace GrowingStreet
             if(mode==ScreenMode.Home && CarouselInput(id,point,phase)) return;
             if (phase == TouchPhase.Began)
             {
-                for (int i=buttons.Count-1;i>=0;i--)
-                    if (buttons[i].Rect.Contains(point)) { touchButtons[id] = buttons[i]; break; }
+                int index=ButtonAt(point);
+                if(index>=0) touchButtons[id]=buttons[index];
                 return;
             }
             if (phase != TouchPhase.Ended && phase != TouchPhase.Canceled) return;
             if (moveFinger == id) ResetStick();
             if (lookFinger == id) lookFinger = -1;
             if (!touchButtons.Remove(id,out var start) || phase == TouchPhase.Canceled) return;
-            for (int i=buttons.Count-1;i>=0;i--)
-            {
-                var hit = buttons[i];
-                if (hit.Target != start.Target || !hit.Rect.Contains(point)) continue;
-                if (tick) uiAudio.PlayOneShot(tick,.38f);
-                var before = mode;
-                hit.Action();
-                if (before != mode) { buttons.Clear(); touchButtons.Clear(); }
-                return;
-            }
+            int released=ButtonAt(point);
+            if(released<0) return;
+            var hit=buttons[released];
+            if(hit.Target!=start.Target) return;
+            if(tick) uiAudio.PlayOneShot(tick,.38f);
+            var before=mode;
+            hit.Action();
+            if(before!=mode) { buttons.Clear(); touchButtons.Clear(); }
         }
 
         void ReadButtons()
@@ -223,7 +279,8 @@ namespace GrowingStreet
             {
                 float side = Mathf.Min(r.height*.51f,r.width*.19f);
                 Icon(Around(new Vector2(r.x+r.width*.085f+side*.5f,r.center.y),side),icon.Value,color);
-                caption.xMin = r.x + side + r.width*.134f;
+                if(arabic) caption.xMax=r.xMax-side*.5f-r.width*.134f;
+                else caption.xMin=r.x+side*.5f+r.width*.134f;
             }
             DrawText(caption,key,title,r.height*(hot ? .56f : .41f),color,hot);
         }

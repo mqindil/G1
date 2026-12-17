@@ -29,3 +29,13 @@ Preserve both v1 records and existing unlock keys. Validate the original core be
 Run ArtSource/Checks/SaveProbe.py from GrowingStreetUnity with .NET 8 and Python 3. It passed 41 cold loads, five malformed primaries and four injected write failures including the final unlock. ReviewProbe passed all 70 cases. These doubles test game logic, not Android filesystem durability. There is no v2 migration or guarantee against both records being destroyed, a silent OS write failure or force-stop before a successful flush. Unfinished actions restart at their last confirmed boundary.
 
 Phone — after a successful sort, note the counter. Open Recents, swipe the test game away, reopen Growing Street Test → Play → Continue. Expect the same deposits. Repeat during a comparison, tap Continue twice and relaunch. Expect one handoff, one reward and the next objective.
+
+## 3 · Interface and language
+
+The generated 2048² Arabic texture keeps its original importer. Variable-width cells cover mission and teaching copy, water choices, tray names, replay, recovery, diagnosis, lobby and garden counters. Development builds warn on unhandled English labels. English has a 12 px floor, wrapping and a condensed objective. Short screens drop the secondary mission line. Small taps have a density-based allowance prioritizing visible controls, then nearest edges. A distance tap can no longer release as a newly appeared action. The inventory hint takes precedence at a target requiring a tool.
+
+Main prompt changes include Move → Swipe to move, Backpack → Open the bag, Destination → Find the door, Map → Check the map, Take gloves and grabber → Get cleaning tools, Inspect standing water → Check the pool, Watch with Grandpa → Follow Grandpa, Dig in the marked soil → Dig here, Return to the station → Go to the bins, Choose a destination → Choose a place. Distances use Near or Far. The objective has a tool or route symbol. Action controls remain available for map, camera and backpack.
+
+ArtSource/Checks/PhoneUI.py passed 271 occupied, non-overlapping cells and 143 required labels. Pillow measured compact English objective widths using the shipped font at 320 px. No claim about all dynamic HUD combinations, real 48 dp hit rates or Unity font metrics.
+
+Phone — tap the globe → Arabic → Play. Read the move prompt, walk, tap the bag and hand, open and close the map. Tap camera and bag ten times each. At the trays and water choice look for shaped Arabic, no clipped action, no accidental adjacent button. Switch back to English and compare.

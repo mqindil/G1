@@ -5,10 +5,10 @@ namespace GrowingStreet
     public sealed partial class GardenGame
     {
         static readonly string[] Goals={
-            "Go to the Garden","Go to the Garden","Take gloves and grabber","Collect litter","Sort at the station",
-            "Inspect standing water","Use the supervised pump","Get the planting kit","Dig in the marked soil",
+            "Go to the Garden","Go to the Garden","Get cleaning tools","Collect litter","Sort at the station",
+            "Check the pool","Watch Grandpa","Get the planting kit","Dig here",
             "Set the sapling","Cover the roots","Fill at the clean tap","Water the sapling","Return Home","Go to bed",
-            "Visit your tree","Return to the station","Choose a destination","Follow your route","Level 1 complete"
+            "Visit your tree","Go to the bins","Choose a place","Follow your route","Level 1 complete"
         };
         static readonly string[] Actions={
             "Open door","Explore","Take kit","Pick up","Sort","Inspect","Start pump","Take kit","Dig","Plant","Cover",
@@ -53,7 +53,7 @@ namespace GrowingStreet
         void WalkRange(Rect r)
         {
             float d=r.height;
-            bool down=Hit(r,8,PointRoute);
+            bool down=Hit(r,886,PointRoute);
             Plate(r,down?Pine:Panel,Edge,.24f*d);
             Vector2 centre=r.center+new Vector2(-r.width*.306f,-.064f*d);
             Fill(Around(centre,.39f*d),Sand,.2f*d);
@@ -76,7 +76,7 @@ namespace GrowingStreet
             if(!full && (Guide==1 || Guide==2 || Guide==4 || Introducing)) { DrawGuide(r); return; }
             bool teaching=!full && Guide is 5 or 6;
             if(!teaching) RoundButton(new Rect(r.x,r.y,d,d),1,full?Glyph.Back:Glyph.Menu,full?Resume:Pause);
-            var title=Area(r,full?.67f:.349f,0,full?.33f:.347f,.12f);
+            var title=Area(r,full?.67f:.339f,0,full?.33f:.421f,.142f);
             if(!teaching)
             {
             Plate(title,Panel,Edge,.019f*h);
@@ -84,11 +84,18 @@ namespace GrowingStreet
             {
                 lastTask=(int)Step; lastCount=story.Deposits; lastPoints=story.Points;
                 storyHeading=story.Restored?"Mission 02":"Mission 01";
-                if(Step is TaskId.Pickup or TaskId.Sort) storyHeading+="    /    "+story.Deposits+" / 6";
-                if(story.Restored) storyHeading+="    /    "+story.delivered+" / 4";
+                if(Step is TaskId.Pickup or TaskId.Sort) storyHeading=story.Deposits+" / 6";
+                if(story.Restored) storyHeading=story.delivered+" / 4";
             }
-            DrawText(Area(title,.04f,0,.92f,.425f),null,storyHeading,h*.034f,Mint,true);
-            DrawText(Area(title,.03f,.395f,.94f,.53f),null,Guide==7 && hero.position.y>.31f?"Go downstairs":WaterChoice?WaterGoals[story.waterPlan]:Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.042f,Ivory);
+            var cue=Area(title,arabic?.82f:.014f,.2f,.163f,.6f);
+            if(Needed==Tool.Sapling) Icon(cue,Glyph.Leaf,Mint);
+            else if(Needed==Tool.Grabber) DrawGrabber(cue.center+Vector2.up*cue.height*.45f,cue.height*.9f,.35f);
+            else if(Needed!=Tool.Hand) DrawTool(Around(cue.center,Mathf.Min(cue.height,cue.width)),Needed);
+            else Icon(Around(cue.center,Mathf.Min(cue.height,cue.width)*.8f),WaterChoice?Glyph.Duo:Glyph.Map,Sand);
+            var words=Area(title,arabic?.02f:.18f,.01f,.80f,.98f);
+            bool compact=h<340;
+            if(!compact) DrawText(Area(words,0,0,1,.395f),null,storyHeading,h*.033f,Mint,true);
+            DrawText(compact?words:Area(words,0,.37f,1,.61f),null,Guide==7 && hero.position.y>.31f?"Go downstairs":WaterChoice?WaterGoals[story.waterPlan]:Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.046f,Ivory,true);
             if(!full)
             {
                 var score=new Rect(r.xMax-.161f*h,r.y+.125f*h,.161f*h,.063f*h);
@@ -334,16 +341,17 @@ namespace GrowingStreet
             Hit(title,5,PointRoute);
             if(Needed!=Tool.Hand && Needed!=tool)
             {
-                Button(Area(r,.361f,.846f,.278f,.123f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
+                Button(Area(r,.346f,.835f,.308f,.145f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
+                if(AtGoal || NearbyScrap()>=0) { DrawStick(); return; }
             }
             int metres=WalkMetres();
-            if(metres!=lastMetres) { lastMetres=metres; rangeLabel=metres+" m"; }
+            if(metres!=lastMetres) { lastMetres=metres; rangeLabel=metres<=5?"Near":"Far"; }
             if(WaterChoice && story.waterPlan==3 && AtGoal && !AdultReady)
                 DrawText(Area(r,.756f,.819f,.232f,.144f),null,"Wait for Grandpa",.046f*h,Sand,true);
             else if(story.AtRiverBranch && AtGoal)
                 Button(Area(r,.756f,.819f,.232f,.144f),884,null,"Dump",UseStory,true,Glyph.Dump);
             else if(AtGoal || NearbyScrap()>=0) Button(Area(r,.756f,.819f,.232f,.144f),8,null,WaterChoice?WaterActions[story.waterPlan]:Step==TaskId.Travel && !story.ServiceRoute?"Look":Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
-            else WalkRange(new Rect(r.xMax-.232f*h,r.yMax-.103f*h,.232f*h,.103f*h));
+            else WalkRange(new Rect(r.xMax-.27f*h,r.yMax-.115f*h,.27f*h,.115f*h));
             if(Guide==7 && AtGoal) Pointer(Area(r,.872f,.81f,0,0).center,h);
             DrawStick();
         }

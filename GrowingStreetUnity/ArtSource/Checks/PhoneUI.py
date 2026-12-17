@@ -1,0 +1,43 @@
+"""Check live story labels against the generated shaped Arabic sheet. Run from GrowingStreetUnity."""
+from pathlib import Path
+import re,json
+from PIL import Image,ImageFont
+root=Path("Assets/Scripts")
+read=lambda name:(root/(name+".cs")).read_text()
+source=read("StoryArabic")
+keys=re.findall(r'\["([^"]+)"\] = \d+,',source)
+keys=[json.loads('"'+k+'"') for k in keys]
+def numbers(name):
+    return list(map(int,re.search(name+r'=\{([^}]+)\}',source)[1].split(',')))
+origins,widths=numbers('ArabicOrigin'),numbers('ArabicWidth')
+assert len(keys)==len(set(keys))==len(origins)==len(widths)
+img=Image.open("Assets/Resources/Maadi/StoryAR.png").getchannel("A")
+assert img.size==(2048,2048)
+prev=0
+for key,n,w in zip(keys,origins,widths):
+    x,y=n%2048,n//2048*52
+    assert n>=prev and x+w<=2048 and y+52<=2048,key
+    prev=n+w
+    ink=img.crop((x,y,x+w,y+52)).getbbox()
+    assert ink and ink[0]>0 and ink[1]>0 and ink[2]<w and ink[3]<52,key
+face=ImageFont.truetype("Assets/Resources/Maadi/BarlowCondensed_700Bold.ttf",12)
+required={"Continue","Go","What if?","Review","Start Task","Next","Replay","Previous","Pause","Resume","Pick a tray","Try another tray","Try Again","Open the bag","Near","Far","Wait for Grandpa"}
+for script,arrays in {
+    "StoryHud":["Goals","Actions","StoryNames"], "StreetGuidance":["GuideNames","FamilyNames"],
+    "StoryLessons":["ScrapNames","TrayNames"], "StreetDecisions":["WaterGoals","WaterActions","Healthy","Risks"],
+    "WasteJourney":["Options","Destinations","Consequences"],"MaadiLobby":["PageNames","Uses"]}.items():
+    for name in arrays:
+        a=re.search(r'\b'+name+r'\s*=\s*\{(.*?)\}',read(script),re.S)[1]
+        labels=list(filter(None,re.findall('"([^"]*)"',a)))
+        assert labels
+        if name in ("Goals","Actions","GuideNames","WaterGoals","WaterActions","Destinations","Uses"):
+            assert all(len(s.split())<=6 for s in labels),name
+        if name in ("Goals","WaterGoals","Destinations"):
+            for caption in labels:
+                assert face.getlength(caption)<=(320-16)*.421*.8,caption
+        required.update(labels)
+required.update(re.findall(r'new\(Clip\.\w+,"([^"]+)"',read("LessonSequence")))
+for script in ("StreetOutcomes","WasteJourney"):
+    required.update(re.findall(r'outcomeLabel="([^"]+)"',read(script)))
+assert not required-set(keys),sorted(required-set(keys))
+print(len(keys),"atlas cells and",len(required),"live labels passed. Engine layout and touch still need Android.")

@@ -290,7 +290,7 @@ namespace GrowingStreet
                 NeighbourhoodDetail(detail);
                 var marker=Area(r,.362f,.009f,.28f,.092f);
                 Plate(marker,Panel,Edge,.031f*h);
-                DrawText(marker,null,"MAADI    /    "+StreetProgress+" of 10",.04f*h,Ivory,true);
+                DrawText(marker,null,arabic?"@MAADI="+StreetProgress+"/10":"MAADI    /    "+StreetProgress+" of 10",.04f*h,Ivory,true);
                 for(int i=0;i<3;i++)
                 {
                     int index=i;

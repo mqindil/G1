@@ -8,7 +8,7 @@ namespace GrowingStreet
         static Vector3 Observer=>Pool+new Vector3(1.21f,.024f,-.56f);
         bool WaterChoice=>Step==TaskId.Pump;
         int DecisionId=>WaterChoice?Restoration.WaterDecision:story.delivered;
-        static readonly string[] WaterGoals={"Choose","Ask Grandpa","Nile overlook","Watch with Grandpa"};
+        static readonly string[] WaterGoals={"Choose a route","Go to Grandpa","Go to the river","Follow Grandpa"};
         static readonly string[] WaterActions={"Choose","Ask","Dump","Watch"};
         static readonly string[] Healthy={"Paper collected","Bottles collected","Clear drain","Tank collected","Clean ground"};
         static readonly string[] Risks={"Smoke","Plastic in water","Blocked drain","Dirty water"};
