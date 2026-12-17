@@ -9,9 +9,68 @@ namespace GrowingStreet
         bool projectOpen, choosingHelp;
         int soilBed;
 
+        bool projectTrip;
+        bool OnProjectRoute=>projectTrip && project.Stop>=0 && !onMission && !marketTrip &&
+            !inLobby && !duel && !carrying && StreetProgress>=3;
+        Vector3 ProjectPoint
+        {
+            get
+            {
+                var stop=CornerProject.Stops[project.Stop];
+                return new Vector3(stop.x,.04f,stop.z);
+            }
+        }
+        bool AtProject=>OnProjectRoute && hero.position.y<.39f && Flat(hero.position,ProjectPoint)<.74f &&
+            !Physics.Linecast(hero.position+Vector3.up*.8f,ProjectPoint+Vector3.up*.8f,1,QueryTriggerInteraction.Ignore);
+
+        void StartProjectRoute()
+        {
+            if(project.Stop<0 || busy || duel || carrying || StreetProgress<3) return;
+            projectTrip=true;
+            ClearProjectInput();
+        }
+
+        void LeaveProjectRoute()
+        {
+            projectTrip=false;
+            ClearProjectInput();
+        }
+
+        void DrawProjectRoute(Rect r)
+        {
+            float h=r.height;
+            RoundButton(Around(Area(r,.05f,.08f,0,0).center,.137f*h),1,Glyph.Menu,Pause);
+            RoundButton(Around(Area(r,.95f,.08f,0,0).center,.137f*h),2,Glyph.Camera,ToggleCamera);
+            Button(Area(r,.112f,0,.17f,.144f),948,null,"Close",LeaveProjectRoute,false,Glyph.Back);
+            var goal=Area(r,.30f,0,.48f,.144f);
+            Plate(goal,Panel,Edge,h*.024f);
+            DrawText(Area(goal,.034f,0,.932f,1),null,project.Prompt,h*.048f,Ivory,true);
+            GuidanceSwitch(Around(Area(r,.05f,.247f,0,0).center,.137f*h));
+            if(AtProject)
+                Button(Area(r,.61f,.811f,.363f,.166f),949,null,project.Prompt,OpenProject,true);
+            else
+            {
+                WalkRangeForProject(r);
+                Vector3 local=view.transform.InverseTransformPoint(ProjectPoint);
+                if(local.z<0 || Mathf.Abs(local.x)>local.z*.74f)
+                    Icon(Around(Area(r,local.x<0?.07f:.93f,.46f,0,0).center,.118f*h),
+                        local.x<0?Glyph.Back:Glyph.Next,Sand);
+            }
+            DrawStick();
+        }
+
+        void WalkRangeForProject(Rect r)
+        {
+            var box=Area(r,.769f,.836f,.206f,.127f);
+            Plate(box,Panel,Edge,.025f*r.height);
+            DrawText(box,null,Flat(hero.position,ProjectPoint)<5?"Near":"Far",.043f*r.height,Mint,true);
+        }
+
         void ProjectEntry(Rect r)
         {
-            if(project.Number==2 && !project.SoilDone && chosen<Beds.Length &&
+            if(project.Stop>=0 && StreetProgress>=3)
+                Button(Area(r,.325f,.31f,.35f,.145f),910,null,project.Prompt,StartProjectRoute,false,Glyph.Map);
+            else if(project.Number==2 && !project.SoilDone && chosen<Beds.Length &&
                 Vector3.Distance(hero.position,Beds[chosen])<=2.05f)
                 Button(Area(r,.334f,.31f,.332f,.145f),911,null,"Check the soil",OpenSoil,false,Glyph.Leaf);
         }
@@ -27,6 +86,7 @@ namespace GrowingStreet
         void OpenProject()
         {
             if(duel || busy || mode!=ScreenMode.Play || carrying || !story.ReadyForNextLevel) return;
+            if(project.Number>=3 && !AtProject) return;
             StopMoving();
             choosingHelp=false;
             projectOpen=true;
@@ -47,6 +107,7 @@ namespace GrowingStreet
 
         bool ReadProject()
         {
+            if(!onMission && !duel && !busy) project.ResumeFromMeal(StreetProgress>=3);
             if(!projectOpen && project.Finished && !busy && mode==ScreenMode.Play && !duel && !onMission)
             {
                 project.CopyTo(recap);
@@ -68,9 +129,11 @@ namespace GrowingStreet
         void ProjectTap(int slot,int revision)
         {
             if(!projectOpen || choosingHelp || busy || mode!=ScreenMode.Play) return;
+            if(project.Number>=3 && !AtProject) { CloseProject(); return; }
+            int before=project.Stop;
             project.Act(slot,revision);
             ClearProjectInput();
-            if(project.Finished) CloseProject();
+            if(project.Finished || project.Stop!=before) CloseProject();
         }
 
         void ObjectTap(Rect area,int slot)
@@ -104,9 +167,54 @@ namespace GrowingStreet
             switch(project.Number)
             {
                 case 2: DrawMoisture(r); break;
+                case 3: DrawPortions(r); break;
             }
             if(project.Feedback!=null)
                 DrawText(Area(r,.14f,.82f,.72f,.125f),null,project.Feedback,h*.051f,Sand,true);
+        }
+
+        Rect Tile(Rect r,int at,int count)=>Area(r,.07f+at*.87f/count,.339f,.85f/count,.407f);
+
+        void Piece(Rect r,int at,int count,int slot,string title,Glyph glyph,bool placed=false)
+        {
+            var tile=Tile(r,at,count);
+            ObjectTap(tile,slot);
+            Icon(Around(Area(tile,.50f,.345f,0,0).center,r.height*.17f),glyph,placed?Mint:Ivory);
+            ObjectName(tile,title);
+            if(placed) Icon(Around(Area(tile,.85f,.19f,0,0).center,.074f*r.height),Glyph.Check,Mint);
+        }
+
+        void DrawPortions(Rect r)
+        {
+            float h=r.height;
+            if(project.Phase==0)
+            {
+                for(int i=0;i<3;i++)
+                {
+                    Rect seat=Tile(r,i,3);
+                    ObjectTap(seat,i);
+                    if(i<project.Guests) Icon(Around(Area(seat,.5f,.135f,0,0).center,.09f*h),Glyph.Duo,Mint);
+                    Vector2 dish=Area(seat,.5f,.62f,0,0).center;
+                    Fill(Around(dish,.235f*h),Ivory,.118f*h);
+                    Fill(Around(dish,.19f*h),Edge,.095f*h);
+                    if((project.Served&(1<<i))!=0) Fill(Around(dish,.135f*h),Sand,.068f*h);
+                }
+            }
+            else if(project.Phase<3)
+            {
+                if(project.Phase==1) Piece(r,0,2,3,"Food",Glyph.Basket);
+                else Piece(r,0,2,6,"Save food",Glyph.Check,true);
+                Piece(r,1,2,4,"Peel",Glyph.Leaf);
+                Icon(Around(Area(r,.5f,.27f,0,0).center,h*.116f),project.Phase==1?Glyph.Bag:Glyph.Basket,Mint);
+            }
+            else
+            {
+                Piece(r,0,2,5,"Dry leaves",Glyph.Leaf);
+                var compost=Tile(r,1,2);
+                Plate(compost,Ink,Edge,h*.024f);
+                DrawGrabber(compost.center+h*.04f*Vector2.up,.13f*h,.65f);
+                ObjectName(compost,"Compost");
+            }
         }
 
         void DrawMoisture(Rect r)
@@ -163,6 +271,7 @@ namespace GrowingStreet
         {
             if(demonstration!=null) { DrawLesson(r); return; }
             if(marketTrip && !busy) { DrawTrip(r); return; }
+            if(OnProjectRoute && !busy) { DrawProjectRoute(r); return; }
             if(timeLapse)
             {
                 if(cutFade>0) Fill(Full,new Color(.045f,.088f,.107f,cutFade));
@@ -290,9 +399,9 @@ namespace GrowingStreet
 
         // Proximity chooses the interaction, never the world marker.
         int GardenTarget=>gardenFocus.Destination(beds,water,tool==Tool.Can);
-        bool AtGardenPin=>Flat(hero.position,Site(GardenTarget))<1.32f &&
+        bool AtGardenPin=>OnProjectRoute?AtProject:Flat(hero.position,Site(GardenTarget))<1.32f &&
             (GardenTarget!=3 || hero.position.z>Tap.z+.385f);
-        Vector3 GardenPin=>Site(GardenTarget)+Vector3.up*(GardenTarget==3?1.85f:beds[GardenTarget]==6?1.25f:.82f);
+        Vector3 GardenPin=>OnProjectRoute?ProjectPoint+Vector3.up*1.12f:Site(GardenTarget)+Vector3.up*(GardenTarget==3?1.85f:beds[GardenTarget]==6?1.25f:.82f);
 
         void DrawDestination(Rect r)
         {
@@ -368,7 +477,7 @@ namespace GrowingStreet
             }
             if(!duel)
             {
-                var pin=Around(Project(marketTrip?StreetDetails.Stand:Site(GardenTarget)),unit*.158f);
+                var pin=Around(Project(OnProjectRoute?ProjectPoint:marketTrip?StreetDetails.Stand:Site(GardenTarget)),unit*.158f);
                 Plate(pin,Sand,Ink,pin.width*.5f);
                 DrawText(pin,null,"X",unit*.134f,Ink,true);
             }

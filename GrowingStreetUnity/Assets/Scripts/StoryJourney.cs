@@ -228,7 +228,7 @@ namespace GrowingStreet
         void UpdateDestination()
         {
             bool visible=!busy && mode==ScreenMode.Play && !Introducing && (Guide==0 || Guide>=4) &&
-                (onMission ? !story.Complete : marketTrip ? !AtStand : !AtGardenPin && (!AtStand || !MarketReady));
+                (onMission ? !story.Complete : OnProjectRoute ? !AtProject : marketTrip ? !AtStand : !AtGardenPin && (!AtStand || !MarketReady));
             GroundRoute(visible);
             if(visible && onMission && Guide!=4 && AtGoal) visible=false;
             if(visible && !destination)

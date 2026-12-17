@@ -41,9 +41,33 @@ static class StationTest
         Console.WriteLine("C02 passed");
     }
 
+    static void C03()
+    {
+        foreach(int grade in new[]{1,6})
+        {
+            var p=new CornerProject();
+            p.ResumeFromMeal(false);
+            Check(p.Number==2,"no early kitchen");
+            p.ResumeFromMeal(true); p.Support(grade);
+            void Tap(int i)=>p.Act(i,p.Revision);
+            Tap(2); Check(p.Served==0,"extra portion");
+            Tap(0); Tap(0); Tap(1);
+            if(grade==6) { Check(p.Guests==3,"new guest"); Tap(2); }
+            Check(p.Phase==1,"places filled");
+            Tap(4); Check(p.Phase==1,"save good food first");
+            Tap(3); Tap(6); Check(p.Phase==2,"no food in compost");
+            Tap(4); Tap(5); Tap(5);
+            Check(p.Finished && p.CompostStarted,"batch started only");
+            p.Advance(); p.ResumeFromMeal(true);
+            Check(p.Number==4,"meal is not repeated");
+        }
+        Console.WriteLine("C03 passed");
+    }
+
     public static void Corner()
     {
         C02();
+        C03();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};

@@ -6,6 +6,28 @@ namespace GrowingStreet
     sealed class CornerProject
     {
         readonly System.Collections.Generic.List<(string key,string title)> actions=new(24);
+        // Named approaches in the existing PatioRoute survey, in world metres.
+        public static readonly (float x,float z)[] Stops=
+        {
+            (-6.20f,-8.70f), // downstairs, facing the dining table
+        };
+        public int Stop=>Number switch
+        {
+            3=>0,
+            _=>-1
+        };
+        public void ResumeFromMeal(bool meal)
+        {
+            if(meal && Number==2 && !Finished)
+            {
+                actions.Clear();
+                Phase=0;
+                Feedback=null;
+                Number=3;
+                Revision++;
+            }
+        }
+
         public int Number { get; private set; }=2;
         public int Grade { get; private set; }=2;
         public bool Guided=>Grade<=2;
@@ -59,6 +81,7 @@ namespace GrowingStreet
         public string Prompt=>Number switch
         {
             2=>SoilDone?"Ready":Phase==0?"Check the soil":"Water the dry soil",
+            3=>Phase switch {0=>"Serve one per guest",1=>"Save food",2=>"Sort the peel",_=>"Grandma adds dry leaves"},
             _=>null
         };
 
@@ -72,8 +95,50 @@ namespace GrowingStreet
             switch(Number)
             {
                 case 2: Soil(slot); break;
+                case 3: Table(slot); break;
             }
             if(Feedback==null && actions.Count<40) actions.Add((null,line));
+        }
+
+        public int Served { get; private set; }
+        public int Guests { get; private set; }=2;
+        public bool CompostStarted { get; private set; }
+
+        void Table(int slot)
+        {
+            if(Phase==0)
+            {
+                if(slot<3)
+                {
+                    int bit=1<<slot;
+                    if((Served&bit)!=0) { Feedback="Ready"; return; }
+                    if(slot>=Guests) { Feedback="Keep good food"; return; }
+                    Served|=bit;
+                    if(Served==(1<<Guests)-1)
+                    {
+                        if(Grade==6 && Guests==2) Guests++;
+                        else Phase=1;
+                    }
+                    return;
+                }
+                Feedback="Serve one per guest";
+            }
+            else if(Phase==1)
+            {
+                if(slot==3) Phase=2;
+                else Feedback="Keep good food";
+            }
+            else if(Phase==2)
+            {
+                if(slot==4) Phase=3;
+                else Feedback="Sort the peel";
+            }
+            else if(slot==5)
+            {
+                CompostStarted=true;
+                Result="Compost takes time";
+            }
+            else Feedback="Dry leaves";
         }
 
         void Soil(int slot)

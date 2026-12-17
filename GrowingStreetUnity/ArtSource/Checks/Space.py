@@ -327,11 +327,16 @@ if len(sys.argv)>1:
     for sign in [-1,1]:
         fixtures.append([-edge+.48,west+sign*span,.49,.056])
         fixtures.append([sign*span,market_gate-.48,.056,.49])
+    section=Path('Assets/Scripts/LessonSequence.cs').read_text().split('[] Stops=',1)[1].split('};',1)[0]
+    stops=[tuple(map(float,item)) for item in re.findall(r'\(([-\d.]+)f,([-\d.]+)f\)',section)]
+    assert stops
+    for target in stops: assert gap(*target)[0]>.34,(target,gap(*target))
+    print(len(stops),'station approaches clear')
     cases=[]
     for parked in [False,True]:
         trolley=tank if parked else store
         base=fixtures+[[*trolley,.38,.38]]
-        targets=spots+[adult,(store[0]-gap_to_bar,store[1]),(pt("Stand")[0],pt("Stand")[1]+1.25)]
+        targets=spots+stops+[adult,(store[0]-gap_to_bar,store[1]),(pt("Stand")[0],pt("Stand")[1]+1.25)]
         cases.append([base,targets+[(x,1.15) for x in (-2.7,0,2.7)]])
         beds=[[x,z,w,d] for label,x,z,w,d in b if label=='bed']
         assert len(beds)==3

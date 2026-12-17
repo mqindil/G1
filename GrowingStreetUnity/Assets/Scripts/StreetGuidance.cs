@@ -234,11 +234,11 @@ namespace GrowingStreet
 
         void UpdateGardenCourse()
         {
-            int id=marketTrip?4:GardenTarget;
+            int id=OnProjectRoute?5+project.Stop:marketTrip?4:GardenTarget;
             if(id!=gardenRouteId || Time.time>=surveyAt)
             {
                 // Aim at the walkable edge, never at the centre of a collider.
-                Vector3 approach=id==4?StreetDetails.Stand+Vector3.forward*1.25f:
+                Vector3 approach=OnProjectRoute?ProjectPoint:id==4?StreetDetails.Stand+Vector3.forward*1.25f:
                     id==3?Tap+Vector3.forward*.89f:Beds[id]+Vector3.forward*1.15f;
                 houseCount=0;
                 Survey(route,null);

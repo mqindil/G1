@@ -174,7 +174,9 @@ static class StoryTest
             }
             Check(side>0?x>PatioRoute.NearCurb:x<PatioRoute.FarCurb,"Failed to cross");
         }
-        Check(layouts.Length==4 && paths==2*29*28+2*26*25,"Incomplete reachability matrix");
+        int extra=CornerProject.Stops.Length;
+        Check(layouts.Length==4 && paths==2*(29+extra)*(28+extra)+2*(26+extra)*(25+extra),
+            "Incomplete reachability matrix");
         Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, 20 observer-to-quay traces including traffic holds, both trolley locations with and without crop beds");
     }
 
