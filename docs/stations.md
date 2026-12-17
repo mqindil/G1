@@ -81,3 +81,45 @@ Offline — C10 station tests plus preceding station regressions passed. 406 atl
 Parent `3526de2d6d77405a82be0ae9c15d312b31cefdca`. Choose Next for the second point or follow the first marker. From behind the rail tap Use binoculars, wait for wing movement and tap the bird, then the reeds. Picture gives the immediate, larger-target alternative, including during the wait. Grade 1 only requires the bird. The illustrated close view is an animated field diagram. No live zoom, tracking, species claim or protected camera modification. Both vantage points, early input, long resume delta, fallback and 6,092 route trips passed.
 
 Offline — C11 station tests plus preceding station regressions passed. 406 atlas cells and 250 live labels passed. Engine layout and touch still need Android.
+
+## C12 · Exchange the labelled envelope and visit again
+
+Recovery on 17 December 2026. The remote tip was C11 `a3d28feda0ffa7b99d303e1f06fe7c90a2275d51`. Verified C01–C11 ancestry in order, bdd58f6, 87bed61, 2d32f59, 618623b, 3539bfe, 379e525, 2317a25, a294159, 7704daf, 3526de2, a3d28fe. No C12 source or later C04 repair ID was recoverable there. The single child commit restores both. Resolve its full SHA even after later changes with `git log -1 --format=%H --diff-filter=A -- GrowingStreetUnity/ArtSource/Checks/StationUI.py` from the repo root. Resume from the latest reviewed feature/maadi-restoration tip. Keep main and the separate Android 10 and 11 snapshots untouched.
+
+The same session carries the box, bag choice, crossing assistance and shaded or postponed trip into the exchange. The player walks back from the rail to a surveyed courtyard point beside the restored corner. Interaction requires the existing distance, floor and line-of-sight checks. A diagram shows both sides of the table. The envelope moves to the chosen reception side only at Give to the neighbour. A separate time step precedes the shoot. Closing the last receipt offers Stay or Go home and never advances beyond C12. Reopening shows only the completed stand. No new currency, storage, scene object, camera, importer or What If change. The C04 repair action uses 923, separate from the part targets 920/921 and spare 922. Its callbacks capture the painted revision.
+
+### Device acceptance still open
+
+1. With a completed meal, enter Free garden. Tap Serve one per guest, follow the marker and tap the prompt again. Follow the C03–C11 entries above in the same process. At C04 tap Check the box, try the wrong shape, then the matching shape, Ask for repair and Try a light load. Check that holding one finger on a part while switching screens cannot submit the repair.
+2. At the rail use Picture → Bird → Plant life (grade 1 only needs Bird) → Continue. Walk back over the crossing to the courtyard marker. Tap Choose dry seeds → Damp seeds, then Dry seeds → Envelope. Expect local feedback and no handoff. Tap Beans · 17 Dec. Grades 1–2 get two prepared portions. For grades 3–6 tap Share three times to test recovery, then Keep → Share → Share.
+3. Tap Box ready → Steps ahead. Check that the stand remains unconfirmed, then tap Clear path → Rest in shade. If Extreme heat appears, use Go later. Try Borrow a case → Get adult help → Go later on a separate run to reverse the layout. No points for setup.
+4. Tap Give to the neighbour twice quickly. Check one transfer, then A few days later → Continue. Check one receipt, one Give entry and 110 unchanged story points. Tap Continue → Stay. Use Another visit and follow the marker if away. Tap Go home, walk to the family table and tap Go home at arrival. Expect free play there. Another visit must show the stand without a second transfer. Repeat in Arabic, mute sound, test both cameras and background during a card.
+5. Cold launch after C12 should retain earned harvest, meal and existing v1 story progress as applicable. The extensions are session-only. A completed meal resumes at C03. The station, portions, route choices and ending do not survive process loss. Keep the existing three saved milestones and ten-site map distinct from twelve story stations.
+
+### V2 coverage and limits
+
+| Station | Source implementation | Remaining difference or verification |
+|---|---|---|
+| C01 | World restoration, pump, fig, four handoffs and two receipts | Check envelope cues, comparison recovery and timing in play |
+| C02 | Bed interaction, sample card and harvest | Sample is optional and separate from bed state |
+| C03 | Market, meal gate, table portions and compost start | No persistent compost maturation |
+| C04 | Counter route, matching, spare and test | Repair and adult approval are illustrated |
+| C05 | Sink and light routes, report and switch | No physical repair simulation |
+| C06 | Packing, borrowing and three slots | Session model, no persistent inventory change |
+| C07 | Sign position and light comparison | Diagram, no measured light or world sign placement |
+| C08 | Two approaches, route choice and crossing | Adult cue, no new walking companion |
+| C09 | Smoke comparison, booking and handoff | Symbolic worker, no persistent pickup schedule |
+| C10 | Palm rest point, shade and delayed travel | Hypothetical heat, no weather simulation |
+| C11 | Two rail approaches, moving bird, reeds and picture | Illustrated observation, no live binocular camera |
+| C12 | Courtyard approach, dry sample, label, allocation, stand, access, time and return | Diagram with envelope, neighbour icon and shoot. No 3D neighbour performance, persistent second garden or timed before/after cinematic |
+
+Grade support is partial. V2 duration, comprehension, optional discoveries, larger world effects and all phone acceptance remain open. Do not represent these card activities as twelve fully staged 3D missions.
+
+### Reproducible offline evidence
+
+Run the commands in Ordered work and checks plus `python3 ArtSource/Checks/StationUI.py`. The new probe drives production card callbacks and hit lookup with drawing doubles and assumed arrivals. It checks caption lookup and button centres, ID uniqueness, completion and return. It cannot check glyph appearance, device physics or tap feel.
+
+- C01–C12 models passed, including six grades × two C12 layouts, wet and unmarked retries, stale taps, one transfer, revisit and cold restart. C02–C12 cards passed 24 simulated paths across English and Arabic at 640×360 and 1600×720. PhoneUI passed 406 atlas cells and 268 labels.
+- Space and StrideTest including StoryTest passed 6,408 directed trips, 365,696 links, 720 sorting orders, nine lunch paths and 129,600 shoe placements. SaveProbe passed 41 cold loads, five damaged primaries and four injected failures. ReviewProbe passed 10 predictions, 55 comparisons and 15 replays.
+- RuntimeCheck compiled Android, development Android and WebGL defines with zero warnings or errors against UnityEngine.Modules 2021.3.33. Roslyn parsed 55 files in Editor and both Android configurations. These checks omit Unity import, Unity 6 API binding, actual rendering, IL2CPP and gameplay. No EditMode/PlayMode assemblies found. No Unity executable, Android build support or connected device available here.
+- Follow BUILD_GUIDE.md on an activated 6000.0.58f2 host. Use the SHA-based private diagnostics package. Android 9 is historical only. The two numbered snapshots do not establish the next available build number. No paid or cloud job authorised. Check the actual scene, collisions, feet, input, route changes, language, interruptions, performance and APK on hardware before acceptance.

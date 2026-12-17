@@ -1,6 +1,6 @@
 # Decision record
 
-**17 December · V2** — [Current station implementation, acceptance checks and open decisions](docs/stations.md). The branch history gives the exact checkpoint for each station. Earlier plans below are historical.
+**17 December · V2** — Keep the exchange and revisit in session memory. No change to v1, saved milestones or the ten-site map. [Recovery, evidence and phone checks](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Earlier plans below are historical.
 
 ## 17 December 2026 · Owner decisions
 

@@ -1,6 +1,6 @@
 # Verification ledger
 
-**17 December · V2** — [Current station implementation, acceptance checks and open decisions](docs/stations.md). The branch history gives the exact checkpoint for each station. Earlier plans below are historical.
+**17 December · V2** — 24 simulated card paths and 6,408 route trips passed. Reference compilation only. Unity and Android remain untested. [Recovery, evidence and phone checks](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Earlier plans below are historical.
 
 **Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.
 

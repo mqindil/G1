@@ -21,6 +21,7 @@ namespace GrowingStreet
             (-18.87f,6.36f), // clear side of the existing palm
             (-19.46f,-.40f), // behind the Nile rail, existing lookout
             (-19.46f,1.15f), // a second observation angle
+            (-2.75f,3.10f), // courtyard approach beside the restored corner
         };
         public int Stop=>Number switch
         {
@@ -33,6 +34,7 @@ namespace GrowingStreet
             9=>8,
             10=>9,
             11=>OtherView?11:10,
+            12=>WalkingHome?0:12,
             _=>-1
         };
         public void ResumeFromMeal(bool meal)
@@ -94,6 +96,12 @@ namespace GrowingStreet
             actions.Clear();
             Result=Feedback=null;
             Phase=0;
+            if(Number==12)
+            {
+                Phase=9; // read-only visit, never a thirteenth station
+                Revision++;
+                return;
+            }
             Number++;
             if(Number==10) ExtremeHeat=Grade>=5;
             Revision++;
@@ -111,13 +119,20 @@ namespace GrowingStreet
             9=>Phase switch {0=>"Compare the air",1=>"Match the bag",_=>"Ask the collector"},
             10=>Phase==0?"Choose a rest spot":Later?"A cooler time":"Drink from your bottle",
             11=>Phase switch {0=>"Watch from the rail",1=>"Watch for movement",_=>"Plant life"},
+            12=>Phase switch
+            {
+                0=>"Choose dry seeds",1=>"Add a label",2=>"Keep some seeds",
+                3=>"Set up the stand",4=>"Check the route",5=>"Choose a rest spot",
+                6=>"Give to the neighbour",7=>"The same envelope!",8=>"A few days later",
+                _=>WalkingHome?"Go home":"Another visit"
+            },
             _=>null
         };
 
         // A button belongs to the exact state in which it was painted.
         public void Act(int slot,int revision)
         {
-            if(Finished || revision!=Revision || slot<0 || slot>7 || Prompt==null) return;
+            if(Finished || Visiting || revision!=Revision || slot<0 || slot>7 || Prompt==null) return;
             string line=Prompt;
             Revision++;
             Feedback=null;
@@ -131,6 +146,7 @@ namespace GrowingStreet
                 case 9: Air(slot); break;
                 case 10: Rest(slot); break;
                 case 11: Wildlife(slot); break;
+                case 12: Exchange(slot); break;
                 case 2: Soil(slot); break;
                 case 3: Table(slot); break;
             }
@@ -449,6 +465,78 @@ namespace GrowingStreet
             else if(Phase==2 && slot==3) SawPlant=true;
             else { Feedback=Prompt; return; }
             if(SawBird && (SawPlant || Grade==1)) Result="Watch from a distance";
+        }
+
+        public int Kept { get; private set; }
+        public int Shared { get; private set; }
+        public bool CaseStand { get; private set; }
+        public bool ReceptionLeft { get; private set; }
+        public bool CoolVisit { get; private set; }
+        public bool Given { get; private set; }
+        public bool WalkingHome { get; private set; }
+        public bool Visiting=>Number==12 && Phase==9;
+
+        public void Visit(bool home)
+        {
+            if(!Visiting) return;
+            WalkingHome=home;
+            Revision++;
+        }
+
+        void Exchange(int slot)
+        {
+            // ProjectTap checks distance and sight. Only an explicit transfer consumes the gift.
+            switch(Phase)
+            {
+                case 0:
+                    if(slot!=1) { Feedback="Damp seeds"; return; }
+                    break;
+                case 1:
+                    if(slot!=2) { Feedback="Add a label"; return; }
+                    if(Grade<=2) { Kept=Shared=1; Phase=3; return; }
+                    break;
+                case 2:
+                    if(slot!=0 && slot!=1) { Feedback=Prompt; return; }
+                    if(slot==0) Kept++; else Shared++;
+                    if(Kept+Shared<3) { Feedback=Kept==0?"Keep":Shared==0?"Share":"Ready"; return; }
+                    if(Kept==0 || Shared==0)
+                    {
+                        Feedback=Kept==0?"Keep some seeds":"Share";
+                        Kept=Shared=0;
+                        return;
+                    }
+                    actions.Add((null,"Share"));
+                    break;
+                case 3:
+                    if(slot!=0 && slot!=1) { Feedback=Prompt; return; }
+                    if(slot==0 && !BoxReady) { Feedback="Borrow a case"; return; }
+                    CaseStand=slot==1;
+                    actions.Add((null,CaseStand?"Borrow a case":"Box ready"));
+                    break;
+                case 4:
+                    if(slot!=1 && slot!=2) { Feedback="Steps ahead"; return; }
+                    ReceptionLeft=slot==2;
+                    actions.Add((null,ReceptionLeft?"Get adult help":"Clear path"));
+                    break;
+                case 5:
+                    if(slot!=1 && slot!=2) { Feedback=Prompt; return; }
+                    if(slot==1 && ExtremeHeat) { Feedback="Go later"; return; }
+                    CoolVisit=slot==2;
+                    actions.Add((null,CoolVisit?"A cooler time":"Rest in shade"));
+                    break;
+                case 6:
+                    if(slot!=6 || Given || Kept==0 || Shared==0) { Feedback=Prompt; return; }
+                    Given=true;
+                    break;
+                case 7:
+                    if(slot!=7) { Feedback=Prompt; return; }
+                    break;
+                case 8:
+                    if(slot!=7) { Feedback=Prompt; return; }
+                    Result="A new corner grows";
+                    return;
+            }
+            Phase++;
         }
 
         void Soil(int slot)

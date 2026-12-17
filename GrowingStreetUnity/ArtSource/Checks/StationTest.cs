@@ -27,6 +27,7 @@ static class StationTest
                 8=>new[]{0,1,3},
                 9=>new[]{1,2,4},
                 10=>grade>=5?new[]{2,4}:new[]{1,3},
+                11=>new[]{1,2,3},
                 _=>throw new Exception("Missing playable path C"+p.Number)
             };
             foreach(int move in moves) p.Act(move,p.Revision);
@@ -236,6 +237,63 @@ static class StationTest
         Console.WriteLine("C11 passed");
     }
 
+    static void C12()
+    {
+        for(int grade=1;grade<=6;grade++)
+        for(int layout=0;layout<2;layout++)
+        {
+            var p=At(12,grade);
+            var point=CornerProject.Stops[p.Stop];
+            Check(p.InRange(point.x,0,point.z) && !p.InRange(-19.46f,0,-.4f),"return from Nile");
+            void Tap(int slot)
+            {
+                int before=p.Revision;
+                p.Act(slot,before);
+                int after=p.Revision;
+                p.Act(slot,before);
+                Check(p.Revision==after,"stale submission");
+            }
+            Tap(0); Tap(6);
+            Check(p.Phase==0 && !p.Given,"damp sample refused");
+            Tap(1); Tap(3); Tap(6);
+            Check(p.Phase==1 && !p.Given,"no unmarked gift");
+            Tap(2);
+            if(grade>2)
+            {
+                Tap(1); Tap(1); Tap(1);
+                Check(p.Phase==2 && p.Kept+p.Shared==0,"retry all shared");
+                Tap(0); Tap(1); Tap(layout);
+            }
+            Check(p.Phase==3 && p.Kept>0 && p.Shared>0,"reserve and exchange");
+            Tap(layout); Tap(0);
+            Check(p.Phase==4 && p.CaseStand==(layout==1),"blocked access");
+            Tap(1+layout);
+            Check(p.ReceptionLeft==(layout==1),"table matches access plan");
+            Tap(1);
+            if(p.ExtremeHeat) { Check(p.Phase==5,"defer hot day"); Tap(2); }
+            Check(p.Phase==6 && !p.Given && !p.Finished,"no early handoff");
+            Tap(6); Tap(6);
+            Check(p.Given && p.Phase==7 && !p.Finished,"one envelope");
+            Tap(7);
+            Check(p.Phase==8 && !p.Finished,"time passes");
+            Tap(7);
+            var log=new MissionLedger();
+            p.CopyTo(log); p.CopyTo(log);
+            Check(log.Showing==13 && log.Lines.Count(x=>x.Caption=="Give to the neighbour")==1 &&
+                log.Close() && !log.Close(),"one final receipt");
+            p.Advance(); p.Advance(); Tap(6); p.CopyTo(log);
+            Check(p.Number==12 && p.Visiting && p.Given && log.Showing==0,"read-only revisit");
+            p.Visit(true);
+            Check(p.Stop==0 && !p.InRange(point.x,0,point.z),"walk home");
+            p.Visit(false);
+            Check(p.Stop==12 && p.Visiting,"revisit route");
+            var cold=new CornerProject();
+            cold.ResumeFromMeal(true);
+            Check(cold.Number==3 && !cold.Given,"session ends at cold start");
+        }
+        Console.WriteLine("C12 passed six grades, two layouts, retries, transfer, return and cold start");
+    }
+
     public static void Corner()
     {
         C02();
@@ -248,6 +306,7 @@ static class StationTest
         C09();
         C10();
         C11();
+        C12();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};

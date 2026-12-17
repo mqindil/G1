@@ -38,8 +38,12 @@ namespace GrowingStreet
             if(!completionOpen) return;
             bool extension=recap.Showing>2;
             if(!recap.Close()) return;
-            if(extension) project.Advance();
             completionOpen=false;
+            if(extension)
+            {
+                project.Advance();
+                if(project.Visiting && AtProject) OpenProject();
+            }
             buttons.Clear(); touchButtons.Clear();
             listFinger=-1;
         }

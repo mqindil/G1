@@ -105,6 +105,12 @@ namespace GrowingStreet
             if(duel || busy || mode!=ScreenMode.Play || carrying || !story.ReadyForNextLevel) return;
             if(project.Number>=3 && !AtProject) return;
             StopMoving();
+            if(project.Visiting && project.WalkingHome)
+            {
+                project.Visit(false);
+                LeaveProjectRoute();
+                return;
+            }
             choosingHelp=false;
             project.SampleLight(night>.4f);
             projectOpen=true;
@@ -194,6 +200,7 @@ namespace GrowingStreet
                 case 9: DrawAir(r); break;
                 case 10: DrawRest(r); break;
                 case 11: DrawWildlife(r); break;
+                case 12: DrawExchange(r); break;
                 case 2: DrawMoisture(r); break;
                 case 3: DrawPortions(r); break;
             }
@@ -248,6 +255,7 @@ namespace GrowingStreet
         void DrawRepair(Rect r)
         {
             float h=r.height;
+            int rev=project.Revision;
             Rect box=Area(r,.305f,.24f,.39f,.25f);
             if(project.Phase==0) ObjectTap(box,0);
             DrawCrate(box,project.Phase>=2,project.Fit);
@@ -263,13 +271,13 @@ namespace GrowingStreet
                         Stroke(part.min,new Vector2(part.xMax,part.yMax),.009f*h,Ivory);
                 }
             if(project.Phase==2)
-                Button(Area(r,.104f,.56f,.365f,.187f),921,null,"Ask for repair",()=>ProjectTap(3,project.Revision),false,Glyph.Duo);
+                Button(Area(r,.104f,.56f,.365f,.187f),923,null,"Ask for repair",()=>ProjectTap(3,rev),false,Glyph.Duo);
             if(project.Phase is 1 or 2)
-                Button(Area(r,.61f,.56f,.308f,.187f),922,null,"Use a spare",()=>ProjectTap(2,project.Revision));
+                Button(Area(r,.61f,.56f,.308f,.187f),922,null,"Use a spare",()=>ProjectTap(2,rev));
             if(project.Phase==3)
             {
                 Icon(Around(new Vector2(box.xMax,box.y),h*.086f),Glyph.Check,Mint);
-                Button(Area(r,.29f,.56f,.42f,.187f),924,null,"Try a light load",()=>ProjectTap(4,project.Revision),true,Glyph.Leaf);
+                Button(Area(r,.29f,.56f,.42f,.187f),924,null,"Try a light load",()=>ProjectTap(4,rev),true,Glyph.Leaf);
                 if(project.Feedback==null) DrawText(Area(r,.22f,.768f,.56f,.095f),null,"Adult checked",h*.042f,Mint,true);
             }
         }
@@ -487,6 +495,126 @@ namespace GrowingStreet
                 ItemIcon(Area(bottle,.5f,.35f,0,0).center,1,.184f*h);
                 ObjectName(bottle,"Drink from your bottle");
             }
+        }
+
+        void DrawExchange(Rect r)
+        {
+            int phase=project.Phase;
+            float h=r.height;
+            Rect strip=Area(r,.16f,.204f,.68f,.113f);
+            void Hint(string label)=>DrawText(strip,null,label,.045f*h,Mint,true);
+            if(phase==0)
+            {
+                Hint("After the pods dry");
+                for(int i=0;i<2;i++)
+                {
+                    Rect sample=Tile(r,i,2);
+                    ObjectTap(sample,i);
+                    for(int j=0;j<3;j++)
+                        Fill(Area(sample,.32f+.132f*j,.29f,.083f,.21f),Sand,h*.042f);
+                    if(i==0) Drop(Area(sample,.1f,.1f,.18f,.41f));
+                    ObjectName(sample,i==0?"Damp seeds":"Dry seeds");
+                }
+            }
+            else if(phase==1)
+            {
+                Envelope(Area(r,.454f,.21f,.092f,.10f),true);
+                for(int i=0;i<2;i++)
+                {
+                    var label=Tile(r,i,2);
+                    ObjectTap(label,i==0?2:3);
+                    Envelope(Area(label,.295f,.15f,.41f,.41f),i==0);
+                    ObjectName(label,i==0?"Beans · 17 Dec":"Envelope");
+                }
+            }
+            else if(phase==2)
+            {
+                for(int i=0;i<3-project.Kept-project.Shared;i++)
+                    Fill(Around(strip.center+Vector2.right*h*.07f*(i-1),h*.049f),Sand,h*.025f);
+                for(int i=0;i<2;i++)
+                {
+                    var portion=Tile(r,i,2);
+                    ObjectTap(portion,i);
+                    Envelope(Area(portion,.34f,.12f,.32f,.34f),true);
+                    for(int j=0;j<(i==0?project.Kept:project.Shared);j++)
+                        Fill(Around(Area(portion,.45f+.1f*j,.57f,0,0).center,.05f*h),Sand,h*.025f);
+                    ObjectName(portion,i==0?"Keep":"Share");
+                }
+            }
+            else if(phase==3)
+            {
+                Hint(project.Borrowed?"Borrow a case":project.Spare?"Use a spare":"Box ready");
+                var crate=Tile(r,0,2);
+                ObjectTap(crate,0);
+                DrawCrate(Area(crate,.22f,.08f,.56f,.52f),true,project.Fit);
+                ObjectName(crate,"Box ready");
+                Piece(r,1,2,1,"Borrow a case",Glyph.Bag);
+            }
+            else if(phase==4)
+            {
+                Hint(project.Assisted?"Get adult help":"Clear path");
+                for(int i=0;i<3;i++)
+                {
+                    Rect plan=Tile(r,i,3);
+                    ObjectTap(plan,i);
+                    Fill(Area(plan,.08f,.48f,.84f,.065f),Sand);
+                    if(i==0)
+                    {
+                        for(int j=0;j<3;j++) Fill(Area(plan,.17f+j*.22f,.39f-j*.12f,.22f,.12f),Ivory);
+                    }
+                    else
+                    {
+                        Envelope(Area(plan,i==1?.14f:.58f,.19f,.28f,.24f),true);
+                        Icon(Around(Area(plan,i==1?.73f:.27f,.28f,0,0).center,h*.136f),Glyph.Duo,Mint);
+                    }
+                    ObjectName(plan,i==0?"Steps ahead":i==1?"Clear path":"Get adult help");
+                }
+            }
+            else if(phase==5)
+            {
+                Hint(project.ExtremeHeat?"Extreme heat":project.Later?"A cooler time":"Rest in shade");
+                Piece(r,0,2,1,"Rest in shade",Glyph.Leaf);
+                Piece(r,1,2,2,"Go later",Glyph.Sun);
+            }
+            else
+            {
+                Hint(phase>=8?"A new corner grows":project.CoolVisit?"A cooler time":"Rest in shade");
+                Rect table=Area(r,.137f,.335f,.726f,.384f);
+                Fill(table,Ink,h*.018f);
+                Fill(Area(table,.06f,.72f,.88f,.065f),Sand);
+                float guest=project.ReceptionLeft?.21f:.79f;
+                float stand=1-guest;
+                if(project.CaseStand) Icon(Around(Area(table,stand,.49f,0,0).center,h*.169f),Glyph.Bag,Mint);
+                else DrawCrate(Area(table,stand-.12f,.29f,.24f,.43f),true,project.Fit);
+                Icon(Around(Area(table,guest,.30f,0,0).center,h*.154f),Glyph.Duo,Ivory);
+                Envelope(Area(table,project.Given?guest-.09f:.41f,.45f,.18f,.25f),true);
+                if(phase>=8)
+                {
+                    Fill(Area(table,.44f,.55f,.12f,.17f),Sand,.015f*h);
+                    Icon(Around(Area(table,.50f,.37f,0,0).center,.143f*h),Glyph.Leaf,Mint);
+                }
+                int rev=project.Revision;
+                if(project.Visiting)
+                {
+                    Button(Area(r,.117f,.762f,.36f,.168f),930,null,"Stay",()=>FinishVisit(false,rev));
+                    Button(Area(r,.523f,.762f,.36f,.168f),931,null,"Go home",()=>FinishVisit(true,rev));
+                }
+                else
+                {
+                    int slot=phase==6?6:7;
+                    Button(Area(r,.195f,.762f,.61f,.168f),920+slot,null,
+                        phase==6?"Give to the neighbour":phase==7?"A few days later":"Continue",
+                        ()=>ProjectTap(slot,rev),true,Glyph.Next);
+                }
+            }
+        }
+
+        void FinishVisit(bool home,int revision)
+        {
+            if(!projectOpen || !project.Visiting || revision!=project.Revision || !AtProject) return;
+            CloseProject();
+            project.Visit(home);
+            if(!home) LeaveProjectRoute();
         }
 
         void DrawWildlife(Rect r)
