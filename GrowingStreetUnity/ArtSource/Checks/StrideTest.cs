@@ -121,9 +121,27 @@ class Verify
 
     static void ResponseTests()
     {
+        foreach(float aspect in new[]{1.33f,1.778f,2.22f,2.4f})
+        foreach(float fov in new[]{43f,57f,60f,70f})
+        {
+            float y=.065f*MathF.Tan(fov*MathF.PI/360);
+            float corner=new V3(y*aspect,y,.065f).Length();
+            if(Stride.LensRadius(.065f,fov,aspect)<corner+.011f) throw new Exception("Lens corner");
+        }
         foreach(int hz in new[]{24,30,60,90,120})
         {
             float dt=1f/hz;
+            foreach(float direction in new[]{-1f,1f})
+            {
+                float remaining=.8f, approach=3.22f;
+                while(remaining>0)
+                {
+                    float limit=Stride.ApproachLimit(remaining,direction);
+                    approach-=Stride.SpeedStep(Math.Max(0,approach-limit),dt,true,false);
+                    remaining-=approach*dt;
+                }
+                if(approach>Stride.StairLimit(direction)+.14f) throw new Exception("Landing approach "+approach);
+            }
             float v=0, reach=Stride.FollowLength(0,3.32f,dt);
             if(reach!=3.32f) throw new Exception("Camera start");
             float stop=0;

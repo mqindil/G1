@@ -158,23 +158,7 @@ namespace GrowingStreet
                     lift+=.073f*effort*arcHeight*arcHeight;
                     pitch*=.23f;
                 }
-                else if(!levelPatio)
-                {
-                    // A single ankle ray misses a threshold under the toe or heel.
-                    // Only sample walkable ledges within one riser of the feet.
-                    float Support(Vector3 p,float fallback)
-                    {
-                        if(Physics.Raycast(p+Vector3.up*.19f,Vector3.down,out var hit,.46f,
-                            1,QueryTriggerInteraction.Ignore) && hit.normal.y>=.707f &&
-                            hit.point.y>=model.position.y-.182f && hit.point.y<=model.position.y+.18f)
-                            return hit.point.y;
-                        return fallback;
-                    }
-                    var axis=model.forward*scale;
-                    floor=Support(sole,floor);
-                    floor=Mathf.Max(floor,Support(sole+axis*(child?.12944f:.13994f),floor));
-                    floor=Mathf.Max(floor,Support(sole-axis*(child?.05875f:.0635f),floor));
-                }
+                else if(!levelPatio) floor=SoleSupport(sole,scale);
                 // A descending support can drop 17 cm in one sample. Do not
                 // drive the shin and pelvis through that entire distance in one frame.
                 if(supported[leg] && Mathf.Abs(floors[leg]-floor)<.39f)
@@ -210,6 +194,26 @@ namespace GrowingStreet
             return contact;
         }
 
+        float SoleSupport(Vector3 sole,float scale)
+        {
+            float floor=model.position.y;
+            // A single ankle ray misses a threshold under the toe or heel.
+            // Only sample walkable ledges within one riser of the feet.
+            float Support(Vector3 p,float fallback)
+            {
+                if(Physics.Raycast(p+Vector3.up*.19f,Vector3.down,out var hit,.46f,
+                    1,QueryTriggerInteraction.Ignore) && hit.normal.y>=.707f &&
+                    hit.point.y>=model.position.y-.182f && hit.point.y<=model.position.y+.18f)
+                    return hit.point.y;
+                return fallback;
+            }
+            var axis=model.forward*scale;
+            floor=Support(sole,floor);
+            floor=Mathf.Max(floor,Support(sole+axis*(child?.12944f:.13994f),floor));
+            floor=Mathf.Max(floor,Support(sole-axis*(child?.05875f:.0635f),floor));
+            return floor;
+        }
+
         public void Crouch(float down,bool groundWork=false)
         {
             float offset=0;
@@ -225,8 +229,11 @@ namespace GrowingStreet
             {
                 var sole=model.TransformPoint(new Vector3(i==0?-.108f:.108f,0,(i==0?1:-1)*(.075f*down+.043f*deep)));
                 sole=GardenGame.ClearPlanters(sole,model.forward,model.lossyScale.y,RaisedBeds);
-                if(Physics.Raycast(sole+Vector3.up*.16f,Vector3.down,out var hit,.37f,1,QueryTriggerInteraction.Ignore))
-                    sole.y=hit.point.y;
+                sole.y=SoleSupport(sole,model.lossyScale.y);
+                contacts[i]=sole;
+                floors[i]=sole.y;
+                supported[i]=true;
+                planted[i]=false;
                 Step(i,sole,0);
             }
         }

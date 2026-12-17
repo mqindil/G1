@@ -515,8 +515,11 @@ namespace GrowingStreet
             float input=motion.magnitude;
             float angle=hero.eulerAngles.y;
             float speed=Stride.Speed(input,carrying);
-            if(Bedroom.OnFlight(hero.position)) speed=Mathf.Min(speed,Stride.StairLimit(motion.normalized.x));
             Vector3 heading=motion.normalized;
+            Vector3 landing=hero.position-Bedroom.Origin;
+            if(Bedroom.OnFlight(hero.position)) speed=Mathf.Min(speed,Stride.StairLimit(heading.x));
+            else if(Mathf.Abs(landing.z-Bedroom.FlightZ)<.775f && landing.x*heading.x<0)
+                speed=Mathf.Min(speed,Stride.ApproachLimit(Mathf.Abs(landing.x)-Bedroom.HalfRun-.21f,heading.x));
             if(first) hero.rotation=Quaternion.Euler(0,yaw,0);
             else if(input>.015f)
             {
@@ -669,7 +672,17 @@ namespace GrowingStreet
             var rotation=Quaternion.Euler(Mathf.Lerp(actionPitch,first?-27:-9,skyView),yaw-(first?0:27*shot),0);
 
             Vector3 target = hero.position + Vector3.up * (first ? 1.32f : .99f);
-            if (first) target += rotation * Vector3.forward * .15f;
+            if (first)
+            {
+                // Headroom and turns next to the door can put a fixed eye
+                // offset through a thin wall, even with a clear controller.
+                target.y=SmoothFloor(hero.position.y)+1.32f;
+                Vector3 axis=rotation*Vector3.forward;
+                float radius=Stride.LensRadius(view.nearClipPlane,view.fieldOfView,view.aspect);
+                float reach=Physics.SphereCast(target,radius,axis,out var obstruction,.15f,1,
+                    QueryTriggerInteraction.Ignore)?Mathf.Max(0,obstruction.distance-.005f):.15f;
+                target+=axis*reach;
+            }
             else
             {
                 float groundY=SmoothFloor(hero.position.y);

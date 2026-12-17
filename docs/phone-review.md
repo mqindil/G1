@@ -39,3 +39,11 @@ Main prompt changes include Move → Swipe to move, Backpack → Open the bag, D
 ArtSource/Checks/PhoneUI.py passed 271 occupied, non-overlapping cells and 143 required labels. Pillow measured compact English objective widths using the shipped font at 320 px. No claim about all dynamic HUD combinations, real 48 dp hit rates or Unity font metrics.
 
 Phone — tap the globe → Arabic → Play. Read the move prompt, walk, tap the bag and hand, open and close the map. Tap camera and bag ten times each. At the trays and water choice look for shaped Arabic, no clipped action, no accidental adjacent button. Switch back to English and compare.
+
+## 4 · Movement and support
+
+Brake on the landing before either end of the flight. Apply the existing ankle, toe and heel walkable support test during crouch and clear stale foot locks. Smooth the first-person eye height and limit the forward offset with a sphere covering the lens corners. The original third-person boom and controller remain.
+
+StrideTest passed approach braking both ways at 24/30/60/90/120 Hz, 16 near-plane combinations, 12,003 stair ankle positions and 129,600 shoe placements. These checks do not run CharacterController, Physics or the skinned mesh in Unity.
+
+Phone — in the bedroom drag left to run to the stair entrance. Keep the stick forward on descent, reverse, then stop on the landing. Tap camera, walk up to the door and drag right to turn. Expect a slowdown before the flight, no wall visible through the lens and a stable stop. Switch back to watch both shoes while digging.

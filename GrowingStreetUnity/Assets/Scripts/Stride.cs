@@ -150,6 +150,21 @@ namespace GrowingStreet
             return hard+(ahead-hard)*t*t*(3-2*t)*swing;
         }
 
+        // Allow braking on the landing, before the controller touches the ramp.
+        public static float ApproachLimit(float distance,float headingX)
+        {
+            float u=Math.Clamp((distance-.12f)/.54f,0,1);
+            float limit=StairLimit(headingX);
+            return limit+(3.22f-limit)*u*u*(3-2*u);
+        }
+
+        // Bound the whole near plane, including the corners on wide phones.
+        public static float LensRadius(float near,float angle,float aspect)
+        {
+            float y=near*MathF.Tan(angle*MathF.PI/360);
+            return MathF.Sqrt(near*near+y*y*(1+aspect*aspect))+.012f;
+        }
+
         public static float StairLimit(float headingX) => .65f+.066f*Math.Clamp(-headingX,0,1);
         public static float Settle(float previous,float support,float dt) =>
             Math.Max(support,previous-1.55f*dt);
