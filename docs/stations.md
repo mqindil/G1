@@ -39,3 +39,9 @@ Offline — C03 station tests plus preceding station regressions passed. 406 atl
 Parent `2d32f59bbaf240cac61f6d20b56f6c0ebd15a7c8`. From the table tap Continue. Follow the route to the existing vendor counter. Check the box → tap the loose box → try the other shape, then the matching shape → Ask for repair → Try a light load. Or Use a spare after inspection. The model rejects a bad fit, requires adult confirmation and shows the successful light load on the receipt. Both routes, both end grades, premature loading and duplicate taps passed with 3,372 surveyed trips. The model substitutes for a new workshop and does not represent a physical donation. A separate shop, actor placement and donation inventory would need design and scene review.
 
 Offline — C04 station tests plus preceding station regressions passed. 406 atlas cells and 193 live labels passed. Engine layout and touch still need Android.
+
+## C05 · Trace the drip and report it independently of the light
+
+Parent `618623bbb75edd6c9a2e3bf55dc0f05707c48d7c`. Continue → Find the drip. Approach the marked dry kitchen floor. Tap the water icon to inspect, then Report the leak. At the second location tap Switch off. Empty room reverses the order before starting. Ask for both delegates both jobs. The pulse and reused water sound persist until the report activity ends. Reported never means repaired. This interaction uses a local lamp symbol on the dry side of the lounge, not a live electrical prop. Both orders, delegation, rejected remote switch taps and 3,852 route trips passed.
+
+Offline — C05 station tests plus preceding station regressions passed. 406 atlas cells and 200 live labels passed. Engine layout and touch still need Android.

@@ -46,6 +46,13 @@ namespace GrowingStreet
             Plate(goal,Panel,Edge,h*.024f);
             DrawText(Area(goal,.034f,0,.932f,1),null,project.Prompt,h*.048f,Ivory,true);
             GuidanceSwitch(Around(Area(r,.05f,.247f,0,0).center,.137f*h));
+            if(project.CanReorder)
+                Button(Area(r,.332f,.18f,.336f,.145f),950,null,project.AtLight?"Find the drip":"Empty room",project.OtherRoom);
+            if(project.Number==5)
+            {
+                Drop(Area(r,.817f,.19f,.12f,.18f));
+                if(project.Reported) Icon(Around(Area(r,.93f,.25f,0,0).center,h*.066f),Glyph.Check,Mint);
+            }
             if(AtProject)
                 Button(Area(r,.61f,.811f,.363f,.166f),949,null,project.Prompt,OpenProject,true);
             else
@@ -107,6 +114,7 @@ namespace GrowingStreet
 
         bool ReadProject()
         {
+            DripCue();
             if(!onMission && !duel && !busy) project.ResumeFromMeal(StreetProgress>=3);
             if(!projectOpen && project.Finished && !busy && mode==ScreenMode.Play && !duel && !onMission)
             {
@@ -167,6 +175,7 @@ namespace GrowingStreet
             switch(project.Number)
             {
                 case 4: DrawRepair(r); break;
+                case 5: DrawLeak(r); break;
                 case 2: DrawMoisture(r); break;
                 case 3: DrawPortions(r); break;
             }
@@ -257,6 +266,44 @@ namespace GrowingStreet
             var hole=Area(box,.83f,.416f,0,0).center;
             Fill(Around(hole,.355f*h),Ink,fit==0?0:.18f*h);
             if(fitted) Fill(Around(hole,.26f*h),Mint,fit==0?0:.13f*h);
+        }
+
+        float nextDrop;
+        void DripCue()
+        {
+            if(project.Number!=5 || !OnProjectRoute || busy || mode!=ScreenMode.Play ||
+                !pour || Time.unscaledTime<nextDrop) return;
+            var sink=CornerProject.Stops[2];
+            float distance=Flat(hero.position,new Vector3(sink.x,0,sink.z));
+            if(distance>6) return;
+            nextDrop=Time.unscaledTime+2.6f;
+            gardenAudio.PlayOneShot(pour,.17f/(1+distance));
+        }
+
+        void Drop(Rect r)
+        {
+            float t=Mathf.Repeat(Time.unscaledTime,1);
+            float d=r.height;
+            Vector2 pos=Area(r,.5f,.20f+.51f*t*t,0,0).center;
+            Fill(Around(pos,d*.24f),Mint,d*.12f);
+            var ring=Area(r,.5f,.75f,0,0).center;
+            Plate(Around(ring,d*(.21f+.26f*t)),Ink,Mint,d*.31f);
+        }
+
+        void DrawLeak(Rect r)
+        {
+            bool lamp=project.AtLight;
+            var item=Tile(r,0,2);
+            ObjectTap(item,lamp?2:project.Phase);
+            if(lamp) Icon(Around(Area(item,.5f,.35f,0,0).center,.18f*r.height),Glyph.Sun,Sand);
+            else Drop(Area(item,.15f,0,.70f,.68f));
+            ObjectName(item,lamp?"Switch off":project.Prompt);
+            Piece(r,1,2,3,"Ask for both",Glyph.Duo);
+            if(project.Feedback==null)
+            {
+                DrawText(Area(r,.1f,.77f,.38f,.12f),null,project.Reported?"Reported":"Still dripping",.041f*r.height,Mint,true);
+                if(project.LightOff) Icon(Around(Area(r,.64f,.83f,0,0).center,.096f*r.height),Glyph.Check,Mint);
+            }
         }
 
         void DrawMoisture(Rect r)

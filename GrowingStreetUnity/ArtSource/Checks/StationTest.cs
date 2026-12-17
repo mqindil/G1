@@ -20,6 +20,7 @@ static class StationTest
             int[] moves=p.Number switch
             {
                 3=>grade==6?new[]{0,1,2,3,4,5}:new[]{0,1,3,4,5},
+                4=>new[]{0,p.Fit,3,4},
                 _=>throw new Exception("Missing playable path C"+p.Number)
             };
             foreach(int move in moves) p.Act(move,p.Revision);
@@ -104,11 +105,33 @@ static class StationTest
         Console.WriteLine("C04 passed");
     }
 
+    static void C05()
+    {
+        foreach(bool lampFirst in new[]{false,true})
+        foreach(bool delegateBoth in new[]{false,true})
+        {
+            var p=At(5);
+            if(lampFirst) p.OtherRoom();
+            void Tap(int i)=>p.Act(i,p.Revision);
+            if(delegateBoth) Tap(3);
+            else
+            {
+                if(lampFirst) { Tap(2); Check(!p.Reported,"independent leak"); }
+                Tap(2); Check(!p.Finished && p.Stop==2,"no switch at sink");
+                Tap(0); Tap(1);
+                if(!lampFirst) { Check(!p.LightOff && p.Stop==3,"independent light"); Tap(2); }
+            }
+            Check(p.Finished && p.Reported && p.LightOff,"two safe actions");
+        }
+        Console.WriteLine("C05 passed");
+    }
+
     public static void Corner()
     {
         C02();
         C03();
         C04();
+        C05();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};

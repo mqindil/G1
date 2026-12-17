@@ -11,11 +11,14 @@ namespace GrowingStreet
         {
             (-6.20f,-8.70f), // downstairs, facing the dining table
             (1.45f,-15.49f), // vendor’s existing clear counter approach
+            (-7.90f,-8.59f), // dry floor outside the kitchen counter
+            (-3.70f,-8.75f), // lounge, separated from the sink
         };
         public int Stop=>Number switch
         {
             3=>0,
             4=>1,
+            5=>AtLight?3:2,
             _=>-1
         };
         public void ResumeFromMeal(bool meal)
@@ -86,6 +89,7 @@ namespace GrowingStreet
             2=>SoilDone?"Ready":Phase==0?"Check the soil":"Water the dry soil",
             3=>Phase switch {0=>"Serve one per guest",1=>"Save food",2=>"Sort the peel",_=>"Grandma adds dry leaves"},
             4=>Phase switch {0=>"Check the box",1=>"Match the piece",2=>"Ask for repair",_=>"Try a light load"},
+            5=>AtLight?"Switch off":Phase==0?"Find the drip":"Report the leak",
             _=>null
         };
 
@@ -99,6 +103,7 @@ namespace GrowingStreet
             switch(Number)
             {
                 case 4: Repair(slot); break;
+                case 5: Leak(slot); break;
                 case 2: Soil(slot); break;
                 case 3: Table(slot); break;
             }
@@ -175,6 +180,41 @@ namespace GrowingStreet
                 Result="Box ready";
             }
             else Feedback=Prompt;
+        }
+
+        public bool AtLight { get; private set; }
+        public bool Reported { get; private set; }
+        public bool LightOff { get; private set; }
+        public bool CanReorder=>Number==5 && Phase==0 && !Reported && !LightOff;
+
+        public void OtherRoom()
+        {
+            if(!CanReorder) return;
+            AtLight=!AtLight;
+            Revision++;
+        }
+
+        void Leak(int slot)
+        {
+            if(slot==3)
+            {
+                Reported=LightOff=true;
+                actions.Add((null,"Ask for both"));
+                Feedback="Reported";
+            }
+            else if(AtLight && slot==2)
+            {
+                LightOff=true;
+                AtLight=false;
+            }
+            else if(!AtLight && slot==0 && Phase==0) Phase=1;
+            else if(!AtLight && Phase==1 && slot==1)
+            {
+                Reported=true;
+                AtLight=true;
+            }
+            else { Feedback=AtLight?"Empty room":"Still dripping"; return; }
+            if(Reported && LightOff) Result="Reported";
         }
 
         void Soil(int slot)
