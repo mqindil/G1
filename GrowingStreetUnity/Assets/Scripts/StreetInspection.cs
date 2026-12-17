@@ -744,7 +744,15 @@ namespace GrowingStreet
                 SetInspectionPose(Goal+Vector3.up*.036f,Step==TaskId.Fill?180:0,24);
                 Equip(Needed);
                 UseStory();
-                for(int i=0;i<680 && busy;i++) yield return null;
+                for(int i=0;i<680 && busy;i++)
+                {
+                    if(demonstration?.objective==TaskId.Fill)
+                    {
+                        demonstration.Tick(20);
+                        LessonInput(1);
+                    }
+                    yield return null;
+                }
                 if(busy || (int)Step!=(int)task+1 || LoadStory().task!=Step)
                     throw new System.InvalidOperationException("Task did not persist at "+task);
             }

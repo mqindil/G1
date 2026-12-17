@@ -98,6 +98,9 @@ namespace GrowingStreet
                 case TaskId.Fill:
                 case TaskId.Irrigate:
                     yield return TreeWork(step);
+                    // Only teach clean water once the child has covered the roots.
+                    if(step==TaskId.Cover && Step==TaskId.Fill)
+                        yield return Demonstrate(TaskId.Fill);
                     break;
                 case TaskId.Sleep:
                     yield return SleepInRoom();

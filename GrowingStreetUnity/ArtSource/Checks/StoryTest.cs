@@ -301,6 +301,32 @@ static class StoryTest
             }
         }
         Console.WriteLine("155 carousel assertions, 16 pinned/nearby pairs and water diversion passed");
+        foreach(var task in new[]{TaskId.Garden,TaskId.Pool,TaskId.PlantKit,TaskId.Fill,TaskId.Collection})
+        {
+            foreach(bool expand in new[]{false,true})
+            {
+                var lesson=new LessonSequence(task,brief:true);
+                float seconds=0;
+                Check(lesson.Count<=3,"short lesson shot limit");
+                for(int i=0;i<lesson.Count;i++)
+                {
+                    seconds+=lesson.Duration;
+                    lesson.Tick(20);
+                    Check(!lesson.Recapping && lesson.MotionTime==1,"unexpected recap");
+                    if(!lesson.Result) lesson.Next();
+                }
+                Check(seconds<=12,"short lesson duration");
+                if(expand && lesson.CanReview)
+                {
+                    lesson.ReviewAll();
+                    Check(lesson.Index==0 && !lesson.Short && !lesson.Finished,"optional review");
+                    for(int i=0;i<lesson.Count;i++){ lesson.Tick(20); lesson.Next(); }
+                }
+                else lesson.Next();
+                Check(lesson.Ready(task),"return to the actual objective");
+            }
+        }
+        Console.WriteLine("Five short lessons and optional full reviews passed");
         int clips=0;
         foreach(var sequence in new[]{new LessonSequence(TaskId.Garden),new LessonSequence(TaskId.Pool),
             new LessonSequence(TaskId.PlantKit),new LessonSequence(TaskId.Collection),

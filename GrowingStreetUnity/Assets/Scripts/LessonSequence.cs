@@ -51,7 +51,17 @@ namespace GrowingStreet
     sealed class LessonSequence
     {
         public readonly TaskId objective;
-        readonly LessonStep[] shots;
+        LessonStep[] shots;
+        readonly LessonStep[] library;
+        public bool Short=>shots!=library;
+        public bool CanReview=>Short && Result && Phase>=1 && !Finished;
+        public void ReviewAll()
+        {
+            if(!CanReview) return;
+            shots=library;
+            Index=0;
+            Replay();
+        }
         public int Index { get; private set; }
         public float Phase { get; private set; }
         public int Count=>shots.Length;
@@ -64,7 +74,7 @@ namespace GrowingStreet
         public bool Result=>Index==Count-1;
         public bool Finished { get; private set; }
 
-        public LessonSequence(TaskId task,Practice practice=Practice.Story)
+        public LessonSequence(TaskId task,Practice practice=Practice.Story,bool brief=false)
         {
             if((task==TaskId.Done)!=(practice!=Practice.Story)) throw new ArgumentException(nameof(practice));
             activity=practice;
@@ -93,6 +103,10 @@ namespace GrowingStreet
                     new(Clip.Fill,"Fill at clean tap",3.1f,47),
                     new(Clip.Pour,"Water, then stop",3.6f,46),
                     new(Clip.Moist,"Moist soil",1.9f)},
+                TaskId.Fill=>new LessonStep[]{
+                    new(Clip.Fill,"Fill at clean tap",3.1f,47),
+                    new(Clip.Pour,"Water once",3.6f,46),
+                    new(Clip.Moist,"Moist soil",1.9f)},
                 TaskId.Collection=>new LessonStep[]{
                     new(Clip.Reuse,"Reuse",3),
                     new(Clip.Recycle,"Recycle",3),
@@ -112,12 +126,23 @@ namespace GrowingStreet
                     new(Clip.Pour,"Water once",3.8f),new(Clip.Moist,"Moist soil",2.1f)},
                 _=>throw new ArgumentOutOfRangeException(nameof(task))
             };
+            library=shots;
+            if(brief)
+                shots=task switch
+                {
+                    TaskId.Garden=>new[]{library[0],library[1],library[2]},
+                    TaskId.Pool=>new[]{library[0],library[2],library[3]},
+                    TaskId.PlantKit=>new[]{library[1],library[2],library[3]},
+                    TaskId.Collection=>new[]{library[0],library[1],library[2]},
+                    _=>library
+                };
         }
 
         // The manual result step recaps the same clips before holding the outcome.
         // Its progress bar spans the entire recap. A clip has its own local clock.
         const float RecapSeconds=1.24f;
-        public float Duration=>shots[Index].duration+(Result?RecapSeconds*Index:0);
+        bool Recap=>Result && !Short && objective!=TaskId.Fill;
+        public float Duration=>shots[Index].duration+(Recap?RecapSeconds*Index:0);
         public void TogglePause()
         {
             if(!Finished && Phase<1) Paused=!Paused;
@@ -126,8 +151,8 @@ namespace GrowingStreet
         {
             Phase=phase;
             float elapsed=phase*Duration;
-            ShotIndex=Result?Math.Min(Index,(int)(elapsed/RecapSeconds)):Index;
-            MotionTime=Result?Math.Min(1,(elapsed-ShotIndex*RecapSeconds)/
+            ShotIndex=Recap?Math.Min(Index,(int)(elapsed/RecapSeconds)):Index;
+            MotionTime=Recap?Math.Min(1,(elapsed-ShotIndex*RecapSeconds)/
                 (Recapping?RecapSeconds:Current.duration)):phase;
             if(Phase>=1) MotionTime=1;
         }

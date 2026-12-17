@@ -254,6 +254,8 @@ namespace GrowingStreet
             Transform backwater=null;
             Transform[] rain=null;
             var fish=river?RiverLife(root):null;
+            var wings=kind==3 && !still?new Transform[2]:null;
+            var bird=wings!=null?Dove(root,wings):null;
             AirScene air=kind==0?new AirScene(root,walks[3].rig):null;
             if(kind==2)
             {
@@ -271,6 +273,7 @@ namespace GrowingStreet
                     var focus=anchor+Vector3.right*(kind==3?Mathf.Lerp(2.01f,.32f,wide):0);
                     Shot(focus+new Vector3(.85f+1.08f*wide,2.32f+1.07f*wide,-2.61f),focus,54);
                     SwimAway(fish,t);
+                    if(bird) BirdAtWater(bird,wings,t,anchor);
                 }
                 else if(kind==0)
                 {
@@ -343,11 +346,11 @@ namespace GrowingStreet
             // Keep the school and the spreading edge together in the summary.
             if(river)
             {
-                // Photograph the current frame without rewinding the fish.
-                Shot(anchor+new Vector3(1.19f,3.91f,-2.32f),anchor+new Vector3(.35f,0,-.24f),51);
+                // A separate still camera must not flash its framing into the film.
+                yield return ReviewPhoto(1,anchor+new Vector3(1.19f,3.91f,-2.32f),anchor+new Vector3(.35f,0,-.24f),51);
             }
-            yield return ReviewPhoto(1,eye,subject,lens);
-            if(kind==3 && !still) yield return CareCutaway(root);
+            else yield return ReviewPhoto(1,eye,subject,lens);
+            if(bird) yield return CareCutaway(root,bird,wings);
             outcomeLabel=null;
             negative=false;
             root.gameObject.SetActive(false);

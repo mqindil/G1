@@ -273,7 +273,21 @@ Go to the lookout|روح للمطلّ
 Find bottle desk|روح لشباك البلاستيك
 Find the bin|روح لصندوق الباقي
 Go to the corner|روح للناصية
-Find the phone|روح لنقطة الاتصال""".splitlines()
+Find the phone|روح لنقطة الاتصال
+Bondok needs help|بندق محتاج مساعدة
+Gloves|قفازات
+Tank|خزّان
+Pump|مضخة
+Soil|تربة
+Roots|جذور
+Bean|حبّة فول
+Clean water|ميّه نظيفة
+Ripe bean|فول ناضج
+Basket|سلّة
+Cup|كوب
+Tin|علبة معدن
+Bin|صندوق
+""".splitlines()
 pairs=[s.split('|') for s in rows]
 assert len(set(x[0] for x in pairs))==len(pairs)
 assets=Path(__file__).resolve().parents[1]/'Assets'

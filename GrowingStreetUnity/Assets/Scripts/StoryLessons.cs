@@ -47,6 +47,7 @@ namespace GrowingStreet
             if(d.Index>0) Button(Area(r,.027f,.834f,.218f,.15f),820,null,"Previous",()=>LessonInput(-1),false,Glyph.Back);
             Button(Area(r,.26f,.834f,.205f,.15f),821,null,"Replay",()=>LessonInput(0),false,Glyph.Replay);
             if(d.Phase<1) Button(Area(r,.48f,.834f,.20f,.15f),823,null,d.Paused?"Resume":"Pause",d.TogglePause,false,d.Paused?Glyph.Play:Glyph.Pause);
+            if(d.CanReview) Button(Area(r,.48f,.834f,.20f,.15f),824,null,"Review",ReviewLesson,false,Glyph.Replay);
             var next=Area(r,.695f,.834f,.278f,.15f);
             string label=result?"Start Task":"Next";
             if(d.Phase>=1) Button(next,822,null,label,()=>LessonInput(1),true,result?Glyph.Play:Glyph.Next);
@@ -99,6 +100,13 @@ namespace GrowingStreet
             }
         }
 
+        void ReviewLesson()
+        {
+            buttons.Clear();
+            touchButtons.Clear();
+            demonstration?.ReviewAll();
+        }
+
         void LessonInput(int direction)
         {
             buttons.Clear();
@@ -119,13 +127,18 @@ namespace GrowingStreet
             Vector3 home=supervisor?supervisor.position:Vector3.zero;
             Quaternion facing=supervisor?supervisor.rotation:Quaternion.identity;
             var shadows=hamza.Skin.shadowCastingMode;
-            var sequence=new LessonSequence(task,activity);
+            bool brief=activity==Practice.Story;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if(capturePending) brief=false;
+#endif
+            var sequence=new LessonSequence(task,activity,brief);
             bool bed=activity is Practice.Beans or Practice.Harvest;
-            bool waterEffects=task==TaskId.PlantKit || activity==Practice.Beans;
+            bool fig=task is TaskId.PlantKit or TaskId.Fill;
+            bool waterEffects=fig || activity==Practice.Beans;
             buttons.Clear();
             touchButtons.Clear();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if(capturePending) SetInspectionStep(sequence);
+            if(capturePending && inspect!=Inspection.FigPractice) SetInspectionStep(sequence);
 #endif
             demonstration=sequence;
             int last=-1;
@@ -153,7 +166,7 @@ namespace GrowingStreet
                     float t=sequence.MotionTime;
                     if(task==TaskId.Garden) CollectShot(clip,t);
                     else if(task==TaskId.Pool) PumpShot(clip,t);
-                    else if(task==TaskId.PlantKit) FigShot(clip,t);
+                    else if(fig) FigShot(clip,t);
                     else if(bed) BedShot(clip,t);
                     else if(activity==Practice.Lunch) LunchShot(clip,t);
                     else SampleShot(clip,t);
@@ -176,7 +189,7 @@ namespace GrowingStreet
                 if(waterEffects) ResetWaterShot();
                 if(bed) bedRoots[demoIndex].gameObject.SetActive(true);
                 if(samples) { samples.gameObject.SetActive(false); Destroy(samples.gameObject); }
-                if(task==TaskId.PlantKit)
+                if(fig)
                 {
                     tree.localPosition=Vector3.up*FigHeight;
                     rootBall.localPosition=Vector3.up*BulbHeight;

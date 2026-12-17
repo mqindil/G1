@@ -47,3 +47,11 @@ Brake on the landing before either end of the flight. Apply the existing ankle, 
 StrideTest passed approach braking both ways at 24/30/60/90/120 Hz, 16 near-plane combinations, 12,003 stair ankle positions and 129,600 shoe placements. These checks do not run CharacterController, Physics or the skinned mesh in Unity.
 
 Phone — in the bedroom drag left to run to the stair entrance. Keep the stick forward on descent, reverse, then stop on the landing. Tap camera, walk up to the door and drag right to turn. Expect a slowdown before the flight, no wall visible through the lens and a stable stop. Switch back to watch both shoes while digging.
+
+## 5 · Watch, act, then learn the next step
+
+Five short story lessons show three motions each with no compulsory recap, keeping the former full lesson available through Review. Watering now follows the child's cover action. At the end the ordinary Start Task button returns control. In the 13-second imagined water branch Bondok, the existing dove, dips towards the discoloured water, droops and reappears on the clinic table. A carer examines him. Camera snapshots no longer force a wide shot into the player's river view. No video playback or new scene. The design plan's pond example is adapted to the existing Nile checkpoint. Hamza stays the protagonist, and the child never handles unsafe water. No new dialogue was recorded.
+
+Five short sequences and optional review, all 35 original clips, 70 simulated comparison/replay paths, 284 shaped cells and 157 live labels passed. Motion timing, beak contact, clinic framing, the care gesture and comprehension require device review.
+
+Phone — approach the garden and tap Explore. Use Next through the three movements. On the last, try Review for the long version or Start Task to return to the nursery objective. After planting, cover the roots and check for the clean tap demonstration. During the dirty-water branch watch for the bird at the Nile, the same bird at the clinic and a return to the choice or comparison. Ask what hurt the bird before reading the caption.

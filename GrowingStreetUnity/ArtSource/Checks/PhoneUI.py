@@ -39,5 +39,6 @@ for script,arrays in {
 required.update(re.findall(r'new\(Clip\.\w+,"([^"]+)"',read("LessonSequence")))
 for script in ("StreetOutcomes","WasteJourney"):
     required.update(re.findall(r'outcomeLabel="([^"]+)"',read(script)))
+required.update(re.findall(r'"([^"]+)"',read("StoryLessons").split("void LessonFocus")[1].split("void ReviewLesson")[0]))
 assert not required-set(keys),sorted(required-set(keys))
 print(len(keys),"atlas cells and",len(required),"live labels passed. Engine layout and touch still need Android.")

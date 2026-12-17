@@ -86,6 +86,38 @@ namespace GrowingStreet
             }
         }
 
+        static Transform Dove(Transform root,Transform[] wings)
+        {
+            var bird=Group(root,"Bondok",Vector3.zero);
+            Ball(bird,"Breast",Vector3.zero,new(.29f,.128f,.133f),"839396");
+            Ball(bird,"Head",new(.114f,.076f,0),Vector3.one*.107f,"526B78");
+            Ball(bird,"Eye",new(.13f,.084f,.046f),Vector3.one*.022f,"172D34");
+            Ball(bird,"Bill",new(.165f,.065f,0),new(.065f,.023f,.026f),"D59240");
+            for(int i=0;i<2;i++)
+            {
+                wings[i]=Group(bird,"Wing",Vector3.zero);
+                Ball(wings[i],"Flight feathers",new(-.04f,0,.138f*(2*i-1)),new(.175f,.044f,.323f),"A4B1B5");
+            }
+            return bird;
+        }
+
+        // Imagined exposure only. Keep the same bird through the cut to care.
+        void BirdAtWater(Transform bird,Transform[] wings,float t,Vector3 anchor)
+        {
+            float land=Ease(t,.03f,.38f), sip=Ease(t,.37f,.51f)*(1-Ease(t,.54f,.63f));
+            float weak=Ease(t,.61f,.89f);
+            float beat=Mathf.Sin(t*81);
+            bird.localPosition=new Vector3(2.07f-.87f*(1-land),.166f+.72f*(1-land)-.032f*weak,
+                -.18f+.27f*(1-land));
+            bird.localRotation=Quaternion.Euler(0,180,-55*sip-18*weak);
+            for(int i=0;i<2;i++)
+                wings[i].localRotation=Quaternion.Euler((2*i-1)*Mathf.Lerp(38*beat-29,-63+4*beat,weak),0,0);
+            float close=Ease(t,.02f,.41f);
+            Vector3 focus=Vector3.Lerp(anchor+Vector3.right*2.01f,bird.position,close);
+            Shot(focus+Vector3.Lerp(new(.85f,2.32f,-2.61f),new(-.16f,.36f,-.95f),close),focus,54-12*close);
+            if(t>.69f) outcomeLabel="Bondok needs help";
+        }
+
         sealed class AirScene
         {
             readonly Transform bird,leaves;
@@ -113,16 +145,7 @@ namespace GrowingStreet
                 for(int i=-3;i<=3;i++)
                     Ball(leaves,"Leaves",new(i*.065f,.32f,.076f*Mathf.Sin(i)),new(.19f,.71f,.18f),i%2==0?"699850":"89AA52")
                         .localRotation=Quaternion.Euler(0,0,-14*i);
-                bird=Group(root,"Dove",Vector3.zero);
-                Ball(bird,"Breast",Vector3.zero,new(.29f,.128f,.133f),"839396");
-                Ball(bird,"Head",new(.114f,.076f,0),Vector3.one*.107f,"526B78");
-                Ball(bird,"Eye",new(.13f,.084f,.046f),Vector3.one*.022f,"172D34");
-                Ball(bird,"Bill",new(.165f,.065f,0),new(.065f,.023f,.026f),"D59240");
-                for(int i=0;i<2;i++)
-                {
-                    wings[i]=Group(bird,"Wing",Vector3.zero);
-                    Ball(wings[i],"Flight feathers",new(-.04f,0,.138f*(2*i-1)),new(.175f,.044f,.323f),"A4B1B5");
-                }
+                bird=Dove(root,wings);
             }
 
             public void Pose(float t)
@@ -146,9 +169,7 @@ namespace GrowingStreet
             }
         }
 
-        // A temporary reverse angle isolates a possible untreated-water
-        // exposure from the safe garden tap. No resident changes position.
-        IEnumerator CareCutaway(Transform parent)
+        IEnumerator CareCutaway(Transform parent,Transform bird,Transform[] wings)
         {
             var room=Group(parent,"Community clinic",new(0,36,0));
             const string white="F1EEE1",green="367D76";
@@ -214,59 +235,36 @@ namespace GrowingStreet
             for(int s=-1;s<=1;s+=2)
                 Box(room,"Support",-.68f+.75f*s,.16f,-.309f,.062f,.32f,.49f,trim);
             Ball(room,"Pillow",new(-1.31f,.471f,-.309f),new(.544f,.17f,.495f),linen);
-            // A warning inset, never a depiction of a child drinking.
-            var counter=Group(room,"Untreated sample",new(0,0,1.10f));
-            foreach(int s in new[]{-1,1})
-                Box(counter,"Support",s*.68f,.38f,0,.065f,.76f,.48f,wood);
-            Box(counter,"Surface",0,.813f,0,1.63f,.12f,.61f,"B59167");
-            Shape(counter,"Cup",PrimitiveType.Cylinder,new(0,.969f,0),new(.151f,.095f,.151f),white);
-            var sample=Shape(counter,"Untreated water",PrimitiveType.Cylinder,new(0,1.067f,0),new(.137f,.004f,.137f),"777343");
-            var warning=Group(counter,"Unsafe source",new(0,1.05f,.108f));
-            foreach(int sign in new[]{-1,1})
-                Box(warning,"Cross",0,0,0,.022f,.236f,.018f,"AC462B").localRotation=Quaternion.Euler(0,0,sign*45);
-            outcomeLabel="Untreated water • possible illness";
-            for(float t=0;t<1;t+=FilmDelta/2.27f)
-            {
-                var aim=sample.position-Vector3.up*.041f;
-                warning.localScale=Vector3.one*Ease(t,.32f,.54f);
-                Shot(aim+new Vector3(.04f,.281f-.112f*t,.43f),aim,42);
-                cutFade=Ease(t,.83f,1);
-                yield return null;
-            }
-            counter.gameObject.SetActive(false);
-            var patient=Group(room,"Visitor",new(-.36f,0,-.06f));
+            // The same dove rests on the linen in the temporary clinic.
+            var counter=Group(room,"Exam table",new(-.39f,0,.55f));
+            foreach(int side in new[]{-1,1})
+                Box(counter,"Support",side*.33f,.37f,0,.06f,.74f,.44f,wood);
+            Box(counter,"Surface",0,.77f,0,.88f,.06f,.49f,green);
+            Box(counter,"Linen",0,.813f,0,.74f,.026f,.44f,white);
+            bird.localPosition=room.localPosition+new Vector3(-.32f,.892f,.55f);
             var nurse=Group(room,"Care worker",new(.21f,0,.056f));
-            patient.localRotation=Quaternion.Euler(0,8,0);
-            nurse.localRotation=Quaternion.Euler(0,-66,0);
-            patient.localScale=Vector3.one*1.12f;
+            nurse.localRotation=Quaternion.Euler(0,-45,0);
             nurse.localScale=Vector3.one*1.10f;
-            var guest=new FamilyRig(patient,walks[3].rig);
             var carer=new FamilyRig(nurse,caretaker);
             Box(carer.Chest,"Care badge",-.086f,.257f,.148f,.094f,.106f,.016f,white);
             Box(carer.Chest,"Badge detail",-.086f,.28f,.159f,.072f,.021f,.01f,green);
             outcomeLabel="Care at the clinic";
-            for(float t=0;t<1;t+=FilmDelta/3.19f)
+            for(float t=0;t<1;t+=FilmDelta/5.46f)
             {
-                cutFade=1-Ease(t,0,.13f);
-                float examine=Ease(t,.07f,.36f)*(1-Ease(t,.72f,.96f));
-                guest.SeatedVisitor(t);
+                float examine=Ease(t,.12f,.43f)*(1-Ease(t,.60f,.85f));
+                float recover=Ease(t,.61f,.94f);
+                bird.localRotation=Quaternion.Euler(0,0,Mathf.Lerp(-15,6,recover));
+                for(int i=0;i<2;i++)
+                    wings[i].localRotation=Quaternion.Euler((1-2*i)*(44+18*recover+3*Mathf.Sin(t*29)),0,0);
                 carer.Idle(t*3,.5f);
-                carer.Chest.localRotation=Quaternion.Euler(15*examine,0,0);
-                var shoulder=guest.RightArm.position+patient.right*.049f+Vector3.up*.047f;
-                var touch=carer.Grip(Vector3.Lerp(nurse.TransformPoint(new(.20f,.82f,.11f)),shoulder,examine),
-                    nurse.rotation*Quaternion.Euler(-44*examine,0,0));
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                if(inspect==Inspection.ClinicFilm && examine>.995f)
-                {
-                    Debug.Assert(Vector3.Distance(touch,shoulder)<.026f,"Care gesture missed shoulder");
-                    float ankle=room.position.y+Stride.AnkleHeight(0,false)*patient.lossyScale.y;
-                    Debug.Assert(Mathf.Abs(guest.Joint(11).y-ankle)<.012f && Mathf.Abs(guest.Joint(14).y-ankle)<.012f,
-                        "Seated visitor shoes lost floor contact");
-                }
-#endif
-                carer.Head.localRotation=Quaternion.Euler(12+4*Mathf.Sin(12*t),-9,0);
-                var aim=room.position+new Vector3(-.04f,1.081f,0);
-                Shot(aim+new Vector3(.218f-.33f*t,.183f,2.83f-.35f*Ease(t,.05f,.98f)),aim,45);
+                carer.Chest.localRotation=Quaternion.Euler(19*examine,0,0);
+                carer.Head.localRotation=Quaternion.Euler(21+5*examine,-6,0);
+                var rest=nurse.TransformPoint(new(.20f,.82f,.11f));
+                var touch=bird.position+new Vector3(.05f,.17f,-.04f);
+                carer.Grip(Vector3.Lerp(rest,touch,examine),nurse.rotation*Quaternion.Euler(-49*examine,0,0));
+                float reveal=Ease(t,.03f,.49f);
+                var aim=Vector3.Lerp(bird.position,room.position+new Vector3(-.14f,1.27f,.33f),reveal);
+                Shot(aim+Vector3.Lerp(new(-.06f,.22f,.91f),new(-.23f,.18f,2.13f),reveal),aim,44);
                 yield return null;
             }
         }
