@@ -156,30 +156,37 @@ for i in range(-5,6):
     c='E6AE52' if i%2==0 else 'FFF2D4'
     x=.266*i
     for j in range(7):
-        def hem(k):return (x+.131*cos(pi*k/7),1.97-.089*sin(pi*k/7),1.152)
-        face([(x,1.97,1.152),hem(j+1),hem(j)],c)
-        face([(x,1.97,1.152),hem(j),hem(j+1)],c)
+        def hem(k,z):return (x+.131*cos(pi*k/7),1.97-.089*sin(pi*k/7),z)
+        face([(x,1.97,1.152),hem(j+1,1.152),hem(j,1.152)],c)
+        face([(x,1.97,1.148),hem(j,1.148),hem(j+1,1.148)],c)
+        face([hem(j,1.152),hem(j+1,1.152),hem(j+1,1.148),hem(j,1.148)],c)
 for s in (-1,1):
     x=s*1.29
     pole((x,1.728,-.26),(x,2.15,1.119),.035,cedar)
     pole((x,1.407,-.26),(x,1.932,.382),.033,cedar)
     for j in range(3):box(s*1.339,.15+.247*j,.483,.074,.233,.054,'965537')
-for k in (-1,0,1):
-    center=k*.88
-    box(center,.941,.392,.825,.080,.057,'DBA266')
-    box(center,.775,.49,.226,.144,.026,ink)
-    # Thin return lips and corner pins on the three existing produce trays.
+# Four front boxes and two raised boxes leave a view through to the vendor.
+# Build them in the same packet as the fruit, on the existing .816 m counter.
+for k,tone in enumerate(['A3C941','F8901C','CB4428','F59827','ED811F','EBC346']):
+    rear=k>=4
+    center=[-.975,-.325,.325,.975,-.975,.975][k]
+    mid=-.20 if rear else .20
+    floor=.816+(.157 if rear else 0)
+    if rear:
+        box(center,.8945,mid,.61,.157,.37,'775039')
+    box(center,floor+.038,mid,.622,.076,.38,'875234')
     for side in (-1,1):
-        box(center+side*.401,.935,0,.028,.060,.73,'BD895B')
-        pole((center+side*.372,.943,.418),(center+side*.372,.943,.426),.012,gold,n=6)
-    for i in range(4):
-        x=center+(i-1.5)*.197
-        for j in range(3):
-            z=(j-1)*.193+(.015 if not i%2 else -.008)
-            r=rng.uniform(.081,.095)
-            h=r*(1.10 if k==1 else 1)
-            y=.945+h*.89
-            base=colour(['F39822','A0C43E','CD3F24'][k+1],rng.uniform(.87,1.13))
+        box(center+side*.30,floor+.112,mid,.022,.072,.38,'B17A4C')
+        box(center,floor+.106,mid+side*.18,.578,.060,.02,'B57C51')
+        pole((center+side*.267,floor+.11,mid+.19),(center+side*.267,floor+.11,mid+.193),.007,'65462D',n=5)
+    for i in range(3):
+        x=center+(i-1)*.183
+        for j in range(2):
+            z=mid+(j-.5)*.168
+            r=rng.uniform(.075,.083)
+            h=r*(1.10 if k==5 else 1)
+            y=floor+.076+h*.88
+            base=colour(tone,rng.uniform(.90,1.09))
             def fruit(t,u):
                 a=pi*2*u/9
                 f=[.17,.67,1,.92,.58,.13][t]
@@ -191,8 +198,29 @@ for k in (-1,0,1):
             if (i+j)%2==0:
                 v=V((x+.009,y+h+.012,z)); d=V((.062,.026,-.03)); e=V((.01,0,.018))
                 for side in [-1,1]:face([v,v+d*.55+e*side,v+d,v+d*.55-e*side],'528235')
-# Centred brass motif on the stall.
-for k in (-1,0,1):rosette(k*.88,.771,.507,.061)
+# Balance suspended from a short cantilever on the cedar beam.
+# At z=0 the diagonal stays run at y=1.808, so use the high cedar beam behind.
+brass='B88945'
+x=.78
+box(x,2.338,-.171,.055,.056,.392,'73472C')
+box(x,2.378,-.31,.055,.025,.082,'73472C')
+pole((x,2.31,0),(x,1.825,0),.012,brass)
+pole((x,1.705,-.039),(x,1.705,.036),.141,'805734',n=24)
+pole((x,1.705,.036),(x,1.705,.044),.13,brass,n=24)
+pole((x,1.705,.044),(x,1.705,.046),.115,'FFE6B9',n=24)
+for tick in range(24):
+    a=tick*pi/12
+    def dial(radius):return (x+radius*sin(a),1.705+radius*cos(a),.047)
+    pole(dial(.081 if tick%3==0 else .092),dial(.104),.003,'583927',n=4)
+pole((x,1.705,.05),(x,1.78,.05),.006,'A23121',.002,5)
+pole((x,1.705,.046),(x,1.705,.058),.013,brass)
+pole((x,1.567,0),(x,1.53,0),.012,brass)
+for i in range(3):
+    a=2*pi*i/3
+    pole((x,1.53,0),(x+.17*cos(a),1.34,.17*sin(a)),.005,'684525',n=5)
+pole((x,1.28,0),(x,1.34,0),.103,'AC7639',.179,20)
+pole((x,1.34,0),(x,1.35,0),.181,'E2B765',n=20)
+pole((x,1.35,0),(x,1.351,0),.165,'8A602D',n=20)
 start('Bunting')
 # Four metres of sagging cord on either side of the centre. End bolts
 # land on the inner corners of the two villas and above the market street.

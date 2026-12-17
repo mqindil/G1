@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**18 December 2026 · Environment** — Resume on feature/maadi-restoration after 0214f34. Reuse the current home, open sorting targets and packed stall. Preserve the character decisions below. [Environment checkpoint](docs/visual.md#environment-references)
+
 **18 December 2026 · Characters** — Continue from the latest verified branch tip. Rebuild both neighbours together. Do not assign the three unconfirmed heights. [Character checkpoint](docs/visual.md#character-sheets)
 
 **18 December 2026** — Resume at the verified branch tip. Run CourtyardLight steps 1–4, then check the district, station handoffs and paired labels. Keep the Android snapshots separate. [Visual checkpoint](docs/visual.md)

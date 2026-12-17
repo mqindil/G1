@@ -119,7 +119,7 @@ namespace GrowingStreet
             var boundary=planter.gameObject.AddComponent<BoxCollider>();
             boundary.center=Vector3.up*(GardenReach.BedTop*.5f);
             boundary.size=new Vector3(2*GardenReach.HalfWidth,GardenReach.BedTop,2*GardenReach.HalfDepth);
-            string[] stone = { "B88D6C", "A67C5D", "CBA381" };
+            string[] stone = { "E1C699", "CCAF86", "E9D4B1" };
             for (int row = 0; row < 2; row++)
             {
                 float y = .061f + row * .113f;

@@ -1,5 +1,7 @@
 # Project state • 17 December 2026
 
+**18 December 2026 · Environment** — The environment pass covers the home, sorting area, planter stone, stall and Corniche. C01–C12 logic and v1 persistence remain unchanged. [Environment checkpoint](docs/visual.md#environment-references)
+
 **18 December 2026 · Characters** — Seven existing roles now use sheet-based models. Three additional children remain outside the scene. [Character checkpoint](docs/visual.md#character-sheets)
 
 **18 December 2026** — C12 and the C04 fix are on 4813ad0. Lighting through bilingual presentation now have source changes. Device acceptance is open. [Visual checkpoint](docs/visual.md)

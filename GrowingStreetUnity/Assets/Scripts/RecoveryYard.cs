@@ -302,6 +302,13 @@ namespace GrowingStreet
                     Ball(seedPot,"Sprout",new(.028f*j,.157f,.01f),new(.076f,.142f,.083f),"619849")
                         .localRotation=Quaternion.Euler(0,0,-37*j);
             }
+            // Keep the tool silhouette clear when the notebook and pots appear.
+            Box(desk,"Tool board",0,1.477f,.228f,1.69f,.642f,.04f,"AD7950");
+            foreach(int side in new[]{-1,1})
+                Box(desk,"Cedar beam",0,1.477f+side*.298f,.196f,1.69f,.046f,.024f,"774629");
+            for(int row=0;row<4;row++)
+                for(int column=-8;column<=8;column++)
+                    Box(desk,"Peg socket",column*.091f,1.259f+row*.138f,.207f,.017f,.017f,.002f,"543422");
             // Two supports and clips keep the shared trowel above the counter.
             Box(desk,"Cedar beam",0,1.51f,.182f,1.66f,.129f,.052f,"976F4D");
             foreach(int side in new[]{-1,1})
@@ -316,7 +323,16 @@ namespace GrowingStreet
             for(int i=0;i<3;i++)
             {
                 var bin=Group(fixedParts,Materials[i]+" tray",Bay(i));
-                Box(bin,"Bin",0,.28f,0,.642f,.56f,.55f,BinPaint[i],true);
+                Box(bin,"Bin",0,.28f,0,.642f,.56f,.55f,i==2?"465C4F":"545B59",true);
+                // Preserve the colour keys and open drop slots. The 68 mm
+                // between adjacent bins takes two 24 mm wheels.
+                Box(bin,"Sorting stripe",0,.475f,-.278f,.633f,.068f,.006f,BinPaint[i]);
+                foreach(int side in new[]{-1,1})
+                {
+                    Vector3 hub=new(side*.321f,.078f,.173f);
+                    Rod(bin,hub,hub+Vector3.right*(side*.024f),.078f,"25302E");
+                    Rod(bin,hub+Vector3.right*(side*.024f),hub+Vector3.right*(side*.028f),.031f,"8D9490");
+                }
                 Box(bin,"Bin lip",0,.547f,-.265f,.65f,.061f,.049f,"F1DDB9");
                 foreach(int side in new[]{-1,1}) Box(bin,"Tray side",.302f*side,.6f,0,.042f,.16f,.55f,BinPaint[i]);
                 Box(bin,"Sample card",0,.32f,-.282f,.42f,.254f,.018f,"143843");

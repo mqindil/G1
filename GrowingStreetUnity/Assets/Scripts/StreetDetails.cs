@@ -232,6 +232,8 @@ namespace GrowingStreet
             Box(fittings,"Crate",Stand.x+1.54f,.38f,Stand.z-.94f,.272f,.76f,1.66f,"A87548",true);
             var seat=Group(fittings,"Market bench",new Vector3(-2.46f,0,-16.16f));
             Box(seat,"Seat",0,.458f,0,.61f,.13f,2.06f,"AD7042",true);
+            for(int slat=-1;slat<=1;slat++)
+                Box(seat,"Slat",-.2225f,.758f+.125f*slat,0,.02f,.11f,2.06f,"B37D51");
             Box(seat,"Back",-.27f,.758f,0,.075f,.39f,2.06f,"A46238",true);
             foreach(int end in new[]{-1,1})
             {
@@ -344,6 +346,9 @@ namespace GrowingStreet
             for(int i=-24;i<=24;i++)
             {
                 Box(root,"Quay post",-20.29f,.61f,i*1.08f,.086f,.91f,.086f,Iron);
+                if(i<24)
+                    for(int bar=1;bar<=3;bar++)
+                        Box(root,"Quay spindle",-20.29f,.648f,i*1.08f+bar*.27f,.028f,.696f,.028f,Iron);
                 if(i%4==0) Box(root,"Finial",-20.29f,1.09f,i*1.08f,.128f,.10f,.128f,"B3A071");
             }
             for(int s=-1;s<=1;s+=2)
@@ -383,10 +388,6 @@ namespace GrowingStreet
                 string stripe=j%2==0?"E6AE52":"FFF2D4";
                 Box(stall,"Canvas",.266f*(j-5),2.34f,.27f,.266f,.044f,1.78f,stripe).localRotation=Quaternion.Euler(12,0,0);
                 Box(stall,"Valance",.266f*(j-5),2.061f,1.13f,.266f,.198f,.043f,stripe);
-            }
-            for(int j=-1;j<=1;j++)
-            {
-                Box(stall,"Crate",j*.88f,.871f,0,.83f,.155f,.80f,"AF804B");
             }
             // The roof over the merchant joins the sloped canvas to the
             // back shutter. Block the boom without closing the customer aisle.

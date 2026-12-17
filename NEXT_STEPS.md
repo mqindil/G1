@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**18 December 2026 · Environment** — Compare the home, task reach, stall dial and river sight lines in 6000.0.58f2. Check both languages and cameras before device acceptance. [Environment checkpoint](docs/visual.md#environment-references)
+
 **18 December 2026 · Characters** — Validate the seven roles, preserved grip radius, reach, cane, planter clearance and camera in Unity 6000.0.58f2. Keep three children unplaced. [Character checkpoint](docs/visual.md#character-sheets)
 
 **18 December · Current** — [Visual implementation and pending capture](docs/visual.md). Keep the station ledger for C01–C12.

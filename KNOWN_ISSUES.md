@@ -1,5 +1,7 @@
 # Issues and limitations
 
+**18 December 2026 · Environment** — Blender previews omit Unity lighting, people and gameplay. The workshop still uses a card. Check the balcony camera, fabric contact and sorting approach on device. [Environment checkpoint](docs/visual.md#environment-references)
+
 **18 December 2026 · Characters** — Facial likeness, movement, cane support, skinning, garment seams and first-person alignment require Unity comparison to the character sheets. [Character checkpoint](docs/visual.md#character-sheets)
 
 **18 December 2026** — Confirm Arabic minimum size and clipping in compact cards, market rows, RTL counters, district projection and shader cost on device. C12 is at the original courtyard. [Visual checkpoint](docs/visual.md)

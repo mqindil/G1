@@ -1,5 +1,7 @@
 # Verification ledger
 
+**18 December 2026 · Environment** — Environment checks use .NET reference assemblies, exported geometry and simulated input. The Editor, PlayMode and phone run remain outstanding. [Environment checkpoint](docs/visual.md#environment-references)
+
 **18 December 2026 · Characters** — Character regeneration matched nine packets. Ten bind rigs and the scaled planting reach passed offline checks. Unity acceptance remains open. [Character checkpoint](docs/visual.md#character-sheets)
 
 **18 December 2026** — External checks only. No Unity import, shader build, Editor play, APK or phone measurement. See the block ledger for exact coverage. [Visual checkpoint](docs/visual.md)

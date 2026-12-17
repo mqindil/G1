@@ -1,5 +1,7 @@
 # Our Growing Street · 17 ديسمبر 2026
 
+**18 December 2026 · Environment** — Environment source and offline reviews follow 0214f34. Runtime visual approval is pending. [Environment checkpoint](docs/visual.md#environment-references)
+
 **18 December 2026 · Characters** — Character batch follows f516ed1. Check model renders and unresolved visual differences before acceptance. [Character checkpoint](docs/visual.md#character-sheets)
 
 **18 December · Current** — [Visual implementation and pending capture](docs/visual.md). Keep the station ledger for C01–C12.
