@@ -1,5 +1,7 @@
 # Our Growing Street · 17 ديسمبر 2026
 
+**18 December 2026 · Characters** — Character batch follows f516ed1. Check model renders and unresolved visual differences before acceptance. [Character checkpoint](docs/visual.md#character-sheets)
+
 **18 December · Current** — [Visual implementation and pending capture](docs/visual.md). Keep the station ledger for C01–C12.
 **17 December · V2** — C12 and the C04 repair ID are restored in source. Unity and phone acceptance remain open. [Recovery, evidence and phone checks](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Earlier plans below are historical.
 

@@ -14,7 +14,10 @@ ROOT, CHEST, HEAD, LA, LE, LH, RA, RE, RH, LT, LK, LF, RT, RK, RF = range(15)
 TAU = 2*pi
 WHITE = "ffffff"
 GOLD = "e6a942"
-SKINS = ["da996d", "bc805a", "cf926d", "c38964", "bc8059", "ca8d68"]
+SKINS = ["dd976b", "bd7e57", "c88b64", "b77a55", "b47654", "bf815f"]
+# Additional sheet figures share the nearest existing skeleton and clip set.
+names=["Hamza","Omar","Grandma","Grandpa","Vendor","Walker",
+       "Neighbour","Schoolgirl","Schoolboy","OlderGirl"]
 
 
 def vec(x=0, y=0, z=0):
@@ -48,11 +51,13 @@ def blend(bone, other, t):
 
 class Model:
     def __init__(self, who):
+        self.role=who
+        who=[0,1,2,3,4,5,3,1,1,1][who]
         self.id = who
         self.vertices, self.faces = [], []
         self.skin = SKINS[who]
         self.rng = np.random.default_rng(352+who)
-        self.head_scale = [1.015,1.058,1.008,1.002,.96,.966][who]
+        self.head_scale = [1.39,1.36,1.12,1.07,1.10,1.07,1.06,1.57,1.62,1.37][self.role]
         self.chin = [1.221,1.221,1.229,1.226,1.225,1.232][who]
         self.joints = [vec(0,.71),vec(0,.796),vec(0,self.chin+.032,-.009)]
         for s in (-1,1):
@@ -60,10 +65,13 @@ class Model:
         for s in (-1,1):
             self.joints.extend([vec(s*.085,.713),vec(s*.087,.413,.035),vec(s*.091,.091)])
         # Narrow the boys' shoulders and taper the adult silhouettes separately.
-        self.width = [.974,.90,.961,.985,.936,.905][who]
+        self.width = [.974,1.02,1.055,1.07,1.06,1.01][who]
         for joint in self.joints[3:9]:
             joint[0]*=self.width
         self.is_head = False
+        if self.role==3:
+            self.joints[4]=vec(-.232,.929,-.057)
+            self.joints[5]=vec(-.247,.815,.129)
 
     def vertex(self, p, bone, color, uv=(0,0,0)):
         if self.is_head:
@@ -83,6 +91,10 @@ class Model:
                 width=.914+(width-.914)*t*t*(3-2*t)
                 p[2]*=.925-.035*t*t*(3-2*t)
             p[0]*=width
+            if self.role==3 and (bone if isinstance(bone,int) else bone[0]) in (LA,LE,LH):
+                # Bend Gedo's forearm towards the support in the rest pose.
+                t=min(1,max(0,(.925-p[1])/.199))
+                p+=vec(-.008*t,.089*t,.092*t-.032*sin(pi*t))
         if isinstance(bone,int):
             bone = (bone,bone,0)
         self.vertices.append((p,bone,color,uv))
@@ -140,8 +152,16 @@ class Model:
         for i in range(1,len(points)-1):
             self.faces.append((start,start+i,start+i+1))
 
-    def save(self,path):
+    def write(self,out):
+        # Keep ankle, wrist and hip coordinates in clip space. Fit just the
+        # crown-to-chin interval, with a common bind height per rig.
+        top=max(p[1] for p,*_ in self.vertices)
+        bind=1.5625 if self.id<2 else 1.5
+        for p,bone,*_ in self.vertices:
+            if bone[0]==HEAD and p[1]>self.chin:
+                p[1]=self.chin+(p[1]-self.chin)*(bind-self.chin)/(top-self.chin)
         pos = np.array([v[0] for v in self.vertices])
+        assert abs(pos[:,1].max()-bind)<1e-6 and abs(pos[:,1].min())<1e-6
         faces = np.array(self.faces)
         a,b,c = pos[faces].transpose(1,0,2)
         normals = np.zeros_like(pos)
@@ -151,16 +171,13 @@ class Model:
         normals /= np.maximum(1e-10,np.linalg.norm(normals,axis=1,keepdims=True))
         assert len(pos)<65536 and np.isfinite(pos).all() and np.abs(pos).max()<2
         assert faces.min()>=0 and faces.max()<len(pos)
-        with gzip.GzipFile(str(path),"wb",mtime=0) as out:
-            out.write(struct.pack("<4sHHI",b"OGS1",len(self.joints),len(pos),faces.size))
-            out.write(np.asarray(self.joints,"<f4").tobytes())
-            for i,(p,bone,col,(u,v,kind)) in enumerate(self.vertices):
-                out.write(struct.pack("<3h3bHH7B",*np.rint(p*16000).astype(int),
-                    *np.rint(normals[i]*127).astype(int),round(u*65535),round(v*65535),
-                    *np.rint(col).astype(int),kind,*bone))
-            out.write(faces.astype("<u2").tobytes())
-        print(path,len(pos),len(faces),path.stat().st_size)
-
+        out.write(struct.pack("<4sHHI",b"OGS1",len(self.joints),len(pos),faces.size))
+        out.write(np.asarray(self.joints,"<f4").tobytes())
+        for i,(p,bone,col,(u,v,kind)) in enumerate(self.vertices):
+            out.write(struct.pack("<3h3bHH7B",*np.rint(p*16000).astype(int),
+                *np.rint(normals[i]*127).astype(int),round(u*65535),round(v*65535),
+                *np.rint(col).astype(int),kind,*bone))
+        out.write(faces.astype("<u2").tobytes())
 
     def expression(self,shape):
         # Follow the cheek and orbital curvature. The iris sits on the same
@@ -171,7 +188,7 @@ class Model:
             return (front+back)*.5+(front-back)*.5*sqrt(max(0,1-a*a))+.017*a*a
         for side in (-1,1):
             def lid(t,upper):
-                return .104+.0016*t+((.0109,.0116,.0098,.0094)[self.id] if upper else -.0080)*max(0,1-t*t)**.77
+                return .104+.0016*t+((.0135,.013,.0073,.007,.0078,.008)[self.id] if upper else (-.0105 if self.id<2 else -.0066))*max(0,1-t*t)**.77
             def surface(t,y,offset=0):
                 x=side*(.032+.019*t)
                 return vec(x,y,skin(x,y)+.0042+.0043*(1-t*t)-16*(y-.104)**2+offset)
@@ -186,10 +203,11 @@ class Model:
                 radii=[.00028+(.00138 if upper else .00051)*(1-t*t)**.5 for t in ts]
                 self.cord(HEAD,"37201b" if upper else "b36d52",pts,radii,6)
             # Concentric iris bands, limbal ring, highlights under the upper lid.
-            bands=[(.00004,"28181a"),(.0058,"29191a"),(.0061,"6b3621"),
+            bands=[(.00004,"201611"),(.0058,"29191a"),(.0061,"6b3621"),
                    (.0082,"915029"),(.0086,"482622"),(.0092,"402421")]
             def iris(j,u,a):
                 radius,c=bands[j]
+                radius*=1.22 if self.id<2 else .89
                 t=(-.00045+radius*sin(a))/.019
                 y=min(lid(t,True)-.00055,max(lid(t,False)+.00044,.105+radius*cos(a)))
                 self.vertex(surface(t,y,.00088),HEAD,dye(c,.92-.24*cos(a)))
@@ -201,14 +219,18 @@ class Model:
                 x=side*(.033+.023*t)
                 y=.127+.005*(1-t*t)-.0018*t+.0017*side
                 pts.append(vec(x,y,skin(x,y)+.005))
-            self.cord(HEAD,["48291e","312122","684339","705746"][self.id],pts,[.001,.0028,.0033,.0035,.0036,.0036,.0035,
+            self.cord(HEAD,["48291e","312122","684339","eee3ce","37251f","51372b"][self.id],pts,[.001,.0028,.0033,.0035,.0036,.0036,.0035,
                       .0034,.0031,.0027,.0021,.0013,.00025],7)
             self.oval(HEAD,"a4654e",vec(.009*side,.064,.0908),(.0024,.00084,.0015),8,5)
         smile=[]
         for t in np.linspace(-1,1,19):
             x=.024*t
-            y=.0415+(.0075,.008,.0068,.005)[self.id]*t*t+.001*t
+            y=.0415+(.0048,.0045,.0068,.005,.006,.004)[self.id]*t*t+.001*t
             smile.append(vec(x,y,skin(x,y)+.0036-.0015*t*t))
+        if self.role in (7,8):
+            self.oval(HEAD,"682d21",vec(0,.041,.084),(.028,.010,.004),24,10)
+            self.oval(HEAD,"fff8ec",vec(0,.045,.088),(.024,.004,.002),20,8)
+            return
         self.cord(HEAD,"864236",smile,[.00055+.00114*(1-t*t) for t in np.linspace(-1,1,19)],7)
         self.cord(HEAD,"cf8164",[p+vec(0,-.0022,.00035) for p in smile[3:-3]],.00145,6)
 
@@ -225,10 +247,15 @@ class Model:
             p=vec(root[0]*f+end[0]*curve, y+(end[1]-y)*curve,-.01+(root[2]+.01)*f)
             self.vertex(p,HEAD,dye("40261d",.95+.08*cos(9*a+v*3)))
         self.grid(15,48,crown)
+        if self.role in (0,1):
+            for end in (-.105,.092):
+                self.cord(HEAD,"38231d",[(0,.231,.01),(.46*end,.232,.018),(.84*end,.222,.017),(end,.226,.013)],
+                          [.009,.012,.007,.0002],10)
+            self.cord(HEAD,"39231a",[(-.02,.233,.019),(-.029,.248,.019),(-.045,.257,.022)],[.008,.005,.0002],8)
         for i in range(24):
             a=(i/24)*TAU
             front=max(0,cos(a))
-            start=.099+.047*front+.027*cos(a)-.009*sin(a*4+.2)
+            start=.104+.032*front+.020*cos(a)-.011*sin(a*4+.2)
             warmth=self.rng.uniform(.84,1.1)
             def curl(j,u,b):
                 t=j/12
@@ -242,7 +269,7 @@ class Model:
                 normal=unit(radial*cos(t*pi*.5)+vec(0,v,0))
                 p+=radius*((.013+.009*front)*tangent*cos(b)+(.012+.004*front)*normal*sin(b))
                 shade=warmth*(.77+.17*sin(b)+.092*cos(3*b+t*3)+.14*v+.075*cos(2*b-t*4))
-                self.vertex(p,HEAD,dye("4A2B23",shade))
+                self.vertex(p,HEAD,dye("4A2B23" if self.id==0 else "382921",shade))
             self.grid(13,9,curl,True,True)
 
     def portrait(self):
@@ -331,26 +358,28 @@ class Model:
             blush=bump(.045,.076,.019,.014)
             tone=dye(self.skin,1+.05*bump(0,.10,.054,.086))
             tone=tone+(np.array([243,132,100])-tone)*blush*.38
-            if self.id<4:
-                # The raised eyelids, brows and smile replace the flat atlas marks.
-                fade*=min(1,max(0,(abs(y-.11)-.033)/.011))*min(1,max(0,(abs(y-.043)-.012)/.009))
+            # The raised eyelids, brows and smile replace the flat atlas marks.
+            fade*=min(1,max(0,(abs(y-.11)-.033)/.011))*min(1,max(0,(abs(y-.043)-.012)/.009))
             self.vertex(vec(x,y,z),HEAD,tone,(*uv[:2],2+round(253*fade*min(1,detail))))
         self.grid(66 if self.id<4 else 39,96 if self.id<4 else 56,face)
-        if self.id<4:
-            self.expression(shape)
-            if self.id==3:
-                # Soft split moustache follows the upper lip.
-                for side in (-1,1):
-                    self.cord(HEAD,"b5a08b",[vec(side*x,y,z) for x,y,z in [
-                        (.001,.055,.091),(.009,.055,.09),(.018,.054,.087),(.026,.052,.082),
-                        (.030,.049,.079)]],[.003,.005,.0044,.003,.0007],8)
+        self.expression(shape)
+        if self.id in (3,4):
+            whisker="eee5d5" if self.id==3 else "3d2922"
+            for side in (-1,1):
+                self.cord(HEAD,whisker,[vec(side*x,y,z) for x,y,z in [
+                    (.001,.055,.093),(.009,.055,.092),(.018,.054,.089),(.026,.052,.084),
+                    (.031,.049,.079)]],[.003,.005,.005,.004,.001],8)
+        if self.id in (2,3):
+            for y in (.139,.148):
+                self.cord(HEAD,"996446",[(x,y-.002*cos(x*95),skull(np.arcsin(x/.084),y)[1]+.002+.017*(x/.084)**2) for x in np.linspace(-.029,.029,13)],.00055,5)
+
         scarf = self.id in (2,5)
         for s in (-1,1):
             if scarf: continue
             self.oval(HEAD,self.skin,vec(s*.080,.091,-.001),(.014,.024,.012),12,9,-s*.19)
             self.oval(HEAD,dye(self.skin,.77),vec(s*.086,.092,.007),(.006,.014,.006))
             self.oval(HEAD,self.skin,vec(s*.086,.085,.01),(.004,.007,.004))
-        hair = ["32221c","251a18","964364","d7c9b7","275761","28716e"][self.id]
+        hair = ["32221c","251a18","f5e5c8","f3ebdd","382720","f5e6c7"][self.id]
         if scarf:
             # A soft continuous hood. Each cross-section starts at the nape,
             # wraps round the temple, and meets under the chin or above the brow.
@@ -377,18 +406,20 @@ class Model:
                 self.vertex(drape(y,u),HEAD,dye(hair,.89+.06*cos(9*a-y*11)+.05*sin(y*44)))
             self.grid(48,49,veil,False)
             for side in (0,1):
-                self.cord(HEAD,"e8b186" if self.id==2 else "9ed4b0",
+                self.cord(HEAD,"fff4de",
                     [drape(y,side) for y in np.linspace(-.005,.158,30)],.0027)
             for h in (-.09,-.081):
-                self.cord(HEAD,"da8c75" if self.id==2 else "70a89a",
+                self.cord(HEAD,"e9d7bb",
                     [drape(h+.017*sin(u*TAU+.8),u)+vec(0,0,.002) for u in np.linspace(0,.25,18)],.0026)
-                self.cord(HEAD,"da8c75" if self.id==2 else "70a89a",
+                self.cord(HEAD,"e9d7bb",
                     [drape(h+.017*sin(u*TAU+.8),u)+vec(0,0,.002) for u in np.linspace(.75,1,18)],.0026)
         else:
             def edge(a):
                 if child:
                     return (.098+.060*cos(a)+.009*sin(a*3+.4)+(.009 if self.id else 0)
                             -.026*exp(-((cos(a)-.31)/.145)**2))
+                if self.id==4:
+                    return .098+.058*cos(a)+.006*sin(3*a)
                 return .141+.018*cos(a)
             def hairline(j,u,a):
                 a-=pi
@@ -399,10 +430,8 @@ class Model:
                 thick=(.006+wave if child else .009+.001*cos(30*a))
                 p=vec(x+sin(a)*thick*cos(f*pi/2), y+thick*(f+.12),
                       z+cos(a)*thick*cos(f*pi/2)+.018*max(0,cos(a))*sin(a)**2)
-                if self.id==0:
-                    self.vertex(p,HEAD,dye("35221c",.87+.16*f))
-                elif child:
-                    self.vertex(p,HEAD,dye(WHITE,.89+.15*f),atlas(3,u,f))
+                if child:
+                    self.vertex(p,HEAD,dye("35221c" if self.id==0 else "2d211c",.87+.16*f))
                 else:
                     self.vertex(p,HEAD,dye(hair,.94+.06*cos(14*a+f*2)))
             self.grid(16,57,hairline,False)
@@ -410,28 +439,18 @@ class Model:
                 # Dark, close-cropped temple hair beneath the curls.
                 for side in (-1,1):
                     self.oval(HEAD,"36251e",vec(.078*side,.124,-.012),(.008,.029,.049),14,10,.09*side)
-                if self.id==0:
+                if self.role==8:
+                    for i in range(44):
+                        a=i*2.4
+                        r=sqrt((i+.25)/44)
+                        self.oval(HEAD,"38251f",vec(.087*r*sin(a),.218-.085*r*r+.03*r*cos(a),.095*r*cos(a)-.01),(.026,.027,.026),12,9)
+                else:
                     self.waves()
-                count=0 if self.id==0 else 41
-                for i in range(count):
-                    a=i*2.39996
-                    h=(i+.1)/count
-                    lo=edge(a)
-                    y=lo+(.223-lo)*h
-                    x,z=skull(a,y)
-                    normal=unit(vec(sin(a),max(0,y-.152)*17,cos(a)))
-                    tangent=unit(vec(cos(a),self.rng.uniform(.08,.7),-sin(a)))
-                    up=unit(np.cross(normal,tangent))
-                    center=vec(x,y,z+.016*max(0,cos(a))*sin(a)**2)+normal*.005
-                    r=(.007+.010*h+.004*max(0,cos(a)))*self.rng.uniform(.66,1.22)*.8
-                    light=self.rng.uniform(.80,1.23)
-                    def lock(j,u,b):
-                        t=(j/6-.5)*pi
-                        p=center+r*(tangent*(2.1*sin(t))
-                            +up*(.74*cos(t)*sin(b)+.28*sin(t*2))
-                            +normal*(.69*cos(t)*cos(b)+.24*cos(t*2)))
-                        self.vertex(p,HEAD,dye(WHITE,light),atlas(3,u,j/6))
-                    self.grid(7,7,lock,flip=True)
+                if self.role in (7,9):
+                    y=.213 if self.role==7 else .072
+                    self.cord(HEAD,"38241e",[(0,y,-.084),(.018,y+.013,-.128),(.031,y-.032,-.154),(.054,y-.105,-.158),(.043,y-.172,-.152)],[.024,.035,.046,.035,.003],12)
+                    if self.role==7:
+                        self.cord(HEAD,"315950",[(.095*sin(a),.115+.139*cos(a),.012) for a in np.linspace(-1.5,1.5,32)],.008)
             else:
                 for s in (-1,1):
                     self.oval(HEAD,"cec2af" if self.id==3 else "342920",vec(s*.076,.133,-.024),(.009,.03,.061),16,9)
@@ -439,78 +458,56 @@ class Model:
                     y=edge(a)-.002+.016*j/3
                     x,z=skull(a,max(.04,y))
                     r=.014+.001*sin(40*a)
-                    col=("f5ebd5" if j%3 else "b89866") if self.id==3 else "1c4346"
+                    col="f5ebd5" if j%3 else "e4d8c5"
                     self.vertex(vec(x+sin(a)*r,y,z+cos(a)*r+.018*max(0,cos(a))*sin(a)**2),HEAD,dye(col))
-                self.grid(4,96,braid)
-                if self.id==4:
-                    self.oval(HEAD,hair,vec(0,.154,.085),(.086,.006,.061),18,6)
-        if self.id==4:
-            # Short beard and sideburns for the stall keeper.
+                if self.id==3:
+                    # White hair at the nape beneath the kufi.
+                    def nape(j,u,a):
+                        a=1.25+u*(TAU-2.5)
+                        y=.088+.031*cos(a)+.094*j/9
+                        x,z=skull(a,y)
+                        self.vertex(vec(x+.004*sin(a),y,z+.006*cos(a)),HEAD,
+                                    dye("e5dac8",.95+.05*cos(41*a)))
+                    self.grid(10,48,nape,False)
+                    self.grid(4,96,braid)
+                else:
+                    self.oval(HEAD,hair,vec(.004,.195,-.015),(.083,.044,.086),24,14)
+        if self.role in (3,4):
+            # Keep the taper on the cheeks and clear of the ears and nape.
             def stubble(j,u,a):
-                a-=pi
-                y=.002+j/8*(.03+.072*sin(a)**4)
+                a=(u-.5)*2.67
+                y=.001+j/8*(.031+.098*sin(a)**4)
                 x,z=skull(a,y)
                 z+=max(0,cos(a))*(.019*sin(a)**2+.004)
-                self.vertex(vec(x*1.028,y-.003,z+.002*cos(a)),HEAD,dye("432d23",.86+.15*sin(a*34)))
-            self.grid(9,52,stubble)
-        if self.id==1:
-            # Omar's thin sea-green rounded frames have open centres. No
-            # transparent material, and they move with the head, not the eyes.
-            frame="214448"
-            for side in (-1,1):
-                def rim(a):
-                    x=.032+.0265*cos(a)
-                    return vec(side*x,.104+.0215*sin(a),.091-.011*(x/.059)**2)
-                self.cord(HEAD,frame,[rim(a) for a in np.linspace(0,TAU,33)],.00185,6)
-                self.cord(HEAD,frame,[rim(0),vec(.073*side,.105,.064),
-                          vec(.085*side,.106,.019),vec(.087*side,.104,-.01)],.0021,6)
-                self.oval(HEAD,"dba754",vec(.058*side,.106,.082),(.002,.002,.0018),7,5)
-            self.cord(HEAD,frame,[vec(-.006,.105,.091),vec(0,.108,.092),vec(.006,.105,.091)],.0019)
-            # Short taper and a swept crest, distinct even from the rear.
-            for j in range(8):
-                t=j/7
-                self.cord(HEAD,"39261d" if j%3==0 else "30221e",[
-                    vec(-.071+.014*t,.158,-.041+.020*t),
-                    vec(-.065+.015*t,.189,.016+.02*t),
-                    vec(-.036+.025*t,.225,.012+.045*t),
-                    vec(.006+.028*t,.227-.022*t,.001+.058*t),
-                    vec(.048+.017*t,.195-.029*t,.028+.026*t)],
-                    [.002,.009,.012,.013,.002],9)
+                self.vertex(vec(x*1.028,y-.003,z+.002*cos(a)),HEAD,dye("eee5d5" if self.role==3 else "432d23",.96+.08*sin(a*34)))
+            self.grid(9,52,stubble,False)
         self.is_head=False
 
 
     def jacket(self,waist):
-        rows=[(.695,.166,.114,.30),(.714,.17,.116,.294),(.738,.169,.116,.30),
-            (.759,.174,.12,.318),(.794,.165,.109,.333),(.85,.162,.113,.335),
-            (.925,.164,.12,.33),(.995,.174,.125,.306),(1.066,.189,.129,.28),
-            (1.121,.196,.115,.287),(1.153,.178,.096,.35),(1.177,.127,.084,.51),
-            (1.192,.091,.069,.69)]
+        rows=[(.646,.178,.121),(.675,.181,.126),(.728,.184,.126),
+            (.759,.174,.12),(.794,.165,.109),(.85,.162,.113),
+            (.925,.164,.12),(.995,.174,.125),(1.066,.189,.129),
+            (1.121,.196,.115),(1.153,.178,.096),(1.177,.127,.084),
+            (1.192,.091,.069)]
         def stitch(j,u,a):
-            y,w,d,opening=rows[j]
-            angle=opening+u*(TAU-2*opening)
+            y,w,d=rows[j]
+            angle=u*TAU
             f=1+.023*cos(7*angle+.8*j)+.014*sin(12*angle-.56*j)
             x=w*sin(angle)*f
             z=d*cos(angle)*f+.008*max(0,cos(angle))**6
             y+=.004*cos(3*angle+.42*j)
             tone=.95+.054*sin(angle*7+.8*j)+.024*sin(angle*12-.56*j)-.06*max(0,cos(angle))**8
             p=vec(x,y,z)
-            self.vertex(p,waist(p),dye("642136" if j<3 else "903043",tone))
+            self.vertex(p,waist(p),dye("702938" if j<3 else "953f48",tone))
         self.grid(len(rows),39,stitch,False)
+        # Pullover with one continuous pouch, matching drawcords and white neck insert.
+        self.panel(CHEST,"f8edda",[(-.054,1.183,.084),(0,1.128,.125),(.054,1.183,.084)])
         for side in (-1,1):
-            # Lower zip follows the same hip blend as the knit.
-            def tape(j,u,a):
-                y,w,d,op=rows[j]
-                f=1+.023*cos(7*side*op+.8*j)+.014*sin(12*side*op-.56*j)
-                p=vec(side*(w*sin(op)*f+u*.007),y+.004*cos(3*side*op+.42*j),
-                      d*cos(op)*f+.008*max(0,cos(op))**6+.001)
-                self.vertex(p,waist(p),dye("cc9d71" if u<.55 else "5e2636"))
-            self.grid(len(rows),4,tape,False,side<0)
-            self.cord(CHEST,"5c2131",[(side*.140,.81,.064),(side*.122,.847,.086),
-                (side*.102,.878,.10),(side*.081,.907,.113)],.006)
-            self.cord(CHEST,"f4debe",[(side*.066,1.17,.092),(side*.071,1.118,.126),
-                (side*.065,1.062,.134),(side*.064,1.032-.008*side,.132)],.0031,6)
-            self.cord(CHEST,"bd9454",[(side*.064,1.032-.008*side,.132),
-                (side*.064,1.01-.008*side,.132)],.0043,7)
+            self.cord(CHEST,"742b39",[(side*.133,.769,.086),(side*.104,.82,.103),
+                (side*.084,.876,.113),(0,.876,.129)],.0025)
+            self.cord(CHEST,"752635",[(side*.047,1.153,.112),(side*.047,1.103,.139),
+                (side*.047,1.056,.143),(side*.047,1.008,.141)],.0045,7)
         # Hood folds lie over the top of the existing pack.
         self.loft(CHEST,"742438",[(1.068,.042,.016,-.13),(1.10,.105,.048,-.119),
             (1.145,.147,.077,-.082),(1.189,.144,.079,-.063),
@@ -528,13 +525,75 @@ class Model:
         self.oval(thigh,"6e4c33",vec(side*.178,.587,.013),(.003,.0075,.0075),8,5)
         self.loft(knee,"98744d",[(y,.066,.071,.001,side*.09) for y in (.109,.13)],16,folds=.026)
 
+    def outerwear(self,waist):
+        if self.role==4:
+            # Vendor's apron hangs over the blue robe, tied at the back.
+            apron="3f403b"
+            levels=[(.438,.208,.156),(.45,.209,.158),(.68,.198,.147),
+                    (.86,.174,.128),(.901,.164,.123),(.96,.124,.13),(1.105,.119,.133)]
+            def bib(j,u,a):
+                y,w,d=levels[j]
+                angle=(u-.5)*(2.95 if j<5 else 2.04)
+                p=vec(w*sin(angle),y,d*(.37+.78*cos(angle)))
+                self.vertex(p,waist(p),dye(apron,.95+.07*cos(5*angle)))
+            self.grid(len(levels),27,bib,False)
+            self.cord(CHEST,"312f2c",[(.119*sin(a),.786,.141+.025*cos(a))
+                      for a in np.linspace(-pi/2,pi/2,17)],.0035)
+            self.loft(waist,apron,[(.846,.18,.153),(.884,.174,.15)],32)
+            for side in (-1,1):
+                self.cord(CHEST,apron,[(side*.093,1.08,.105),(side*.078,1.156,.092),
+                          (side*.059,1.203,.005),(side*.057,1.185,-.065)],.01)
+                self.cord(CHEST,apron,[(0,.88,-.14),(side*.048,.85,-.148),(side*.042,.817,-.149),
+                          (0,.867,-.147),(side*.041,.676,-.14)],.008)
+                self.cord(CHEST,"31312e",[(side*.12,.79,.139),(side*.116,.661,.147),(0,.65,.175)],.0025)
+        if self.role==6:
+            rings=[(.834,.17,.125),(.93,.166,.126),(1.105,.201,.134),(1.149,.18,.106),(1.192,.091,.079)]
+            def vest(j,u,a):
+                y,w,d=rings[j]
+                gap=.435 if j==4 else .275
+                a=gap+u*(TAU-2*gap)
+                self.vertex(vec(w*sin(a),y,d*cos(a)),CHEST,dye("292c33",1+.08*sin(6*a)))
+            self.grid(len(rings),32,vest,False)
+
+    def shoes(self,foot,x):
+        sandal=self.role==1
+        sneaker=self.role in (0,8,9)
+        upper="8b543f" if self.role!=8 else "557386"
+        if not sneaker: upper="362929" if self.role in (2,5,7) else "49362e"
+        # The ground-facing support polygon stays registered with Stride.AnkleHeight.
+        def shell(col,rows):
+            self.loft(foot,col,[(y,w*.92,d*.9,z*.91,x) for y,w,d,z in rows],16)
+        shell("372e29",[(0,.052,.113,.042),(.01,.057,.122,.046),(.02,.058,.124,.046)])
+        shell("fff6e4" if sneaker else upper,[(.019,.058,.124,.046),(.034,.059,.124,.046),(.038,.056,.121,.046)])
+        if sandal:
+            shell(self.skin,[(.033,.055,.102,.028),(.05,.055,.104,.026),(.068,.051,.079,.015),(.107,.05,.052,0)])
+            for i in range(5):
+                self.oval(foot,self.skin,vec(x+np.sign(x)*(.019*i-.038),.043,.129-.003*i),(.011,.012,.023-.001*i),9,6)
+            for z,h in [(.086,.066),(.026,.091)]:
+                self.loft(foot,"674432",[(.031,.053,.018,z,x),(.048,.055,.019,z,x),(h,.039,.018,z,x),(h+.003,.002,.017,z,x)],20)
+                self.oval(foot,"ac8657",vec(x+np.sign(x)*.048,h-.015,z),(.004,.009,.012),8,6)
+            return
+        shell(upper,[(.036,.057,.122,.046),(.057,.056,.117,.044),(.071,.055,.101,.028),
+                     (.082,.052,.077,.007),(.103,.056,.068,-.005),(.122,.053,.058,-.005),(.124,.04,.044,-.005)])
+        if sneaker:
+            self.oval(foot,"efe6d8",vec(x,.046,.119),(.044,.021,.035),16,9)
+            for j in range(3):
+                self.cord(foot,"f9efe1",[(x+a*.034,.093-.008*j-abs(a)*.012,.066+.016*j-abs(a)*.01)
+                    for a in (-1,0,1)],.003,5)
+            if self.role==0:
+                for sign in (-1,1):
+                    self.cord(foot,"f6ebdd",[(x+sign*.047,.055,-.02),(x+sign*.052,.062,.022),
+                        (x+sign*.049,.052,.061),(x+sign*.042,.056,.094)],.007,6)
+
     def clothes(self):
         child=self.id<2
-        shirt=["f6edda","8ab5cb","803951","cdb693","618d88","327574"][self.id]
-        thread=["aa6224","283f57","d69476","746551","e6bf79","ddd8a2"][self.id]
-        textile=[-1,1,-1,-1,-1,-1][self.id]
+        shirt=["953f48","78899a","6b3746","edddc2","4e6979","683846",
+               "c7c7c5","f9f2e7","afc9d5","f7e9cb"][self.role]
+        pants=["c5a47e","3f4a5a","312427","755040","4e4841","332529",
+               "433328","bd805c","bd805c","642e40"][self.role]
+        textile=-1
         def waist(p):
-            if p[1]<.70 and self.id in (2,3,5):
+            if p[1]<.70 and self.id in (2,3,4,5):
                 # Front and back pleats follow the shins without splitting the robe.
                 t=min(1,max(0,.5+p[0]/.195))
                 if p[1]<.39:
@@ -545,7 +604,7 @@ class Model:
             return blend(ROOT,CHEST,(p[1]-.72)/.15)
         def fold(p,a,j,shade):
             if p[1]<.8:
-                shade*=.84
+                shade*=.98
             if child:
                 p[1]+=.006*cos(3*a+.55*j)
                 if j>=10 and abs(a)<.6: p[2]-=.008
@@ -553,17 +612,24 @@ class Model:
                 p[1]+=.005*cos(5*a+.32*j)
                 p[0]*=1+.044*sin(6*a+.3*j)
                 p[2]*=1+.058*cos(9*a+.38*j)
+            if self.role in (1,8,9) and j<4:
+                p[1]-=.007*cos(3*a+.55*j)
             return p,shade
         self.loft(CHEST,self.skin,[(1.107,.061,.053),(1.16,.056,.05),
             (1.194,.043,.045),(1.219,.044,.045,.005),(1.247,.046,.047,.002),(1.273,.044,.049,-.004),(1.293,.035,.034)])
-        if child or self.id==4:
-            self.loft(ROOT,"b78f5d" if self.id==0 else WHITE if child else "484b50",[(.64,.112,.07),(.667,.141,.097),
-                (.711,.152,.106),(.78,.138,.09),(.791,.125,.078)],24,1 if self.id==1 else -1)
-            hem=[(.699,.136,.092),(.704,.156,.108),(.725,.162,.111),
-                 (.763,.153,.107),(.787,.144,.099),(.817,.151,.101)]
+        if child:
+            self.loft(ROOT,"323b4c" if self.role==8 else pants,[(.64,.112,.07),(.667,.141,.097),
+                (.711,.152,.106),(.78,.138,.09),(.791,.125,.078)],24,-1)
+            hem=[(.656,.169,.119),(.671,.174,.121),(.725,.175,.12),
+                 (.763,.171,.115),(.787,.144,.099),(.817,.151,.101)]
         else:
-            hem=[(.151,.214,.164),(.159,.219,.169),(.223,.213,.16),
+            hem=[(.098,.214,.164),(.109,.219,.169),(.223,.213,.16),
                  (.384,.187,.137),(.61,.174,.124),(.713,.172,.125),(.81,.158,.116)]
+        if self.role==7:
+            hem=hem[-1:]
+        elif self.role in (1,8,9):
+            hem=[(.666,.178,.132),(.683,.182,.137),(.709,.182,.137),
+                 (.716,.18,.134),(.775,.169,.118),(.825,.152,.109)]
         self.loft(waist,shirt,hem+[(.877,.143,.101),(.92,.143,.106),
             (1.015,.16,.116),(1.073,.173,.116),(1.12,.189,.105),
             (1.145,.191,.09),(1.159,.158,.077),(1.18,.097,.063),
@@ -571,29 +637,38 @@ class Model:
         if self.id==0:
             self.jacket(waist)
         elif child:
-            # Contrast crew neck, folded collar and placket.
-            self.panel(CHEST,"faf1d8",[(-.058,1.178,.081),(-.046,1.095,.13),
-                (0,1.004,.128),(.05,1.095,.13),(.058,1.178,.081)])
-            self.panel(CHEST,thread,[(-.127,1.018,.092),(-.113,.96,.098),(-.081,.941,.108),
-                (-.050,.957,.115),(-.047,1.018,.116)])
-            self.cord(CHEST,"f1c276",[(-.127,1.012,.094),(-.086,1.012,.109),(-.047,1.012,.12)],.002)
-            for s in (-1,1):
-                pts=[(s*.058,1.192,.039),(s*.106,1.151,.094),
-                     (s*.076,1.102,.124),(s*.042,1.148,.111)]
-                self.panel(CHEST,"d68b2d" if self.id==0 else "365370",pts[:: -s])
-                self.cord(CHEST,thread,[pts[0],pts[3],(s*.041,1.101,.133),(0,1.006,.13)],.003)
-            self.cord(CHEST,"bfa98b",[(-.05,1.186,.092),(-.028,1.17,.104),
-                (0,1.164,.11),(.028,1.17,.104),(.05,1.186,.092)],.005)
-            self.cord(CHEST,thread,[(0,1.006,.123),(0,.93,.113),(0,.857,.11),(0,.81,.108)],.003)
+            self.loft(CHEST,shirt,[(1.18,.079,.068),(1.20,.064,.056)],22)
+            if self.role==8:
+                for y,z in [(.743,.124),(.823,.112),(.908,.109),(.994,.122),(1.076,.124)]:
+                    self.oval(CHEST,"839fae",vec(0,y,z),(.006,.006,.003),8,5)
+            if self.role in (7,8):
+                for side in (-1,1):
+                    self.panel(CHEST,shirt,[(side*.05,1.205,.054),(side*.094,1.147,.101),(side*.054,1.116,.119),(0,1.153,.105)][::-side])
+            if self.role==7:
+                self.loft(waist,"3d625a",[(.406,.24,.174),(.43,.237,.172),(.76,.18,.146),(.848,.172,.135),(1.08,.19,.138)],40,folds=.048)
+                for side in (-1,1):
+                    self.cord(CHEST,"3d625a",[(side*.105,1.04,.103),(side*.108,1.151,.086),(side*.106,1.175,.014),(side*.107,1.147,-.093),(side*.105,1.06,-.12)],.026)
+        elif self.id in (2,5):
+            # Closed folds use the radial frame all the way around the scarf.
+            for band,col in enumerate(["ead5b4","f7e8c9","f4e1c0"]):
+                def wrap(j,u,a):
+                    t=TAU*j/64
+                    y=1.166-.052*max(0,cos(t))**2+band*.021
+                    w=.147+.026*cos(a)
+                    d=.134+.026*cos(a)
+                    self.vertex(vec(w*sin(t),y+.024*sin(a),d*cos(t)+.016),CHEST,dye(col,.94+.06*cos(a)))
+                self.grid(65,12,wrap,flip=True)
+            if self.role==2:
+                self.loft(CHEST,"f1dfbf",[(.923,.047,.014,-.127,-.072),(.95,.055,.013,-.127,-.072),
+                    (1.13,.047,.017,-.109,-.089),(1.19,.041,.023,-.091,-.085)],18,folds=.083)
+            self.loft(CHEST,"f3e2c2",[(.881,.035,.009,.127,-.08),(.91,.051,.01,.123,-.079),
+                (1.07,.05,.014,.124,-.07),(1.16,.045,.022,.097,-.073)],18,folds=.09)
         else:
-            self.loft(CHEST,thread,[(1.156,.072,.073),(1.19,.059,.054),(1.206,.048,.049)],20)
-            for s in (-1,1):
-                self.cord(CHEST,thread,[(s*.017,1.18,.066),(s*.017,1.11,.115),
-                    (s*.017,.97,.122),(s*.017,.9,.113),(0,.876,.112)],.004)
-            if self.id!=4:
-                self.loft(waist,thread,[(.17,.226,.18),(.18,.226,.18)],28)
-        for j in range(4 if self.id else 0):
-            self.oval(CHEST,"dabc82",vec(.005,.831+.055*j,.113+.004*j),(.007,.007,.004),8,5)
+            self.loft(CHEST,shirt,[(1.156,.072,.073),(1.19,.059,.054),(1.206,.048,.049)],20)
+            if self.id==3:
+                for j in range(4):
+                    self.oval(CHEST,"c2ad91",vec(0,.982+.052*j,.113+.010*sin(j)),(.006,.006,.004),8,5)
+            self.outerwear(waist)
 
         for side in (-1,1):
             shoulder,elbow,palm = (LA,LE,LH) if side<0 else (RA,RE,RH)
@@ -612,21 +687,16 @@ class Model:
                 (.33,.064,.069,.019),(.376,.061,.064,.028),(.405,.064 if child else .063,.071 if child else .066,.035),
                 (.425,.066,.073,.032),(.45,.062,.073,.028),(.49,.068,.081,.018),
                 (.58,.075,.086,.006),(.666,.078,.096,0),(.711,.076,.09,0),(.749,.067,.076,0)]
-            self.loft(leg,"ba966b" if self.id==0 else WHITE if child else "484b50",
-                [(y,w,d,z,side*(.092-y*.017)) for y,w,d,z in leg_rings if child or self.id==4 or y<=.26],
-                16,1 if self.id==1 else -1,.054)
+            self.loft(leg,pants,
+                [(y,w,d,z,side*(.092-y*.017)) for y,w,d,z in leg_rings if y<=.26 or child and (self.role!=8 or y<=.45)],
+                16,-1,.054)
             if self.id==0: self.cargo(side,thigh,knee)
+            if self.role in (7,8):
+                self.loft(knee,"f6f0e3",[(.087,.063,.069,0,side*.091),(.172,.064,.069,0,side*.09)],16)
+                if self.role==8:
+                    self.loft(leg,"323b4c",[(.407,.083,.084,.026,side*.085),(.44,.082,.086,.024,side*.085),(.72,.087,.105,0,side*.082)],18)
             x=side*.091
-            upper="f1e6d2" if self.id==0 else "33464a" if self.id==1 else "4a3830"
-            for color,sections in [("372e29",[(.0,.052,.113,.042),(.01,.057,.122,.046),(.02,.058,.124,.046)]),
-                    ("fff6e4" if self.id==0 else "dfcaa6",[(.019,.058,.124,.046),(.034,.059,.124,.046),(.038,.056,.121,.046)]),
-                    (upper,[(.036,.057,.122,.046),(.057,.056,.117,.044),
-                        (.071,.055,.101,.028),(.082,.052,.077,.007),(.103,.056,.068,-.005),
-                        (.122,.053,.058,-.005),(.124,.04,.044,-.005)])]:
-                self.loft(foot,color,[(y,w*.92,d*.9,z*.91,x) for y,w,d,z in sections],16)
-            for j in range(3):
-                self.cord(foot,"774636" if self.id==0 else "efd7a9",[(x+a*.034,.093-.008*j-abs(a)*.012,.066+.016*j-abs(a)*.01)
-                    for a in (-1,0,1)],.003,5)
+            self.shoes(foot,x)
             def arm(p):
                 if child and p[1]>1.07:
                     # Sew the inner cap to the collar, let the outside follow the arm.
@@ -640,14 +710,19 @@ class Model:
                 (.895,.044,.045,-.021,.208),(.924,.041,.042,-.025,.205),
                 (.961,.041,.044,-.021,.201),(.996,.044,.043,-.015,.199)]
             self.loft(arm,self.skin,[(y,w,d,z,side*x) for y,w,d,z,x in arm_rings],14)
-            cuff=[(.74,.039,.04,.032,.215),(.754,.041,.042,.031,.215),
+            cuff=[(.723,.042,.043,.032,.215),(.753,.044,.044,.031,.215),
                   (.779,.047,.046,.025,.214),(.852,.056,.055,-.009,.212),
-                  (.919,.054,.055,-.025,.205)] if not child else []
+                  (.919,.054,.055,-.025,.205)] if self.role not in (4,7,8) else []
             if self.id==0:
-                cuff=[(.765,.044,.045,.025,.215),(.802,.047,.047,.012,.213),
-                      (.814,.054,.057,.008,.213),(.831,.058,.058,-.003,.212),
+                cuff=[(.737,.042,.045,.032,.215),(.769,.045,.046,.023,.214),
+                      (.78,.051,.057,.012,.213),(.813,.054,.058,.003,.212),
                       (.849,.056,.054,-.01,.211),(.907,.058,.06,-.021,.206),(.93,.057,.058,-.024,.205)]
-            self.loft(arm,"8d2e42" if self.id==0 else shirt,[(y,w,d,z,side*x) for y,w,d,z,x in cuff+[
+            if self.role==4:
+                cuff=[(.867,.056,.055,-.009,.21),(.875,.061,.06,-.009,.21),(.92,.060,.059,-.018,.205)]
+                self.loft(arm,"617f91",[(.86,.057,.06,-.012,side*.211),
+                          (.874,.064,.063,-.01,side*.21),(.917,.064,.065,-.02,side*.205),
+                          (.926,.06,.062,-.02,side*.205)],18)
+            self.loft(arm,shirt,[(y,w,d,z,side*x) for y,w,d,z,x in cuff+[
                 (.956,.052,.053,-.018,.202),(.97,.059,.06,-.016,.2),
                 (1.003,.057,.058,-.015,.197),(1.065,.054,.061,-.01,.188),
                 (1.109,.06,.069,0,.177),(1.147,.064,.066,0,.166),
@@ -655,20 +730,15 @@ class Model:
                 (1.175,.0002 if self.id==0 else .004,.0002 if self.id==0 else .009,0,.149)]],16,textile,.035)
             if self.id==0:
                 self.loft(arm,"682335",[(y,w,d,z,side*x) for y,w,d,z,x in cuff[:3]])
-                for sign in (-1,1):
-                    self.cord(foot,"784730",[(x+sign*.047,.055,-.02),
-                        (x+sign*.052,.058,.022),(x+sign*.049,.052,.061),
-                        (x+sign*.042,.056,.094)],.007,6)
-                self.loft(foot,"674131",[(.035,.056,.114,.042,x),(.046,.056,.113,.042,x),
-                    (.051,.055,.112,.042,x)],20)
-                self.loft(foot,"77422f",[(.084,.055,.073,.007,x),(.103,.055,.064,-.004,x),
-                    (.108,.054,.062,-.005,x)],16)
-            else:
-                self.loft(shoulder,thread,[(.955,.058,.059,-.018,side*.202),
-                    (.962,.061,.063,-.017,side*.202),(.97,.06,.061,-.016,side*.201)])
-            if self.id==0 and side==-1:
-                self.loft(elbow,"254847",[(.745,.032,.035,.031,-.215),(.768,.034,.038,.023,-.214)])
-                self.oval(elbow,"e2b269",vec(-.244,.757,.027),(.007,.019,.019))
+            elif self.role in (1,9):
+                self.loft(arm,shirt,[(y,w+.002,d+.002,z,side*x) for y,w,d,z,x in cuff[:3]])
+            if self.role==3 and side<0:
+                self.oval(palm,self.skin,vec(-.222,.695,.055),(.032,.037,.038),16,9)
+                for i in range(4):
+                    x=-.246+.015*i
+                    self.cord(palm,self.skin,[(x,.696,.075),(x,.679,.089),(x,.66,.086),(x,.657,.063)], [.01,.009,.008,.006],8)
+                self.cord(palm,self.skin,[(-.201,.71,.062),(-.19,.684,.07),(-.196,.679,.082)],.011)
+                continue
             if self.id==0 and side>0:
                 # Semi-closed right hand. Grip runs along +Z, between thumb and fingers.
                 self.oval(palm,self.skin,vec(.216,.695,.048),(.023,.043,.039),14,9)
@@ -687,9 +757,6 @@ class Model:
             else:
                 self.loft(palm,self.skin,[(.648,.013,.031,.054,side*.214),(.66,.021,.037,.051,side*.216),
                     (.689,.024,.039,.047,side*.217),(.716,.023,.032,.042,side*.217),(.73,.02,.028,.038,side*.216)],14)
-                if self.id<4:
-                    self.loft(shoulder,thread,[(.94,.053,.055,-.018,side*.202),
-                        (.946,.056,.057,-.018,side*.202),(.949,.056,.057,-.018,side*.202)],14)
             for j in range(4):
                 z=.023+j*.016
                 length=([.043,.052,.057,.051] if self.id==0 else [.043,.054,.059,.053])[j]
@@ -700,6 +767,23 @@ class Model:
                 (side*.19,.666,.086),(side*.187,.659,.085)],[.015,.014,.01,.003])
         if self.id==0:
             self.rucksack()
+        if self.role==3:
+            self.cane()
+
+    def cane(self):
+        # A final, contiguous, rigid index range can be put away when both
+        # hands take the pump bar. No extra bone, collider, material or actor.
+        start=len(self.vertices)
+        x=-.246
+        self.loft(ROOT,"79503a",[(0,.011,.011,.146,x),(.019,.011,.011,.146,x),
+            (.030,.009,.009,.146,x),(.759,.012,.012,.146,x)],12)
+        self.loft(ROOT,"3d2b22",[(0,.015,.015,.146,x),(.029,.012,.012,.146,x)],12)
+        self.cord(ROOT,"6a422d",[(x,.74,.146),(x,.766,.146),(x,.774,.151),
+            (x-.011,.781,.158),(x-.034,.781,.158),(x-.048,.773,.158),
+            (x-.055,.751,.157),(x-.055,.723,.155)],.012,12)
+        for i in range(start,len(self.vertices)):
+            point,_,col,_=self.vertices[i]
+            self.vertices[i]=point,(LH,LH,0),col,(1,1,0)
 
 
     def rucksack(self):
@@ -741,15 +825,23 @@ class Model:
 
 if __name__ == "__main__":
     import argparse
-    names=["Hamza","Omar","Grandma","Grandpa","Vendor","Walker"]
     parser=argparse.ArgumentParser()
     parser.add_argument("--only",choices=names)
     args=parser.parse_args()
-    for who,name in enumerate(names):
-        if args.only and name!=args.only:
+    # Two independently skinned neighbours in one existing Resources asset.
+    # Rebuilding either also rebuilds its companion, in stable order.
+    for name in names:
+        if name=="Neighbour":
             continue
-        model=Model(who)
-        model.portrait()
-        model.clothes()
-        model.save(OUT/(name+".bytes"))
-
+        members=[name,"Neighbour"] if name=="Walker" else [name]
+        if args.only and args.only not in members:
+            continue
+        destination=OUT if names.index(name)<6 else Path("ArtSource/SheetModels")
+        destination.mkdir(exist_ok=True)
+        with gzip.GzipFile(str(destination/(name+".bytes")),"wb",mtime=0) as out:
+            for member in members:
+                model=Model(names.index(member))
+                model.portrait()
+                model.clothes()
+                model.write(out)
+                print(member,len(model.vertices),len(model.faces))

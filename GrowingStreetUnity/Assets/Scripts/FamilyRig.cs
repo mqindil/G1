@@ -20,6 +20,46 @@ namespace GrowingStreet
         readonly Transform[] joints = new Transform[Names.Length];
         readonly Transform model;
         readonly bool child;
+        // The skinned root alone carries the sheet scale. Keep parent controllers,
+        // interaction volumes, camera, tools and authored world routes unchanged.
+        float fit=1;
+        float Scale=>model.lossyScale.y*fit;
+        int[] caneIndices;
+        int bodyCount,usingBoth=-1;
+        bool caneVisible=true;
+
+        void FitHeight(string name)
+        {
+            float metres=name switch {
+                "Hamza"=>GardenReach.HamzaScale*1.5625f, "Omar"=>1.45f,
+                "Grandma"=>1.60f, "Grandpa"=>1.70f, "Vendor"=>1.68f,
+                "Neighbour"=>1.66f,
+                // Retain the previous Walker crown and parent scale until specified.
+                "Walker"=>1.460625f*model.lossyScale.y, _=>0
+            };
+            if(metres<=0) return;
+            fit=metres/((child?1.5625f:1.50f)*model.lossyScale.y);
+            joints[0].localScale=Vector3.one*fit;
+            SetHipHeight(0);
+            // The tool socket and curled fingers must keep their original radius.
+            if(name=="Hamza") RightHand.localScale=Vector3.one/fit;
+        }
+
+        public void SettleCane()
+        {
+            if(caneIndices==null) return;
+            bool show=usingBoth!=Time.frameCount;
+            if(show!=caneVisible)
+            {
+                Skin.sharedMesh.SetTriangles(caneIndices,0,show?caneIndices.Length:bodyCount,0,false);
+                caneVisible=show;
+            }
+            if(!show) return;
+            float phaseLift=.034f*effort*Mathf.Max(0,Sway);
+            Vector3 wrist=model.position+model.rotation*(new Vector3(-.247f,.815f+phaseLift,.129f+.046f*Sway)*Scale);
+            Reach(3,wrist,-model.right-model.forward,model.rotation);
+        }
+
         public SkinnedMeshRenderer Skin { get; }
         public Transform Chest => joints[1];
         public Transform Head => joints[2];
@@ -48,6 +88,7 @@ namespace GrowingStreet
             }
             Skin.bones=joints;
             Skin.rootBone=joints[0];
+            FitHeight(src.sharedMesh.name);
             ResetPose();
         }
 
@@ -55,15 +96,30 @@ namespace GrowingStreet
         {
             model = parent;
             child=name is "Hamza" or "Omar";
-            var data = Resources.Load<TextAsset>("Maadi/" + name);
+            var data = Resources.Load<TextAsset>("Maadi/" + (name=="Neighbour"?"Walker":name));
             using var input = new MemoryStream(data.bytes);
             using var gzip = new GZipStream(input, CompressionMode.Decompress);
             using var buffer = new BufferedStream(gzip,32768);
             using var reader = new BinaryReader(buffer);
-            if (reader.ReadUInt32() != 0x3153474f || reader.ReadUInt16() != Names.Length)
-                throw new InvalidDataException("Unknown family rig " + name);
-            int count = reader.ReadUInt16();
-            int indexCount = reader.ReadInt32();
+            (int vertices,int indices) Header()
+            {
+                if(reader.ReadUInt32()!=0x3153474f || reader.ReadUInt16()!=Names.Length)
+                    throw new InvalidDataException("Unknown family rig " + name);
+                return (reader.ReadUInt16(),reader.ReadInt32());
+            }
+            if(name=="Neighbour")
+            {
+                var first=Header();
+                int skip=checked(12*Names.Length+20*first.vertices+2*first.indices);
+                var scratch=new byte[4096];
+                while(skip>0)
+                {
+                    int n=reader.Read(scratch,0,Mathf.Min(skip,scratch.Length));
+                    if(n==0) throw new EndOfStreamException("Missing pump attendant");
+                    skip-=n;
+                }
+            }
+            var (count,indexCount)=Header();
             var bind = new Matrix4x4[joints.Length];
             for (int i = 0; i < joints.Length; i++)
             {
@@ -79,6 +135,7 @@ namespace GrowingStreet
             var uvs = new List<Vector3>(count);
             var colors = new Color32[count];
             var weights = new BoneWeight[count];
+            int caneStart=count;
             for (int i = 0; i < count; i++)
             {
                 positions[i] = new Vector3(reader.ReadInt16(),reader.ReadInt16(),reader.ReadInt16()) / 16000f;
@@ -86,6 +143,7 @@ namespace GrowingStreet
                 float u = reader.ReadUInt16()/65535f, v = reader.ReadUInt16()/65535f;
                 byte r = reader.ReadByte(), g = reader.ReadByte(), b = reader.ReadByte();
                 int surface = reader.ReadByte();
+                if(name=="Grandpa" && surface==0 && u==1 && v==1 && i<caneStart) caneStart=i;
                 uvs.Add(new Vector3(u,v,Mathf.Min(surface,2)));
                 colors[i] = new Color32(r,g,b,(byte)(surface < 2 ? 255 : surface-2));
                 int a = reader.ReadByte(), other = reader.ReadByte();
@@ -129,6 +187,12 @@ namespace GrowingStreet
             skin.sharedMaterial = fabric;
             skin.bones = joints;
             skin.rootBone = joints[0];
+            FitHeight(name);
+            if(caneStart<count)
+            {
+                caneIndices=indices;
+                while(bodyCount<indices.Length && indices[bodyCount]<caneStart) bodyCount+=3;
+            }
             skin.localBounds = new Bounds(Vector3.zero,new Vector3(1.95f,1.93f,1.95f));
         }
 
@@ -155,10 +219,10 @@ namespace GrowingStreet
             LeftArm.localRotation=Quaternion.Euler(4-6*settle,3,-5-3*settle);
             joints[4].localRotation=Quaternion.Euler(-13-13*settle,0,2);
             LeftHand.localRotation=Quaternion.Euler(-3,6*settle,2);
-            joints[0].localPosition=new(.018f*sway,.704f-.003f*sway*sway,0);
+            joints[0].localPosition=new Vector3(.018f*sway,.704f-.003f*sway*sway,0)*fit;
             joints[0].localRotation=Quaternion.Euler(0,-2.4f*sway,-1.3f*sway);
-            Step(0,model.TransformPoint(new Vector3(-.108f,0,.054f)),0);
-            Step(1,model.TransformPoint(new Vector3(.108f,0,-.054f)),0);
+            Step(0,model.TransformPoint(new Vector3(-.108f,0,.054f)*fit),0);
+            Step(1,model.TransformPoint(new Vector3(.108f,0,-.054f)*fit),0);
         }
 
         public void Idle(float t, float phase)
@@ -181,7 +245,7 @@ namespace GrowingStreet
         {
             Idle(t*3,0);
             // Support the pelvis on the cushion, then solve both shoes to the floor.
-            SetHipHeight(.447f-.71f);
+            SetHipHeight(.447f/fit-.71f);
             for(int i=0;i<2;i++)
                 Step(i,model.TransformPoint(new Vector3(i==0?-.108f:.108f,0,i==0?.362f:.313f)),0);
             float ease=Mathf.SmoothStep(0,1,t);
@@ -269,13 +333,13 @@ namespace GrowingStreet
 
         public void SetHipHeight(float offset)
         {
-            joints[0].localPosition = Vector3.up * (.71f + offset);
+            joints[0].localPosition = Vector3.up * ((.71f + offset)*fit);
         }
 
         public void Step(int leg, Vector3 sole, float pitch)
         {
             float h=Stride.AnkleHeight(pitch,child);
-            Reach(9+leg*3,sole+Vector3.up*(h*model.lossyScale.y),model.forward,
+            Reach(9+leg*3,sole+Vector3.up*(h*Scale),model.forward,
                 model.rotation*Quaternion.Euler(pitch,0,0));
         }
 
@@ -303,6 +367,7 @@ namespace GrowingStreet
 
         public void PushBar(Transform trolley)
         {
+            usingBoth=Time.frameCount;
             // The horizontal bar runs along the hands' curled finger axes.
             Quaternion turn=trolley.rotation*Quaternion.Euler(0,180,0);
             for(int side=-1;side<=1;side+=2)
@@ -310,14 +375,14 @@ namespace GrowingStreet
                 Vector3 centre=trolley.TransformPoint(new Vector3(-side*.187f,.94f,.421f));
                 Quaternion wrist=turn*Quaternion.Euler(-43,90*side,0);
                 var socket=new Vector3(side*HandleSocket.x,HandleSocket.y,HandleSocket.z);
-                Reach(side==1?6:3,centre-wrist*(socket*model.lossyScale.y),
+                Reach(side==1?6:3,centre-wrist*(socket*Scale),
                     model.right*(side*.61f)-model.forward*.54f-Vector3.up,wrist);
             }
         }
 
         public Vector3 Grip(Vector3 point, Quaternion rotation)
         {
-            Reach(6, point - rotation*(HandleSocket*model.lossyScale.y),
+            Reach(6, point - rotation*(HandleSocket*RightHand.lossyScale.y),
                 model.right*.36f-model.forward-Vector3.up*.46f, rotation);
             return RightHand.TransformPoint(HandleSocket);
         }

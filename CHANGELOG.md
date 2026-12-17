@@ -1,5 +1,7 @@
 # Change history
 
+**18 December 2026 · Characters** — Revised the character meshes, role-specific clothing, rig scale and crouch. Added repeatable Blender inspections. [Character checkpoint](docs/visual.md#character-sheets)
+
 **18 December 2026** — Added four lighting states, revised surface and character assets, foreground fade, twelve surveyed map entries and paired Arabic and English labels. [Visual checkpoint](docs/visual.md)
 
 **17 December · V2** — Restored the C12 seed exchange, return route and read-only visit. Separated the C04 repair ID and added a repeatable UI probe. [Recovery, evidence and phone checks](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Earlier plans below are historical.

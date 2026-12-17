@@ -1,5 +1,7 @@
 # Verification ledger
 
+**18 December 2026 · Characters** — Character regeneration matched nine packets. Ten bind rigs and the scaled planting reach passed offline checks. Unity acceptance remains open. [Character checkpoint](docs/visual.md#character-sheets)
+
 **18 December 2026** — External checks only. No Unity import, shader build, Editor play, APK or phone measurement. See the block ledger for exact coverage. [Visual checkpoint](docs/visual.md)
 
 **17 December · V2** — 24 simulated card paths and 6,408 route trips passed. Reference compilation only. Unity and Android remain untested. [Recovery, evidence and phone checks](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Earlier plans below are historical.

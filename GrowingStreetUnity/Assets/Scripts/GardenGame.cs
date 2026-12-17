@@ -638,6 +638,7 @@ namespace GrowingStreet
 #if UNITY_EDITOR
             if(PlasticPreviewReady) { TickPlasticPreview(); return; }
 #endif
+            if(residents.Count>2) residents[2].SettleCane();
             UpdateDestination();
             if(view.cullingMask==0) return;
             if(mode==ScreenMode.Map || mode==ScreenMode.GardenMap || MapPreview)

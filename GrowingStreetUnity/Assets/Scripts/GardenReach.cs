@@ -8,6 +8,8 @@ namespace GrowingStreet
     {
         public const float HalfWidth=.872f, HalfDepth=.646f;
         public const float ControllerRadius=.278f;
+        public const float WorkShift=.007f;
+        public const float HamzaScale=1.25f/1.5625f;
         // Packed wrist 8, centre of the finger arc and shaft (metres).
         public const float SocketX=-.0395f, SocketY=-.0535f, SocketZ=.009f, GrabRadius=.0125f;
         public const float GripPitch=-79, NearRoll=-28;

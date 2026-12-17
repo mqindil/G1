@@ -387,6 +387,7 @@ top=float(re.search(r'CardStrip\(Rect r\) => Area\(r,[.0-9]+f,([.0-9]+)f',lobby)
 data=gzip.decompress(Path('Assets/Resources/Maadi/Hamza.bytes').read_bytes())
 _,joints,vertices,_=struct.unpack_from('<4sHHI',data)
 coords=list(struct.iter_unpack('<3h14x',data[12+12*joints:12+12*joints+20*vertices]))
+rig_fit=float(re.search(r'HamzaScale=([.0-9]+)f/',Path('Assets/Scripts/GardenReach.cs').read_text())[1])/1.5625
 pitch=radians(tilt)
 for width,screen_h,cutout in [(1024,768,0),(1280,720,0),(2400,1080,102),(2160,1080,-94)]:
     pad=max(8,min(24,screen_h*.027))
@@ -397,9 +398,9 @@ for width,screen_h,cutout in [(1024,768,0),(1280,720,0),(2400,1080,102),(2160,10
     for angle in range(0,360,45):
         rot=radians(angle-yaw)
         for vx,vy,vz in coords:
-            x=(vx*cos(rot)+vz*sin(rot))/16000
-            z=(vz*cos(rot)-vx*sin(rot))/16000
-            y=vy/16000-aim
+            x=rig_fit*(vx*cos(rot)+vz*sin(rot))/16000
+            z=rig_fit*(vz*cos(rot)-vx*sin(rot))/16000
+            y=rig_fit*vy/16000-aim
             size=distance/(distance+z*cos(pitch)-y*sin(pitch))
             u=.5+(x*scale*size+.5*cutout*(size-1))/safe_w
             v=.5-((y*cos(pitch)+z*sin(pitch))/height+.5-centre)*size

@@ -36,7 +36,7 @@ namespace GrowingStreet
         public bool Travel(Vector3 delta, float turn, bool basket=false, bool levelPatio=false)
         {
             float dt=Mathf.Max(.001f,Time.deltaTime);
-            float scale=model.lossyScale.y;
+            float scale=Scale;
             float metres=delta.magnitude/scale;
             float speed=metres/dt;
             float response=1-Mathf.Exp(-dt*15);
@@ -59,7 +59,7 @@ namespace GrowingStreet
             bool climbing=!levelPatio && Bedroom.OnFlight(model.position);
             stairs=Mathf.Lerp(stairs,climbing?Mathf.Abs(path.x):0,response);
             // A complete left/right cycle spans two treads at walking speed.
-            float cycle=Mathf.Lerp(Stride.Cycle(rate,run),4*Bedroom.HalfRun/Bedroom.Treads,stairs);
+            float cycle=Mathf.Lerp(Stride.Cycle(rate,run),4*Bedroom.HalfRun/(Bedroom.Treads*scale),stairs);
             float stance=Stride.Stance(run);
             int lastHalf=Mathf.FloorToInt(phase*2);
             float movingPhase=metres/(cycle*Mathf.Max(.62f,effort))+turnStep*Mathf.Abs(turn)*dt/235;
@@ -183,7 +183,7 @@ namespace GrowingStreet
                 hipHeight=clearance;
                 hipVelocity=Mathf.Min(0,hipVelocity);
             }
-            joints[0].localPosition=new Vector3(-weight*.011f,.71f+hipHeight+baseOffset,0);
+            joints[0].localPosition=new Vector3(-weight*.011f,.71f+hipHeight+baseOffset,0)*fit;
             joints[0].localRotation=Quaternion.Euler(0,5.6f*Sway-lean*2.2f,1.0f*weight);
             for(int i=0;i<2;i++)
             {
@@ -218,18 +218,18 @@ namespace GrowingStreet
         {
             float offset=0;
             if(Physics.Raycast(model.position+Vector3.up*.14f,Vector3.down,out var floor,.36f,1,QueryTriggerInteraction.Ignore))
-                offset=Mathf.Clamp(floor.point.y-model.position.y,-.10f,.10f);
+                offset=Mathf.Clamp((floor.point.y-model.position.y)/fit,-.10f,.10f);
             down=Mathf.Clamp01(down);
             float deep=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.45f,1,down));
             // Lower before solving the legs so both feet use their real support.
             SetHipHeight(offset+.001f-down*.143f-deep*.044f-(groundWork?GardenReach.GroundDrop*down:0));
             joints[0].localRotation=Quaternion.identity;
-            joints[0].localPosition+=new Vector3(-.021f*deep,0,-.045f*down);
+            joints[0].localPosition+=new Vector3(-.021f*deep,0,(groundWork?GardenReach.WorkShift:-.045f)*down)*fit;
             for(int i=0;i<2;i++)
             {
-                var sole=model.TransformPoint(new Vector3(i==0?-.108f:.108f,0,(i==0?1:-1)*(.075f*down+.043f*deep)));
-                sole=GardenGame.ClearPlanters(sole,model.forward,model.lossyScale.y,RaisedBeds);
-                sole.y=SoleSupport(sole,model.lossyScale.y);
+                var sole=model.TransformPoint(new Vector3(i==0?-.108f:.108f,0,(i==0?1:-1)*(.075f*down+.043f*deep))*fit);
+                sole=GardenGame.ClearPlanters(sole,model.forward,Scale,RaisedBeds);
+                sole.y=SoleSupport(sole,Scale);
                 contacts[i]=sole;
                 floors[i]=sole.y;
                 supported[i]=true;

@@ -12,9 +12,10 @@ class Verify
     {
         const float rad=MathF.PI/180;
         var lean=Q.CreateFromYawPitchRoll(-15*rad,GardenReach.GroundLean*rad,-4*rad);
-        var shoulder=rig[1]+new V3(-.021f,.024f+.001f-.187f-GardenReach.GroundDrop,-.045f)
-            +V3.Transform(rig[6]-rig[1],lean);
-        var arm=V3.Distance(rig[6],rig[7])+V3.Distance(rig[7],rig[8]);
+        var scale=GardenReach.HamzaScale;
+        var shoulder=V3.UnitY*.024f+scale*(rig[1]+new V3(-.021f,.001f-.187f-GardenReach.GroundDrop,GardenReach.WorkShift)
+            +V3.Transform(rig[6]-rig[1],lean));
+        var arm=scale*(V3.Distance(rig[6],rig[7])+V3.Distance(rig[7],rig[8]));
         var wrist=new V3(-GardenReach.SocketX,-GardenReach.SocketY,-GardenReach.SocketZ);
         var tilt=Q.CreateFromAxisAngle(V3.UnitX,GardenReach.GroundTilt*rad);
         var lever=V3.Transform(wrist-V3.UnitZ*(GardenReach.ScoopLength*GardenReach.ScoopScale),tilt);

@@ -29,3 +29,28 @@ Parent `e871bc79d90f7f8ca33453ca93bc178a568a8ac0`. Language selection prioritize
 Reference compilation passed with zero errors and warnings for Android, development Android and WebGL. PhoneUI verified 460 atlas cells, 268 required labels, 12 station titles and targets and 32 market bounds. Simulated checks passed 24 card paths, 41 cold loads, five malformed primaries, four write failures, 10 predictions, 55 comparisons and 15 voluntary replay runs. Space and StrideTest passed including 129,600 shoe placements and 6,408 trips.
 
 On phone tap the globe → Arabic, then Play, Map → Open map → All 12 stops, Progress → Open journal, and the globe → English. Both scripts should remain present, Arabic connected, digits LTR and labels clear of icons. Use a completed meal to check Continue on the active kitchen marker and the [C12 rapid double-tap test](stations.md#device-acceptance-still-open). No new APK, Unity screenshots or device results. Preserve the numbered snapshots. Use the validated tip SHA from the command at the top when exporting. Next run CourtyardLight 1–4 and the device matrix on 6000.0.58f2 before judging reference parity.
+
+## Character sheets
+
+Parent `f516ed138078109507db65d92ac1f2e23eeb2b8c`. Get this batch's full SHA with `git log -1 --diff-filter=A --format=%H -- GrowingStreetUnity/ArtSource/Checks/SheetFit.py` from the repository root. Branch feature/maadi-restoration. The eight approved references supersede the earlier Hamza inspection.
+
+[Front](validation/character-lineup.jpg) · [Profile and rear](validation/character-profile.jpg) · [Back](validation/character-back.jpg). These Blender Cycles reviews use exported skinned meshes in the bind pose and approximate materials. The bottom row includes unplaced assets at authoring size. Do not infer additional approved heights from these images.
+
+| Sheet | Role | Standing target |
+| --- | --- | --- |
+| 1000872514 and 1000872515 | Hamza, existing player | 1.25 m |
+| 1000872524 | Omar, courtyard | 1.45 m |
+| 1000872516 | Gedo, Grandpa | 1.70 m |
+| 1000872518 | Teta, Grandma | 1.60 m |
+| 1000872519 | Vendor | 1.68 m |
+| 1000872520 | Woman neighbour, street walker | Unconfirmed, retain previous in-game height |
+| 1000872520 | Man neighbour, pump attendant | 1.66 m |
+| 1000872521 | Schoolgirl, curly-haired boy, older girl | First two unconfirmed, older girl 1.45 m |
+
+The owner approved both neighbour assignments and staging the three children outside the scene. Keep the three unspecified heights open. The street walker and attendant use two consecutive OGS1 meshes in Walker.bytes under one gzip stream. Their existing actor transforms and collider sizes remain intact. Existing cutaways borrowing the caretaker mesh inherit its appearance. No additional scene slots. The children are in ArtSource/SheetModels outside Assets. Their neutral skeleton units are for rigging. Apply the older girl's standing target when placing her. Preserve the existing scene and GUID restrictions.
+
+Clothing colours were sampled from midtones on the sheets. Changes include Hamza's pullover, cargo trousers and swept hair, Omar's crew neck and sandals without glasses, Gedo's beard, cap and walking stick, Teta's draped ivory scarf, and the vendor's blue robe, rolled sleeves and dark apron. The cane uses one trailing triangle range on the wrist and is hidden while using the pump bar. The rig root fits standing height independently from gameplay transforms. Hamza's tool hand keeps its original grip radius. At the shorter height the old crouch fell 22.6 mm short of the far planting release. A forward hip adjustment during ground work reduced the required reach to 344.4 mm for a 354.2 mm arm.
+
+From GrowingStreetUnity run `python ArtSource/family.py`, `python ArtSource/Checks/SheetFit.py`, then `blender -b --python-exit-code 1 -P ArtSource/Checks/CharacterReview.py`. Regeneration reproduced all nine binary assets byte-for-byte. Ten rig checks passed including sole positions, indices, cane separation and nominal height inputs. Offline checks passed 606 tool strokes, 2,364 shoe angles, 129,600 shoe placements, four lobby viewport projections, 6,408 route trips, 24 simulated card paths, save and review probes. Android, development Android and WebGL reference compiles passed. These checks cannot establish exact visual likeness, dynamic contact or device performance.
+
+On the next pinned Unity build, drag Hamza in the Play lobby to view the hoodie, backpack and face. Tap Play or Continue. Walk down the stairs, stop and turn near Omar, Teta and Gedo. Inspect sandal straps, scarf, cane grip and cane tip. At the pool watch Gedo use both hands. Dig, place and cover the fig. Confirm the hand reaches the stem, the blade touches soil and the grip stays closed. Toggle the camera and check both views. Follow the market route after harvest and inspect the vendor at the stall. Check the woman on the east pavement and the man whenever the pump attendant is shown. Inspect the inherited caretaker cutaways. Compare all profiles and face landmarks to the original sheets. Shading, cloth penetration in motion, camera eye line, poses and Arabic/English phone play remain open. No Unity capture, APK, cloud job or device result for this batch.

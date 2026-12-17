@@ -389,7 +389,7 @@ namespace GrowingStreet
             Rod(deliveryHose,Vector3.zero,Vector3.forward*.046f,.043f,"F0B44D");
             DeployHose(0);
             attendant=Resident("Walker",PumpSide,1.14f,PumpYaw);
-            caretaker=new FamilyRig(attendant,"Walker");
+            caretaker=new FamilyRig(attendant,"Neighbour");
             BakeBlocks(fixedParts);
         }
 

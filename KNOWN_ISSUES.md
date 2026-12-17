@@ -1,5 +1,7 @@
 # Issues and limitations
 
+**18 December 2026 · Characters** — Facial likeness, movement, cane support, skinning, garment seams and first-person alignment require Unity comparison to the character sheets. [Character checkpoint](docs/visual.md#character-sheets)
+
 **18 December 2026** — Confirm Arabic minimum size and clipping in compact cards, market rows, RTL counters, district projection and shader cost on device. C12 is at the original courtyard. [Visual checkpoint](docs/visual.md)
 
 **17 December · V2** — C03–C12 extension progress resets on process loss. The final neighbour and growth are illustrated. No device acceptance. [Recovery, evidence and phone checks](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Earlier plans below are historical.

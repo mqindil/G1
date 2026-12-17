@@ -1,5 +1,7 @@
 # Decision record
 
+**18 December 2026 · Characters** — Owner assigned the woman to the street and the man to the pump. Keep the three children staged. The woman, schoolgirl and curly-haired boy have unconfirmed heights. [Character checkpoint](docs/visual.md#character-sheets)
+
 **18 December 2026** — Use the bilingual appendix for station names, surveyed approaches for positions, and the original progress gate for unlocks. A language choice changes reading order. Save v1 is unchanged. [Visual checkpoint](docs/visual.md)
 
 **17 December · V2** — Keep the exchange and revisit in session memory. No change to v1, saved milestones or the ten-site map. [Recovery, evidence and phone checks](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Earlier plans below are historical.
