@@ -176,6 +176,7 @@ namespace GrowingStreet
             {
                 case 4: DrawRepair(r); break;
                 case 5: DrawLeak(r); break;
+                case 6: DrawPacking(r); break;
                 case 2: DrawMoisture(r); break;
                 case 3: DrawPortions(r); break;
             }
@@ -303,6 +304,52 @@ namespace GrowingStreet
             {
                 DrawText(Area(r,.1f,.77f,.38f,.12f),null,project.Reported?"Reported":"Still dripping",.041f*r.height,Mint,true);
                 if(project.LightOff) Icon(Around(Area(r,.64f,.83f,0,0).center,.096f*r.height),Glyph.Check,Mint);
+            }
+        }
+
+        void DrawPacking(Rect r)
+        {
+            if(project.Phase==0)
+            {
+                Piece(r,0,2,0,"Use your bag",Glyph.Bag);
+                Piece(r,1,2,1,"Borrow a case",Glyph.Basket);
+                return;
+            }
+            float h=r.height;
+            Icon(Around(Area(r,.143f,.325f,0,0).center,h*.122f),
+                project.Borrowed?Glyph.Basket:Glyph.Bag,Mint);
+            for(int i=0;i<3;i++)
+            {
+                var space=Area(r,.219f+i*.192f,.22f,.174f,.19f);
+                ObjectTap(space,4+i);
+                int item=project.AtSlot(i);
+                if(item>=0) PackPicture(space,item);
+                else DrawText(space,null,Numbers[i],.053f*h,Mint,true);
+            }
+            for(int i=0;i<4;i++)
+            {
+                var piece=Area(r,.055f+i*.154f,.47f,.144f,.275f);
+                ObjectTap(piece,i);
+                if(project.AtSlot(0)==i || project.AtSlot(1)==i || project.AtSlot(2)==i)
+                    Icon(Around(piece.center,h*.093f),Glyph.Check,Mint);
+                else
+                {
+                    PackPicture(Area(piece,0,0,1,.62f),i);
+                    ObjectName(piece,CornerProject.Items[i]);
+                }
+            }
+            int rev=project.Revision;
+            Button(Area(r,.69f,.503f,.254f,.193f),927,null,"Check the list",()=>ProjectTap(7,rev),false,Glyph.Check);
+        }
+
+        void PackPicture(Rect tile,int item)
+        {
+            if(item==0) Envelope(Area(tile,.19f,.18f,.62f,.64f),true);
+            else if(item==2) ItemIcon(tile.center,1,tile.height*.79f);
+            else
+            {
+                Stroke(Area(tile,.34f,.81f,0,0).center,Area(tile,.68f,.16f,0,0).center,.125f*tile.height,Sand);
+                Fill(Around(Area(tile,.68f,.16f,0,0).center,tile.height*.148f),Ivory);
             }
         }
 

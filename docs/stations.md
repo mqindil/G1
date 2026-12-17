@@ -45,3 +45,9 @@ Offline — C04 station tests plus preceding station regressions passed. 406 atl
 Parent `618623bbb75edd6c9a2e3bf55dc0f05707c48d7c`. Continue → Find the drip. Approach the marked dry kitchen floor. Tap the water icon to inspect, then Report the leak. At the second location tap Switch off. Empty room reverses the order before starting. Ask for both delegates both jobs. The pulse and reused water sound persist until the report activity ends. Reported never means repaired. This interaction uses a local lamp symbol on the dry side of the lounge, not a live electrical prop. Both orders, delegation, rejected remote switch taps and 3,852 route trips passed.
 
 Offline — C05 station tests plus preceding station regressions passed. 406 atlas cells and 200 live labels passed. Engine layout and touch still need Android.
+
+## C06 · Pack the envelope, a pencil and water into three usable slots
+
+Parent `3539bfe854235fb11392763a4f2c7fde356f632e`. Continue → Pack your bag inside the front door. Use your bag or Borrow a case. Add two pencils and the envelope, try to fit the bottle, remove a pencil by tapping its occupied slot, add the bottle and tap Check the list. Both carriers and either pencil work. Overfill, removal, correction, repeated validation and 4,104 surveyed trips passed. The selected carrier stays available during this visit. No purchase or movement modifier.
+
+Offline — C06 station tests plus preceding station regressions passed. 406 atlas cells and 209 live labels passed. Engine layout and touch still need Android.

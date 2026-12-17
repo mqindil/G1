@@ -13,12 +13,14 @@ namespace GrowingStreet
             (1.45f,-15.49f), // vendor’s existing clear counter approach
             (-7.90f,-8.59f), // dry floor outside the kitchen counter
             (-3.70f,-8.75f), // lounge, separated from the sink
+            (-6.20f,-7.84f), // inside the open door
         };
         public int Stop=>Number switch
         {
             3=>0,
             4=>1,
             5=>AtLight?3:2,
+            6=>4,
             _=>-1
         };
         public void ResumeFromMeal(bool meal)
@@ -90,6 +92,7 @@ namespace GrowingStreet
             3=>Phase switch {0=>"Serve one per guest",1=>"Save food",2=>"Sort the peel",_=>"Grandma adds dry leaves"},
             4=>Phase switch {0=>"Check the box",1=>"Match the piece",2=>"Ask for repair",_=>"Try a light load"},
             5=>AtLight?"Switch off":Phase==0?"Find the drip":"Report the leak",
+            6=>Phase==0?"Pack your bag":"Carry, write, drink",
             _=>null
         };
 
@@ -104,6 +107,7 @@ namespace GrowingStreet
             {
                 case 4: Repair(slot); break;
                 case 5: Leak(slot); break;
+                case 6: Packing(slot); break;
                 case 2: Soil(slot); break;
                 case 3: Table(slot); break;
             }
@@ -215,6 +219,45 @@ namespace GrowingStreet
             }
             else { Feedback=AtLight?"Empty room":"Still dripping"; return; }
             if(Reported && LightOff) Result="Reported";
+        }
+
+        public bool Borrowed { get; private set; }
+        readonly int[] slots={-1,-1,-1};
+        public int AtSlot(int position)=>slots[position];
+        public static readonly string[] Items={"Envelope","Pencil","Bottle","Pencil"};
+        public bool Packed=>Array.IndexOf(slots,0)>=0 && Array.IndexOf(slots,2)>=0 &&
+            (Array.IndexOf(slots,1)>=0 || Array.IndexOf(slots,3)>=0);
+
+        void Packing(int slot)
+        {
+            if(Phase==0)
+            {
+                if(slot>1) { Feedback=Prompt; return; }
+                Borrowed=slot==1;
+                Phase=1;
+                actions.Add((null,Borrowed?"Borrow a case":"Use your bag"));
+                Feedback="Carry, write, drink";
+                return;
+            }
+            if(slot==7)
+            {
+                if(!Packed) { Feedback=Array.IndexOf(slots,-1)<0?"Remove a spare":"Carry, write, drink"; return; }
+                Result="Ready";
+                actions.Add((null,"Check the list"));
+                Feedback="Ready";
+                return;
+            }
+            if(slot>=4)
+            {
+                slots[slot-4]=-1;
+                Feedback="Carry, write, drink";
+                return;
+            }
+            int free=Array.IndexOf(slots,-1);
+            if(Array.IndexOf(slots,slot)>=0) { Feedback="Check the list"; return; }
+            if(free<0) { Feedback="Remove a spare"; return; }
+            slots[free]=slot;
+            if(Guided && Packed) Feedback="Check the list";
         }
 
         void Soil(int slot)

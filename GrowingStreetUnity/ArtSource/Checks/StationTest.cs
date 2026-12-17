@@ -21,6 +21,7 @@ static class StationTest
             {
                 3=>grade==6?new[]{0,1,2,3,4,5}:new[]{0,1,3,4,5},
                 4=>new[]{0,p.Fit,3,4},
+                5=>new[]{0,1,2},
                 _=>throw new Exception("Missing playable path C"+p.Number)
             };
             foreach(int move in moves) p.Act(move,p.Revision);
@@ -126,12 +127,28 @@ static class StationTest
         Console.WriteLine("C05 passed");
     }
 
+    static void C06()
+    {
+        foreach(int carrier in new[]{0,1})
+        {
+            var p=At(6);
+            void Tap(int i)=>p.Act(i,p.Revision);
+            Tap(carrier); Tap(0); Tap(1); Tap(3); Tap(2); Tap(7);
+            Check(!p.Finished && !p.Packed && p.AtSlot(2)==3,"duplicate takes space");
+            Tap(5); Tap(2); Tap(7);
+            Check(p.Finished && p.Packed && p.Borrowed==(carrier==1),"both carriers and either pencil");
+            Tap(4); Check(p.Packed,"completed load locked");
+        }
+        Console.WriteLine("C06 passed");
+    }
+
     public static void Corner()
     {
         C02();
         C03();
         C04();
         C05();
+        C06();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};
