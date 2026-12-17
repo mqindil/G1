@@ -1,0 +1,23 @@
+# A corner for a neighbour · V2
+
+Follow the approved 17 December V2, using V1 for dialogue and supporting detail. Work from feature/maadi-restoration. In GitHub use History on this file for the exact ordered station commits. A revision cannot embed its own hash. Keep the lobby's ten provisional map locations separate from these twelve story stations. Keep child data off the network.
+
+## Starting point
+
+GitHub f13777da6b7fb66d5b1ba00901492e01f7857a19 already contains route predictions, real handoffs, replay, persistence, both lunch rounds and the full bean cycle. The old scratch preview edits were isolated. The latest available Android 9 archive labelled f13777d passed ZIP CRC. SHA-256 3b648ecb5b0415dfc6c6abf3139fcc58ca5c43da3e2fb99410e411af70cb706f, ARM64 IL2CPP. Metadata includes PreviewRoute, DrawPrediction and OutcomeCaption. The player identifies 6000.7.0f1, the project pins 6000.0.58f2. No embedded Git SHA established. No claim of stability, installation or performance. No build requested. Retain the pin and compare the next authorised test with this package on the same phone.
+
+## Ordered work and checks
+
+P0 — C01 read-only summaries and envelope, C02 soil transfer. P1 — C02 harvest, C03 market to kitchen, C04 box. P2 — C05 report, C06 pack, C07 lighting, C08 accessible route, C09 collection, C10 rest. P3 — C11 observe, C12 exchange and revisit. C04–12 had no playable equivalent at baseline. A sign or an existing effect does not prove a mission.
+
+All entries below describe source and offline checks. No Editor, Android runtime, frame timing, visual acceptance or child playtest is implied. Use both languages at 16:9 and 20:9 with sound off, resume after Android Home and repeat taps. Measure p95, stalls and peak memory over the same 30-second walk, corner and Nile on each build. Investigate over 10% p95 regression before expanding effects.
+
+Run in GrowingStreetUnity with .NET 8 and Python 3. Generate the survey with `python3 ArtSource/Checks/Space.py --routes /tmp/v2routes.json`, then `dotnet run --project ArtSource/Checks/StrideTest.csproj -- Assets/Resources/Maadi /tmp/v2routes.json`. Run SaveProbe.py, ReviewProbe.py and PhoneUI.py from ArtSource/Checks with the project as working directory. Keep StreetDecisions, Restoration, GUIDs, scene files, the controller, cameras and rewards intact. New effects are session-only unless backed by an existing completion flag.
+
+## C01 · Uncover the corner
+
+MissionLedger observes valid checkpoints. The two existing mission celebrations stay. Each is followed by a read-only scrollable list and a fixed Continue, outside timed What If playback. Confirmed pick/sort pairs retain piece identity during a session. A cold start uses counted groups. Only actual service destinations enter the second list. The first movement prompt introduces Omar's envelope. Clearing the corner, the visit and the fourth handoff give visual transitions. Same shaped label atlas, original palette and equal prediction cards. No replay, save, controller or scoring calls from the card. One shared bilingual vocabulary pass for the planned stations avoids a separate texture per mission.
+
+Offline — two receipts, cold grouping, six deposits, five detours, repeated reads and double close passed. Also 720 sort orders, 2,924 trips, 136,346 route links, 41 cold loads, five damaged primary records, four failed writes, 10 predictions, 55 comparison and 15 replay runs, 406 Arabic cells and the phone rectangle checks passed. C# syntax checked in three configurations. The engine, swipe feel, glyph size and comprehension still need the phone.
+
+Phone — Play → Continue. On a fresh start look for the envelope during Swipe to move. After visiting the tree scroll What you did, tap Continue twice and check 50 points. Deliver the four groups, finish the comparison, check a second list and 110 points. On a resumed save the sorted count replaces unknown history.

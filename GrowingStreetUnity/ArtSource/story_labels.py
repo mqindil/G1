@@ -288,29 +288,160 @@ Cup|كوب
 Tin|علبة معدن
 Bin|صندوق
 """.splitlines()
+# Pack the bilingual station vocabulary once, keeping all legacy cells intact.
+station_rows="""What you did|كل اللي عملته
+Who will get this envelope?|الظرف ده هيروح لمين؟
+Room to plant|بقى فيه مكان نزرع
+Our next crop is beans|هنزرع فول بعد كده
+Grow|زرع
+Prepare|تجهيز
+Welcome|استقبال
+Omar's envelope|ظرف عمر
+Your grade|إنت في سنة كام؟
+Start with help|ابدأ بالمساعدة
+Try again|جرّب تاني
+Close|اقفل
+Check the soil|بص على التربة
+Dry soil|تربة ناشفة
+Damp soil|تربة رطبة
+Too much water|الميّه زادت
+One dose|سقية واحدة
+Check again|راجعها تاني
+Water the dry soil|اسقي التربة الناشفة
+Take the basket to market|خد السلّة للسوق
+Serve one per guest|حط كفاية لكل ضيف
+Set the table|جهّز السفرة
+Save food|احفظ الأكل
+Peel|قشر
+Food|أكل
+Dry leaves|ورق ناشف
+Compost|سماد
+Sort the peel|افصل القشر
+Keep good food|خلّي الأكل السليم
+Grandma adds dry leaves|تِيتة بتحط ورق ناشف
+Compost takes time|السماد بياخد وقت
+Check the box|افحص الصندوق
+Match the piece|ركّب القطعة
+Loose|مفكوك
+It does not fit|مش راكبة
+Ask for repair|اطلب تصليحه
+Use a spare|خد البديل السليم
+Try a light load|جرّب حاجة خفيفة
+Adult checked|الكبير اتأكد
+Box ready|الصندوق جاهز
+Find the drip|دور على التنقيط
+Report the leak|بلّغ عن التنقيط
+Switch off|اطفي النور
+Ask for both|اطلب المساعدة للاتنين
+Reported|بلّغنا
+Still dripping|لسّه بتنقّط
+Empty room|أوضة فاضية
+Pack your bag|جهّز شنطتك
+Borrow a case|استعير علبة
+Use your bag|استعمل شنطتك
+Envelope|ظرف
+Pencil|قلم
+Bottle|زجاجة
+Remove a spare|شيل الزيادة
+Check the list|راجع القائمة
+Carry, write, drink|شيل، اكتب، اشرب
+Test the sign|جرّب اللوحة
+Move the sign|انقل اللوحة
+Window|شبّاك
+Shade|ضِل
+Lamp|لمبة
+Daylight|نهار
+Evening|بالليل
+Too dark|الضوء ضعيف
+Enough light|النور كفاية
+Omar can read it|عمر شايف العلامة
+Meet Grandpa|قابل جدّك
+At the crossing|عند المعبَر
+Point the arrow|وجّه السهم
+Clear path|طريق مفتوح
+Steps ahead|قدّامك سلم
+Wait with Grandpa|استنى مع جدّك
+Walk with Grandpa|امشي مع جدّك
+Get adult help|اطلب مساعدة كبير
+Follow the sign|اتبع العلامة
+At collection|عند التجميع
+Compare the air|قارن الهوا
+If it burns|لو اتحرق
+Match the bag|طابِق الكيس
+Hand it over|سلّمه للعامل
+Book collection|حدّد ميعاد جمع
+Waiting for pickup|مستني الجمع
+Ask the collector|اسأل العامل
+Smoke spreads|الدخان بينتشر
+Choose a rest spot|اختار مكان الراحة
+In the sun|في الشمس
+Rest in shade|استريح في الضِل
+Go later|أجّل مع جدّك
+Extreme heat|حرّ شديد
+Drink from your bottle|اشرب من زجاجتك
+A cooler time|الجو بقى ألطف
+Watch from the rail|راقب من ورا السور
+Use binoculars|افتح المنظار
+Picture|صورة
+Watch for movement|راقب الحركة
+Bird|طير
+Plant life|نبات
+Watch from a distance|راقب من بعيد
+After the pods dry|بعد ما القرون تنشف
+Choose dry seeds|اختار البذور الجافة
+Damp seeds|بذور رطبة
+Dry seeds|بذور جافة
+Add a label|حطّ ملصق
+Beans · 17 Dec|فول · ١٧ ديسمبر
+Keep|احتفظ
+Share|شارك
+Keep some seeds|سيب شوية للزرع
+Set up the stand|جهّز الحامل
+Check the route|راجع الطريق
+Give to the neighbour|سلّم الظرف للجار
+The same envelope!|ده نفس الظرف!
+A new corner grows|ركننا فتح ركن تاني
+Stay|خلّيك هنا
+Go home|ارجع البيت
+Discoveries|اكتشافات
+Another visit|زيارة تانية
+A few days later|بعد كام يوم
+Our corner|ركننا
+Next stop|المحطة الجاية
+Ready|جاهز
+Try it|جرّب
+Choose a symbol|اختار علامة
+Help|مساعدة""".splitlines()
 pairs=[s.split('|') for s in rows]
+legacy={key for key,_ in pairs}
+pairs.extend(row.split('|') for row in station_rows if row.split('|')[0] not in legacy)
 assert len(set(x[0] for x in pairs))==len(pairs)
 assets=Path(__file__).resolve().parents[1]/'Assets'
 sheet=Image.new('RGBA',(2048,2048),'#ffffff00')
 draw=ImageDraw.Draw(sheet)
 font='/usr/share/fonts/truetype/noto/NotoKufiArabic-Bold.ttf'
+heights=[]
 widths=[]
 origins=[]
 x=y=0
 for i,(en,ar) in enumerate(pairs):
-    for size in range(33,14,-1):
+    if i==len(rows):
+        x,y=0,y+52
+    height=52 if i<len(rows) else 30
+    for size in range(33 if height==52 else 22,14,-1):
         face=ImageFont.truetype(font,size)
         l,t,r,b=draw.textbbox((0,0),ar,font=face,direction='rtl')
-        if r-l<470 and b-t<47:break
-    assert r-l<470 and b-t<47
-    width=min(512,r-l+18)
+        if r-l<470 and b-t<height-5:break
+    assert r-l<470 and b-t<height-5
+    width=min(512,r-l+(18 if height==52 else 10))
     if x+width>2048:
         x=0
-        y+=52
-    assert y+52<=2048, 'Arabic atlas full'
-    origins.append(str(x+2048*(y//52)))
+        y+=height
+    assert y+height<=2048, (i,en,y)
+    origins.append(str(x+2048*y))
+    heights.append(str(height))
     widths.append(str(width))
-    draw.text((x+width/2-(l+r)/2,y+26-(t+b)/2),ar,font=face,fill='white',direction='rtl')
+    draw.text((x+width/2-(l+r)/2,y+height/2-(t+b)/2),ar,font=face,fill='white',direction='rtl')
     x+=width
 sheet.save(assets/'Resources/Maadi/StoryAR.png',optimize=True)
 indices=''.join('            ['+json.dumps(en)+'] = '+str(i)+',\n' for i,(en,ar) in enumerate(pairs))
@@ -325,6 +456,7 @@ namespace GrowingStreet
         {
 """+indices+"""        };
         static readonly int[] ArabicOrigin={"""+",".join(origins)+"""};
+        static readonly int[] ArabicHeight={"""+",".join(heights)+"""};
         static readonly int[] ArabicWidth={"""+",".join(widths)+"""};
     }
 }

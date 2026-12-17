@@ -235,6 +235,7 @@ static class StoryTest
 
     public static void Run()
     {
+        StationTest.Corner();
         PlaybackTests();
         foreach(float w in new[]{128f,240f,432f})
         foreach(float x in new[]{-60f,0,87f})

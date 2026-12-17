@@ -151,6 +151,11 @@ namespace GrowingStreet
             }
             if(stage==1)
             {
+                var letter=Area(r,.27f,.815f,.51f,.141f);
+                Plate(letter,Panel,Edge,h*.025f);
+                Envelope(Area(letter,arabic?.835f:.03f,.22f,.133f,.56f),false);
+                DrawText(Area(letter,arabic?.02f:.18f,.02f,.80f,.96f),null,
+                    "Who will get this envelope?",h*.044f,Ivory,true);
                 var centre=Area(r,.20f,.68f,0,0).center;
                 if(moveFinger<0)
                 {

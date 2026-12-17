@@ -477,6 +477,7 @@ namespace GrowingStreet
             if(capturePending && !driveTest) return;
 #endif
             RetryCheckpoint(false);
+            if(ReadCompletion()) return;
             if(ButtonsActive) ReadButtons();
             if (LiveMap || (mode==ScreenMode.Map && district)) ReadMapGesture();
             if (inLobby && (mode==ScreenMode.Inventory || (mode==ScreenMode.Home && page!=LobbyPage.Map))) ReadLobbyTurn();

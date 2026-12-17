@@ -4,6 +4,110 @@ using System.Collections.Generic;
 
 namespace GrowingStreet
 {
+    // Ephemeral projection of confirmed actions. Never serialised or used for progression.
+    sealed class MissionLedger
+    {
+        public enum Source { Guide, Goal, Button, Water, Destination, Text }
+        public readonly struct Row
+        {
+            public readonly Source Kind;
+            public readonly int Id, Piece;
+            public readonly string Number, Count, Caption;
+            public Row(int number,Source kind,int id,int count,int piece,string caption)
+            {
+                Number=number.ToString(); Kind=kind; Id=id; Piece=piece;
+                Count=count>0?"×"+count:null; Caption=caption;
+            }
+        }
+
+        readonly List<Row> lines=new(40);
+        public IReadOnlyList<Row> Lines=>lines;
+        int deposited, handoffs, phase, guide;
+        bool started, firstClosed, finalClosed;
+        public int Showing { get; private set; }
+
+        void Add(Source source,int index,int count=0,int piece=-1,string caption=null)
+            =>lines.Add(new Row(lines.Count+1,source,index,count,piece,caption));
+
+        // Read the real checkpoint after the action, including during animations.
+        // An older save contains a mask but no historical pickup order.
+        public void Observe(Restoration state)
+        {
+            if(Showing!=0 || state==null || !state.Valid()) return;
+            if(!started)
+            {
+                started=true;
+                firstClosed=state.Restored;
+                finalClosed=state.ReadyForNextLevel;
+                if(firstClosed) phase=(int)TaskId.Collection;
+                else if(state.Deposits>0) deposited=state.sorted;
+            }
+            if(!firstClosed)
+            {
+                while(guide<state.guide)
+                {
+                    if(guide==1 || guide==2 || guide==7) Add(Source.Guide,guide);
+                    guide++;
+                }
+                while(phase<(int)state.task && phase<(int)TaskId.Collection)
+                {
+                    var step=(TaskId)phase;
+                    if(step==TaskId.Pickup || step==TaskId.Sort)
+                    {
+                        if(phase==(int)TaskId.Pickup && deposited!=0)
+                        {
+                            int total=0;
+                            for(int bits=deposited;bits!=0;bits>>=1) total+=bits&1;
+                            Add(Source.Goal,(int)TaskId.Pickup,total);
+                            Add(Source.Goal,(int)TaskId.Sort,total);
+                        }
+                        if(state.task<=TaskId.Sort) { phase=(int)TaskId.Sort; break; }
+                    }
+                    else if(step==TaskId.Pump)
+                    {
+                        Add(Source.Water,1);
+                        Add(Source.Water,3);
+                    }
+                    else Add(step==TaskId.Door?Source.Button:Source.Goal,phase);
+                    phase++;
+                }
+                // Only a deposited piece completes the pair. Failed trays do not count.
+                int added=state.sorted & ~deposited;
+                for(int i=0;i<Restoration.Count;i++)
+                    if((added&(1<<i))!=0)
+                    {
+                        Add(Source.Goal,(int)TaskId.Pickup,0,i);
+                        Add(Source.Goal,(int)TaskId.Sort,0,i);
+                    }
+                deposited=state.sorted;
+                if(state.Restored) Showing=1;
+                return;
+            }
+            if(finalClosed) return;
+            if(state.task>TaskId.Collection && phase==(int)TaskId.Collection)
+            {
+                Add(Source.Goal,phase);
+                phase++;
+            }
+            while(handoffs<state.delivered)
+            {
+                Add(Source.Destination,handoffs*2+(handoffs&1));
+                handoffs++;
+            }
+            if(state.ReadyForNextLevel) Showing=2;
+        }
+
+        public bool Close()
+        {
+            if(Showing==0) return false;
+            if(Showing==1) firstClosed=true;
+            if(Showing==2) finalClosed=true;
+            Showing=0;
+            lines.Clear();
+            return true;
+        }
+    }
+
     // An out-and-back drag is never a second tap, even when it ends on its starting card.
     static class StreetNavigation
     {

@@ -1,5 +1,7 @@
 # Runtime and asset architecture
 
+**17 December · V2** — [Current station implementation, acceptance checks and open decisions](docs/stations.md). The branch history gives the exact checkpoint for each station. Earlier plans below are historical.
+
 ## 17 December 2026 · What If recovery
 
 DecisionPlayback owns nested enumerators. Optional stills allow four yielded frames and discard only a failed photo slot. Voluntary Simulation replays have a separate 22-second active playback budget using capped FilmDelta. On failure the comparison or tentative choice remains available. Waiting for a choice resets the outer 45-second timer. Suspension and manual pause do not advance playback. A required failure unwinds the driver and presents Play with the existing checkpoint. Only the original WatchOnce and CloseReview transitions record viewing and completion. These budgets depend on Unity continuing to advance frames.

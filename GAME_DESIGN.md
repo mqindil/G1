@@ -1,5 +1,7 @@
 # Our Growing Street
 
+**17 December · V2** — [Current station implementation, acceptance checks and open decisions](docs/stations.md). The branch history gives the exact checkpoint for each station. Earlier plans below are historical.
+
 ## V3 • NAV-01 • STATE-01 • UX-01
 
 After returning from an imagined consequence, Replay is optional. The player can choose a card, review the film and return to the same selection before pressing Go. Only a responsible interaction earns the original reward. Later garden play offers GPS to the selected bed, clean tap and market, without changing local challenge scoring.

@@ -4,6 +4,114 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
+        readonly MissionLedger recap=new();
+        bool completionOpen, followingStory;
+        int listFinger=-1, topRow;
+        float dragOrigin;
+        Rect listArea;
+        const int VisibleRows=4;
+        int LastRow=>System.Math.Max(0,recap.Lines.Count-VisibleRows);
+
+        bool ReadCompletion()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if(inspect!=Inspection.Off) return false;
+#endif
+            if(!completionOpen)
+            {
+                if(onMission || followingStory) recap.Observe(story);
+                followingStory=onMission;
+                if(recap.Showing==0 || busy || playback!=null ||
+                   (mode!=ScreenMode.Play && mode!=ScreenMode.Home)) return false;
+                completionOpen=true;
+                buttons.Clear(); touchButtons.Clear();
+                topRow=0;
+                listFinger=-1;
+            }
+            if(Input.GetKeyDown(KeyCode.Escape)) CloseCompletion();
+            else ReadButtons();
+            return true;
+        }
+
+        void CloseCompletion()
+        {
+            if(!completionOpen || !recap.Close()) return;
+            completionOpen=false;
+            buttons.Clear(); touchButtons.Clear();
+            listFinger=-1;
+        }
+
+        bool ScrollCompletion(int id,Vector2 point,TouchPhase phase)
+        {
+            if(phase==TouchPhase.Began && listArea.Contains(point))
+            {
+                listFinger=id; dragOrigin=point.y;
+                return true;
+            }
+            if(listFinger!=id) return false;
+            float row=listArea.height/VisibleRows;
+            if(row>0 && phase==TouchPhase.Moved)
+            {
+                int delta=(int)((dragOrigin-point.y)/row);
+                topRow=Mathf.Clamp(topRow+delta,0,LastRow);
+                dragOrigin-=delta*row;
+            }
+            if(phase is TouchPhase.Canceled or TouchPhase.Ended) listFinger=-1;
+            return true;
+        }
+
+        static string CaptionFor(MissionLedger.Row line)=>line.Kind switch
+        {
+            MissionLedger.Source.Guide=>GuideNames[line.Id],
+            MissionLedger.Source.Goal=>Goals[line.Id],
+            MissionLedger.Source.Button=>Actions[line.Id],
+            MissionLedger.Source.Water=>WaterGoals[line.Id],
+            MissionLedger.Source.Destination=>Destinations[line.Id],
+            _=>line.Caption
+        };
+
+        void Envelope(Rect r,bool marked)
+        {
+            Fill(r,Ivory,r.height*.09f);
+            var fold=r.center+Vector2.up*r.height*.08f;
+            Stroke(r.min,fold,r.height*.055f,Ink);
+            Stroke(new Vector2(r.xMax,r.y),fold,r.height*.055f,Ink);
+            if(marked) Icon(Around(fold,r.height*.67f),Glyph.Leaf,Pine);
+        }
+
+        void DrawCompletion(Rect r)
+        {
+            float h=r.height;
+            Fill(Full,new Color(0,0,0,.55f));
+            var panel=Area(r,.074f,.018f,.852f,.964f);
+            Plate(panel,Panel,Edge,.04f*h);
+            DrawText(Area(panel,.12f,.018f,.76f,.111f),null,"What you did",h*.064f,Ivory,true);
+            listArea=Area(panel,arabic?.162f:.02f,.148f,.818f,.582f);
+            for(int j=0;j<VisibleRows && j+topRow<recap.Lines.Count;j++)
+            {
+                var line=recap.Lines[j+topRow];
+                var row=Area(listArea,0,(float)j/VisibleRows,1,.98f/VisibleRows);
+                Rect Col(float x,float w)=>Area(row,arabic?1-x-w:x,0,w,1);
+                Fill(row,j%2==0?Pine:Ink,h*.017f);
+                DrawText(Col(.01f,.089f),null,line.Number,h*.045f,Sand,true);
+                if(line.Piece>=0) ItemIcon(Col(.108f,.106f).center,line.Piece%3,h*.072f);
+                else Icon(Around(Col(.108f,.106f).center,h*.075f),
+                    line.Kind==MissionLedger.Source.Destination?Glyph.Map:Glyph.Leaf,Mint);
+                DrawText(Col(.225f,line.Count==null?.659f:.54f),null,CaptionFor(line),h*.049f,Ivory,true);
+                if(line.Count!=null) DrawText(Col(.77f,.12f),null,line.Count,h*.044f,Sand,true);
+                Icon(Around(Col(.89f,.104f).center,h*.075f),Glyph.Check,Mint);
+            }
+            float side=arabic?.015f:.859f;
+            if(topRow>0) RoundButton(Around(Area(panel,side,.185f,.125f,.16f).center,.137f*h),901,
+                Glyph.Back,()=>topRow=Mathf.Max(0,topRow-VisibleRows));
+            if(topRow<LastRow) RoundButton(Around(Area(panel,side,.512f,.125f,.16f).center,.137f*h),902,
+                Glyph.Next,()=>topRow=Mathf.Min(LastRow,topRow+VisibleRows));
+            Button(Area(panel,.555f,.785f,.407f,.17f),903,null,"Continue",CloseCompletion,true,Glyph.Next);
+            Envelope(Area(panel,.037f,.827f,.083f,.087f),true);
+            DrawText(Area(panel,.139f,.785f,.401f,.17f),null,
+                recap.Showing==1?"Room to plant":"Our next crop is beans",h*.043f,Mint,true);
+        }
+
         static readonly string[] Goals={
             "Go to the Garden","Go to the Garden","Get cleaning tools","Collect litter","Sort at the station",
             "Check the pool","Watch Grandpa","Get the planting kit","Dig here",
@@ -339,6 +447,14 @@ namespace GrowingStreet
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
             RoundButton(new Rect(r.xMax-d*2.1f,r.y,d,d),3,Glyph.Bag,OpenInventory);
             Hit(title,5,PointRoute);
+            if(Step==TaskId.Pool || Step==TaskId.Collection)
+            {
+                var strip=Area(r,.345f,.153f,.386f,.091f);
+                Plate(strip,Panel,Edge,h*.023f);
+                Envelope(Area(strip,.033f,.21f,.122f,.58f),true);
+                DrawText(Area(strip,.17f,0,.812f,1),null,
+                    Step==TaskId.Pool?"Room to plant":"Omar's envelope",h*.041f,Mint,true);
+            }
             if(Needed!=Tool.Hand && Needed!=tool)
             {
                 Button(Area(r,.346f,.835f,.308f,.145f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);

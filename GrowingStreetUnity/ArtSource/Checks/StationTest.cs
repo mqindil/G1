@@ -1,0 +1,81 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using GrowingStreet;
+
+static class StationTest
+{
+    static void Check(bool ok,string name)
+    {
+        if(!ok) throw new Exception("Station test failed – "+name);
+    }
+
+    public static void Corner()
+    {
+        var options=new JsonSerializerOptions{IncludeFields=true};
+        string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
+        var s=new Restoration{task=TaskId.Pickup};
+        var book=new MissionLedger();
+        void Read()
+        {
+            Check(s.Valid(),"valid control state");
+            string before=Snapshot(s);
+            book.Observe(s);
+            int count=book.Lines.Count;
+            book.Observe(s);
+            Check(count==book.Lines.Count && Snapshot(s)==before,"idempotent read");
+        }
+        void Do(int input=-1)
+        {
+            Check(s.Advance(s.task,input),"advance "+s.task);
+            Read();
+        }
+        void Review(int id)
+        {
+            if(!s.Watched(id)) Check(s.RecordFilm(id),"first review");
+            Check(s.CloseReview(id),"confirmation");
+            Read();
+        }
+        Read();
+        foreach(int i in new[]{4,1,0,5,2,3})
+        {
+            Do(i);
+            int length=book.Lines.Count;
+            Check(!s.Advance(TaskId.Sort,(i+1)%3),"refuse wrong bin");
+            Read();
+            Check(book.Lines.Count==length,"wrong tray omitted");
+            Do(i%3);
+            Check(book.Lines[^1].Piece==i && book.Lines[^2].Piece==i,"confirmed pickup order");
+        }
+        Do();
+        int atPool=book.Lines.Count;
+        Do(1); Do(4); Do(0); Do(2);
+        Check(book.Lines.Count==atPool,"no preview, route or incomplete pump");
+        Do(3); Review(4);
+        while(!s.Restored) Do();
+        Check(book.Showing==1 && s.Points==50,"tree summary");
+        var cold=new MissionLedger();
+        cold.Observe(new Restoration{task=TaskId.Visit,sorted=63});
+        Check(cold.Lines.Count(x=>x.Count=="×6")==2 && cold.Lines.All(x=>x.Piece<0),"cold summary");
+        string tree=Snapshot(s);
+        Check(book.Close() && !book.Close() && tree==Snapshot(s),"close once");
+        Do();
+        for(int i=0;i<4;i++)
+        {
+            int n=book.Lines.Count;
+            Do(1-(i&1)); Do(); Do(i&1);
+            Check(book.Lines.Count==n,"wrong and Go do not count");
+            Do();
+            Check(book.Lines.Count==n+1 && book.Showing==0,"one confirmed handoff");
+            Review(i);
+        }
+        string end=Snapshot(s);
+        Check(book.Showing==2 && s.Points==110 && book.Close() && !book.Close(),"delivery summary");
+        Read();
+        Check(book.Showing==0 && end==Snapshot(s),"read-only closure");
+        var restored=new MissionLedger();
+        restored.Observe(s);
+        Check(restored.Showing==0,"no phantom completion");
+        Console.WriteLine("C01 passed receipts, six paired deposits, cold counts, five detours and double close");
+    }
+}

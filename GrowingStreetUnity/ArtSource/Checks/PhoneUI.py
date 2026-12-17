@@ -13,13 +13,15 @@ origins,widths=numbers('ArabicOrigin'),numbers('ArabicWidth')
 assert len(keys)==len(set(keys))==len(origins)==len(widths)
 img=Image.open("Assets/Resources/Maadi/StoryAR.png").getchannel("A")
 assert img.size==(2048,2048)
+heights=numbers("ArabicHeight")
+assert len(heights)==len(keys)
 prev=0
-for key,n,w in zip(keys,origins,widths):
-    x,y=n%2048,n//2048*52
-    assert n>=prev and x+w<=2048 and y+52<=2048,key
+for key,n,w,h in zip(keys,origins,widths,heights):
+    x,y=n%2048,n//2048
+    assert n>=prev and x+w<=2048 and y+h<=2048,key
     prev=n+w
-    ink=img.crop((x,y,x+w,y+52)).getbbox()
-    assert ink and ink[0]>0 and ink[1]>0 and ink[2]<w and ink[3]<52,key
+    ink=img.crop((x,y,x+w,y+h)).getbbox()
+    assert ink and ink[0]>0 and ink[1]>0 and ink[2]<w and ink[3]<h,key
 face=ImageFont.truetype("Assets/Resources/Maadi/BarlowCondensed_700Bold.ttf",12)
 required={"Continue","Go","What if?","Review","Start Task","Next","Replay","Previous","Pause","Resume","Pick a tray","Try another tray","Try Again","Open the bag","Near","Far","Wait for Grandpa"}
 for script,arrays in {
@@ -40,5 +42,15 @@ required.update(re.findall(r'new\(Clip\.\w+,"([^"]+)"',read("LessonSequence")))
 for script in ("StreetOutcomes","WasteJourney"):
     required.update(re.findall(r'outcomeLabel="([^"]+)"',read(script)))
 required.update(re.findall(r'"([^"]+)"',read("StoryLessons").split("void LessonFocus")[1].split("void ReviewLesson")[0]))
+required.update({"What you did","Who will get this envelope?","Room to plant","Our next crop is beans","Omar's envelope"})
+for ratio in (16/9,20/9):
+    for height in (320,360,720):
+        panel=height*.964
+        assert panel*.582/4>=44 and panel*.17>=48
+        assert .148+.582<.785 and .785+.17<1
+        for key in ("Swipe to move","Sort at the station","Go to Grandpa","Find the phone","Fill at the clean tap"):
+            i=keys.index(key)
+            w=height*ratio*.852*.818*.54
+            assert min(height*.049*1.78,panel*.582/4*.98,w*heights[i]/widths[i])>=19,key
 assert not required-set(keys),sorted(required-set(keys))
 print(len(keys),"atlas cells and",len(required),"live labels passed. Engine layout and touch still need Android.")

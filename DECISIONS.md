@@ -1,5 +1,7 @@
 # Decision record
 
+**17 December · V2** — [Current station implementation, acceptance checks and open decisions](docs/stations.md). The branch history gives the exact checkpoint for each station. Earlier plans below are historical.
+
 ## 17 December 2026 · Owner decisions
 
 Approved direction for future work, one system at a time. Target a stable 30 fps baseline, retain procedural movement, review and track only necessary verified ProjectSettings, preserve v1 with no migration and make targeted improvements to the existing IMGUI. This checkpoint does not change frame rate or project settings. Keep in-engine outcomes. No generated videos or VideoPlayer integration. No paid services, Unity Cloud or engine change. Explicit prior approval still required for saves, GUIDs, .meta files and scene structure.

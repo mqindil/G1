@@ -118,9 +118,9 @@ namespace GrowingStreet
             if(!storyArabic) storyArabic=Resources.Load<Texture2D>("Maadi/StoryAR");
             if(!storyArabic) return false;
             int origin=ArabicOrigin[id];
-            float width=ArabicWidth[id], ratio=width/52;
+            float width=ArabicWidth[id], height=ArabicHeight[id], ratio=width/height;
             float h=Mathf.Min(Mathf.Min(size*1.78f,box.height),box.width/ratio);
-            var uv=new Rect((origin%2048)/2048f,1-(origin/2048+1)*52f/2048,width/2048,52f/2048);
+            var uv=new Rect((origin%2048)/2048f,1-(origin/2048+height)/2048,width/2048,height/2048);
             GUI.color=tint;
             GUI.DrawTextureWithTexCoords(new Rect(box.center.x-h*ratio*.5f,box.center.y-h*.5f,h*ratio,h),storyArabic,uv);
             GUI.color=Color.white;
@@ -221,12 +221,13 @@ namespace GrowingStreet
 
         void Pointer(int id, Vector2 point, TouchPhase phase)
         {
+            if(completionOpen && ScrollCompletion(id,point,phase)) return;
             if(!ButtonsActive) return;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(review.Waiting && (phase is TouchPhase.Began or TouchPhase.Ended or TouchPhase.Canceled))
                 TraceReview(phase.ToString(),comparing);
 #endif
-            if(mode==ScreenMode.Home && CarouselInput(id,point,phase)) return;
+            if(!completionOpen && mode==ScreenMode.Home && CarouselInput(id,point,phase)) return;
             if (phase == TouchPhase.Began)
             {
                 int index=ButtonAt(point);
@@ -257,7 +258,7 @@ namespace GrowingStreet
             if (Input.touchCount > 0) return;
             Vector2 mouse = new(Input.mousePosition.x,Screen.height-Input.mousePosition.y);
             if (Input.GetMouseButtonDown(0)) Pointer(MousePointer,mouse,TouchPhase.Began);
-            else if (Input.GetMouseButton(0) && mode==ScreenMode.Home) Pointer(MousePointer,mouse,TouchPhase.Moved);
+            else if (Input.GetMouseButton(0) && (completionOpen || mode==ScreenMode.Home)) Pointer(MousePointer,mouse,TouchPhase.Moved);
             if (Input.GetMouseButtonUp(0)) Pointer(MousePointer,mouse,TouchPhase.Ended);
         }
 
@@ -334,7 +335,8 @@ namespace GrowingStreet
             buttons.Clear();
             if (lastMode != mode) { entered=Time.unscaledTime; lastMode=mode; }
             Rect r = Layout;
-            if(mode==ScreenMode.GardenMap) DrawVillage(r);
+            if(completionOpen) DrawCompletion(r);
+            else if(mode==ScreenMode.GardenMap) DrawVillage(r);
             else if(onMission && mode is ScreenMode.Play or ScreenMode.Inventory or ScreenMode.Sorting or ScreenMode.Decision) DrawStory(r);
             else switch(mode)
             {
@@ -355,7 +357,7 @@ namespace GrowingStreet
                 DrawText(warning,null,"Saving… Keep the game open",.041f*r.height,Sand,true);
             }
 #if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
-            if(inspect==Inspection.Off && (mode==ScreenMode.Pause ||
+            if(!completionOpen && inspect==Inspection.Off && (mode==ScreenMode.Pause ||
                 (mode==ScreenMode.Home && page==LobbyPage.Play)))
                 Button(Area(r,.365f,.014f,.27f,.098f),985,null,reportCaption,CopyPhoneReport);
 #endif
