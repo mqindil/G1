@@ -14,6 +14,7 @@ namespace GrowingStreet
             (-7.90f,-8.59f), // dry floor outside the kitchen counter
             (-3.70f,-8.75f), // lounge, separated from the sink
             (-6.20f,-7.84f), // inside the open door
+            (-8.86f,-9.12f), // far end of the open lounge aisle
         };
         public int Stop=>Number switch
         {
@@ -21,6 +22,7 @@ namespace GrowingStreet
             4=>1,
             5=>AtLight?3:2,
             6=>4,
+            7=>5,
             _=>-1
         };
         public void ResumeFromMeal(bool meal)
@@ -93,6 +95,7 @@ namespace GrowingStreet
             4=>Phase switch {0=>"Check the box",1=>"Match the piece",2=>"Ask for repair",_=>"Try a light load"},
             5=>AtLight?"Switch off":Phase==0?"Find the drip":"Report the leak",
             6=>Phase==0?"Pack your bag":"Carry, write, drink",
+            7=>Phase==0?"Move the sign":"Test the sign",
             _=>null
         };
 
@@ -108,6 +111,7 @@ namespace GrowingStreet
                 case 4: Repair(slot); break;
                 case 5: Leak(slot); break;
                 case 6: Packing(slot); break;
+                case 7: Sign(slot); break;
                 case 2: Soil(slot); break;
                 case 3: Table(slot); break;
             }
@@ -258,6 +262,41 @@ namespace GrowingStreet
             if(free<0) { Feedback="Remove a spare"; return; }
             slots[free]=slot;
             if(Guided && Packed) Feedback="Check the list";
+        }
+
+        public bool Evening { get; private set; }
+        public bool SignAtWindow { get; private set; }
+        public bool Lamp { get; private set; }
+        public bool Readable=>Lamp || SignAtWindow && !Evening;
+        public bool InvitationReady { get; private set; }
+        bool timeSet, compared;
+        public void SampleLight(bool evening)
+        {
+            if(Number!=7 || timeSet) return;
+            timeSet=true;
+            Evening=evening;
+        }
+
+        void Sign(int slot)
+        {
+            if(slot<2) { SignAtWindow=slot==1; Phase=1; }
+            else if(slot==2) Lamp=!Lamp;
+            else if(slot==3 && Phase==1)
+            {
+                if(!Readable) { Feedback="Too dark"; return; }
+                if(!Evening && Lamp) { Feedback="Enough light"; return; }
+                if(Grade>=5 && !compared)
+                {
+                    compared=true;
+                    Evening=!Evening;
+                    Phase=0;
+                    Lamp=SignAtWindow=false;
+                    return;
+                }
+                InvitationReady=true;
+                Result="Omar can read it";
+            }
+            else Feedback="Move the sign";
         }
 
         void Soil(int slot)

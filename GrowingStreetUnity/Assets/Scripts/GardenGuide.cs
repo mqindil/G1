@@ -96,6 +96,7 @@ namespace GrowingStreet
             if(project.Number>=3 && !AtProject) return;
             StopMoving();
             choosingHelp=false;
+            project.SampleLight(night>.4f);
             projectOpen=true;
             ClearProjectInput();
         }
@@ -177,11 +178,12 @@ namespace GrowingStreet
                 case 4: DrawRepair(r); break;
                 case 5: DrawLeak(r); break;
                 case 6: DrawPacking(r); break;
+                case 7: DrawSign(r); break;
                 case 2: DrawMoisture(r); break;
                 case 3: DrawPortions(r); break;
             }
             if(project.Feedback!=null)
-                DrawText(Area(r,.14f,.82f,.72f,.125f),null,project.Feedback,h*.051f,Sand,true);
+                DrawText(project.Number==7?Area(r,.06f,.792f,.518f,.121f):Area(r,.14f,.82f,.72f,.125f),null,project.Feedback,h*.051f,Sand,true);
         }
 
         Rect Tile(Rect r,int at,int count)=>Area(r,.07f+at*.87f/count,.339f,.85f/count,.407f);
@@ -351,6 +353,32 @@ namespace GrowingStreet
                 Stroke(Area(tile,.34f,.81f,0,0).center,Area(tile,.68f,.16f,0,0).center,.125f*tile.height,Sand);
                 Fill(Around(Area(tile,.68f,.16f,0,0).center,tile.height*.148f),Ivory);
             }
+        }
+
+        void DrawSign(Rect r)
+        {
+            float h=r.height;
+            DrawText(Area(r,.32f,.203f,.36f,.108f),null,project.Evening?"Evening":"Daylight",.05f*h,Mint,true);
+            for(int i=0;i<2;i++)
+            {
+                var place=Area(r,.066f+.293f*i,.332f,.28f,.377f);
+                ObjectTap(place,i);
+                if((i==1)==project.SignAtWindow)
+                {
+                    var sign=Area(place,.176f,.126f,.648f,.45f);
+                    Fill(sign,project.Readable?Ivory:Pine,h*.018f);
+                    if(project.Readable) Icon(Around(sign.center,h*.135f),Glyph.Next,Ink);
+                    else Fill(Area(sign,.25f,.36f,.5f,.28f),Edge);
+                }
+                ObjectName(place,i==0?"Shade":"Window");
+            }
+            var lamp=Area(r,.666f,.332f,.259f,.377f);
+            ObjectTap(lamp,2);
+            Icon(Around(Area(lamp,.5f,.334f,0,0).center,h*.15f),Glyph.Sun,project.Lamp?Sand:Edge);
+            ObjectName(lamp,project.Lamp?"Switch off":"Lamp");
+            int rev=project.Revision;
+            if(project.Phase==1)
+                Button(Area(r,.602f,.77f,.328f,.158f),923,null,"Test the sign",()=>ProjectTap(3,rev),true,Glyph.Duo);
         }
 
         void DrawMoisture(Rect r)

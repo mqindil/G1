@@ -51,3 +51,9 @@ Offline — C05 station tests plus preceding station regressions passed. 406 atl
 Parent `3539bfe854235fb11392763a4f2c7fde356f632e`. Continue → Pack your bag inside the front door. Use your bag or Borrow a case. Add two pencils and the envelope, try to fit the bottle, remove a pencil by tapping its occupied slot, add the bottle and tap Check the list. Both carriers and either pencil work. Overfill, removal, correction, repeated validation and 4,104 surveyed trips passed. The selected carrier stays available during this visit. No purchase or movement modifier.
 
 Offline — C06 station tests plus preceding station regressions passed. 406 atlas cells and 209 live labels passed. Engine layout and touch still need Android.
+
+## C07 · Make the invitation readable under two lighting conditions
+
+Parent `379e525a1631a41d42144c36977c6140c893f0af`. Move the sign → tap Shade → Test the sign. The arrow is obscured. Move to Window with the lamp off in daylight. For the evening comparison use Lamp then Test the sign. Help → 6 tests both times. The first case samples DayCycle, the second is a local comparison in the activity. No lighting or camera changes. Night, daylight, switching, avoidable use and 4,364 surveyed trips passed.
+
+Offline — C07 station tests plus preceding station regressions passed. 406 atlas cells and 219 live labels passed. Engine layout and touch still need Android.

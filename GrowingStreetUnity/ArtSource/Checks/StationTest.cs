@@ -22,6 +22,7 @@ static class StationTest
                 3=>grade==6?new[]{0,1,2,3,4,5}:new[]{0,1,3,4,5},
                 4=>new[]{0,p.Fit,3,4},
                 5=>new[]{0,1,2},
+                6=>new[]{0,0,1,2,7},
                 _=>throw new Exception("Missing playable path C"+p.Number)
             };
             foreach(int move in moves) p.Act(move,p.Revision);
@@ -142,6 +143,25 @@ static class StationTest
         Console.WriteLine("C06 passed");
     }
 
+    static void C07()
+    {
+        foreach(bool evening in new[]{false,true})
+        {
+            var p=At(7);
+            p.SampleLight(evening); p.SampleLight(!evening);
+            void Tap(int i)=>p.Act(i,p.Revision);
+            Tap(0); Tap(3);
+            Check(!p.Readable && !p.Finished && p.Evening==evening,"shadow");
+            Tap(1); Tap(3);
+            if(evening) { Check(!p.Finished,"evening needs light"); Tap(2); Tap(3); }
+            Check(p.InvitationReady && p.Finished && p.Lamp==evening,"enough light");
+        }
+        var both=At(7,6);
+        foreach(int slot in new[]{1,2,3,2,3,0,2,3}) both.Act(slot,both.Revision);
+        Check(both.Finished && both.Evening,"two times and surplus light");
+        Console.WriteLine("C07 passed");
+    }
+
     public static void Corner()
     {
         C02();
@@ -149,6 +169,7 @@ static class StationTest
         C04();
         C05();
         C06();
+        C07();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};
