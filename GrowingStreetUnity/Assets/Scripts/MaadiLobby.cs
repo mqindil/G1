@@ -119,6 +119,7 @@ namespace GrowingStreet
 
         void EnterLobby()
         {
+            showDecisionRecovery=false;
             view.cullingMask = ~0;
             view.fieldOfView = 43;
             // Soft front-quarter light across Hamza and the shared family facade.
@@ -332,6 +333,7 @@ namespace GrowingStreet
                     stat=story.ReadyForNextLevel ? savedHarvest+" picked" : story.Restored ?
                         story.delivered+" / 4 delivered" : story.Deposits+" / 6 sorted";
                     action=StreetProgress>=3?"Free garden":Step==TaskId.Door && story.guide<=1?"Play":"Continue";
+                    if(showDecisionRecovery) detail="Interrupted. Tap Continue";
                 }
                 else if(page==LobbyPage.Progress)
                 {
@@ -349,7 +351,8 @@ namespace GrowingStreet
                     action="How to play";
                 }
                 DrawText(Area(panel,.06f,.04f,.88f,.21f),null,title,h*.049f,Ivory,true);
-                DrawText(Area(panel,.05f,.274f,.90f,.155f),"story",detail,.042f*h,Ivory);
+                bool recovering=page==LobbyPage.Play && showDecisionRecovery;
+                DrawText(Area(panel,.05f,.274f,.90f,.155f),recovering?"resume_adventure":"story",detail,.042f*h,recovering?Sand:Ivory);
                 DrawText(Area(panel,.05f,.45f,.90f,.143f),null,stat,.037f*h,Mint);
                 string key=page!=LobbyPage.Play?PageKeys[(int)page]:StreetProgress>=3?"free_garden":
                     Step==TaskId.Door?"begin_adventure":"resume_adventure";

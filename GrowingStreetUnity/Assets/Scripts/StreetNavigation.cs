@@ -75,18 +75,32 @@ namespace GrowingStreet
 
         // RiskStill normally needs one camera frame. A missing thumbnail may
         // fall back to its icon, but must never abort or hold the real review.
-        public static IEnumerator OptionalStill(IEnumerator capture,Action<Exception> onFailure)
+        public static IEnumerator OptionalStill(IEnumerator capture,Action<Exception> onFailure) =>
+            Optional(capture,onFailure,null);
+
+        // A voluntary repeat has already been seen. Give it a separate
+        // deadline so it can return to the open choice before the outer watchdog.
+        public static IEnumerator OptionalReplay(IEnumerator replay,Action<Exception> onFailure,Func<float> delta) =>
+            Optional(replay,onFailure,delta);
+
+        static IEnumerator Optional(IEnumerator sequence,Action<Exception> onFailure,Func<float> delta)
         {
-            var picture=new DecisionPlayback(capture);
+            var child=new DecisionPlayback(sequence);
             Exception failure=null;
+            float seconds=0;
             try
             {
                 for(int frame=0;;frame++)
                 {
                     try
                     {
-                        if(!picture.Next(0,false,out _)) break;
-                        if(frame>=4) throw new TimeoutException("Comparison thumbnail stalled");
+                        if(!child.Next(0,false,out _)) break;
+                        if(delta==null)
+                        {
+                            if(frame>=4) throw new TimeoutException("Comparison thumbnail stalled");
+                        }
+                        else if((seconds+=delta())>22)
+                            throw new TimeoutException("Voluntary replay stalled");
                     }
                     catch(Exception error) { failure=error; break; }
                     yield return null;
@@ -94,7 +108,7 @@ namespace GrowingStreet
             }
             finally
             {
-                try { picture.Dispose(); }
+                try { child.Dispose(); }
                 catch(Exception error) { failure??=error; }
                 if(failure!=null) onFailure(failure);
             }

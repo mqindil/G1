@@ -164,6 +164,10 @@ namespace GrowingStreet
         void Pointer(int id, Vector2 point, TouchPhase phase)
         {
             if(!ButtonsActive) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if(review.Waiting && (phase is TouchPhase.Began or TouchPhase.Ended or TouchPhase.Canceled))
+                TraceReview(phase.ToString(),comparing);
+#endif
             if(mode==ScreenMode.Home && CarouselInput(id,point,phase)) return;
             if (phase == TouchPhase.Began)
             {

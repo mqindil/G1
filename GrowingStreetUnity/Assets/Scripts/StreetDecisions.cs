@@ -31,7 +31,7 @@ namespace GrowingStreet
         void TraceReview(string phase,int decision)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            Debug.Log($"WhatIf {phase} id={decision} task={Step} water={story.waterPlan} delivered={story.delivered} seen={story.seen} pending={story.pendingReview} points={story.Points}");
+            Debug.Log($"WhatIf {phase} frame={Time.frameCount} t={Time.realtimeSinceStartup:F3} id={decision} task={Step} water={story.waterPlan} delivered={story.delivered} seen={story.seen} pending={story.pendingReview} points={story.Points} waiting={review.Waiting} buttons={buttons.Count} presses={touchButtons.Count} held={filmHeld}");
 #endif
         }
 
@@ -57,7 +57,12 @@ namespace GrowingStreet
         // readback, continuous minimap cameras or duplicated destination assets.
         IEnumerator Photograph(int slot,Vector3 from,Vector3 aim,float fov=47)
         {
-            if(!PrepareStill(slot)) yield break;
+            TraceReview(slot==0?"photo0-start":"photo1-start",comparing);
+            if(!PrepareStill(slot))
+            {
+                TraceReview(slot==0?"photo0-unavailable":"photo1-unavailable",comparing);
+                yield break;
+            }
             GameObject cameraObject=null;
             Camera cam=null;
             try
@@ -89,6 +94,7 @@ namespace GrowingStreet
             {
                 if(cam) { cam.enabled=false; cam.targetTexture=null; }
                 if(cameraObject) Destroy(cameraObject);
+                TraceReview(slot==0?"photo0-end":"photo1-end",comparing);
             }
         }
 
@@ -195,7 +201,7 @@ namespace GrowingStreet
             buttons.Clear();
             touchButtons.Clear();
             Resume();
-            yield return Simulation(Restoration.Film(decision));
+            yield return DecisionPlayback.OptionalReplay(Simulation(Restoration.Film(decision)),PictureFailed,()=>FilmDelta);
             storyCamera=false;
             ResetBoom();
             OfferDecision();
@@ -368,14 +374,19 @@ namespace GrowingStreet
         // children together so an exception cannot strand the parent in busy.
         // The timer excludes a child reading the comparison or a suspended app.
         DecisionPlayback playback;
-        bool interruptedDecision,applicationPaused;
+        bool interruptedDecision,applicationPaused,showDecisionRecovery;
 
         void OnApplicationPause(bool paused)
         {
             applicationPaused=paused;
+            if(playback!=null) TraceReview(paused?"pause":"resume",comparing);
             if(!paused) return;
             OnApplicationFocus(false);
-            if(playback!=null) PlayerPrefs.Save();
+            if(playback!=null)
+            {
+                PlayerPrefs.Save();
+                TraceReview("pause-flushed",comparing);
+            }
         }
 
         void OnDisable()
@@ -421,6 +432,8 @@ namespace GrowingStreet
             StopMoving();
             ResetBoom();
             Home();
+            SelectPage(LobbyPage.Play);
+            showDecisionRecovery=true;
         }
 
         IEnumerator DecisionRun(IEnumerator action)
@@ -497,7 +510,7 @@ namespace GrowingStreet
 
         void PictureFailed(System.Exception error)
         {
-            Debug.LogWarning("Comparison using the fallback icon. "+error.Message);
+            Debug.LogWarning("Optional What If presentation interrupted. "+error.Message);
             if(imaginarySet)
             {
                 imaginarySet.gameObject.SetActive(false);
@@ -508,6 +521,21 @@ namespace GrowingStreet
             negative=false;
             outcomeLabel=null;
             cutFade=0;
+        }
+
+        // The still is optional even when the film itself is required.
+        // Drop only the failed slot. In particular, keep a live clinic set
+        // intact if the preceding river photograph fails.
+        IEnumerator ReviewPhoto(int slot,Vector3 from,Vector3 aim,float fov)
+        {
+            yield return DecisionPlayback.OptionalStill(Photograph(slot,from,aim,fov),
+                error=>DiscardPhoto(slot,error));
+        }
+
+        void DiscardPhoto(int slot,System.Exception error)
+        {
+            Debug.LogWarning("What If card "+slot+" using its icon. "+error.Message);
+            if(cards[slot]) cards[slot].Release();
         }
 
         IEnumerator Review(int decision)
@@ -527,7 +555,7 @@ namespace GrowingStreet
             Vector3 offset=decision==3?new Vector3(2.4f,3.1f,-4.2f):decision==4?new Vector3(3.28f,2.82f,-.57f):
                 (decision==2?new Vector3(-1.31f,1.43f,1.18f):new Vector3(1.08f,1.29f,1.32f));
             Shot(aim+offset,aim,48);
-            yield return Photograph(0,eye,subject,lens);
+            yield return ReviewPhoto(0,eye,subject,lens);
             for(float t=0;t<1.18f;t+=FilmDelta) yield return null;
             if(!story.Watched(decision)) yield return WatchOnce(decision);
             else yield return DecisionPlayback.OptionalStill(RiskStill(film),Fallback);
@@ -544,7 +572,7 @@ namespace GrowingStreet
                     // controls usable even if the GPU cannot allocate a still.
                     if(review.RefreshPictures(StillReady(0) && (useIcon || StillReady(1))))
                     {
-                        if(!StillReady(0)) yield return Photograph(0,aim+offset,aim,48);
+                        if(!StillReady(0)) yield return ReviewPhoto(0,aim+offset,aim,48);
                         if(review.Waiting && !useIcon && !StillReady(1))
                             yield return DecisionPlayback.OptionalStill(RiskStill(film),Fallback);
                         Shot(aim+offset,aim,48);
@@ -555,7 +583,7 @@ namespace GrowingStreet
                 TraceReview(replay?"replay":"continue",decision);
                 review.Reset();
                 if(!replay) break;
-                yield return Simulation(film);
+                yield return DecisionPlayback.OptionalReplay(Simulation(film),Fallback,()=>FilmDelta);
             }
             string before=JsonUtility.ToJson(story);
             if(!story.CloseReview(decision))

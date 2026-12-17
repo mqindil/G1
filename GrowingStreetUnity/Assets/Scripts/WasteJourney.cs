@@ -346,7 +346,7 @@ namespace GrowingStreet
                 // Photograph the current frame without rewinding the fish.
                 Shot(anchor+new Vector3(1.19f,3.91f,-2.32f),anchor+new Vector3(.35f,0,-.24f),51);
             }
-            yield return Photograph(1,eye,subject,lens);
+            yield return ReviewPhoto(1,eye,subject,lens);
             if(kind==3 && !still) yield return CareCutaway(root);
             outcomeLabel=null;
             negative=false;

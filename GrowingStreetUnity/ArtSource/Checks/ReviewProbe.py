@@ -16,7 +16,8 @@ with tempfile.TemporaryDirectory() as work:
 <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
 <LangVersion>9</LangVersion><NoWarn>CS0649</NoWarn></PropertyGroup></Project>""")
     methods=['IEnumerator DecisionRun','IEnumerator WatchOnce','IEnumerator ResumeReview',
-             'IEnumerator Review','void AnswerReview','void RecoverDecision']
+             'IEnumerator Review','void AnswerReview','void RecoverDecision',
+             'IEnumerator RevisitOutcome','IEnumerator ReviewPhoto','void OnApplicationPause']
     (root/'Test.cs').write_text("""
 using System;
 using System.Collections;
@@ -49,7 +50,14 @@ class Probe
     bool filmHeld,applicationPaused,busy,storyCamera,home;
     int comparing=>review.Decision;
     int animations,recoveries,routeCalls;
-    int fault;
+    int fault,selectedOption=-1,offered,attempts;
+    int failedSlots,failedSequences;
+    void OnApplicationFocus(bool focus){if(!focus)touchButtons.Clear();}
+    void Resume(){}
+    void OfferDecision(){offered++;selectedOption=-1;}
+    bool showDecisionRecovery;
+    enum LobbyPage { Play }
+    void SelectPage(LobbyPage page){}
     string saved;
     Restoration story;
     DecisionPlayback playback;
@@ -65,21 +73,30 @@ class Probe
     bool StillReady(int i)=>pictures[i];
     IEnumerator Photograph(int i,Vector3 a,Vector3 b,float f){
         yield return null;
+        if(i==0 && fault==5) throw new Exception("First camera failed");
+        if(i==0 && fault==6 && ++attempts>1) while(true) yield return null;
+        if(i==1 && fault==10) throw new Exception("River photograph failed");
         pictures[i]=fault!=1;
     }
     IEnumerator Simulation(int film){
         animations++;
         yield return null;
         if(fault==3) throw new Exception("Required film failed");
-        yield return Photograph(1,eye,subject,lens);
+        if(fault==9) while(true) yield return null;
+        if(story.Watched(film)){
+            if(fault==7) throw new Exception("Voluntary replay failed");
+            if(fault==8) while(true) yield return null;
+        }
+        yield return ReviewPhoto(1,eye,subject,lens);
     }
     IEnumerator RiskStill(int film){
         yield return null;
         if(fault==2) throw new Exception("Optional still failed");
         if(fault==4) while(true) yield return null;
-        yield return Photograph(1,eye,subject,lens);
+        yield return ReviewPhoto(1,eye,subject,lens);
     }
-    void PictureFailed(Exception error){pictures[1]=false;}
+    void PictureFailed(Exception error){failedSequences++;pictures[1]=false;}
+    void DiscardPhoto(int slot,Exception error){failedSlots|=1<<slot;pictures[slot]=false;}
 """ + ''.join(map(method,methods)) + """
     static void Check(bool value,string reason){if(!value)throw new Exception(reason);}
     void Run(int id,int condition){
@@ -94,13 +111,19 @@ class Probe
         var driver=DecisionRun(ResumeReview());
         Check(driver.MoveNext() && busy,"resume");
         Check(!DecisionRun(ResumeReview()).MoveNext(),"duplicate driver");
-        applicationPaused=true;
+        OnApplicationPause(true);
         for(int i=0;i<1000;i++) Check(driver.MoveNext(),"background");
-        applicationPaused=false;
+        OnApplicationPause(false);
         int releases=0,wait=0,frames=0;
         while(driver.MoveNext()){
             Check(++frames<4000,"stalled");
             if(!review.Waiting)continue;
+            if(wait==0){
+                touchButtons.Add(1);
+                OnApplicationPause(true);
+                Check(touchButtons.Count==0 && driver.MoveNext() && review.Waiting,"pause during review");
+                OnApplicationPause(false);
+            }
             if(releases==0 && wait++<1000)continue;
             pictures[0]=pictures[1]=false;
             Check(driver.MoveNext(),"during repair");
@@ -110,17 +133,50 @@ class Probe
             Check(review.Replay==replay,"second release");
         }
         Check(playback==null && !busy && !storyCamera && LoadStory().Points==points,"cleanup");
-        if(fault==3){
-            Check(recoveries==1 && home && LoadStory().pendingReview==id+1 && !story.Watched(id),"required failure");
+        if(fault==3 || fault==9){
+            Check(recoveries==1 && home && showDecisionRecovery && LoadStory().pendingReview==id+1 && !story.Watched(id),"required failure");
+            fault=0;
+            home=false;
+            var retry=DecisionRun(ResumeReview());
+            while(retry.MoveNext()){
+                Check(++frames<4000,"retry stalled");
+                if(review.Waiting) AnswerReview(false);
+            }
+            Check(playback==null && !busy && !storyCamera && story.Watched(id) &&
+                LoadStory().pendingReview==0 && LoadStory().Points==points,"required retry");
             return;
         }
         Check(recoveries==0 && releases==2 && LoadStory().pendingReview==0,"comparison lost for branch "+id+" condition "+fault);
+        Check(failedSlots==(fault==10?2:fault==5 || fault==6?1:0),"wrong icon fallback "+fault);
+        Check(failedSequences==(fault is 2 or 4 or 7 or 8?1:0),"wrong sequence fallback "+fault);
         Check(animations==((fault==2 || fault==4)?1:2) && story.Watched(id),"viewed flag");
         Check(home==(id==3) && routeCalls==(id==3?0:1),"next task");
     }
+    void Revisit(int id,int condition){
+        fault=condition;
+        story=new Restoration{task=id==4?TaskId.Pump:TaskId.Choose,
+            sorted=63,delivered=id==4?0:id,seen=1<<Restoration.Film(id)};
+        Check(story.Valid() && story.CanReplayChoice(id),"invalid retry fixture");
+        PersistStory(null);
+        string original=saved;
+        var driver=DecisionRun(RevisitOutcome(id,1));
+        Check(driver.MoveNext(),"start voluntary replay");
+        filmHeld=true;
+        for(int i=0;i<1000;i++) Check(driver.MoveNext(),"manual pause");
+        filmHeld=false;
+        int frames=0;
+        while(driver.MoveNext()) Check(++frames<1200,"replay stalled");
+        Check(failedSequences==(fault==0?0:1),"voluntary replay fallback");
+        Check(recoveries==0 && !home && !busy && !storyCamera && playback==null &&
+            offered==1 && selectedOption==1 && original==saved && JsonUtility.ToJson(story)==original,
+            "voluntary replay lost choice");
+    }
     static void Main(){
-        for(int id=0;id<5;id++)for(int fault=0;fault<5;fault++)new Probe().Run(id,fault);
-        Console.WriteLine("25 isolated review runs passed with simulated frames, images and persistence");
+        for(int id=0;id<5;id++){
+            for(int fault=0;fault<11;fault++)new Probe().Run(id,fault);
+            foreach(int fault in new[]{0,7,8})new Probe().Revisit(id,fault);
+        }
+        Console.WriteLine("55 comparison and 15 voluntary replay runs passed with simulated frames, images and persistence");
     }
 }
 """)
