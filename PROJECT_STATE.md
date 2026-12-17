@@ -1,5 +1,7 @@
 # Project state • 17 December 2026
 
+**Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.
+
 ## 17 December 2026 · What If recovery
 
 Latest gameplay delta from 1b14a0e is d4889dd64. The in-engine What If path remains active. Both review photos and optional replays are bounded. Required interruption exposes Play → Continue. No change to the v1 schema, progress rules, assets, scenes, packages or ProjectSettings. P0 Android acceptance awaits a host. Historical film preview work is parked.

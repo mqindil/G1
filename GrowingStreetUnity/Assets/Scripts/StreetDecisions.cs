@@ -30,6 +30,9 @@ namespace GrowingStreet
 
         void TraceReview(string phase,int decision)
         {
+#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+            PhoneTrace(phase,decision);
+#endif
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log($"WhatIf {phase} frame={Time.frameCount} t={Time.realtimeSinceStartup:F3} id={decision} task={Step} water={story.waterPlan} delivered={story.delivered} seen={story.seen} pending={story.pendingReview} points={story.Points} waiting={review.Waiting} buttons={buttons.Count} presses={touchButtons.Count} held={filmHeld}");
 #endif
@@ -379,6 +382,9 @@ namespace GrowingStreet
         void OnApplicationPause(bool paused)
         {
             applicationPaused=paused;
+#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+            skipPhoneFrame=true;
+#endif
             if(playback!=null) TraceReview(paused?"pause":"resume",comparing);
             if(!paused) return;
             OnApplicationFocus(false);

@@ -1,5 +1,7 @@
 # Issues and limitations
 
+**Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.
+
 ## 17 December 2026 · What If recovery
 
 An exception in the first comparison camera reproduced a lost comparison in isolation. Source d4889dd64 handles this and bounds replay stalls while frames advance. The actual Android freeze has no confirmed cause. A blocked Unity main thread, driver hang or synchronous save cannot be timed out by an iterator. Capture the last WhatIf event, application pause/resume, picture phase and button press/release on a device. Verify both languages. No builder connected, no acceptance yet.

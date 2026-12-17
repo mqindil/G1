@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.
+
 ## 17 December 2026 · What If recovery
 
 Start on feature/maadi-restoration. Base 1b14a0e, recovery source d4889dd64. User has no desktop. P0 item 1 is blocked on an available Unity host. P0 item 2 has offline coverage only. Read NEXT_STEPS.md for phone checks, TEST_REPORT.md for coverage, BUILD_GUIDE.md for the local operator and DECISIONS.md for approved defaults. Do not change saves, GUIDs, metadata or scene structure without explicit prior approval. Historical preview instructions below are inactive.

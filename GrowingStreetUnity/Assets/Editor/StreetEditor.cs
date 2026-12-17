@@ -7,6 +7,36 @@ static class StreetEditor
 {
     const string Scene = "Assets/Scenes/Courtyard.unity";
 
+    // Called only in the disposable project exported by BuildPhone.py.
+    public static void BuildPhone()
+    {
+        string revision = System.Environment.GetEnvironmentVariable("STREET_REVISION") ?? "";
+        string output = System.Environment.GetEnvironmentVariable("STREET_APK");
+        if (!Application.isBatchMode || !System.Text.RegularExpressions.Regex.IsMatch(revision, "^[a-f0-9]{40}$") ||
+            string.IsNullOrEmpty(output) || !System.IO.Path.IsPathRooted(output) ||
+            !System.IO.File.Exists(".street-export") || System.IO.File.ReadAllText(".street-export") != revision)
+            throw new System.InvalidOperationException("Use BuildPhone.py on a clean export.");
+        if (Application.unityVersion != "6000.0.58f2" || EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android ||
+            !BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+            throw new System.InvalidOperationException("Expected 6000.0.58f2 with Android support.");
+#if !ENABLE_LEGACY_INPUT_MANAGER
+        throw new System.InvalidOperationException("Street needs the legacy Input Manager enabled.");
+#else
+        ConfigurePlayer();
+        PlayerSettings.productName = "Growing Street Test";
+        PlayerSettings.bundleVersion = "1.0-test." + revision.Substring(0, 12);
+        var android = UnityEditor.Build.NamedBuildTarget.Android;
+        PlayerSettings.SetApplicationIdentifier(android, "com.mqindil.ourgrowingstreet.diagnostics");
+        PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
+        PlayerSettings.Android.useCustomKeystore = false;
+        EditorUserBuildSettings.buildAppBundle = false;
+        BuildReport report = BuildPipeline.BuildPlayer(new[] { Scene }, output, BuildTarget.Android, BuildOptions.Development);
+        if (report.summary.result != BuildResult.Succeeded)
+            throw new System.InvalidOperationException("Android diagnostics build failed. See Editor log.");
+#endif
+    }
+
     [MenuItem("Growing Street/Open Courtyard")]
     static void Open() => EditorSceneManager.OpenScene(Scene);
 

@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.
+
 ## 17 December 2026 · What If recovery
 
 P0 item 2 is at d4889dd64. Test on a phone once an APK exists. After sorting all six items, tap Choose → Ask an adult → Go. Go to Grandpa, tap Ask, follow him, tap Watch. At What if? tap Replay, press Android Home, reopen the app and tap Continue when the comparison returns. On a cold restart use Play → Continue first. Expect Get the planting kit, the sealed tank, six sorted and unchanged points across replay. Repeat with one quick double tap on Continue. For a separate wrong turn, choose Take to the river → Go, reach the overlook, tap Dump, then select Ask an adult and tap Replay before Go. The selection should remain.

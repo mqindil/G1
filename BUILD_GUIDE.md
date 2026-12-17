@@ -1,13 +1,18 @@
 # Restore and build
 
-## 17 December 2026 · Android diagnostics handoff
+## Phone diagnostics · 17 December 2026
 
-The owner only has an Android phone. No usable Unity machine was identified for this revision. No automatic build, paid service or Unity Cloud. These are future operator steps. A working diagnostics launcher and shareable report do not ship in this revision.
+The owner only needs a phone. A trusted collaborator with an activated local Unity 6000.0.58f2 installation and Android Build Support, SDK, NDK and OpenJDK builds the APK. No Unity Cloud, paid service, public runner registration, credentials or automated builds. Do not silently upgrade to the 6000.7 editor reported by an older APK.
 
-1. Use a trusted collaborator or school machine with an eligible Unity license. Install 6000.0.58f2 through Unity Hub with Android Build Support, SDK, NDK and OpenJDK. Check out the agreed feature/maadi-restoration SHA in a clean directory and open GrowingStreetUnity. The older Android7 package reported 6000.7.0f1. Resolve discrepancies before changing editor versions or tracking settings.
-2. Before packaging, implement and verify a development-only touch entry and local report export for normal-speed play, including source SHA, frame timings and WhatIf events. Existing streetInspect automation is not a phone launcher. Do not use production player data. Review missing project settings, package resolution and compile errors before proceeding.
-3. In the disposable copy use File → Build Profiles → Android, switch platform, verify the existing Courtyard scene, use a separate diagnostic application identifier, enable Development Build, disable Build App Bundle and Split Application Binary, then Build an APK with local debug signing. Do not use Growing Street → Build Android APK for diagnostics. That interactive command sets the production identifier and BuildOptions.None. No scene edits or signing material in Git.
-4. Verify the package identifier and SHA, then deliver the APK and checksum privately to the owner. A separate app starts with isolated data. Never uninstall the existing game to test. Follow NEXT_STEPS.md and share the local diagnostic report. Keep automatic CI disabled. No runner or phone trigger is implied.
+1. Use the clean branch clone below. Check the reviewed SHA and run the following from the repository root using Python 3.9+ and the actual Unity executable path. The first command is an export dry run.
+
+```sh
+python3 GrowingStreetUnity/ArtSource/Checks/BuildPhone.py "/path/to/Unity" --check
+python3 GrowingStreetUnity/ArtSource/Checks/BuildPhone.py "/path/to/Unity"
+```
+
+2. The script exports the tracked project to a temporary directory. StreetEditor.BuildPhone uses the existing Courtyard entry and URP setup, legacy input, IL2CPP ARM64 + ARMv7, BuildOptions.Development, a separate com.mqindil.ourgrowingstreet.diagnostics ID and debug signing. Build version includes the commit prefix. Do not use the normal APK menu. A clean import still needs Unity package access. Missing modules, disabled legacy input, Editor mismatch, split or damaged outputs must be resolved on the host.
+3. After success check GrowingStreetUnity/Builds/<revision prefix>/ for the APK and SHA-256. Keep Editor.log private. Transfer just the APK and checksum privately to the owner. Use the same host/debug key for updates. Never ask the owner to uninstall the original app. See [phone review](docs/phone-review.md). This tool does not connect or provision a machine.
 
 ## Archived plastic preview • base 2a647521d
 

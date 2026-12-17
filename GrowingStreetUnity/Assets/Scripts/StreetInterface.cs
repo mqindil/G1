@@ -291,6 +291,11 @@ namespace GrowingStreet
             }
             float fade = 1-Mathf.Clamp01((Time.unscaledTime-entered)/.20f);
             if (fade>0) Fill(Full,new Color(.02f,.08f,.085f,.51f*fade));
+#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+            if(inspect==Inspection.Off && (mode==ScreenMode.Pause ||
+                (mode==ScreenMode.Home && page==LobbyPage.Play)))
+                Button(Area(r,.365f,.014f,.27f,.098f),985,null,reportCaption,CopyPhoneReport);
+#endif
         }
     }
 }

@@ -27,6 +27,72 @@ namespace GrowingStreet
         bool capturePending;
         float previousDelta;
 
+#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+        // Real play only. No fixed inspection clock, cloud upload or player identifiers.
+        sealed class PhoneFrames
+        {
+            readonly int[] times=new int[1001];
+            int count,slowest,stalls;
+            long peak;
+            public void Record(float seconds)
+            {
+                int ms=(int)(seconds*1000+.5f);
+                times[System.Math.Clamp(ms,0,1000)]++;
+                count++;
+                slowest=System.Math.Max(slowest,ms);
+                if(seconds>.25f) stalls++;
+            }
+            public void Memory(long bytes)=>peak=System.Math.Max(peak,bytes);
+            string Percentile(int percent)
+            {
+                if(count==0) return "n/a";
+                long rank=((long)count*percent+99)/100;
+                for(int i=0;i<times.Length;i++)
+                    if((rank-=times[i])<=0) return i==1000?">=1000":i.ToString();
+                return "n/a";
+            }
+            public string Summary()=>
+                $"frames={count} ms p50={Percentile(50)} p95={Percentile(95)} max={slowest} over250={stalls} UnityPeakMiB={peak/1048576}";
+        }
+
+        readonly PhoneFrames phoneFrames=new();
+        readonly Queue<string> phoneEvents=new();
+        string reportCaption="Copy report";
+        bool skipPhoneFrame=true;
+        float sampleAt,reportUntil;
+        void SamplePhone()
+        {
+            if(inspect!=Inspection.Off || applicationPaused) return;
+            if(!skipPhoneFrame) phoneFrames.Record(Time.unscaledDeltaTime);
+            skipPhoneFrame=false;
+            if(Time.unscaledTime>=reportUntil) reportCaption="Copy report";
+            if(Time.unscaledTime<sampleAt) return;
+            sampleAt=Time.unscaledTime+1;
+            phoneFrames.Memory(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong());
+        }
+
+        void PhoneTrace(string phase,int id)
+        {
+            if(inspect!=Inspection.Off) return;
+            if(phoneEvents.Count>=32) phoneEvents.Dequeue();
+            phoneEvents.Enqueue($"{Time.realtimeSinceStartup:F3} {phase} id={id} buttons={buttons.Count} ready={(StillReady(0)?1:0)}{(StillReady(1)?1:0)}");
+        }
+
+        void CopyPhoneReport()
+        {
+            string summary=$"Street {Application.version} Unity {Application.unityVersion} {Screen.width}x{Screen.height} target={Application.targetFrameRate}\n"+
+                $"{phoneFrames.Summary()}\n{Step} sorted={story.Deposits} delivered={story.delivered} pending={story.pendingReview} points={story.Points}\n"+
+                string.Join("\n",phoneEvents);
+            try
+            {
+                GUIUtility.systemCopyBuffer=summary;
+                reportCaption="Copied";
+            }
+            catch(System.Exception) { reportCaption="Copy failed"; }
+            reportUntil=Time.unscaledTime+2;
+        }
+#endif
+
         // Only shadows PlayerPrefs inside GardenGame in development. Choose the store
         // before language migration, legacy reads, story deserialization or autosave.
         static class PlayerPrefs

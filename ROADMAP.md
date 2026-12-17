@@ -1,5 +1,7 @@
 # Delivery roadmap
 
+**Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.
+
 ## 17 December 2026 · What If recovery
 
 P0 item 1 awaits a trusted Unity machine and phone-accessible diagnostic tooling. See BUILD_GUIDE.md. P0 item 2 recovery source d4889dd64 passed isolated tests, awaiting phone verification per NEXT_STEPS.md. No generated-video integration. Previous film work is archived.

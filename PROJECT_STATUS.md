@@ -1,5 +1,7 @@
 # Our Growing Street · 17 ديسمبر 2026
 
+**Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.
+
 ## 17 December 2026 · What If recovery
 
 اشتغلنا على استرجاع «ماذا لو؟» في d4889dd64 بعد 1b14a0e. لو صورة ما ظهرتش، الكارت يفضل شغال برمز. لو إعادة العرض تعطلت، يرجع للمقارنة أو للاختيار اللي الطفل حدده. لو العرض الأول نفسه فشل، يرجع لصفحة اللعب لاستكمال آخر نقطة سليمة. اختبارات معزولة فقط. لسه محتاجين جهاز بناء وتجربة أندرويد. مفيش تغيير في الحفظ أو المشاهد، ومشروع الفيديو خارج الأولويات الحالية.

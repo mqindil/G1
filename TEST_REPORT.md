@@ -1,5 +1,7 @@
 # Verification ledger
 
+**Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.
+
 ## 17 December 2026 · What If recovery
 
 Source d4889dd64. Running python3 ArtSource/Checks/ReviewProbe.py from GrowingStreetUnity on .NET 8 reproduced a lost paper review on the old path when camera 0 threw. After the change all 55 comparison and 15 voluntary replay simulations passed across five decisions. Cases include missing images, card exceptions, stalled repair, optional replay exception and timeout, required exception and timeout followed by retry, pause, duplicate release and long waits. Real review iterators with simulated frames, camera, storage, input releases and lobby. No assertion about physical touch dispatch, GPU hangs or Android process recovery.

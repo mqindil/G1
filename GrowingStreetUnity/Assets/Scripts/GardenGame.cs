@@ -68,7 +68,7 @@ namespace GrowingStreet
         void Awake()
         {
             UnityEngine.Screen.orientation = ScreenOrientation.LandscapeLeft;
-            Application.targetFrameRate = 60;
+            Application.targetFrameRate = Application.platform == RuntimePlatform.Android ? 30 : 60;
             Input.simulateMouseWithTouches = false;
             view = new GameObject("Follow camera").AddComponent<Camera>();
             view.gameObject.AddComponent<AudioListener>();
@@ -462,6 +462,9 @@ namespace GrowingStreet
 
         void Update()
         {
+#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+            SamplePhone();
+#endif
 #if UNITY_EDITOR
             if(inspect==Inspection.PlasticPreview) return;
 #endif

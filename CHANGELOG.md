@@ -1,5 +1,7 @@
 # Change history
 
+**Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.
+
 ## 17 December 2026 · What If recovery
 
 d4889dd64 isolates comparison photos and optional replays, restores the selected choice on return, prompts for Continue after a required interruption and adds development-only WhatIf timing and input events. ReviewProbe now covers 70 simulations. Existing gameplay and save contracts retained.
