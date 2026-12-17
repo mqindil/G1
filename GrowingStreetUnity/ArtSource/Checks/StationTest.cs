@@ -10,8 +10,40 @@ static class StationTest
         if(!ok) throw new Exception("Station test failed – "+name);
     }
 
+    static void C02()
+    {
+        for(int grade=1;grade<=6;grade++)
+        for(int day=1;day<=3;day++)
+        {
+            var p=new CornerProject();
+            p.Support(grade);
+            p.StartSoil(0,day);
+            int dry=p.Dry;
+            p.Act(dry,p.Revision);
+            p.Act((dry+1)%p.Samples,p.Revision);
+            Check(!p.SoilDone && p.Overflow>=0 && !p.Finished,"wet bed retry");
+            int old=p.Revision;
+            p.Act(dry,old);
+            p.Act(dry,old);
+            if(grade==6)
+            {
+                Check(p.Dry!=dry && !p.SoilDone,"second observation");
+                p.Act(p.Dry,p.Revision);
+            }
+            Check(p.SoilDone && !p.Finished,"sample cannot grant a harvest");
+            p.BedAction(("action_harvest","Harvest"),true);
+            var card=new MissionLedger();
+            p.CopyTo(card); p.CopyTo(card);
+            Check(card.Lines.Last().Key=="action_harvest" && card.Showing==3,"harvest receipt");
+            p.Advance(); p.Advance();
+            Check(p.Number==3,"one harvest");
+        }
+        Console.WriteLine("C02 passed");
+    }
+
     public static void Corner()
     {
+        C02();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};

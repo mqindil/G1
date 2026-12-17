@@ -477,8 +477,9 @@ namespace GrowingStreet
             if(capturePending && !driveTest) return;
 #endif
             RetryCheckpoint(false);
-            if(ReadCompletion()) return;
+            if(ReadCompletion() || ReadProject()) return;
             if(ButtonsActive) ReadButtons();
+            if(projectOpen) return;
             if (LiveMap || (mode==ScreenMode.Map && district)) ReadMapGesture();
             if (inLobby && (mode==ScreenMode.Inventory || (mode==ScreenMode.Home && page!=LobbyPage.Map))) ReadLobbyTurn();
             SlideGate();
@@ -963,6 +964,7 @@ namespace GrowingStreet
             busy = true;
             StopMoving();
             int bedIndex=chosen;
+            var stepText=GardenGoal();
             gardenFocus.Select(bedIndex);
             touchButtons.Clear();
             bool fill=action==Act.Fill;
@@ -1015,6 +1017,7 @@ namespace GrowingStreet
                     }
                     break;
             }
+            if(!duel && story.ReadyForNextLevel) project.BedAction(stepText,action==Act.Harvest);
             ShowCan(CanLevel);
             RefreshBeds();
             Save();

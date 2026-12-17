@@ -5,6 +5,145 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
+        readonly CornerProject project=new();
+        bool projectOpen, choosingHelp;
+        int soilBed;
+
+        void ProjectEntry(Rect r)
+        {
+            if(project.Number==2 && !project.SoilDone && chosen<Beds.Length &&
+                Vector3.Distance(hero.position,Beds[chosen])<=2.05f)
+                Button(Area(r,.334f,.31f,.332f,.145f),911,null,"Check the soil",OpenSoil,false,Glyph.Leaf);
+        }
+
+        void OpenSoil()
+        {
+            if(chosen>=Beds.Length || Vector3.Distance(hero.position,Beds[chosen])>2.05f) return;
+            soilBed=chosen;
+            project.StartSoil(soilBed,day);
+            OpenProject();
+        }
+
+        void OpenProject()
+        {
+            if(duel || busy || mode!=ScreenMode.Play || carrying || !story.ReadyForNextLevel) return;
+            StopMoving();
+            choosingHelp=false;
+            projectOpen=true;
+            ClearProjectInput();
+        }
+
+        void ClearProjectInput()
+        {
+            buttons.Clear();
+            touchButtons.Clear();
+        }
+
+        void CloseProject()
+        {
+            choosingHelp=projectOpen=false;
+            ClearProjectInput();
+        }
+
+        bool ReadProject()
+        {
+            if(!projectOpen && project.Finished && !busy && mode==ScreenMode.Play && !duel && !onMission)
+            {
+                project.CopyTo(recap);
+                return recap.Showing!=0;
+            }
+            if(!projectOpen) return false;
+            if(Input.GetKeyDown(KeyCode.Escape)) CloseProject();
+            else ReadButtons();
+            return true;
+        }
+
+        void ChooseSupport(int grade)
+        {
+            project.Support(grade);
+            choosingHelp=false;
+            ClearProjectInput();
+        }
+
+        void ProjectTap(int slot,int revision)
+        {
+            if(!projectOpen || choosingHelp || busy || mode!=ScreenMode.Play) return;
+            project.Act(slot,revision);
+            ClearProjectInput();
+            if(project.Finished) CloseProject();
+        }
+
+        void ObjectTap(Rect area,int slot)
+        {
+            int revision=project.Revision;
+            bool down=Hit(area,920+slot,()=>ProjectTap(slot,revision));
+            Plate(area,down?Pine:Ink,Edge,.08f*area.height);
+        }
+
+        void ObjectName(Rect area,string title)
+            =>DrawText(Area(area,.035f,.68f,.93f,.295f),null,title,.043f*Layout.height,Ivory,true);
+
+        void DrawProject(Rect r)
+        {
+            float h=r.height;
+            Plate(Area(r,.02f,.02f,.96f,.96f),Panel,Edge,h*.036f);
+            RoundButton(Around(Area(r,.095f,.125f,0,0).center,.145f*h),912,Glyph.Back,CloseProject);
+            Button(Area(r,.805f,.052f,.15f,.144f),913,null,"Help",()=>{choosingHelp=!choosingHelp; ClearProjectInput();});
+            DrawText(Area(r,.17f,.049f,.62f,.148f),null,
+                choosingHelp?"Your grade":project.Prompt,h*.058f,Ivory,true);
+            if(choosingHelp)
+            {
+                for(int i=0;i<6;i++)
+                {
+                    int grade=i+1;
+                    Button(Area(r,.092f+.139f*i,.34f,.12f,.216f),940+i,null,Numbers[i],()=>ChooseSupport(grade));
+                }
+                Button(Area(r,.25f,.689f,.50f,.165f),946,null,"Start with help",()=>ChooseSupport(1),true);
+                return;
+            }
+            switch(project.Number)
+            {
+                case 2: DrawMoisture(r); break;
+            }
+            if(project.Feedback!=null)
+                DrawText(Area(r,.14f,.82f,.72f,.125f),null,project.Feedback,h*.051f,Sand,true);
+        }
+
+        void DrawMoisture(Rect r)
+        {
+            float h=r.height;
+            int count=project.Samples;
+            if(project.Phase==1)
+            {
+                DrawTool(Around(Area(r,.424f,.284f,0,0).center,.138f*h),Tool.Can);
+                DrawText(Area(r,.478f,.219f,.19f,.13f),null,"One dose",h*.041f,Mint,true);
+            }
+            for(int i=0;i<count;i++)
+            {
+                bool dry=i==project.Dry && !project.SoilDone;
+                var tile=Area(r,.071f+i*.876f/count,.377f,.856f/count,.405f);
+                if(!project.SoilDone) ObjectTap(tile,i);
+                else Plate(tile,Ink,Edge,.023f*h);
+                var soil=Area(tile,.09f,.08f,.82f,.55f);
+                Fill(soil,dry?ColorOf("A27750"):ColorOf("573E2D"),.024f*h);
+                for(int j=0;j<6;j++)
+                {
+                    var mark=Area(soil,.09f+.31f*(j%3),.19f+.39f*(j/3),.18f,.24f);
+                    if(dry)
+                    {
+                        Stroke(mark.min,mark.center,.007f*h,Ink);
+                        Stroke(mark.center,new Vector2(mark.x,mark.yMax),.007f*h,Ink);
+                    }
+                    else Fill(Around(mark.center,h*.026f),Mint,.013f*h);
+                }
+                if(project.Overflow==i) Fill(Area(soil,.04f,.5f,.92f,.44f),ColorOf("75DDEB"),h*.024f);
+                ObjectName(tile,dry?"Dry soil":"Damp soil");
+                if(project.Guided && dry && project.Phase==1)
+                    Icon(Around(new Vector2(tile.center.x,tile.y),.083f*h),Glyph.Leaf,Sand);
+            }
+            if(project.SoilDone) Button(Area(r,.31f,.8f,.38f,.146f),914,null,"Continue",CloseProject,true);
+        }
+
         float focusUntil;
         static readonly string[] SoilState = { "Ready to dig", "Open hole", "Seed planted", "Needs water",
             "Watered", "Seedling", "Ready to pick" };
@@ -84,6 +223,8 @@ namespace GrowingStreet
             if(!duel && !atMarket && !carrying && story.Complete)
                 Button(Area(r,.765f,.177f,.235f,.125f),7,null,"Watch",WatchBed,false,Glyph.Play);
             if(!atMarket) DrawDestination(r);
+            if(!duel && !carrying && story.ReadyForNextLevel && !atMarket)
+                ProjectEntry(r);
 
             float gap=.011f*h;
             float belt=Mathf.Lerp(.193f,.152f,first?1:Mathf.InverseLerp(2.12f,.72f,cameraReach));

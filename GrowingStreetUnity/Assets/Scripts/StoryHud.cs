@@ -35,7 +35,10 @@ namespace GrowingStreet
 
         void CloseCompletion()
         {
-            if(!completionOpen || !recap.Close()) return;
+            if(!completionOpen) return;
+            bool extension=recap.Showing>2;
+            if(!recap.Close()) return;
+            if(extension) project.Advance();
             completionOpen=false;
             buttons.Clear(); touchButtons.Clear();
             listFinger=-1;
@@ -97,7 +100,7 @@ namespace GrowingStreet
                 if(line.Piece>=0) ItemIcon(Col(.108f,.106f).center,line.Piece%3,h*.072f);
                 else Icon(Around(Col(.108f,.106f).center,h*.075f),
                     line.Kind==MissionLedger.Source.Destination?Glyph.Map:Glyph.Leaf,Mint);
-                DrawText(Col(.225f,line.Count==null?.659f:.54f),null,CaptionFor(line),h*.049f,Ivory,true);
+                DrawText(Col(.225f,line.Count==null?.659f:.54f),line.Key,CaptionFor(line),h*.049f,Ivory,true);
                 if(line.Count!=null) DrawText(Col(.77f,.12f),null,line.Count,h*.044f,Sand,true);
                 Icon(Around(Col(.89f,.104f).center,h*.075f),Glyph.Check,Mint);
             }
@@ -109,7 +112,7 @@ namespace GrowingStreet
             Button(Area(panel,.555f,.785f,.407f,.17f),903,null,"Continue",CloseCompletion,true,Glyph.Next);
             Envelope(Area(panel,.037f,.827f,.083f,.087f),true);
             DrawText(Area(panel,.139f,.785f,.401f,.17f),null,
-                recap.Showing==1?"Room to plant":"Our next crop is beans",h*.043f,Mint,true);
+                recap.Showing==1?"Room to plant":recap.Showing==2?"Our next crop is beans":project.Result,h*.043f,Mint,true);
         }
 
         static readonly string[] Goals={

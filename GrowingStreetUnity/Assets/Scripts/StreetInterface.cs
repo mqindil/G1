@@ -336,6 +336,7 @@ namespace GrowingStreet
             if (lastMode != mode) { entered=Time.unscaledTime; lastMode=mode; }
             Rect r = Layout;
             if(completionOpen) DrawCompletion(r);
+            else if(projectOpen) DrawProject(r);
             else if(mode==ScreenMode.GardenMap) DrawVillage(r);
             else if(onMission && mode is ScreenMode.Play or ScreenMode.Inventory or ScreenMode.Sorting or ScreenMode.Decision) DrawStory(r);
             else switch(mode)

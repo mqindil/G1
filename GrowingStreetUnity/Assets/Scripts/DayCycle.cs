@@ -149,6 +149,8 @@ namespace GrowingStreet
                 if(growing[i]) beds[i]++;
             }
             day++;
+            if(!duel && story.ReadyForNextLevel)
+                project.BedAction(("next_day","Next day"),false);
             message=System.Array.Exists(beds, stage=>stage==6)?"harvest_hint":"wait";
             RefreshBeds();
             Save();

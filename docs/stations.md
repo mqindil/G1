@@ -21,3 +21,9 @@ MissionLedger observes valid checkpoints. The two existing mission celebrations 
 Offline — two receipts, cold grouping, six deposits, five detours, repeated reads and double close passed. Also 720 sort orders, 2,924 trips, 136,346 route links, 41 cold loads, five damaged primary records, four failed writes, 10 predictions, 55 comparison and 15 replay runs, 406 Arabic cells and the phone rectangle checks passed. C# syntax checked in three configurations. The engine, swipe feel, glyph size and comprehension still need the phone.
 
 Phone — Play → Continue. On a fresh start look for the envelope during Swipe to move. After visiting the tree scroll What you did, tap Continue twice and check 50 points. Deliver the four groups, finish the comparison, check a second list and 110 points. On a resumed save the sorted count replaces unknown history.
+
+## C02 · Check moisture at the bean beds and recap the real harvest
+
+Parent `bdd58f6865543e5a2c16bcaff49c1f1b765dd70c`. Tap Check the soil near a real bed. Inspect one sample then water the cracked one. Choosing damp soil shows a puddle. Retry without spending a dose. Help → 6 changes to three samples and a second dry location. Continue and complete real bed actions, two Next day transitions and Harvest. Only that harvest opens the activity receipt and existing market gate. Keep the existing consequence for watering a real moist bed. The optional model never spends water, changes beds or replaces real actions. The list includes only current-session bed actions. The small model and all later tasks use the existing panel, tool artwork and touch dispatch. Support can be changed in each activity. All six starting grades × three days, stale taps, overwatering and the harvest gate passed.
+
+Offline — C02 station tests plus preceding station regressions passed. 406 atlas cells and 174 live labels passed. Engine layout and touch still need Android.

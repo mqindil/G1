@@ -2,6 +2,101 @@ using System;
 
 namespace GrowingStreet
 {
+    // Session-only activity models. The real harvest and lunch gates stay authoritative.
+    sealed class CornerProject
+    {
+        readonly System.Collections.Generic.List<(string key,string title)> actions=new(24);
+        public int Number { get; private set; }=2;
+        public int Grade { get; private set; }=2;
+        public bool Guided=>Grade<=2;
+        public int Revision { get; private set; }
+        public int Phase { get; private set; }
+        public string Feedback { get; private set; }
+        public string Result { get; private set; }
+        public bool Finished=>Result!=null;
+        public bool SoilDone { get; private set; }
+        public int Dry { get; private set; }
+        public int Overflow { get; private set; }=-1;
+        public int Samples=>Grade>=5?3:2;
+        int round;
+
+        public void Support(int grade)
+        {
+            if(grade<1 || grade>6 || Finished) return;
+            Grade=grade;
+            Revision++;
+            if(Number==2) { Dry%=Samples; Overflow=-1; }
+        }
+
+        public void StartSoil(int bed,int day)
+        {
+            if(Number!=2 || Finished || SoilDone) return;
+            if(Phase==0) Dry=(bed+day)%Samples;
+        }
+
+        public void BedAction((string key,string title) text,bool harvest)
+        {
+            if(Number!=2 || Finished) return;
+            if(actions.Count<40 || harvest) actions.Add(text);
+            if(harvest) Result="Take the basket to market";
+        }
+
+        public void CopyTo(MissionLedger book)
+        {
+            if(Finished) book.Present(Number,actions);
+        }
+
+        public void Advance()
+        {
+            if(!Finished) return;
+            actions.Clear();
+            Result=Feedback=null;
+            Phase=0;
+            Number++;
+            Revision++;
+        }
+
+        public string Prompt=>Number switch
+        {
+            2=>SoilDone?"Ready":Phase==0?"Check the soil":"Water the dry soil",
+            _=>null
+        };
+
+        // A button belongs to the exact state in which it was painted.
+        public void Act(int slot,int revision)
+        {
+            if(Finished || revision!=Revision || slot<0 || slot>7 || Prompt==null) return;
+            string line=Prompt;
+            Revision++;
+            Feedback=null;
+            switch(Number)
+            {
+                case 2: Soil(slot); break;
+            }
+            if(Feedback==null && actions.Count<40) actions.Add((null,line));
+        }
+
+        void Soil(int slot)
+        {
+            if(SoilDone || slot>=Samples) { Feedback="Check again"; return; }
+            Overflow=-1;
+            if(Phase==0)
+            {
+                Phase=1;
+                Feedback=slot==Dry?"Dry soil":"Damp soil";
+                actions.Add((null,"Check the soil"));
+                return;
+            }
+            if(slot!=Dry) { Overflow=slot; Feedback="Too much water"; return; }
+            if(++round<(Grade==6?2:1))
+            {
+                Dry=(Dry+1)%Samples;
+                Phase=1;
+            }
+            else SoilDone=true;
+        }
+    }
+
     // An absolute film sample makes pause, replay and the result camera agree.
     static class RiverMotion
     {

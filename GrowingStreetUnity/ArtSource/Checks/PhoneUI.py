@@ -52,5 +52,10 @@ for ratio in (16/9,20/9):
             i=keys.index(key)
             w=height*ratio*.852*.818*.54
             assert min(height*.049*1.78,panel*.582/4*.98,w*heights[i]/widths[i])>=19,key
+# All child-facing strings in the session activities must have shaped twins.
+for script,start,end in (("GardenGuide","readonly CornerProject project","float focusUntil"),
+                         ("LessonSequence","sealed class CornerProject","static class RiverMotion")):
+    region=read(script).split(start,1)[1].split(end,1)[0]
+    required.update(x for x in re.findall(r'"([^"\n]+)"',region) if re.match(r"[A-Za-z]",x) and not re.fullmatch("[0-9A-F]{6}",x))
 assert not required-set(keys),sorted(required-set(keys))
 print(len(keys),"atlas cells and",len(required),"live labels passed. Engine layout and touch still need Android.")

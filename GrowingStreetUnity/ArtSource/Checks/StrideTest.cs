@@ -477,6 +477,7 @@ class Verify
     static void Main(string[] args)
     {
         IntakeMotion();
+        if(args.Length==1 && args[0]=="--stations") { StationTest.Corner(); return; }
         RiverTurn();
         PlasticFilm();
         StoryTest.Run();

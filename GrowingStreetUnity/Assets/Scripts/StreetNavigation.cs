@@ -12,11 +12,11 @@ namespace GrowingStreet
         {
             public readonly Source Kind;
             public readonly int Id, Piece;
-            public readonly string Number, Count, Caption;
-            public Row(int number,Source kind,int id,int count,int piece,string caption)
+            public readonly string Number, Count, Caption, Key;
+            public Row(int number,Source kind,int id,int count,int piece,string caption,string key=null)
             {
                 Number=number.ToString(); Kind=kind; Id=id; Piece=piece;
-                Count=count>0?"×"+count:null; Caption=caption;
+                Count=count>0?"×"+count:null; Caption=caption; Key=key;
             }
         }
 
@@ -95,6 +95,15 @@ namespace GrowingStreet
                 handoffs++;
             }
             if(state.ReadyForNextLevel) Showing=2;
+        }
+
+        public void Present(int station,IReadOnlyList<(string key,string title)> actions)
+        {
+            if(Showing!=0 || station<2 || actions.Count==0) return;
+            lines.Clear();
+            foreach(var item in actions)
+                lines.Add(new Row(lines.Count+1,Source.Text,0,0,-1,item.title,item.key));
+            Showing=station+1;
         }
 
         public bool Close()
