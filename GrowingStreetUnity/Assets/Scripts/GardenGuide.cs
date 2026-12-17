@@ -20,7 +20,7 @@ namespace GrowingStreet
                 return new Vector3(stop.x,.04f,stop.z);
             }
         }
-        bool AtProject=>OnProjectRoute && hero.position.y<.39f && Flat(hero.position,ProjectPoint)<.74f &&
+        bool AtProject=>OnProjectRoute && project.InRange(hero.position.x,hero.position.y,hero.position.z) &&
             !Physics.Linecast(hero.position+Vector3.up*.8f,ProjectPoint+Vector3.up*.8f,1,QueryTriggerInteraction.Ignore);
 
         void StartProjectRoute()
@@ -46,6 +46,14 @@ namespace GrowingStreet
             Plate(goal,Panel,Edge,h*.024f);
             DrawText(Area(goal,.034f,0,.932f,1),null,project.Prompt,h*.048f,Ivory,true);
             GuidanceSwitch(Around(Area(r,.05f,.247f,0,0).center,.137f*h));
+            if(project.Number==8 && project.SignPlaced)
+            {
+                var pair=Area(r,.292f,.178f,.493f,.125f);
+                Plate(pair,Panel,Edge,h*.02f);
+                Icon(Around(Area(pair,.12f,.5f,0,0).center,h*.088f),Glyph.Duo,Mint);
+                DrawText(Area(pair,.227f,0,.741f,1),null,
+                    hero.position.x>=PatioRoute.NearCurb && !CrossingClear()?"Wait with Grandpa":"Walk with Grandpa",.042f*h,Ivory,true);
+            }
             if(project.CanReorder)
                 Button(Area(r,.332f,.18f,.336f,.145f),950,null,project.AtLight?"Find the drip":"Empty room",project.OtherRoom);
             if(project.Number==5)
@@ -179,6 +187,7 @@ namespace GrowingStreet
                 case 5: DrawLeak(r); break;
                 case 6: DrawPacking(r); break;
                 case 7: DrawSign(r); break;
+                case 8: DrawCrossing(r); break;
                 case 2: DrawMoisture(r); break;
                 case 3: DrawPortions(r); break;
             }
@@ -379,6 +388,31 @@ namespace GrowingStreet
             int rev=project.Revision;
             if(project.Phase==1)
                 Button(Area(r,.602f,.77f,.328f,.158f),923,null,"Test the sign",()=>ProjectTap(3,rev),true,Glyph.Duo);
+        }
+
+        void DrawCrossing(Rect r)
+        {
+            float h=r.height;
+            if(project.Phase==0)
+            {
+                Piece(r,0,1,0,"Wait with Grandpa",Glyph.Duo);
+                return;
+            }
+            if(project.Phase==1)
+            {
+                for(int i=0;i<2;i++)
+                {
+                    Rect tile=Tile(r,i,3);
+                    ObjectTap(tile,i);
+                    for(int j=0;j<4;j++)
+                        Fill(Area(tile,.12f+.19f*j,i==0?.49f-j*.105f:.355f,.198f,.105f),Ivory);
+                    ObjectName(tile,i==0?"Steps ahead":"Clear path");
+                }
+                Piece(r,2,3,2,"Get adult help",Glyph.Duo);
+                if(project.Feedback!=null)
+                    Icon(Around(Area(r,.10f,.545f,0,0).center,h*.084f),Glyph.Pause,Sand);
+            }
+            else Piece(r,0,1,3,project.Assisted?"Get adult help":"Clear path",Glyph.Next,true);
         }
 
         void DrawMoisture(Rect r)

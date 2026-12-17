@@ -23,6 +23,7 @@ static class StationTest
                 4=>new[]{0,p.Fit,3,4},
                 5=>new[]{0,1,2},
                 6=>new[]{0,0,1,2,7},
+                7=>grade>=5?new[]{1,3,0,2,3}:new[]{1,3},
                 _=>throw new Exception("Missing playable path C"+p.Number)
             };
             foreach(int move in moves) p.Act(move,p.Revision);
@@ -162,6 +163,23 @@ static class StationTest
         Console.WriteLine("C07 passed");
     }
 
+    static void C08()
+    {
+        foreach(bool assistance in new[]{false,true})
+        {
+            var p=At(8);
+            void Tap(int i)=>p.Act(i,p.Revision);
+            Check(p.InRange(-11.7f,0,2.25f) && !p.InRange(-12.39f,0,2.25f) &&
+                !p.InRange(-11.7f,0,3.5f),"safe kerb only");
+            Tap(0); Tap(0); Check(!p.SignPlaced && p.Stop==6,"obstruction");
+            Tap(assistance?2:1);
+            Check(p.WithAdult && !p.Arrived && !p.InRange(-11.7f,0,2.25f) &&
+                p.InRange(-18.4f,.098f,2.25f) && !p.InRange(-17.72f,0,2.25f),"crossing exit");
+            Tap(3); Check(p.Arrived && p.Assisted==assistance,"adult and clear routes");
+        }
+        Console.WriteLine("C08 passed");
+    }
+
     public static void Corner()
     {
         C02();
@@ -170,6 +188,7 @@ static class StationTest
         C05();
         C06();
         C07();
+        C08();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};

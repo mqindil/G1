@@ -15,6 +15,8 @@ namespace GrowingStreet
             (-3.70f,-8.75f), // lounge, separated from the sink
             (-6.20f,-7.84f), // inside the open door
             (-8.86f,-9.12f), // far end of the open lounge aisle
+            (-11.70f,2.25f), // landward kerb
+            (-18.40f,2.25f), // marked crossing exit
         };
         public int Stop=>Number switch
         {
@@ -23,6 +25,7 @@ namespace GrowingStreet
             5=>AtLight?3:2,
             6=>4,
             7=>5,
+            8=>Phase<2?6:7,
             _=>-1
         };
         public void ResumeFromMeal(bool meal)
@@ -96,6 +99,7 @@ namespace GrowingStreet
             5=>AtLight?"Switch off":Phase==0?"Find the drip":"Report the leak",
             6=>Phase==0?"Pack your bag":"Carry, write, drink",
             7=>Phase==0?"Move the sign":"Test the sign",
+            8=>Phase switch {0=>"Meet Grandpa",1=>"Point the arrow",_=>"Follow the sign"},
             _=>null
         };
 
@@ -112,6 +116,7 @@ namespace GrowingStreet
                 case 5: Leak(slot); break;
                 case 6: Packing(slot); break;
                 case 7: Sign(slot); break;
+                case 8: Crossing(slot); break;
                 case 2: Soil(slot); break;
                 case 3: Table(slot); break;
             }
@@ -297,6 +302,43 @@ namespace GrowingStreet
                 Result="Omar can read it";
             }
             else Feedback="Move the sign";
+        }
+
+        public bool WithAdult { get; private set; }
+        public bool Assisted { get; private set; }
+        public bool SignPlaced { get; private set; }
+        public bool Arrived { get; private set; }
+        public bool InRange(float x,float y,float z)
+        {
+            if(Stop<0 || y>.39f || y<-.25f) return false;
+            var point=Stops[Stop];
+            float dx=x-point.x,dz=z-point.z;
+            if(dx*dx+dz*dz>=.74f*.74f) return false;
+            if(Number==8)
+                return Math.Abs(z-PatioRoute.CrossZ)<=PatioRoute.HalfCross-.34f &&
+                    (Phase<2?x>=PatioRoute.NearCurb+.28f:x<=PatioRoute.FarCurb-.28f);
+            return true;
+        }
+
+        void Crossing(int slot)
+        {
+            if(Phase==0 && slot==0)
+            {
+                WithAdult=true;
+                Phase=1;
+            }
+            else if(Phase==1 && slot is 1 or 2)
+            {
+                Assisted=slot==2;
+                SignPlaced=true;
+                Phase=2;
+            }
+            else if(Phase==2 && slot==3 && WithAdult && SignPlaced)
+            {
+                Arrived=true;
+                Result="Clear path";
+            }
+            else Feedback="Steps ahead";
         }
 
         void Soil(int slot)

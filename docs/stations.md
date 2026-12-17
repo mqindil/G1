@@ -57,3 +57,9 @@ Offline — C06 station tests plus preceding station regressions passed. 406 atl
 Parent `379e525a1631a41d42144c36977c6140c893f0af`. Move the sign → tap Shade → Test the sign. The arrow is obscured. Move to Window with the lamp off in daylight. For the evening comparison use Lamp then Test the sign. Help → 6 tests both times. The first case samples DayCycle, the second is a local comparison in the activity. No lighting or camera changes. Night, daylight, switching, avoidable use and 4,364 surveyed trips passed.
 
 Offline — C07 station tests plus preceding station regressions passed. 406 atlas cells and 219 live labels passed. Engine layout and touch still need Android.
+
+## C08 · Place an accessible crossing sign and reach the opposite pavement
+
+Parent `2317a25bede4fb18045985bff4ef776c794b4dfb`. Meet Grandpa → Wait with Grandpa → try Steps ahead, then Clear path or Get adult help. Walk the marked crossing when clear. Tap Follow the sign only on the far pavement. The adult is represented by the companion cue, not a new escort actor. Actual collision, car holds and crossing boundaries remain authoritative. Tests rejected actions in the road and outside the crossing, checked two valid plans and exercised 4,908 surveyed routes. Device review must confirm the hold and the marker from both directions.
+
+Offline — C08 station tests plus preceding station regressions passed. 406 atlas cells and 227 live labels passed. Engine layout and touch still need Android.
