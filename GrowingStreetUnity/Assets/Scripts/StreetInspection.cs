@@ -16,7 +16,7 @@ namespace GrowingStreet
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
             PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
             MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront, NileWalk, NearCurb, FarCurb, RiverRecovery,
-            ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, OpenLawn, DoorMarker, MapResume, GardenGPS
+            ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, OpenLawn, DoorMarker, MapResume, GardenGPS, CourtyardLight
 #if UNITY_EDITOR
             , PlasticPreview
 #endif
@@ -637,6 +637,10 @@ namespace GrowingStreet
                             SetInspectionPose(Bedroom.Origin+new Vector3(.12f,.035f,-.12f),-51,14);
                             break;
                         case Inspection.Hall: SetInspectionPose(hallExit+Vector3.up*.035f,59); break;
+                        case Inspection.CourtyardLight:
+                            SetInspectionPose(new Vector3(0,.04f,-2.1f),180,8);
+                            SetDaylight(inspectStep switch { 1=>.81f, 2=>0f, 3=>.22f, _=>.5f });
+                            break;
                         case Inspection.Arrival: SetInspectionPose(Arrival+Vector3.back*2.15f,0); break;
                         case Inspection.Cleaning:
                             piece=1;

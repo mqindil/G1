@@ -1,5 +1,6 @@
 # Resume Our Growing Street
 
+**18 December · Current** — [Visual implementation and pending capture](docs/visual.md). Keep the station ledger for C01–C12.
 **17 December · V2** — C11 parent a3d28fe. Resolve the C12 SHA from the addition of StationUI.py using the recovery command. [Recovery, evidence and phone checks](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Earlier plans below are historical.
 
 **Current · 17 December 2026** — Follow the [ordered work, verification and phone checks](docs/phone-review.md) and [local diagnostics build guide](BUILD_GUIDE.md). Earlier plans below are historical. No Unity Cloud or phone acceptance assumed.

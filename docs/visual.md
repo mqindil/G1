@@ -1,0 +1,7 @@
+# Sunlit Maadi · 18 December 2026
+
+Continue on feature/maadi-restoration from C12 4813ad0. Resolve each full SHA with `git log --format="%H %s" -- docs/visual.md`. See [station acceptance](stations.md) for session limitations. Use the courtyard for daytime materials and the dark view for matching lights. The map illustration has conflicting numbers. The appendix and playable anchors govern. No change to v1 or What If. No Unity or APK capture here. Each block uses the reference Android development compile against 2021.3.33 modules and PhoneUI, without Unity 6 import, shader compilation, measurements or visual signoff.
+
+## A · Lighting
+
+Four points on the existing day clock, cooler fill at night, sunset lamp fade, softer sunlight and a local reflected-light approximation under both gate lamps using the existing paving pass. No additional lights or shadow maps. Reference build, Space, PhoneUI and C01–12 model checks passed. Growing Street → Inspect Courtyard → CourtyardLight steps 1–4 capture morning, afternoon, sunset and night from the same position. On phone walk to the garden gate, then finish fig watering and follow Sleep. Inspect windows, doorway, walking shadows and the morning return.

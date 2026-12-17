@@ -58,11 +58,17 @@ Shader "GrowingStreet/Limestone"
                 half2 l=(i.world.xz-_StreetSteps.xy)*3.3;
                 half2 r=(i.world.xz-_StreetSteps.zw)*3.3;
                 half weight=saturate(1-min(dot(l,l),dot(r,r)));
-                light*=1-.48h*weight*weight;
+
                 #if defined(UNITY_COLORSPACE_GAMMA)
                     light=sqrt(max(.001h,light));
                 #endif
-                stone*=light*lerp(half3(1,1,1),half3(.21,.30,.51),_StreetNight);
+                light*=lerp(half3(1,1,1),half3(.32,.41,.62),_StreetNight);
+                // Symmetric entrance lamps. Shared pool of warm reflected light,
+                // without two additional URP lights or another shadow pass.
+                half2 lamp=half2(abs(i.world.x)-1.89,i.world.z+5.59);
+                half pool=saturate(1-dot(lamp,lamp)*.33h);
+                light+=half3(.42,.235,.082)*pool*pool*_StreetNight;
+                stone*=light*(1-.43h*weight*weight);
                 return half4(MixFog(stone,i.fog),1);
             }
             ENDHLSL

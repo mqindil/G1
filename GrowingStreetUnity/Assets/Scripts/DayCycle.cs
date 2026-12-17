@@ -9,9 +9,9 @@ namespace GrowingStreet
         static readonly int NightId=Shader.PropertyToID("_StreetNight");
         static readonly int DuskId=Shader.PropertyToID("_StreetDusk");
         static readonly int SunId=Shader.PropertyToID("_StreetSun");
-        static readonly Color LateSky=ColorOf("344166"), LateEquator=ColorOf("263557"),
-            LateGround=ColorOf("191D31"), LateFog=ColorOf("35486C"),
-            Amber=ColorOf("FF9952"), Twilight=ColorOf("FFBB92"), MoonLight=ColorOf("95B8FF");
+        static readonly Color LateSky=ColorOf("435575"), LateEquator=ColorOf("374561"),
+            LateGround=ColorOf("292838"), LateFog=ColorOf("35486C"),
+            Amber=ColorOf("FFAE74"), Twilight=ColorOf("FFBB92"), MoonLight=ColorOf("95B8FF");
         Color daySky,dayEquator,dayGround,dayFog,daySun;
         Material windows,lanterns;
         Texture2D weather;
@@ -40,13 +40,20 @@ namespace GrowingStreet
 
         void SetDaylight(float t)
         {
-            float arc=Mathf.Clamp01(Mathf.Sin(t*Mathf.PI));
-            night=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,.93f,arc));
-            sunset=Mathf.Sin(Mathf.PI*Mathf.InverseLerp(0,.96f,arc));
+            // The clock starts in the afternoon, crosses midnight at .5,
+            // then returns through morning. Both ends use identical light.
+            float phase=Mathf.Clamp01(t);
+            float evening=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.04f,.22f,phase));
+            float dawn=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.59f,.81f,phase));
+            float morningLight=dawn*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.81f,1,phase)));
+            night=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.42f,phase))*(1-dawn);
+            sunset=evening*(1-night)*(1-dawn);
             Light sun=RenderSettings.sun;
-            sun.transform.rotation=Quaternion.Euler(44-32*sunset,-35+Mathf.Sin(t*2*Mathf.PI)*48,0);
+            float altitude=44-28*sunset-12*morningLight-6*night;
+            sun.transform.rotation=Quaternion.Euler(altitude,-35+36*sunset-42*morningLight,0);
             sun.color=Color.Lerp(Color.Lerp(daySun,Amber,sunset),MoonLight,night);
-            sun.intensity=Mathf.Lerp(DayIntensity-.32f*sunset,.18f,night);
+            sun.intensity=Mathf.Lerp(DayIntensity-.27f*sunset-.10f*morningLight,.27f,night);
+            sun.shadowStrength=.68f-.20f*night;
             RenderSettings.ambientSkyColor=Color.Lerp(Color.Lerp(daySky,Twilight,sunset*.65f),LateSky,night);
             RenderSettings.ambientEquatorColor=Color.Lerp(dayEquator,LateEquator,night);
             RenderSettings.ambientGroundColor=Color.Lerp(dayGround,LateGround,night);
@@ -54,8 +61,9 @@ namespace GrowingStreet
             Shader.SetGlobalFloat(NightId,night);
             Shader.SetGlobalFloat(DuskId,sunset);
             Shader.SetGlobalVector(SunId,-sun.transform.forward);
-            windows.SetColor("_EmissionColor",new Color(.95f,.55f,.19f)*(.6f*night));
-            lanterns.SetColor("_EmissionColor",new Color(1,.71f,.32f)*night);
+            float lit=Mathf.SmoothStep(0,1,night+.22f*sunset);
+            windows.SetColor("_EmissionColor",new Color(.95f,.55f,.19f)*(.72f*lit));
+            lanterns.SetColor("_EmissionColor",new Color(1,.71f,.32f)*(1.18f*lit));
         }
 
         int bloomBed;
