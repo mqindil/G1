@@ -110,7 +110,13 @@ namespace GrowingStreet
             if(topRow<LastRow) RoundButton(Around(Area(panel,side,.512f,.125f,.16f).center,.137f*h),902,
                 Glyph.Next,()=>topRow=Mathf.Min(LastRow,topRow+VisibleRows));
             Button(Area(panel,.555f,.785f,.407f,.17f),903,null,"Continue",CloseCompletion,true,Glyph.Next);
-            Envelope(Area(panel,.037f,.827f,.083f,.087f),true);
+            var stamp=Area(panel,.037f,.827f,.083f,.087f);
+            if(recap.Showing==5)
+            {
+                DrawCrate(stamp,true,project.Fit);
+                Icon(Around(stamp.center-Vector2.up*stamp.height*.33f,stamp.height*.7f),Glyph.Leaf,Mint);
+            }
+            else Envelope(stamp,true);
             DrawText(Area(panel,.139f,.785f,.401f,.17f),null,
                 recap.Showing==1?"Room to plant":recap.Showing==2?"Our next crop is beans":project.Result,h*.043f,Mint,true);
         }

@@ -166,6 +166,7 @@ namespace GrowingStreet
             }
             switch(project.Number)
             {
+                case 4: DrawRepair(r); break;
                 case 2: DrawMoisture(r); break;
                 case 3: DrawPortions(r); break;
             }
@@ -215,6 +216,47 @@ namespace GrowingStreet
                 DrawGrabber(compost.center+h*.04f*Vector2.up,.13f*h,.65f);
                 ObjectName(compost,"Compost");
             }
+        }
+
+        void DrawRepair(Rect r)
+        {
+            float h=r.height;
+            Rect box=Area(r,.305f,.24f,.39f,.25f);
+            if(project.Phase==0) ObjectTap(box,0);
+            DrawCrate(box,project.Phase>=2,project.Fit);
+            if(project.Phase==0)
+                Icon(Around(Area(r,.5f,.61f,0,0).center,.14f*h),Glyph.Center,Sand);
+            if(project.Phase==1)
+                for(int i=0;i<2;i++)
+                {
+                    Rect part=Area(r,.092f+.246f*i,.56f,.225f,.187f);
+                    ObjectTap(part,i);
+                    Fill(Around(part.center,.112f*h),Sand,i==0?0:.056f*h);
+                    if(i==project.Rejected)
+                        Stroke(part.min,new Vector2(part.xMax,part.yMax),.009f*h,Ivory);
+                }
+            if(project.Phase==2)
+                Button(Area(r,.104f,.56f,.365f,.187f),921,null,"Ask for repair",()=>ProjectTap(3,project.Revision),false,Glyph.Duo);
+            if(project.Phase is 1 or 2)
+                Button(Area(r,.61f,.56f,.308f,.187f),922,null,"Use a spare",()=>ProjectTap(2,project.Revision));
+            if(project.Phase==3)
+            {
+                Icon(Around(new Vector2(box.xMax,box.y),h*.086f),Glyph.Check,Mint);
+                Button(Area(r,.29f,.56f,.42f,.187f),924,null,"Try a light load",()=>ProjectTap(4,project.Revision),true,Glyph.Leaf);
+                if(project.Feedback==null) DrawText(Area(r,.22f,.768f,.56f,.095f),null,"Adult checked",h*.042f,Mint,true);
+            }
+        }
+
+        void DrawCrate(Rect box,bool fitted,int fit)
+        {
+            float h=box.height;
+            Fill(Area(box,.04f,.28f,.92f,.72f),Sand,.057f*h);
+            for(int i=0;i<2;i++) Fill(Area(box,.04f,.46f+.25f*i,.92f,.047f),Ink);
+            Fill(Area(box,.14f,.09f,.72f,.092f),Ivory);
+            for(int side=0;side<2;side++) Fill(Area(box,.14f+side*.66f,.09f,.06f,.45f),Ivory);
+            var hole=Area(box,.83f,.416f,0,0).center;
+            Fill(Around(hole,.355f*h),Ink,fit==0?0:.18f*h);
+            if(fitted) Fill(Around(hole,.26f*h),Mint,fit==0?0:.13f*h);
         }
 
         void DrawMoisture(Rect r)

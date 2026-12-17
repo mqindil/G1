@@ -10,10 +10,12 @@ namespace GrowingStreet
         public static readonly (float x,float z)[] Stops=
         {
             (-6.20f,-8.70f), // downstairs, facing the dining table
+            (1.45f,-15.49f), // vendor’s existing clear counter approach
         };
         public int Stop=>Number switch
         {
             3=>0,
+            4=>1,
             _=>-1
         };
         public void ResumeFromMeal(bool meal)
@@ -46,6 +48,7 @@ namespace GrowingStreet
         {
             if(grade<1 || grade>6 || Finished) return;
             Grade=grade;
+            if(!BoxReady && (Number<4 || Number==4 && Phase==0)) Fit=grade%2;
             Revision++;
             if(Number==2) { Dry%=Samples; Overflow=-1; }
         }
@@ -82,6 +85,7 @@ namespace GrowingStreet
         {
             2=>SoilDone?"Ready":Phase==0?"Check the soil":"Water the dry soil",
             3=>Phase switch {0=>"Serve one per guest",1=>"Save food",2=>"Sort the peel",_=>"Grandma adds dry leaves"},
+            4=>Phase switch {0=>"Check the box",1=>"Match the piece",2=>"Ask for repair",_=>"Try a light load"},
             _=>null
         };
 
@@ -94,6 +98,7 @@ namespace GrowingStreet
             Feedback=null;
             switch(Number)
             {
+                case 4: Repair(slot); break;
                 case 2: Soil(slot); break;
                 case 3: Table(slot); break;
             }
@@ -139,6 +144,37 @@ namespace GrowingStreet
                 Result="Compost takes time";
             }
             else Feedback="Dry leaves";
+        }
+
+        public bool Spare { get; private set; }
+        public bool BoxReady { get; private set; }
+        public int Fit { get; private set; }
+        public int Rejected { get; private set; }=-1;
+        void Repair(int slot)
+        {
+            if(Phase==0 && slot==0) Phase=1;
+            else if(Phase==1 && slot<2)
+            {
+                Rejected=slot;
+                if(slot!=Fit) { Feedback="It does not fit"; return; }
+                Rejected=-1;
+                Phase=2;
+            }
+            else if((Phase==1 || Phase==2) && slot==2)
+            {
+                Spare=true;
+                Rejected=-1;
+                Phase=3;
+                actions.Add((null,"Use a spare"));
+                Feedback="Adult checked";
+            }
+            else if(Phase==2 && slot==3) Phase=3;
+            else if(Phase==3 && slot==4)
+            {
+                BoxReady=true;
+                Result="Box ready";
+            }
+            else Feedback=Prompt;
         }
 
         void Soil(int slot)

@@ -10,6 +10,28 @@ static class StationTest
         if(!ok) throw new Exception("Station test failed – "+name);
     }
 
+    static CornerProject At(int number,int grade=2)
+    {
+        var p=new CornerProject();
+        p.ResumeFromMeal(true);
+        p.Support(grade);
+        while(p.Number<number)
+        {
+            int[] moves=p.Number switch
+            {
+                3=>grade==6?new[]{0,1,2,3,4,5}:new[]{0,1,3,4,5},
+                _=>throw new Exception("Missing playable path C"+p.Number)
+            };
+            foreach(int move in moves) p.Act(move,p.Revision);
+            Check(p.Finished,"play through C"+p.Number);
+            var log=new MissionLedger();
+            p.CopyTo(log);
+            Check(log.Lines.Count>0 && log.Close() && !log.Close(),"confirmed actions");
+            p.Advance();
+        }
+        return p;
+    }
+
     static void C02()
     {
         for(int grade=1;grade<=6;grade++)
@@ -64,10 +86,29 @@ static class StationTest
         Console.WriteLine("C03 passed");
     }
 
+    static void C04()
+    {
+        foreach(int grade in new[]{1,6})
+        foreach(bool spare in new[]{false,true})
+        {
+            var p=At(4,grade);
+            void Tap(int i)=>p.Act(i,p.Revision);
+            Tap(4); Check(!p.Finished,"no load before inspection");
+            Tap(0); Tap(1-p.Fit);
+            Check(p.Phase==1 && p.Rejected!=p.Fit,"mismatched piece outside");
+            if(spare) Tap(2);
+            else { Tap(p.Fit); Tap(4); Check(!p.BoxReady,"adult first"); Tap(3); }
+            Tap(4); Tap(4);
+            Check(p.BoxReady && p.Spare==spare && p.Finished,"two safe carriers");
+        }
+        Console.WriteLine("C04 passed");
+    }
+
     public static void Corner()
     {
         C02();
         C03();
+        C04();
         var options=new JsonSerializerOptions{IncludeFields=true};
         string Snapshot(Restoration s)=>JsonSerializer.Serialize(s,options);
         var s=new Restoration{task=TaskId.Pickup};
