@@ -12,23 +12,24 @@ def cell(i):
     brow=['#452921','#35221f','#654037','#ebe1cf'][i]
     iris=['#935023','#925f2e','#955627','#784324'][i]
     eye_y=155 if young else 143
-    height=[.84,.73,.82,.78][i]
-    width=[.936,.88,.94,.95][i]
+    height=[.79,.73,.80,.77][i]
+    width=[.90,.88,.92,.93][i]
     smile=[.91,1.035,.96,.88][i]
     # The mirror repeats the eyelid shape, while catchlights stay on the same side.
     face=f'<g transform="translate({512*(i%2)} {512*(i//2)})"><rect width="512" height="512" fill="{skin}"/>'
     face+=f'<ellipse cx="256" cy="177" rx="203" ry="275" fill="url(#warm)" opacity=".33"/>'
     for side in (-1,1):
         face+=f'<g transform="translate(256 {eye_y}) scale({side} 1)">'
-        face+='<ellipse cx="164" cy="103" rx="111" ry="82" fill="url(#blush)" opacity=".64"/>'
+        face+='<ellipse cx="164" cy="103" rx="111" ry="82" fill="url(#blush)" opacity=".46"/>'
         face+=f'<g transform="translate(120 0) scale({width} {height})">'
-        face+='<ellipse cx="0" cy="-7" rx="117" ry="82" fill="url(#socket)" opacity=".56"/>'
+        face+='<ellipse cx="0" cy="-7" rx="117" ry="82" fill="url(#socket)" opacity=".43"/>'
         face+='<path d="M-70 16 Q-62 -41 -5 -46 Q47 -51 72 4 Q23 59 -51 34 Q-66 27 -70 16" fill="url(#pearl)"/>'
         face+='<g clip-path="url(#lids)">'
         face+=f'<circle cx="-4" cy="-5" r="45" fill="#37232a"/><circle cx="-4" cy="-6" r="40" fill="{iris}"/>'
         face+='<circle cx="-4" cy="-6" r="41" fill="url(#umber)"/><circle cx="-4" cy="-9" r="27" fill="#241b20"/>'
+        face+='<path d="M-36 4 Q-6 45 28 5 Q-2 56 -36 4" fill="#e89949" opacity=".46"/>'
         face+='<path d="M-72 0 L-72 -60 H73 V7 Q32 -35 -2 -30 Q-48 -27 -72 12" fill="#36212d" opacity=".26"/>'
-        face+=f'<circle cx="{-4-14*side}" cy="-19" r="10" fill="#fffdf3"/><circle cx="{-4+18*side}" cy="10" r="4.4" fill="#ffdaaa" opacity=".82"/>'
+        face+=f'<circle cx="{-4-14*side}" cy="-19" r="8" fill="#fffdf3"/><circle cx="{-4+18*side}" cy="10" r="3.2" fill="#ffdaaa" opacity=".82"/>'
         face+='''</g>
         <path d="M-71 17 Q-67 -41 -6 -51 Q44 -58 68 -8 Q72 0 82 -2 Q77 6 66 10 Q54 -9 39 -20 Q15 -41 -13 -37 Q-54 -33 -71 17" fill="#3e2626"/>
         <path d="M-54 34 Q14 57 66 10 Q35 53 -17 46 Q-42 43 -54 34" fill="#733a2e" opacity=".69"/>
@@ -46,7 +47,7 @@ def cell(i):
                 face+=f'<circle cx="{x}" cy="{y}" r="{r}" fill="#9f5130" opacity=".54"/>'
         face+='</g>'
     face+='''<ellipse cx="256" cy="296" rx="55" ry="23" fill="url(#socket)" opacity=".58"/>
-      <ellipse cx="256" cy="262" rx="38" ry="30" fill="url(#warm)" opacity=".56"/>
+      <ellipse cx="256" cy="262" rx="38" ry="30" fill="url(#warm)" opacity=".43"/>
       <path d="M218 295 Q230 283 244 296 Q226 292 218 295 M294 295 Q282 283 268 296 Q286 292 294 295" fill="#87422e" opacity=".71"/>'''
     face+=f'<g transform="translate(256 386) scale({smile} 1)">'
     face+='''<path d="M-94 -24 Q0 14 94 -24 C58 30 -53 35 -94 -24" fill="url(#lip)" opacity=".9"/>

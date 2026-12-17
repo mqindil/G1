@@ -9,3 +9,7 @@ Four points on the existing day clock, cooler fill at night, sunset lamp fade, s
 ## B · Warm limestone, market joinery and foliage
 
 Parent `89fb8f8375c502f3a68dbc6060c1f526b3872e47`. Blender rebuilt the existing packet, adding 1,800 compressed bytes. Matching gold and ivory canvas and scallops, crate returns, warm stone, rough loam and plaster, reduced metal and glass gloss, shaded palm colours. Space, 6,408 trips, 129,600 shoe placements and tool clearance passed. No collider changes. Walk through the arch to the market, rotate both ways, check canopy seams, shadow contact and crate edges.
+
+## C · Refine Hamza and shared portrait shading
+
+Parent `4471faec7bf92dfa02221a2dc6e14d8e6c156d5c`. Updated the face, hair, hoodie, hands and shoulder seams without changing the rig. [Blender inspection](validation/hamza-blender.jpg) uses the exported mesh with approximate materials, not Unity. Reference C# compile, PhoneUI, Space and StrideTest passed. Rechecked shoe clearance and tool poses after seam corrections. On phone choose Hamza, walk, turn, stop and water the fig. Inspect cheek and eyelid shading, backpack straps, planted soles and grip. Repeat with Omar. NPC improvements here are shared portrait and shader changes only.

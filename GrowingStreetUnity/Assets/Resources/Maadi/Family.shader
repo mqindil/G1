@@ -68,7 +68,9 @@ Shader "GrowingStreet/Family"
                 // Follow the illustrated eye aperture. Keep the corners of the
                 // sclera hidden at full closure, with the brow outside the mask.
                 half eye=1-smoothstep(.85,1.14,length(q*float2(6.25,9.7)));
-                uv.x+=eye*.0035*sin(1.65*t+.5*sin(3*t));
+                // Brief gaze changes with stable fixations between them.
+                half glance=smoothstep(.38,.46,cycle)-smoothstep(.67,.74,cycle);
+                uv.x+=eye*(.0036*glance-.0018);
                 half3 skin=SAMPLE_TEXTURE2D(_Faces,sampler_Faces,uv).rgb;
                 // Soft bounce off the ground, with a dark lash line as the lids meet.
                 half3 baseTone=i.color.rgb;
@@ -101,7 +103,7 @@ Shader "GrowingStreet/Family"
                     lighting=sqrt(max(lighting,.001h));
                 #endif
                 color*=(lighting+.14h*rim*rim*saturate(normal.y+.25h))
-                    *lerp(half3(1,1,1),half3(.18,.26,.46),_StreetNight);
+                    *lerp(half3(1,1,1),half3(.31,.36,.51)+face*half3(.16,.10,.04),_StreetNight);
                 return half4(MixFog(color,i.fog),1);
             }
             ENDHLSL

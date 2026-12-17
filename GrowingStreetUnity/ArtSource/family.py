@@ -241,8 +241,8 @@ class Model:
                 p+=radial*(.083+.009*front+.021*sin(pi*t)+.014*max(0,-cos(a)))*cos(t*pi*.5)
                 normal=unit(radial*cos(t*pi*.5)+vec(0,v,0))
                 p+=radius*((.013+.009*front)*tangent*cos(b)+(.012+.004*front)*normal*sin(b))
-                shade=warmth*(.80+.21*sin(b)+.14*cos(3*b+t*3)+.11*v)
-                self.vertex(p,HEAD,dye("523023",shade))
+                shade=warmth*(.77+.17*sin(b)+.092*cos(3*b+t*3)+.14*v+.075*cos(2*b-t*4))
+                self.vertex(p,HEAD,dye("4A2B23",shade))
             self.grid(13,9,curl,True,True)
 
     def portrait(self):
@@ -301,6 +301,11 @@ class Model:
             if self.id<4:
                 relief+=.002*bump(0,.073,.012,.011)-.002*bump(.032,.105,.021,.014)
                 relief+=.0016*bump(.035,.118,.028,.008)+.002*bump(.025,.05,.009,.007)
+            if self.id==0:
+                # Modest malar plane, lid crease and philtrum. Keep the jaw,
+                # texture landmarks and hairline registered to the original rig.
+                relief+=.0018*bump(.044,.088,.023,.012)-.0011*bump(.031,.114,.018,.004)
+                relief+=.0008*bump(.004,.055,.003,.006)-.0006*bump(0,.055,.002,.006)
             z += front*(relief+.017*sin(a)**2)
             # Keep all outer edges inside the texture cell. Match portraits by landmarks.
             fade = min(1,max(0,(front-.40)/.30),max(0,(.145-y)/.021),
@@ -487,7 +492,7 @@ class Model:
             x=w*sin(angle)*f
             z=d*cos(angle)*f+.008*max(0,cos(angle))**6
             y+=.004*cos(3*angle+.42*j)
-            tone=.95+.075*sin(angle*7+.8*j)+.034*sin(angle*12-.56*j)
+            tone=.95+.054*sin(angle*7+.8*j)+.024*sin(angle*12-.56*j)-.06*max(0,cos(angle))**8
             p=vec(x,y,z)
             self.vertex(p,waist(p),dye("642136" if j<3 else "903043",tone))
         self.grid(len(rows),39,stitch,False)
@@ -647,7 +652,7 @@ class Model:
                 (1.003,.057,.058,-.015,.197),(1.065,.054,.061,-.01,.188),
                 (1.109,.06,.069,0,.177),(1.147,.064,.066,0,.166),
                 (1.166,.053,.052,0,.159),(1.174,.032,.035,0,.151),
-                (1.175,.004,.009,0,.149)]],16,textile,.035)
+                (1.175,.0002 if self.id==0 else .004,.0002 if self.id==0 else .009,0,.149)]],16,textile,.035)
             if self.id==0:
                 self.loft(arm,"682335",[(y,w,d,z,side*x) for y,w,d,z,x in cuff[:3]])
                 for sign in (-1,1):
@@ -687,7 +692,7 @@ class Model:
                         (.946,.056,.057,-.018,side*.202),(.949,.056,.057,-.018,side*.202)],14)
             for j in range(4):
                 z=.023+j*.016
-                length=[.043,.054,.059,.053][j]
+                length=([.043,.052,.057,.051] if self.id==0 else [.043,.054,.059,.053])[j]
                 self.cord(palm,self.skin,[(side*.219,.677,z),(side*.218,.652,z+.005),
                     (side*.208,.665-length,z+.012),(side*.198,.664-length,z+.014),
                     (side*.195,.67-length,z+.015)], [.010,.009,.008,.007,.003],7)
@@ -700,8 +705,8 @@ class Model:
     def rucksack(self):
         for s in (-1,1):
             path=[(.119,.836,.001),(.123,.872,.077),(.112,.93,.095),(.107,.975,.103),
-                  (.108,1.06,.116),(.117,1.126,.105),(.125,1.164,.070),
-                  (.122,1.181,.014),(.116,1.174,-.041),(.092,1.125,-.131),(.084,1.067,-.167)]
+                  (.108,1.06,.116),(.114,1.126,.114),(.114,1.172,.080),
+                  (.112,1.201,.022),(.112,1.208,-.047),(.108,1.194,-.094),(.092,1.125,-.131),(.084,1.067,-.167)]
             strap=[(s*x,y,z) for x,y,z in path]
             self.cord(CHEST,"594438",strap,.021)
             self.cord(CHEST,"ae8754",[(x+s*.011,y+.007,z+.014) for x,y,z in strap],.005)
