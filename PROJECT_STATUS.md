@@ -1,6 +1,10 @@
-# Our Growing Street · 16 ديسمبر 2026
+# Our Growing Street · 17 ديسمبر 2026
 
-## Plastic film preview — approval pending (base 2a647521d)
+## 17 December 2026 · What If recovery
+
+اشتغلنا على استرجاع «ماذا لو؟» في d4889dd64 بعد 1b14a0e. لو صورة ما ظهرتش، الكارت يفضل شغال برمز. لو إعادة العرض تعطلت، يرجع للمقارنة أو للاختيار اللي الطفل حدده. لو العرض الأول نفسه فشل، يرجع لصفحة اللعب لاستكمال آخر نقطة سليمة. اختبارات معزولة فقط. لسه محتاجين جهاز بناء وتجربة أندرويد. مفيش تغيير في الحفظ أو المشاهد، ومشروع الفيديو خارج الأولويات الحالية.
+
+## Archived plastic preview • base 2a647521d
 
 Prepared an editor-only, three-shot plastic consequence at 10 seconds using the real Nile assets and Timeline/Cinemachine. Recorder and exact Unity camera PNG export are provided. Unity Editor unavailable; no real preview frames/video or approval. See [capture and approval instructions](docs/plastic-film-preview.md).
 

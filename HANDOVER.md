@@ -1,6 +1,10 @@
 # Resume Our Growing Street
 
-## Plastic film preview — approval pending (base 2a647521d)
+## 17 December 2026 · What If recovery
+
+Start on feature/maadi-restoration. Base 1b14a0e, recovery source d4889dd64. User has no desktop. P0 item 1 is blocked on an available Unity host. P0 item 2 has offline coverage only. Read NEXT_STEPS.md for phone checks, TEST_REPORT.md for coverage, BUILD_GUIDE.md for the local operator and DECISIONS.md for approved defaults. Do not change saves, GUIDs, metadata or scene structure without explicit prior approval. Historical preview instructions below are inactive.
+
+## Archived plastic preview • base 2a647521d
 
 New owner directive: first prepare only the Nile plastic film, using the existing game and Timeline/Cinemachine/Recorder. No approved MP4 or Unity frames exist. Follow [plastic-film-preview.md](docs/plastic-film-preview.md) for exact next steps. Existing What If runtime is preserved.
 

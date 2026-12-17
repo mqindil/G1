@@ -1,6 +1,12 @@
 # نقطة الاستكمال
 
-## Plastic film preview — approval pending (base 2a647521d)
+## 17 December 2026 · What If recovery
+
+P0 item 2 is at d4889dd64. Test on a phone once an APK exists. After sorting all six items, tap Choose → Ask an adult → Go. Go to Grandpa, tap Ask, follow him, tap Watch. At What if? tap Replay, press Android Home, reopen the app and tap Continue when the comparison returns. On a cold restart use Play → Continue first. Expect Get the planting kit, the sealed tank, six sorted and unchanged points across replay. Repeat with one quick double tap on Continue. For a separate wrong turn, choose Take to the river → Go, reach the overlook, tap Dump, then select Ask an adult and tap Replay before Go. The selection should remain.
+
+P0 item 1 waits for a licensed host. Use BUILD_GUIDE.md. The owner only has a phone. Do not restart preview work, integrate generated video or trigger Unity Cloud.
+
+## Archived plastic preview • base 2a647521d
 
 Open the [plastic preview instructions](docs/plastic-film-preview.md) in a graphics-capable Unity 6000.0.58f2 Editor; resolve pinned packages and compile, render and inspect the three-shot take, export MP4 and decoded frames, obtain owner approval. Do not integrate until approved. No Cloud Build.
 

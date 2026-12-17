@@ -1,6 +1,12 @@
 # Verification ledger
 
-## Plastic film preview — approval pending (base 2a647521d)
+## 17 December 2026 · What If recovery
+
+Source d4889dd64. Running python3 ArtSource/Checks/ReviewProbe.py from GrowingStreetUnity on .NET 8 reproduced a lost paper review on the old path when camera 0 threw. After the change all 55 comparison and 15 voluntary replay simulations passed across five decisions. Cases include missing images, card exceptions, stalled repair, optional replay exception and timeout, required exception and timeout followed by retry, pause, duplicate release and long waits. Real review iterators with simulated frames, camera, storage, input releases and lobby. No assertion about physical touch dispatch, GPU hangs or Android process recovery.
+
+Space.py passed. StrideTest with Maadi assets and the exported route fixture passed 2,924 trips, 136,346 links, all five decisions, legacy checkpoints and 35 clips. Roslyn syntax checked for editor, development and player. No Unity compilation, APK, device test or footage.
+
+## Archived plastic preview • base 2a647521d
 
 300 offline geometry samples passed (fish 14%, bottle 11% minimum projected diameter; minimum separation 0.806 m). Roslyn syntax, Space.py, 2,924 route trips/136,346 links, story/stride suite and 25 isolated ReviewProbe simulations passed. FFmpeg pipeline passed a disposable synthetic encoder fixture. Unity compilation, rendering, capture cadence and visual review remain untested.
 

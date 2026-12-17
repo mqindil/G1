@@ -1,6 +1,10 @@
 # Change history
 
-## Plastic film preview — approval pending (base 2a647521d)
+## 17 December 2026 · What If recovery
+
+d4889dd64 isolates comparison photos and optional replays, restores the selected choice on return, prompts for Continue after a required interruption and adds development-only WhatIf timing and input events. ReviewProbe now covers 70 simulations. Existing gameplay and save contracts retained.
+
+## Archived plastic preview • base 2a647521d
 
 Added isolated PlasticPreview inspection, a three-cut Cinemachine Timeline and Recorder/export workflow. Introduced tested frame-sampled motion and projection checks. No change to consequence gameplay or scoring.
 

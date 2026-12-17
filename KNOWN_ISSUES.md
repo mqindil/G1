@@ -1,6 +1,10 @@
 # Issues and limitations
 
-## Plastic film preview — approval pending (base 2a647521d)
+## 17 December 2026 · What If recovery
+
+An exception in the first comparison camera reproduced a lost comparison in isolation. Source d4889dd64 handles this and bounds replay stalls while frames advance. The actual Android freeze has no confirmed cause. A blocked Unity main thread, driver hang or synchronous save cannot be timed out by an iterator. Capture the last WhatIf event, application pause/resume, picture phase and button press/release on a device. Verify both languages. No builder connected, no acceptance yet.
+
+## Archived plastic preview • base 2a647521d
 
 No Unity Editor/graphics execution in current environment; no rendered MP4, real stills or visual verification. Cinemachine Timeline binding, package resolution, shader appearance underwater, Recorder frame synchronization and final film acceptance need Unity testing. Runtime video playback intentionally deferred.
 

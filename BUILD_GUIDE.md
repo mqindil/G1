@@ -1,6 +1,15 @@
 # Restore and build
 
-## Plastic film preview — approval pending (base 2a647521d)
+## 17 December 2026 · Android diagnostics handoff
+
+The owner only has an Android phone. No usable Unity machine was identified for this revision. No automatic build, paid service or Unity Cloud. These are future operator steps. A working diagnostics launcher and shareable report do not ship in this revision.
+
+1. Use a trusted collaborator or school machine with an eligible Unity license. Install 6000.0.58f2 through Unity Hub with Android Build Support, SDK, NDK and OpenJDK. Check out the agreed feature/maadi-restoration SHA in a clean directory and open GrowingStreetUnity. The older Android7 package reported 6000.7.0f1. Resolve discrepancies before changing editor versions or tracking settings.
+2. Before packaging, implement and verify a development-only touch entry and local report export for normal-speed play, including source SHA, frame timings and WhatIf events. Existing streetInspect automation is not a phone launcher. Do not use production player data. Review missing project settings, package resolution and compile errors before proceeding.
+3. In the disposable copy use File → Build Profiles → Android, switch platform, verify the existing Courtyard scene, use a separate diagnostic application identifier, enable Development Build, disable Build App Bundle and Split Application Binary, then Build an APK with local debug signing. Do not use Growing Street → Build Android APK for diagnostics. That interactive command sets the production identifier and BuildOptions.None. No scene edits or signing material in Git.
+4. Verify the package identifier and SHA, then deliver the APK and checksum privately to the owner. A separate app starts with isolated data. Never uninstall the existing game to test. Follow NEXT_STEPS.md and share the local diagnostic report. Keep automatic CI disabled. No runner or phone trigger is implied.
+
+## Archived plastic preview • base 2a647521d
 
 For the plastic film only, use the local preview/capture path in [docs/plastic-film-preview.md](docs/plastic-film-preview.md). No builds required. The Recorder dependencies are pinned but must be resolved and compiled by Unity; no cloud builds.
 

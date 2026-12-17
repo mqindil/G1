@@ -1,6 +1,10 @@
-# Project state • 16 December 2026
+# Project state • 17 December 2026
 
-## Plastic film preview — approval pending (base 2a647521d)
+## 17 December 2026 · What If recovery
+
+Latest gameplay delta from 1b14a0e is d4889dd64. The in-engine What If path remains active. Both review photos and optional replays are bounded. Required interruption exposes Play → Continue. No change to the v1 schema, progress rules, assets, scenes, packages or ProjectSettings. P0 Android acceptance awaits a host. Historical film preview work is parked.
+
+## Archived plastic preview • base 2a647521d
 
 Plastic film review-only source is implemented on base 2a647521d. Existing What If runtime path and saves stay unchanged. No Unity MP4 generated.
 

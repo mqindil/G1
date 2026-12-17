@@ -1,6 +1,10 @@
 # Delivery roadmap
 
-## Plastic film preview — approval pending (base 2a647521d)
+## 17 December 2026 · What If recovery
+
+P0 item 1 awaits a trusted Unity machine and phone-accessible diagnostic tooling. See BUILD_GUIDE.md. P0 item 2 recovery source d4889dd64 passed isolated tests, awaiting phone verification per NEXT_STEPS.md. No generated-video integration. Previous film work is archived.
+
+## Archived plastic preview • base 2a647521d
 
 Plastic consequence source ready for local Unity compilation and capture; owner approval remains open. VideoPlayer integration is deferred until approval. No runtime or mobile acceptance claimed.
 
