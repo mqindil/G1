@@ -58,6 +58,14 @@ Offline — C05 station tests plus preceding station regressions passed. 406 atl
 
 ## C06 · Pack the envelope, a pencil and water into three usable slots
 
+18 Dec, following C05 `a79a4505850062f82f3db9e2cc4794988bf49512`. The new entrance cabinet is 16 cm farther back than the first draft to clear the measured stair-to-door walk. C06 now targets (-6.76, -8.28). The existing touch card drives one mesh on its shelf. Back out to inspect before completing or watch for two seconds after a correct check. The borrowed case has high sides. The brown insert fits the existing bag. Both have three spaces, supports for the thin items and a broad bottle base. The two youngest grades get a hint on the spare pencil. Slot and bottle placement mirror in Arabic. The borrowed case uses the basket symbol through the ending. As before, the player carries the choice forward in session memory. No inventory, speed or save change. C12 still uses a diagram.
+
+[Blender inspection of both alternatives together](validation/packing-trays.jpg). The actual scene shows only the selected model. BenchReview.py --trays exercises the production vertices and checks adding, overfill, removal, refilling and mirrored placement for both inserts. Also rechecks the C04 bench following extraction of the shared board geometry. Space and PatioRoute passed 6,408 trips and 371,448 links. No Unity gameplay evidence.
+
+Phone check in Arabic — جهّز شنطتك → استعير علبة → ظرف → قلم → the other pencil → زجاجة. Tap the spare pencil in the top row, then زجاجة → راجع القائمة. Look for one of each, one recap and the C07 objective. Repeat in English with Use your bag. The scene camera remains under player control. Check sightlines from the doorway and the time allowed to see the packed carrier.
+
+Historical implementation follows.
+
 Parent `3539bfe854235fb11392763a4f2c7fde356f632e`. Continue → Pack your bag inside the front door. Use your bag or Borrow a case. Add two pencils and the envelope, try to fit the bottle, remove a pencil by tapping its occupied slot, add the bottle and tap Check the list. Both carriers and either pencil work. Overfill, removal, correction, repeated validation and 4,104 surveyed trips passed. The selected carrier stays available during this visit. No purchase or movement modifier.
 
 Offline — C06 station tests plus preceding station regressions passed. 406 atlas cells and 209 live labels passed. Engine layout and touch still need Android.

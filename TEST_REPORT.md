@@ -1,5 +1,7 @@
 # Verification ledger
 
+**18 Dec · C05–C06** Final C06 survey passed 6,408 trips and 371,448 links, including the new door cabinet and dry-side switch. See [handover](HANDOVER.md) for offline geometry, language, model tests and runtime gaps. The 818 triangles in the Blender comparison show two alternative carriers together. The runtime creates one.
+
 **18 Dec · `328b5ee` and preceding batches** Space.py and isolated StrideTest passed 6,408 trips, 368,984 links, 20 quay traces, 720 pickup permutations and 129,600 shoe placements. Corrected a test variable shadowing the gate span. The existing hand still has 103 of 10,200 samples inside the shaft. Earlier probes passed 24 simulated UI walks, 144 preference combinations, 41 cold saves, 5 malformed cases and 4 injected failures. PhoneUI checked 460 Arabic cells, 268 labels and five simulated map sizes. Roslyn parsed 55 source files for three symbol sets. No Unity assembly binding, Editor run, Android tests or GPU evidence. [Evidence](HANDOVER.md)
 
 **18 Dec · Corrections** Reference Android development compile passed. 24 simulated profiles and C02–12 paths, 460 atlas cells, 6,408 trips, save and replay probes passed. No Editor or phone run. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)

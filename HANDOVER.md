@@ -2,11 +2,11 @@
 
 ## 18 December · House activities through C06
 
-Use `feature/maadi-restoration`. Verify the branch contains `f74546c9ac3331d1ebce3b64d4a304ac28bb2749` before resuming. If it ends at C05, recover C06 from that existing commit. Resolve the documentation tip separately. Only fast-forward after comparing ancestry.
+Use `feature/maadi-restoration`. Verify the branch contains `4455e4a3bc1a173904757e21b072f72a59567698` before resuming. The earlier detached attempt f74546c was superseded by this verified code commit after the handover note e5d7083. Do not cherry-pick both. Resolve the documentation tip separately. Only fast-forward after comparing ancestry.
 
 - `50166ade12d6cba41f2a3d2f0986a3495f802f79` records the earlier five checkpoints below.
 - `a79a4505850062f82f3db9e2cc4794988bf49512` links the hall pendant, rocker, sink drop, ripple and service tag to C05. Only the light goes out. Both action orders and adult delegation leave an open report. Keep the new dry-side approach.
-- `f74546c9ac3331d1ebce3b64d4a304ac28bb2749` links C06 choices to an insert or a borrowed case with individually removable objects. New approach beside the door. [Blender model inspection](docs/validation/packing-trays.jpg). The camera, movement and empty-hand speed stay unchanged.
+- `4455e4a3bc1a173904757e21b072f72a59567698` links C06 choices to an insert or a borrowed case with individually removable objects. New approach beside the door. [Blender model inspection](docs/validation/packing-trays.jpg). The camera, movement and empty-hand speed stay unchanged.
 
 Run from GrowingStreetUnity. Use `python3 ArtSource/Checks/Space.py --routes /tmp/routes.json` then `dotnet run --project ArtSource/Checks/StrideTest.csproj -- Assets/Resources/Maadi /tmp/routes.json`. Run StationUI.py, PhoneUI.py and BenchReview.py. C06 passed 6,408 trips, 371,448 links, 20 quay traces, both carrier meshes, RTL order, stale taps, duplicate removal, 24 simulated UI paths and five map sizes. A temporary Roslyn probe parsed 55 scripts under three symbol sets. Unity was unavailable. Check report visibility, real audio, route reach, camera and mobile tap targets in Unity. No build or cloud job. No acceptance implied.
 

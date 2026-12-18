@@ -1,5 +1,7 @@
 # Issues and limitations
 
+**18 Dec · C05–C06** Local feedback now uses the existing pendant and a physical packing tray. Actual interaction cards still overlay the world. Sightlines after close, tag legibility, audio, two-second shelf review and accessibility need device review. C05 still has no subsequent adult repair. C06 and C12 do not add permanent inventory. C07 feedback and C08–12 presentation remain open.
+
 **18 Dec · Open** C04 now has a bench with a world load test. Part matching still uses a card. Ground-floor views use simulated glazing. Character references remain partially implemented. The reported second Teta is unconfirmed on device. C03–12 progress beyond the meal is session-only. MapReturn requires Unity. [Handover](HANDOVER.md)
 
 **18 Dec · Corrections** Two Grandmas reported. Source has one Grandma and a similarly dressed neighbour. Verify re-entry and cutaway visibility on the tested package. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
