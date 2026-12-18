@@ -43,10 +43,20 @@ def actor(name,x,height,row):
  ob.scale.x*=-1
  ob.rotation_euler.z=3.14159265
 
-for row,items in enumerate([[("Hamza",1.25),("Omar",1.45),("Grandpa",1.7),("Grandma",1.6),("Vendor",1.68)],
-                           [("Walker",1.460625*1.11),("Neighbour",1.66),("Schoolgirl",None),("Schoolboy",None),("OlderGirl",1.45)]]):
- for i,(name,h) in enumerate(items):
-  actor(name,(2-i)*.96,h,row)
+# Pass -- --portraits to review just the four faces at the same crown line.
+import sys
+portraits="--portraits" in sys.argv
+if portraits:
+ for i,(name,h) in enumerate([('Hamza',1.25),('Omar',1.45),('Grandma',1.60),('Walker',1.460625*1.11)]):
+  actor(name,(1.5-i)*.435,h,0)
+  obj=bpy.data.objects[name]
+  obj.location.z=1.4-h
+  obj.rotation_euler.z+=(-.39,.35,-.27,.24)[i]
+else:
+ for row,items in enumerate([[("Hamza",1.25),("Omar",1.45),("Grandpa",1.7),("Grandma",1.6),("Vendor",1.68)],
+                            [("Walker",1.460625*1.11),("Neighbour",1.66),("Schoolgirl",None),("Schoolboy",None),("OlderGirl",1.45)]]):
+  for i,(name,h) in enumerate(items):
+   actor(name,(2-i)*.96,h,row)
 for pos,w in [((-3,4,4),210),((3,3,1),85),((0,-2,4),190)]:
  bpy.ops.object.light_add(type='AREA',location=pos);a=bpy.context.object;a.data.energy=w;a.data.size=4;a.rotation_euler=(Vector((0,0,0))-a.location).to_track_quat('-Z','Y').to_euler()
 s.world.color=(.42,.37,.30)
@@ -56,19 +66,28 @@ s.render.resolution_y=1030
 bpy.ops.object.camera_add(location=(0,9,-.1));s.camera=bpy.context.object;s.camera.data.type='ORTHO';s.camera.data.ortho_scale=4.92;s.camera.rotation_euler=(Vector((0,0,-.1))-s.camera.location).to_track_quat('-Z','Y').to_euler()
 # Front of the game mesh is Blender -Y. Keep the viewer on +Y and rotate each model.
 s.render.image_settings.file_format='JPEG';s.render.image_settings.quality=95
-s.render.filepath=os.path.abspath('../docs/validation/character-lineup.jpg')
-bpy.ops.render.render(write_still=True)
+if portraits:
+ s.camera.location=(0,6,1.20)
+ s.camera.rotation_euler=Vector((0,-1,0)).to_track_quat('-Z','Y').to_euler()
+ s.camera.data.ortho_scale=1.74
+ s.render.resolution_x=1376
+ s.render.resolution_y=460
+ s.render.filepath=os.path.abspath('../docs/validation/character-faces.jpg')
+ bpy.ops.render.render(write_still=True)
+else:
+ s.render.filepath=os.path.abspath('../docs/validation/character-lineup.jpg')
+ bpy.ops.render.render(write_still=True)
 
-# Same exported geometry in profile and from behind.
-for obj in s.objects:
- if obj.type=="MESH":
-  obj.rotation_euler.z+=1.57079633 if obj.location.z==0 else 3.14159265
-s.render.filepath=os.path.abspath('../docs/validation/character-profile.jpg')
-bpy.ops.render.render(write_still=True)
+ # Same exported geometry in profile and from behind.
+ for obj in s.objects:
+  if obj.type=="MESH":
+   obj.rotation_euler.z+=1.57079633 if obj.location.z==0 else 3.14159265
+ s.render.filepath=os.path.abspath('../docs/validation/character-profile.jpg')
+ bpy.ops.render.render(write_still=True)
 
-# Turn the family to show the pack, rear fastenings, scarf and apron ties.
-for obj in s.objects:
- if obj.type=="MESH":
-  obj.rotation_euler.z+=1.57079633 if obj.location.z==0 else 3.14159265
-s.render.filepath=os.path.abspath('../docs/validation/character-back.jpg')
-bpy.ops.render.render(write_still=True)
+ # Turn the family to show the pack, rear fastenings, scarf and apron ties.
+ for obj in s.objects:
+  if obj.type=="MESH":
+   obj.rotation_euler.z+=1.57079633 if obj.location.z==0 else 3.14159265
+ s.render.filepath=os.path.abspath('../docs/validation/character-back.jpg')
+ bpy.ops.render.render(write_still=True)

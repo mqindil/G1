@@ -221,17 +221,36 @@ class Model:
                 pts.append(vec(x,y,skin(x,y)+.005))
             self.cord(HEAD,["48291e","312122","684339","eee3ce","37251f","51372b"][self.id],pts,[.001,.0028,.0033,.0035,.0036,.0036,.0035,
                       .0034,.0031,.0027,.0021,.0013,.00025],7)
-            self.oval(HEAD,"a4654e",vec(.009*side,.064,.0908),(.0024,.00084,.0015),8,5)
+            if self.role==2:
+                # Two shallow smile creases taper towards the ear.
+                for slope in (-.004,-.009):
+                    arc=[]
+                    for u in np.linspace(0,1,8):
+                        x=side*(.049+.011*u)
+                        y=.102+slope*u
+                        arc.append(vec(x,y,skin(x,y)+.002))
+                    self.cord(HEAD,"af7052",arc,[.00018,.0004,.00052,.0006,.0005,.0004,.0003,.0001],5)
+            if self.role==0:
+                # Anchor nostrils to the alar fold, inside the tip silhouette.
+                self.oval(HEAD,"854734",vec(.009*side,.065,.092),(.003,.00135,.002),10,6,-side*.18)
+            else:
+                self.oval(HEAD,"a4654e",vec(.009*side,.064,.0908),(.0024,.00084,.0015),8,5)
         smile=[]
         for t in np.linspace(-1,1,19):
             x=.024*t
             y=.0415+(.0048,.0045,.0068,.005,.006,.004)[self.id]*t*t+.001*t
+            if self.role==0:
+                y+=.00085*sin(2*pi*abs(t))*(1-t*t)
             smile.append(vec(x,y,skin(x,y)+.0036-.0015*t*t))
         if self.role in (7,8):
             self.oval(HEAD,"682d21",vec(0,.041,.084),(.028,.010,.004),24,10)
             self.oval(HEAD,"fff8ec",vec(0,.045,.088),(.024,.004,.002),20,8)
             return
         self.cord(HEAD,"864236",smile,[.00055+.00114*(1-t*t) for t in np.linspace(-1,1,19)],7)
+        if self.role==0:
+            self.cord(HEAD,"ba7053",[p+vec(0,-.002,.00055) for p in smile],
+                      [.0002+.0021*(1-t*t)**2 for t in np.linspace(-1,1,19)],7)
+            return
         self.cord(HEAD,"cf8164",[p+vec(0,-.0022,.00035) for p in smile[3:-3]],.00145,6)
 
     def waves(self):
@@ -247,26 +266,39 @@ class Model:
             p=vec(root[0]*f+end[0]*curve, y+(end[1]-y)*curve,-.01+(root[2]+.01)*f)
             self.vertex(p,HEAD,dye("40261d",.95+.08*cos(9*a+v*3)))
         self.grid(15,48,crown)
-        if self.role in (0,1):
-            for end in (-.105,.092):
-                self.cord(HEAD,"38231d",[(0,.231,.01),(.46*end,.232,.018),(.84*end,.222,.017),(end,.226,.013)],
+        if self.role==0:
+            # The short crown tips start inside the cap and follow the sweep.
+            for end in (-.093,.088):
+                self.cord(HEAD,"38231d",[(0,.231,.01),(.41*end,.227,.018),(.78*end,.211,.017),(end,.197,.013)],
                           [.009,.012,.007,.0002],10)
-            self.cord(HEAD,"39231a",[(-.02,.233,.019),(-.029,.248,.019),(-.045,.257,.022)],[.008,.005,.0002],8)
+            self.cord(HEAD,"39231a",[(-.021,.215,.019),(-.041,.238,.019),(-.066,.249,.022)],[.008,.005,.0002],8)
         for i in range(24):
             a=(i/24)*TAU
             front=max(0,cos(a))
             start=.104+.032*front+.020*cos(a)-.011*sin(a*4+.2)
+            if self.role==0:
+                start=max(.139 if front>.70 else .075,start-front*(.006+.006*sin(5*a+.7)))
+            elif self.role==1:
+                start+=front*(.017+.005*cos(7*a))
             warmth=self.rng.uniform(.84,1.1)
             def curl(j,u,b):
                 t=j/12
                 v=sin(t*pi*.5)
                 radius=sin(t*pi)**.68
                 az=a+(.22+.65*front)*sin(2.18*t)+.074*sin(t*pi*2)
+                if self.role==1:
+                    az=a-.39*sin(pi*t)+.06*sin(3*pi*t)
                 radial=vec(sin(az),0,cos(az))
                 tangent=vec(cos(az),0,-sin(az))
                 p=vec(.012*v,start+(.235+.011*front-start)*v,-.012)
                 p+=radial*(.083+.009*front+.021*sin(pi*t)+.014*max(0,-cos(a)))*cos(t*pi*.5)
                 normal=unit(radial*cos(t*pi*.5)+vec(0,v,0))
+                if self.role==1:
+                    # Sink the tips into the hairline instead of leaving a gap.
+                    p[2]-=.014*front*(1-t)**3
+                    p[0]*=.96
+                    p[1]-=.012*v
+                    radius*=.76
                 p+=radius*((.013+.009*front)*tangent*cos(b)+(.012+.004*front)*normal*sin(b))
                 shade=warmth*(.77+.17*sin(b)+.092*cos(3*b+t*3)+.14*v+.075*cos(2*b-t*4))
                 self.vertex(p,HEAD,dye("4A2B23" if self.id==0 else "382921",shade))
@@ -328,9 +360,14 @@ class Model:
             if self.id<4:
                 relief+=.002*bump(0,.073,.012,.011)-.002*bump(.032,.105,.021,.014)
                 relief+=.0016*bump(.035,.118,.028,.008)+.002*bump(.025,.05,.009,.007)
+            if self.role==2:
+                relief+=.003*bump(.042,.072,.019,.012)-.0016*bump(.035,.088,.018,.005)
+                relief-=.0016*bump(.026,.058,.005,.013)
             if self.id==0:
                 # Modest malar plane, lid crease and philtrum. Keep the jaw,
                 # texture landmarks and hairline registered to the original rig.
+                relief+=.003*bump(0,.079,.009,.022)+.0025*bump(.011,.068,.006,.005)
+                relief-=.0019*bump(.015,.063,.004,.005)
                 relief+=.0018*bump(.044,.088,.023,.012)-.0011*bump(.031,.114,.018,.004)
                 relief+=.0008*bump(.004,.055,.003,.006)-.0006*bump(0,.055,.002,.006)
             z += front*(relief+.017*sin(a)**2)
@@ -392,6 +429,13 @@ class Model:
                 (.145,.094,.088,-.124,.50),(.157,.093,.092,-.122,0),
                 (.18,.086,.084,-.114,0),(.205,.072,.062,-.099,0),
                 (.227,.051,.038,-.073,0),(.24,.028,.012,-.046,0),(.245,.001,-.014,-.015,0)])
+            if self.role==2:
+                hood[8:11,4]+=[.006,.024,.09]
+                hood[10:12,0]+=[.004,.006]
+            if self.role==5:
+                # Close-fitting hood and diagonal shoulder fold on the street walker.
+                hood[:4,1]*=.88
+                hood[5:10,4]*=.95
             shapeH=PchipInterpolator(hood[:,0],hood[:,1:])
             def drape(y,u):
                 rx,front,back,gap=shapeH(y)
@@ -400,6 +444,8 @@ class Model:
                 pleat=(.0026+.004*fall)*cos(a*11+y*18)
                 z=(front+back)/2-(front-back)*cos(a)/2
                 fall=max(0,-y/.103)**2
+                if self.role==5:
+                    y+=.047*fall*sin(a+.62)
                 return vec(-sin(a)*(rx+pleat),y+fall*(.028*sin(a)**2-.029*max(0,-cos(a))),z-cos(a)*pleat+.023*max(0,-cos(a))*sin(a)**2)
             def veil(j,u,a):
                 y=-.103+.348*j/47
@@ -407,7 +453,7 @@ class Model:
             self.grid(48,49,veil,False)
             for side in (0,1):
                 self.cord(HEAD,"fff4de",
-                    [drape(y,side) for y in np.linspace(-.005,.158,30)],.0027)
+                    [drape(y,side) for y in np.linspace(-.005,hood[11,0],30)],.0027)
             for h in (-.09,-.081):
                 self.cord(HEAD,"e9d7bb",
                     [drape(h+.017*sin(u*TAU+.8),u)+vec(0,0,.002) for u in np.linspace(0,.25,18)],.0026)
@@ -502,7 +548,9 @@ class Model:
             self.vertex(p,waist(p),dye("702938" if j<3 else "953f48",tone))
         self.grid(len(rows),39,stitch,False)
         # Pullover with one continuous pouch, matching drawcords and white neck insert.
-        self.panel(CHEST,"f8edda",[(-.054,1.183,.084),(0,1.128,.125),(.054,1.183,.084)])
+        self.panel(CHEST,"f8edda",[(-.051,1.190,.091),(0,1.143,.126),(.051,1.190,.091)])
+        self.cord(CHEST,"762c38",[(-.059,1.192,.09),(-.029,1.159,.116),
+            (0,1.139,.128),(.029,1.159,.116),(.059,1.192,.09)],.006,8)
         for side in (-1,1):
             self.cord(CHEST,"742b39",[(side*.133,.769,.086),(side*.104,.82,.103),
                 (side*.084,.876,.113),(0,.876,.129)],.0025)
@@ -650,19 +698,30 @@ class Model:
                     self.cord(CHEST,"3d625a",[(side*.105,1.04,.103),(side*.108,1.151,.086),(side*.106,1.175,.014),(side*.107,1.147,-.093),(side*.105,1.06,-.12)],.026)
         elif self.id in (2,5):
             # Closed folds use the radial frame all the way around the scarf.
-            for band,col in enumerate(["ead5b4","f7e8c9","f4e1c0"]):
+            bands=["ead5b4","f7e8c9","f4e1c0"] if self.role==2 else ["edd8b7","f4e2c6"]
+            for band,col in enumerate(bands):
                 def wrap(j,u,a):
                     t=TAU*j/64
                     y=1.166-.052*max(0,cos(t))**2+band*.021
                     w=.147+.026*cos(a)
                     d=.134+.026*cos(a)
+                    if self.role==5:
+                        y+=.028*sin(t)-.016*max(0,cos(t))
+                        w-=.028
+                        d-=.010
                     self.vertex(vec(w*sin(t),y+.024*sin(a),d*cos(t)+.016),CHEST,dye(col,.94+.06*cos(a)))
                 self.grid(65,12,wrap,flip=True)
             if self.role==2:
                 self.loft(CHEST,"f1dfbf",[(.923,.047,.014,-.127,-.072),(.95,.055,.013,-.127,-.072),
                     (1.13,.047,.017,-.109,-.089),(1.19,.041,.023,-.091,-.085)],18,folds=.083)
-            self.loft(CHEST,"f3e2c2",[(.881,.035,.009,.127,-.08),(.91,.051,.01,.123,-.079),
-                (1.07,.05,.014,.124,-.07),(1.16,.045,.022,.097,-.073)],18,folds=.09)
+                self.loft(CHEST,"f3e2c2",[(.881,.035,.009,.127,-.08),(.91,.051,.01,.123,-.079),
+                    (1.07,.05,.014,.124,-.07),(1.16,.045,.022,.097,-.073)],18,folds=.09)
+            else:
+                # One long tapered end laid over the opposite shoulder.
+                self.loft(CHEST,"f4e1c0",[(.796,.002,.003,.113,.092),(.837,.049,.014,.119,.077),
+                    (1.033,.052,.015,.129,.078),(1.128,.049,.022,.118,.057),
+                    (1.187,.032,.018,.094,.049)],18,folds=.082)
+
         else:
             self.loft(CHEST,shirt,[(1.156,.072,.073),(1.19,.059,.054),(1.206,.048,.049)],20)
             if self.id==3:
