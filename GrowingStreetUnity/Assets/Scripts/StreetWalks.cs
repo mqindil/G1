@@ -25,7 +25,33 @@ namespace GrowingStreet
         }
         readonly List<Walk> walks=new();
         Transform seller;
+        FamilyRig vendorRig;
         static Vector3 Patio(float x,float z) => new(x,.024f,z);
+
+        // The shot owns only pose bones. Keep the real actor's route,
+        // collider and activation intact, and restore its prior visibility.
+        readonly List<(Renderer original,Transform shot)> doubles=new();
+        FamilyRig StandIn(FamilyRig source,Transform shot)
+        {
+            RestoreActors();
+            if(!source.Skin.forceRenderingOff)
+            {
+                source.Skin.forceRenderingOff=true;
+                doubles.Add((source.Skin,shot));
+            }
+            return source;
+        }
+
+        void RestoreActors()
+        {
+            for(int i=doubles.Count-1;i>=0;i--)
+            {
+                var pair=doubles[i];
+                if(pair.shot && pair.shot.gameObject.activeInHierarchy) continue;
+                if(pair.original) pair.original.forceRenderingOff=false;
+                doubles.RemoveAt(i);
+            }
+        }
 
         void BuildWalks()
         {
@@ -38,7 +64,8 @@ namespace GrowingStreet
             // Keep the seller behind the stall and the entire exit lane clear.
             var stall=StreetDetails.Stand;
             seller=Resident("Vendor",stall+new Vector3(-.54f,.032f,-1.09f),1.10f,0);
-            walks.Add(new Walk(seller,new FamilyRig(seller,"Vendor"),.55f,.4f,
+            vendorRig=new FamilyRig(seller,"Vendor");
+            walks.Add(new Walk(seller,vendorRig,.55f,.4f,
                 seller.position+Vector3.right*1.08f,seller.position));
             StreetWalker("Walker",1.11f,1.09f,new Vector3(9.14f,.024f,5.85f),
                 new Vector3(8.84f,.024f,-5.12f),new Vector3(9.14f,.024f,5.85f));

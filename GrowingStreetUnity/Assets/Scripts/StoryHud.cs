@@ -498,7 +498,8 @@ namespace GrowingStreet
             {
                 int bin=i;
                 var slot=Area(r,.19f+i*.214f,.37f,.193f,.292f);
-                bool hint=feedback && Time.unscaledTime<sortHintUntil && i==story.carried%3;
+                bool hint=(project.Grade==1 || (feedback && Time.unscaledTime<sortHintUntil)) &&
+                    i==story.carried%3;
                 Plate(slot,Ink,hint?Sand:Edge,h*.032f);
                 if(hint) Pointer(new(slot.center.x,slot.y),h);
                 ItemIcon(Area(slot,.5f,.36f,0,0).center,i,.145f*h);

@@ -15,7 +15,7 @@ namespace GrowingStreet
             outcomeLabel="Left outside";
             var root=imaginarySet=Group(transform,"Outside the gate",site);
             var actor=Group(root,"Collector",new(1.72f,0,.24f));
-            var helper=new FamilyRig(actor,caretaker);
+            var helper=new FamilyRig(actor,StandIn(caretaker,root));
             var paper=Scrap(root,0);
             paper.localPosition=new(.036f,.018f,.05f);
             actor.localRotation=Quaternion.Euler(0,-92,0);
@@ -245,7 +245,7 @@ namespace GrowingStreet
             var nurse=Group(room,"Care worker",new(.21f,0,.056f));
             nurse.localRotation=Quaternion.Euler(0,-45,0);
             nurse.localScale=Vector3.one*1.10f;
-            var carer=new FamilyRig(nurse,caretaker);
+            var carer=new FamilyRig(nurse,StandIn(caretaker,room));
             Box(carer.Chest,"Care badge",-.086f,.257f,.148f,.094f,.106f,.016f,white);
             Box(carer.Chest,"Badge detail",-.086f,.28f,.159f,.072f,.021f,.01f,green);
             outcomeLabel="Care at the clinic";

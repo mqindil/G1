@@ -24,16 +24,34 @@ static class StreetEditor
 #else
         ConfigurePlayer();
         PlayerSettings.productName = "Growing Street Test";
-        PlayerSettings.bundleVersion = "1.0-test." + revision.Substring(0, 12);
+        // Diagnostics use an independent package ID. Include both the Android
+        // version code and source identity on the profile screen.
+        int code=checked((int)(System.DateTimeOffset.UtcNow.ToUnixTimeSeconds()-1577836800L));
+        PlayerSettings.Android.bundleVersionCode=code;
+        PlayerSettings.bundleVersion = code+"."+revision.Substring(0,12);
         var android = UnityEditor.Build.NamedBuildTarget.Android;
         PlayerSettings.SetApplicationIdentifier(android, "com.mqindil.ourgrowingstreet.diagnostics");
         PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
         PlayerSettings.Android.useCustomKeystore = false;
         EditorUserBuildSettings.buildAppBundle = false;
-        BuildReport report = BuildPipeline.BuildPlayer(new[] { Scene }, output, BuildTarget.Android, BuildOptions.Development);
+        BuildReport report = BuildPipeline.BuildPlayer(new[] { Scene }, output, BuildTarget.Android, BuildOptions.Development | BuildOptions.DetailedBuildReport);
         if (report.summary.result != BuildResult.Succeeded)
             throw new System.InvalidOperationException("Android diagnostics build failed. See Editor log.");
+        var packed=new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        foreach(var bundle in report.packedAssets)
+            foreach(var item in bundle.contents)
+                if(!string.IsNullOrEmpty(item.sourceAssetPath)) packed.Add(item.sourceAssetPath);
+        var receipt=new System.Collections.Generic.List<string> { revision, PlayerSettings.bundleVersion, Scene };
+        foreach(string resource in new[]{"Hamza.bytes","Omar.bytes","Grandma.bytes","Grandpa.bytes",
+            "Walker.bytes","Vendor.bytes","Boulevard.bytes","StoryAR.png","MarketAR.png","Faces.jpg",
+            "Textiles.jpg","Stone.jpg","Plaster.jpg","Cedar.jpg","Family.shader"})
+        {
+            string path="Assets/Resources/Maadi/"+resource;
+            if(!packed.Contains(path)) throw new System.InvalidOperationException("Missing build evidence for "+path);
+            receipt.Add(path);
+        }
+        System.IO.File.WriteAllLines(output+".receipt",receipt);
 #endif
     }
 

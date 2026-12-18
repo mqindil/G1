@@ -1,5 +1,7 @@
 # Our Growing Street · 17 ديسمبر 2026
 
+**18 Dec · Corrections** Owner rejected the tested visuals. APK identity unknown. Corrected first launch, text rendering and cast safeguards in source. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
+
 **18 December 2026 · Environment** — Environment source and offline reviews follow 0214f34. Runtime visual approval is pending. [Environment checkpoint](docs/visual.md#environment-references)
 
 **18 December 2026 · Characters** — Character batch follows f516ed1. Check model renders and unresolved visual differences before acceptance. [Character checkpoint](docs/visual.md#character-sheets)

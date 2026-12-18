@@ -44,7 +44,7 @@ namespace GrowingStreet
         string visibleHint;
         CharacterController body;
         Camera view;
-        bool gardenReady;
+        bool gardenReady,buildingGarden;
         ScreenMode mode;
         Tool tool;
         bool arabic, first, busy, duel;
@@ -58,15 +58,35 @@ namespace GrowingStreet
         Vector2 anchor, stick, move;
         int moveFinger = -1, lookFinger = -1;
 
+        static GardenGame owner;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void WatchScene()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded-=SceneLoaded;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded+=SceneLoaded;
+        }
+
+        static void SceneLoaded(UnityEngine.SceneManagement.Scene scene,UnityEngine.SceneManagement.LoadSceneMode how)
+        {
+            if(how==UnityEngine.SceneManagement.LoadSceneMode.Single) Launch();
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Launch()
         {
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Courtyard") return;
+            if (owner || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Courtyard") return;
             new GameObject("Growing Street Game").AddComponent<GardenGame>();
         }
 
         void Awake()
         {
+            if(owner && owner!=this)
+            {
+                enabled=false;
+                Destroy(this);
+                return;
+            }
+            owner=this;
             UnityEngine.Screen.orientation = ScreenOrientation.LandscapeLeft;
             Application.targetFrameRate = Application.platform == RuntimePlatform.Android ? 30 : 60;
             Input.simulateMouseWithTouches = false;
@@ -94,7 +114,8 @@ namespace GrowingStreet
 
         void EnsureGarden()
         {
-            if (gardenReady) return;
+            if (gardenReady || buildingGarden) return;
+            buildingGarden=true;
             scenery = new GameObject("Courtyard geometry").transform;
             CourtyardArt.Build(scenery);
             BuildTraffic();
@@ -118,7 +139,8 @@ namespace GrowingStreet
             BuildDestinations();
             SyncStory();
 
-            gardenReady = true;
+            gardenReady=true;
+            buildingGarden=false;
         }
 
         readonly GameObject[] herbPots = new GameObject[3];
@@ -638,6 +660,7 @@ namespace GrowingStreet
 #if UNITY_EDITOR
             if(PlasticPreviewReady) { TickPlasticPreview(); return; }
 #endif
+            if(doubles.Count!=0) RestoreActors();
             if(residents.Count>2) residents[2].SettleCane();
             UpdateDestination();
             if(view.cullingMask==0) return;
@@ -1127,9 +1150,6 @@ namespace GrowingStreet
             EnterLobby();
         }
 
-        void SetArabic() => SetLanguage(true);
-        void SetEnglish() => SetLanguage(false);
-        void ChooseLanguage() => mode = ScreenMode.Language;
         void StartGarden() => StartTurn(false);
         void StartDuel() => StartTurn(true);
         void SecondTurn() { player = 1; StartTurn(true, true); }

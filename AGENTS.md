@@ -1,5 +1,7 @@
 # Our Growing Street · قواعد العمل
 
+**18 Dec · Corrections** Use one selected language per screen. Keep visual acceptance open as further sheets arrive. Check unique cast on every capture. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
+
 ## تحديث ١٦ ديسمبر ٢٠٢٦
 
 تحديث V3 في آخر MASTER_PROMPT.md هو المرجع الحالي. سجّل حالة البنود في ROADMAP.md وافصل اختبارات المصدر عن القبول على الموبايل.

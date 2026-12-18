@@ -166,6 +166,8 @@ namespace GrowingStreet
 
         void OnDestroy()
         {
+            if(owner!=this) return;
+            owner=null;
             if(pathMesh) Destroy(pathMesh);
             foreach(var card in cards) if(card) { card.Release(); Destroy(card); }
             if(weather) Destroy(weather);

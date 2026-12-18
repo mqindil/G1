@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**18 Dec · Corrections** Verified parent 6b397ef. Inspect the new profile before entering the five-page lobby. Retain isolated inspection saves. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
+
 **18 December 2026 · Environment** — Resume on feature/maadi-restoration after 0214f34. Reuse the current home, open sorting targets and packed stall. Preserve the character decisions below. [Environment checkpoint](docs/visual.md#environment-references)
 
 **18 December 2026 · Characters** — Continue from the latest verified branch tip. Rebuild both neighbours together. Do not assign the three unconfirmed heights. [Character checkpoint](docs/visual.md#character-sheets)

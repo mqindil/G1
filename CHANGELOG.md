@@ -1,5 +1,7 @@
 # Change history
 
+**18 Dec · Corrections** Added persistent grade setup, independent scripts, startup and actor safeguards, and diagnostic package evidence. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
+
 **18 December 2026 · Environment** — Added bedding and upholstery meshes, timber balcony shade, limestone finishes, sorting details, a six-tray market with a dial scale and closer river rail spacing. [Environment checkpoint](docs/visual.md#environment-references)
 
 **18 December 2026 · Characters** — Revised the character meshes, role-specific clothing, rig scale and crouch. Added repeatable Blender inspections. [Character checkpoint](docs/visual.md#character-sheets)

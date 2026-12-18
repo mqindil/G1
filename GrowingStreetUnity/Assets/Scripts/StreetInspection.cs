@@ -16,7 +16,7 @@ namespace GrowingStreet
             PumpChoice, AdultRoute, PumpRun, DisposalCards, FirstDelivery, RetryDelivery,
             PendingReview, AirFilm, BottleFilm, DrainFilm, ClinicFilm, WaterRetry, GrabberView, CanView, FigView, FirstWalk, FinalReview, ReviewTouch, RetryToPlant, MeetOmar, MeetGrandma, MeetGrandpa,
             MapReturn, GrandparentsBalcony, GateRoute, NileRoute, SleepRoute, FigPractice, PumpTransit, ReviewResume, PatioSide, PatioFront, NileWalk, NearCurb, FarCurb, RiverRecovery,
-            ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, OpenLawn, DoorMarker, MapResume, GardenGPS, CourtyardLight
+            ReviewPaper, ReviewPlastic, ReviewDrain, ReviewTank, OpenLawn, DoorMarker, MapResume, GardenGPS, CourtyardLight, FirstProfile
 #if UNITY_EDITOR
             , PlasticPreview
 #endif
@@ -143,6 +143,8 @@ namespace GrowingStreet
 #endif
             PlayerPrefs.Begin(!string.IsNullOrEmpty(name));
             if(string.IsNullOrEmpty(name)) return;
+            // Existing captures start from a configured, isolated profile.
+
             if(!System.Enum.TryParse(name,true,out inspect) || !System.Enum.IsDefined(typeof(Inspection),inspect)
                 || inspect==Inspection.Off)
             {
@@ -150,6 +152,13 @@ namespace GrowingStreet
                 inspect=Inspection.Off;
                 return;
             }
+            if(inspect==Inspection.FirstProfile)
+            {
+                capturePending=true;
+                previousDelta=Time.captureDeltaTime;
+                return;
+            }
+            PlayerPrefs.SetInt(GradeKey,2);
             var task=inspect switch {
 #if UNITY_EDITOR
                 Inspection.PlasticPreview=>TaskId.Choose,
@@ -341,6 +350,16 @@ namespace GrowingStreet
             if(inspect==Inspection.Off) yield break;
             try
             {
+                if(inspect==Inspection.FirstProfile)
+                {
+                    if(!profileRequired || mode!=ScreenMode.Language || pendingGrade!=0 || arabic)
+                        throw new System.InvalidOperationException("Fresh profile bypassed");
+                    if(inspectStep==2) arabic=true;
+                    for(int i=0;i<20;i++) yield return null;
+                    ReportInspection();
+                    yield return SaveFrame();
+                    yield break;
+                }
                 bool demo=inspect is Inspection.CleaningDemo or Inspection.PlantingDemo
                     or Inspection.PumpDemo or Inspection.WasteDemo or Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo;
                 if(inspect<=Inspection.LobbyChallenge)
@@ -944,6 +963,19 @@ namespace GrowingStreet
 
         void ReportInspection()
         {
+            var all=new HashSet<string>();
+            var visible=new HashSet<string>();
+            foreach(var skin in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if(!skin.sharedMesh) continue;
+                string id=skin.sharedMesh.name;
+                if(id is "Grandma" or "Grandpa" or "Omar" or "Hamza")
+                    if(!all.Add(id)) throw new System.InvalidOperationException("Duplicate family rig "+id);
+                if(skin.enabled && skin.gameObject.activeInHierarchy && !skin.forceRenderingOff && !visible.Add(id))
+                    throw new System.InvalidOperationException("Duplicate active rig "+id);
+            }
+            if(all.Count!=4 || neighbours.Count!=3 || walks.Count!=5)
+                throw new System.InvalidOperationException("Unexpected cast");
             string action=demonstration!=null?demonstration.Current.motion.ToString():
                 busy?"Action":inLobby?"Present":hamza.Pace<.05f?"Idle":walkSpeed>.75f?"Run":"Walk";
             var target=onMission?MarkerAnchor:Vector3.zero;

@@ -54,7 +54,13 @@ def main():
                         "-logFile", str(log)], check=True,
                        env=dict(os.environ, STREET_REVISION=revision, STREET_APK=str(apk)))
         check_apk(apk)
+        receipt=Path(str(apk)+".receipt")
+        lines=receipt.read_text(encoding="utf-8-sig").splitlines()
+        if len(lines)<3 or lines[0]!=revision or not lines[1].endswith("."+revision[:12]) or lines[2]!="Assets/Scenes/Courtyard.unity":
+            raise ValueError("Missing or mismatched build receipt")
         import shutil
+        shutil.copyfile(receipt, out/receipt.name)
+        print("Version",lines[1],"commit",revision)
         digest = hashlib.sha256()
         with apk.open("rb") as src:
             for chunk in iter(lambda: src.read(1048576), b""):

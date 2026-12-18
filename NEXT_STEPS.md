@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**18 Dec · Corrections** Run FirstProfile 1 and 2 and confirm the receipt against the exact clean export. Continue world and station corrections. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
+
 **18 December 2026 · Environment** — Compare the home, task reach, stall dial and river sight lines in 6000.0.58f2. Check both languages and cameras before device acceptance. [Environment checkpoint](docs/visual.md#environment-references)
 
 **18 December 2026 · Characters** — Validate the seven roles, preserved grip radius, reach, cane, planter clearance and camera in Unity 6000.0.58f2. Keep three children unplaced. [Character checkpoint](docs/visual.md#character-sheets)

@@ -110,36 +110,8 @@ namespace GrowingStreet
         void DrawTool(Rect r, Tool item) => Sprite(r,tools,(int)item,2,Color.white);
 
         Texture2D storyArabic;
-        // Each Arabic run is already shaped. Fit the two scripts as a pair,
-        // keeping digits in a separate LTR run and never tracking the Arabic.
-        void PairBoxes(Rect box,string english,float arabicWidth,ref float size,out Rect latin,out Rect rtl)
-        {
-            textBuffer.text=english;
-            label.font=headline;
-            label.fontSize=32;
-            label.wordWrap=false;
-            float latinWidth=label.CalcSize(textBuffer).x/32;
-            float minimum=Screen.height*.034f/1.06f;
-            float gap=Mathf.Min(Screen.height*.013f,box.width*.05f);
-            float sum=latinWidth+arabicWidth;
-            float beside=(box.width-gap)/Mathf.Max(1,sum);
-            if(beside<minimum && box.height>=minimum*2.48f)
-            {
-                latin=Area(box,0,arabic?.51f:0,1,.49f);
-                rtl=Area(box,0,arabic?0:.51f,1,.49f);
-                size=Mathf.Min(size,box.width/Mathf.Max(latinWidth,arabicWidth));
-            }
-            else
-            {
-                float w=(box.width-gap)*latinWidth/Mathf.Max(1,sum);
-                latin=new Rect(box.x,box.y,w,box.height);
-                rtl=new Rect(box.x+w+gap,box.y,box.width-w-gap,box.height);
-                size=Mathf.Min(size,beside);
-            }
-            size=Mathf.Max(minimum,Mathf.Min(size,latin.height*.77f));
-        }
-
-        bool PairedLabel(ref Rect box,string key,string english,ref float size,Color tint)
+        // The atlas contains shaped runs. Draw only the selected script.
+        bool ArabicLabel(Rect box,string key,string english,float size,Color tint,TextAnchor align)
         {
             if(string.IsNullOrEmpty(english)) return false;
             Texture2D texture;
@@ -165,16 +137,17 @@ namespace GrowingStreet
                 em=1.5f;
             }
             if(!texture) return false;
-            PairBoxes(box,english,ratio*em*1.06f,ref size,out var latin,out var rtl);
+            Rect rtl=box;
             float h=Mathf.Min(Mathf.Min(rtl.height,rtl.width/ratio),em*Mathf.Max(size*1.06f,.034f*Screen.height));
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             if(h/em+.5f<Screen.height*.034f && smallArabic.Count<96 && smallArabic.Add(english))
                 Debug.LogWarning("Check Arabic size on this viewport: "+english);
 #endif
             GUI.color=tint;
-            GUI.DrawTextureWithTexCoords(new Rect(rtl.center.x-h*ratio*.5f,rtl.center.y-h*.5f,h*ratio,h),texture,uv);
+            float x=align==TextAnchor.MiddleLeft?rtl.xMax-h*ratio:
+                align==TextAnchor.MiddleRight?rtl.xMin:rtl.center.x-h*ratio*.5f;
+            GUI.DrawTextureWithTexCoords(new Rect(x,rtl.center.y-h*.5f,h*ratio,h),texture,uv);
             GUI.color=Color.white;
-            box=latin;
             return true;
         }
 
@@ -202,13 +175,24 @@ namespace GrowingStreet
                     return;
                 }
             }
-            bool paired=PairedLabel(ref box,key,english,ref size,color);
+            if(string.IsNullOrEmpty(english)) return;
+            if(english=="X") english="×";
+            if(arabic)
+            {
+                if(ArabicLabel(box,key,english,size,color,align)) return;
+                // Numeric counters and punctuation retain their internal order.
+                foreach(char ch in english)
+                    if(char.IsLetter(ch))
+                    {
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
-            if(!paired && !string.IsNullOrEmpty(english) && english!="English" &&
-                missingArabic.Count<96 && english.Length<64 && english[0]>='A' && english[0]<='z' && missingArabic.Add(english))
-                Debug.LogWarning("Missing Arabic UI label: "+english);
+                        if(missingArabic.Count<96 && missingArabic.Add(english))
+                            Debug.LogWarning("Missing Arabic UI label: "+english);
 #endif
-            DrawLatin(box,english,size,color,paired || display,paired?TextAnchor.MiddleCenter:align);
+                        // Never substitute a different English instruction.
+                        return;
+                    }
+            }
+            DrawLatin(box,english,size,color,display,align);
         }
 
         void DrawLatin(Rect box,string english,float size,Color color,bool display,TextAnchor align)
@@ -343,6 +327,7 @@ namespace GrowingStreet
         {
             switch(mode)
             {
+                case ScreenMode.Language: CancelProfile(); break;
                 case ScreenMode.Play: Pause(); break;
                 case ScreenMode.Sorting:
                 case ScreenMode.Decision:

@@ -1,5 +1,7 @@
 # Delivery roadmap
 
+**18 Dec · Corrections** الأولوية دلوقتي لمطابقة النسخة، اختيار الصف واللغة، ومنع تكرار الشخصيات. القبول البصري لسه مفتوح. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
+
 **18 December 2026** — Prioritize pinned Editor import, matching day and night captures, live twelve-stop playthrough and phone profiling before signoff. [Visual checkpoint](docs/visual.md)
 
 **17 December · V2** — C01–C12 have offline paths. Review the remaining V2 presentation gaps and device acceptance before expanding scope. [Recovery, evidence and phone checks](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Earlier plans below are historical.

@@ -256,7 +256,7 @@ namespace GrowingStreet
             var fish=river?RiverLife(root):null;
             var wings=kind==3 && !still?new Transform[2]:null;
             var bird=wings!=null?Dove(root,wings):null;
-            AirScene air=kind==0?new AirScene(root,walks[3].rig):null;
+            AirScene air=kind==0?new AirScene(root,StandIn(vendorRig,root)):null;
             if(kind==2)
             {
                 if(!drainWater) drainWater=Contour("Trapped rain",1.33f,1.04f,.045f,"587580","829691");

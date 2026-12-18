@@ -297,6 +297,25 @@ namespace GrowingStreet
             }
         }
 
+        void DrawProfile(Rect card)
+        {
+            float h=card.height;
+            DrawText(Area(card,.06f,.035f,.88f,.102f),"language","LANGUAGE",.072f*h,Ivory,true);
+            Button(Area(card,arabic?.515f:.07f,.16f,.415f,.155f),961,null,"English",()=>arabic=false,!arabic);
+            Button(Area(card,arabic?.07f:.515f,.16f,.415f,.155f),962,"arabic","Arabic",()=>arabic=true,arabic);
+            DrawText(Area(card,.06f,.357f,.88f,.096f),null,"Your grade",.070f*h,Mint,true);
+            for(int i=0;i<6;i++)
+            {
+                int grade=i+1;
+                Button(Area(card,.058f+(arabic?5-i:i)*.15f,.48f,.134f,.176f),
+                    962+grade,null,Numbers[i],()=>pendingGrade=grade,pendingGrade==grade);
+            }
+            if(pendingGrade!=0)
+                Button(Area(card,.18f,.751f,.64f,.173f),969,null,"Continue",ConfirmProfile,true,Glyph.Next);
+            if(!profileRequired)
+                RoundButton(new Rect(card.x-.19f*h,card.y,.155f*h,.155f*h),970,Glyph.Back,CancelProfile);
+        }
+
         void DrawLobby(Rect r)
         {
             float h=r.height;
@@ -525,11 +544,9 @@ namespace GrowingStreet
             }
             else if(mode==ScreenMode.Language)
             {
-                DrawText(title,"language","LANGUAGE",.093f*h,Ivory,true);
-                DrawText(detail,null,"Our Growing Street",.044f*h,Mint);
-                Button(a,1,null,"English",SetEnglish,!arabic);
-                Button(b,2,"arabic","Arabic",SetArabic,arabic);
-                RoundButton(new Rect(r.x,r.y,h*.14f,h*.14f),3,Glyph.Back,Home);
+                DrawProfile(card);
+                // Package version is an identifier, not a localized sentence.
+                DrawLatin(Area(card,.06f,.93f,.88f,.063f),Application.version,.032f*h,Mint,false,TextAnchor.MiddleCenter);
             }
             else if(mode==ScreenMode.Pause)
             {

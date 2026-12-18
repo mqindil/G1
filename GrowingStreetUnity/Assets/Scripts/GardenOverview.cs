@@ -307,8 +307,10 @@ namespace GrowingStreet
                 for(int i=0;i<4;i++)
                 {
                     int index=i;
-                    string name=i==3?"Tap   /   "+water+" of 3":Numbers[i]+"   "+SoilState[beds[i]];
-                    Button(Area(side,.055f,.163f+i*.164f,.89f,.143f),50+i,
+                    string name=i==3?"@Tap="+water+"/3":SoilState[beds[i]];
+                    if(i<3)
+                        DrawText(Area(side,arabic?.826f:.025f,.163f+i*.164f,.14f,.143f),null,Numbers[i],h*.045f,Ivory,true);
+                    Button(Area(side,i==3 || arabic?.055f:.169f,.163f+i*.164f,i==3?.89f:.776f,.143f),50+i,
                         i==3?"tap":SoilKeys[beds[i]],name,()=>Locate(index),!marketTrip && GardenTarget==i);
                 }
                 var trip=Area(side,.055f,.824f,.89f,.142f);

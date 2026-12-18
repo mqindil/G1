@@ -404,7 +404,7 @@ namespace GrowingStreet
             deliveryHose=Group(pipe,"Connected collar",new(.049f,.373f,.399f));
             Rod(deliveryHose,Vector3.zero,Vector3.forward*.046f,.043f,"F0B44D");
             DeployHose(0);
-            attendant=Resident("Walker",PumpSide,1.14f,PumpYaw);
+            attendant=Resident("Neighbour",PumpSide,1.14f,PumpYaw);
             caretaker=new FamilyRig(attendant,"Neighbour");
             BakeBlocks(fixedParts);
         }

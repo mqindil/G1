@@ -32,22 +32,46 @@ namespace GrowingStreet
             if(!PlayerPrefs.HasKey(StoryKey) && !PlayerPrefs.HasKey(StoryKey+".previous") && finishedStages==0 && legacy==0)
                 story.guide=1;
             if(story.ReadyForNextLevel) finishedStages=Mathf.Max(1,finishedStages);
-            // One new English launch for returning players. Respect later language choices.
-            if (!PlayerPrefs.HasKey("street.maadiLanguage"))
-            {
-                PlayerPrefs.SetInt(LanguageKey, 0);
-                PlayerPrefs.SetInt("street.maadiLanguage", 1);
-                PlayerPrefs.Save();
-            }
-            arabic = PlayerPrefs.GetInt(LanguageKey) == 1;
+            LoadProfile();
+            Home();
+            if(profileRequired) ChooseLanguage();
+        }
+
+        // Preferences are independent of the v1 story and checkpoint backups.
+        const string GradeKey="street.schoolGrade";
+        bool profileRequired, previousArabic;
+        int pendingGrade;
+
+        void LoadProfile()
+        {
+            arabic=PlayerPrefs.GetInt(LanguageKey,0)==1;
+            int saved=PlayerPrefs.GetInt(GradeKey,0);
+            profileRequired=saved<1 || saved>6;
+            if(!profileRequired) project.Support(saved);
+        }
+
+        void ChooseLanguage()
+        {
+            previousArabic=arabic;
+            pendingGrade=profileRequired?0:project.Grade;
+            mode=ScreenMode.Language;
+        }
+
+        void CancelProfile()
+        {
+            if(profileRequired) return;
+            arabic=previousArabic;
             Home();
         }
 
-        void SetLanguage(bool useArabic)
+        void ConfirmProfile()
         {
-            arabic = useArabic;
-            PlayerPrefs.SetInt(LanguageKey, arabic ? 1 : 0);
+            if(mode!=ScreenMode.Language || pendingGrade<1 || pendingGrade>6) return;
+            if(profileRequired || project.Grade!=pendingGrade) project.Support(pendingGrade);
+            PlayerPrefs.SetInt(LanguageKey,arabic?1:0);
+            PlayerPrefs.SetInt(GradeKey,pendingGrade);
             PlayerPrefs.Save();
+            profileRequired=false;
             Home();
         }
 

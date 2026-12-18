@@ -17,7 +17,9 @@ cards = (section("StoryHud", "        void CloseCompletion", "        bool Scrol
          + section("GardenGuide", "        void OpenProject()", "        bool ReadProject")
          + section("GardenGuide", "        void ChooseSupport", "        float nextDrop")
          + section("GardenGuide", "        void Drop(", "        float focusUntil"))
-controls = (section("StreetInterface", "        enum Glyph", "        static readonly Color")
+controls = (section("AdventureScreens", "        const string GradeKey", "        void OpenMap")
+            + section("MaadiLobby","        void DrawProfile", "        void DrawLobby")
+            + section("StreetInterface", "        enum Glyph", "        static readonly Color")
             + section("GardenGame", "        struct HitArea", "        GUIStyle label")
             + section("StreetInterface", "        int ButtonAt(", "        bool OverUI")
             + section("StreetInterface", "        bool Hit(", "        void Button(")
@@ -56,7 +58,15 @@ public sealed partial class GardenGame {
         public static float Repeat(float v,float length)=>v%length;
         public static float Sin(float v)=>MathF.Sin(v);
     }
-    enum ScreenMode { Play }
+    const string LanguageKey="street.language";
+    void Home()=>mode=ScreenMode.Home;
+    static class PlayerPrefs {
+        public static int Saved,Language;
+        public static int GetInt(string key,int fallback)=>key==GradeKey?Saved:Language;
+        public static void SetInt(string key,int grade){if(key==LanguageKey)Language=grade;else if(key==GradeKey)Saved=grade;else throw new Exception();}
+        public static void Save(){}
+    }
+    enum ScreenMode { Play, Language, Home }
     enum Tool { Can }
     ScreenMode mode;
     bool arabic,choosingHelp,projectOpen,busy,AtProject=true;
@@ -85,7 +95,7 @@ public sealed partial class GardenGame {
         if(string.IsNullOrEmpty(s) || (arabic && !int.TryParse(s,out _) && !ArabicIndex.ContainsKey(s)))
             throw new Exception("Missing caption: "+s);
     }
-    void DrawText(Rect r,string k,string s,float size,int color,bool bold){ Label(s); }
+    void DrawText(Rect r,string k,string s,float size,int color,bool bold=false){ Label(s); }
     void RoundButton(Rect r,int id,Glyph g,Action action)=>Hit(r,id,action);
     void Button(Rect r,int id,string k,string s,Action action,bool hot=false,Glyph? glyph=null){
         Label(s); Hit(r,id,action);
@@ -115,8 +125,32 @@ public sealed partial class GardenGame {
     }
     void Walk(int grade,bool ar,int width,int height){
         arabic=ar; Screen.height=height; Layout=new Rect(0,0,width,height);
+        PlayerPrefs.Saved=0;
+        PlayerPrefs.Language=0;
+        LoadProfile();
+        if(arabic || !profileRequired) throw new Exception("fresh profile");
+        ChooseLanguage();
+        CancelProfile();
+        ConfirmProfile();
+        if(mode!=ScreenMode.Language || PlayerPrefs.Saved!=0)throw new Exception("skipped profile");
+        void Pick(int id){
+            buttons.Clear();
+            DrawProfile(new Rect(width*.265f,height*.116f,width*.47f,height*.768f));
+            var b=buttons.Single(x=>x.Target==id);
+            if(buttons[ButtonAt(b.Rect.center)].Target!=id)throw new Exception("wrong profile button");
+            b.Action();
+        }
+        Pick(ar?962:961); Pick(962+grade); Pick(969);
+        if(profileRequired || mode!=ScreenMode.Home || project.Grade!=grade || arabic!=ar)
+            throw new Exception("profile application");
+        var cold=new GardenGame();
+        cold.LoadProfile();
+        if(cold.profileRequired || cold.project.Grade!=grade || cold.arabic!=ar)throw new Exception("cold profile");
+        ChooseLanguage(); Pick(ar?961:962); Pick(grade==1?964:963); Pick(970);
+        if(arabic!=ar || project.Grade!=grade || PlayerPrefs.Saved!=grade)throw new Exception("cancel");
+        mode=ScreenMode.Play;
         project.StartSoil(0,1);
-        Tap(913); Tap(939+grade);
+        Tap(913); Tap(939+grade); if(PlayerPrefs.Saved!=grade)throw new Exception("support preference");
         Tap(920+project.Dry);
         while(!project.SoilDone) Tap(920+project.Dry);
         Tap(914);
@@ -155,7 +189,7 @@ public sealed partial class GardenGame {
         for(int g=1;g<=6;g++) foreach(bool ar in new[]{false,true})
             foreach(var size in new[]{(640,360),(1600,720)})
                 new GardenGame().Walk(g,ar,size.Item1,size.Item2);
-        Console.WriteLine("24 simulated C02-C12 card paths passed. No Unity rendering or movement.");
+        Console.WriteLine("24 simulated profile and C02-C12 card paths passed. No Unity rendering or movement.");
     }
 }}
 """)

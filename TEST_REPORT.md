@@ -1,5 +1,7 @@
 # Verification ledger
 
+**18 Dec · Corrections** Reference Android development compile passed. 24 simulated profiles and C02–12 paths, 460 atlas cells, 6,408 trips, save and replay probes passed. No Editor or phone run. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
+
 **18 December 2026 · Environment** — Environment checks use .NET reference assemblies, exported geometry and simulated input. The Editor, PlayMode and phone run remain outstanding. [Environment checkpoint](docs/visual.md#environment-references)
 
 **18 December 2026 · Characters** — Character regeneration matched nine packets. Ten bind rigs and the scaled planting reach passed offline checks. Unity acceptance remains open. [Character checkpoint](docs/visual.md#character-sheets)

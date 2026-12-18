@@ -148,6 +148,8 @@ namespace GrowingStreet
         void ChooseSupport(int grade)
         {
             project.Support(grade);
+            PlayerPrefs.SetInt(GradeKey,project.Grade);
+            PlayerPrefs.Save();
             choosingHelp=false;
             ClearProjectInput();
         }
@@ -185,7 +187,7 @@ namespace GrowingStreet
                 for(int i=0;i<6;i++)
                 {
                     int grade=i+1;
-                    Button(Area(r,.092f+.139f*i,.34f,.12f,.216f),940+i,null,Numbers[i],()=>ChooseSupport(grade));
+                    Button(Area(r,.092f+.139f*(arabic?5-i:i),.34f,.12f,.216f),940+i,null,Numbers[i],()=>ChooseSupport(grade));
                 }
                 Button(Area(r,.25f,.689f,.50f,.165f),946,null,"Start with help",()=>ChooseSupport(1),true);
                 return;
