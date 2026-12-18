@@ -98,6 +98,12 @@ Offline — C08 station tests plus preceding station regressions passed. 406 atl
 
 ## C09 · Separate smoke comparison from immediate and booked collection
 
+18 Dec after `bd4e8022a4a9c428186d822c74f0eacc14342185`. A rail-mounted collector pocket beside the C09 approach holds three paper sheets. Tap If it burns again to reverse the diagram. Physical paper stays put during comparisons, referrals and reservations. Immediate handover clears the pocket and adds a receipt. Booking adds a calendar and keeps the paper. The summary records the actual outcome. State remains visible at C10 during this session. No fire or physical collector NPC.
+
+BenchReview now isolates the tray from the C07 Unity binding and checks the geometry for both paper outcomes. StationTest confirms reversible preview, referrals, receipts and carryover. StationUI passed 24 simulated walks. On phone approach 09 after crossing. Try the diagram twice, then Paper → Book collection. Look for the paper and calendar on the guard. Compare Hand it over on another run. Only the receipt should remain in that case. No Unity capture yet.
+
+Historical implementation follows.
+
 Parent `a294159cac6b10fdd4f535ca54ef05e08dd3cc4c`. At the service marker tap If it burns. The paper pile shrinks only on the diagram while smoke rises. Tap At collection → Bottle to see the worker referral. Tap Paper → Book collection. The receipt should say Waiting for pickup. Hand it over confirms actual collection in the model. Both routes and 5,192 navigation trips passed. This is a visiting service on the far pavement with a symbolic worker. No fire, score, emissions estimate or What If edits.
 
 Offline — C09 station tests plus preceding station regressions passed. 406 atlas cells and 236 live labels passed. Engine layout and touch still need Android.

@@ -250,12 +250,20 @@ static class StationTest
         {
             var p=At(9);
             void Tap(int i)=>p.Act(i,p.Revision);
-            Tap(0); Tap(0); Tap(5);
+            Tap(0);
+            Check(p.SmokePreview && p.PaperWaiting,"the model alone loses paper");
+            Tap(0); Tap(5);
+            Check(!p.SmokePreview && p.PaperWaiting,"reverse preview");
             Check(p.SeenSmoke && !p.Collected && !p.Booked && p.Phase==0,"comparison is hypothetical");
             Tap(1); Tap(3); Tap(4);
             Check(p.ForAdult && !p.Finished,"not accepted here");
             Tap(2); Tap(book?5:4); Tap(4);
             Check(p.Finished && p.Collected!=book && p.Booked==book,"pending pickup stays pending");
+            var log=new MissionLedger();
+            p.CopyTo(log);
+            Check(log.Lines.Last().Caption==p.Result,"accurate collection receipt");
+            p.Advance();
+            Check(p.Number==10 && p.PaperWaiting==book,"only collected sheets leave the rack");
         }
         Console.WriteLine("C09 passed");
     }

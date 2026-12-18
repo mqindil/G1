@@ -21,7 +21,8 @@ def inspect(directory):
     geometry = geometry.replace("Vector3.up", "Vector3.UnitY").replace("Vector3.back", "(-Vector3.UnitZ)")
     mesh = fragment("StreetMesh", "        readonly List<Vector3>", "        public void WriteTo")
     mesh = mesh.replace("Vector3.up", "Vector3.UnitY").replace("Vector3.back", "(-Vector3.UnitZ)")
-    geometry += fragment("Bedroom", "            static void PackTray", "            void SyncTray")
+    geometry += fragment("Bedroom", "            static void PackTray", "            void SyncInvitation")
+    geometry += fragment("StreetWalks", "        static void CollectionRack", "        float nextSurvey")
     src = """
 using System;
 using System.Collections.Generic;
@@ -119,6 +120,22 @@ class StreetMesh {
                 throw new Exception("bottle and on-screen slot order disagree");
             if(grade==1) System.IO.File.WriteAllText($"tray-{spare}.json",Tray());
             Console.WriteLine($"C06 borrowed {spare}, load, overflow, removal and refill passed");
+            model.Advance(); Tap(1); Tap(3);
+            model.Advance(); Tap(0); Tap(1); Tap(3);
+            model.Advance();
+            if(model.Number!=9) throw new Exception("missing service");
+            int Sheets(){
+                var rack=new StreetMesh();
+                CollectionRack(rack,model);
+                if(rack.points.Any(p=>p.X<-.072f || p.X>.068f || p.Z<-.29f || p.Z>.29f || p.Y<.71f))
+                    throw new Exception("collection outside rail mount");
+                return rack.colors.Count(c=>c=="E6C084");
+            }
+            Tap(0);
+            if(Sheets()==0) throw new Exception("preview removed paper");
+            Tap(1); Tap(2); Tap(spare?5:4);
+            if((Sheets()>0)!=spare) throw new Exception("collection and receipt differ");
+            Console.WriteLine($"C09 physical pocket, booking {spare} passed");
         }
     }
 }}

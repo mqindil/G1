@@ -46,11 +46,11 @@ namespace GrowingStreet
             Plate(goal,Panel,Edge,h*.024f);
             DrawText(Area(goal,.034f,0,.932f,1),null,project.Prompt,h*.048f,Ivory,true);
             GuidanceSwitch(Around(Area(r,.05f,.247f,0,0).center,.137f*h));
-            if(project.Number==7 && project.InvitationReady)
+            if(project.Finished && (project.Number==7 || project.Number==9))
             {
                 var read=Area(r,.28f,.18f,.44f,.13f);
                 Plate(read,Panel,Edge,.018f*h);
-                Icon(Around(Area(read,arabic?.88f:.12f,.5f,0,0).center,.083f*h),Glyph.Duo,Mint);
+                Icon(Around(Area(read,arabic?.88f:.12f,.5f,0,0).center,.083f*h),project.Number==7?Glyph.Duo:project.Booked?Glyph.Phone:Glyph.Check,Mint);
                 DrawText(Area(read,arabic?.02f:.22f,0,.76f,1),null,project.Result,.045f*h,Ivory,true);
             }
             if(project.Number==8 && project.SignPlaced)
@@ -161,7 +161,7 @@ namespace GrowingStreet
             if(!projectOpen && project.Finished && !busy && mode==ScreenMode.Play && !duel && !onMission)
             {
                 if(project.Number==4 && Time.unscaledTime<showLoadUntil) return true;
-                if((project.Number>=5 && project.Number<=7) && Time.unscaledTime<showOutcomeUntil) return true;
+                if((project.Number>=5 && project.Number<=7 || project.Number==9) && Time.unscaledTime<showOutcomeUntil) return true;
                 project.CopyTo(recap);
                 return recap.Showing!=0;
             }
@@ -187,7 +187,7 @@ namespace GrowingStreet
             if(project.Number>=3 && !AtProject) { CloseProject(); return; }
             int before=project.Stop;
             project.Act(slot,revision);
-            if(project.Finished && (project.Number>=5 && project.Number<=7))
+            if(project.Finished && (project.Number>=5 && project.Number<=7 || project.Number==9))
                 showOutcomeUntil=Time.unscaledTime+(project.Number==6?2f:1.25f);
             ClearProjectInput();
             if(project.Finished || project.Stop!=before || (project.Number==4 && project.PegChecked)) CloseProject();
@@ -456,10 +456,10 @@ namespace GrowingStreet
             {
                 var model=Tile(r,0,2);
                 ObjectTap(model,0);
-                int sheets=project.SeenSmoke?1:4;
+                int sheets=project.SmokePreview?1:4;
                 for(int i=0;i<sheets;i++)
                     ItemIcon(Area(model,.31f+.108f*i,.53f,0,0).center,0,h*.089f);
-                if(project.SeenSmoke)
+                if(project.SmokePreview)
                     for(int i=0;i<4;i++)
                     {
                         float t=Mathf.Repeat(Time.unscaledTime*.51f+i*.25f,1);

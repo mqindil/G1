@@ -96,6 +96,53 @@ namespace GrowingStreet
             crossingSign=StreetMesh.Place(transform,mesh.Finish("Accessible crossing"),
                 new(PatioRoute.NearCurb,0,PatioRoute.CrossZ+PatioRoute.HalfCross));
         }
+        Mesh collectionMesh;
+        int paperState=-1;
+        void SyncCollection()
+        {
+            if(project.Number<9) return;
+            int state=project.Collected?2:project.Booked?1:0;
+            if(state==paperState) return;
+            paperState=state;
+            if(!collectionMesh)
+            {
+                collectionMesh=new Mesh { name="Paper collection" };
+                StreetMesh.Place(transform,collectionMesh,new(PatioRoute.FarCurb,0,3.97f));
+            }
+            var mesh=new StreetMesh();
+            CollectionRack(mesh,project);
+            mesh.WriteTo(collectionMesh);
+        }
+
+        // A travelling collector's file clips to the pavement side of the
+        // existing railing. Both clips and pocket stay over the kerb.
+        static void CollectionRack(StreetMesh m,CornerProject task)
+        {
+            const string ink="245850",mint="89DDC1",gold="EFA83F",paper="FFF0CE";
+            foreach(int side in new[]{-1,1})
+                m.Board(-.022f,.924f,side*.18f,.035f,.414f,.04f,ink);
+            m.Board(-.032f,1.08f,0,.03f,.582f,.56f,ink);
+            m.Board(-.057f,.873f,0,.024f,.159f,.491f,"A07543");
+            m.Board(-.067f,.94f,0,.008f,.022f,.493f,gold);
+            if(task.PaperWaiting)
+            {
+                for(int i=0;i<3;i++)
+                    m.Board(-.05f-i*.006f,1.013f-i*.023f,.018f*(i-1),.006f,.218f,.35f,i==1?"E6C084":paper);
+            }
+            if(task.Booked)
+            {
+                // A calendar remains attached to the uncollected packet.
+                m.Board(-.054f,1.236f,0,.018f,.18f,.217f,paper);
+                m.Board(-.063f,1.298f,0,.009f,.051f,.219f,gold);
+                for(int i=-1;i<=1;i++) m.Board(-.065f,1.209f,i*.06f,.006f,.044f,.04f,ink);
+            }
+            else if(task.Collected)
+            {
+                m.Board(-.054f,1.155f,0,.018f,.281f,.20f,mint);
+                for(int i=0;i<3;i++) m.Board(-.064f,1.235f-.065f*i,0,.008f,.019f,.133f,ink);
+            }
+        }
+
         float nextSurvey;
         int escortLeg=-1;
         bool EscortAtGate=>outing && Mathf.Abs(neighbours[2].position.x+StreetDetails.EdgeX)<2.05f &&

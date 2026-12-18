@@ -412,6 +412,8 @@ namespace GrowingStreet
         }
 
         public bool SeenSmoke { get; private set; }
+        public bool SmokePreview { get; private set; }
+        public bool PaperWaiting=>Number>=9 && !Collected;
         public bool ForAdult { get; private set; }
         public bool Collected { get; private set; }
         public bool Booked { get; private set; }
@@ -421,10 +423,11 @@ namespace GrowingStreet
             if(Phase==0 && slot==0)
             {
                 SeenSmoke=true;
-                Feedback="Smoke spreads";
+                SmokePreview=!SmokePreview;
+                Feedback=SmokePreview?"Smoke spreads":"Paper";
                 return;
             }
-            if(Phase==0 && slot==1) Phase=1;
+            if(Phase==0 && slot==1) { SmokePreview=false; Phase=1; }
             else if(Phase==1 && slot==2) Phase=2;
             else if(Phase==1 && slot==3)
             {
@@ -437,6 +440,7 @@ namespace GrowingStreet
                 Booked=!Collected;
                 Result=Collected?"Paper collected":"Waiting for pickup";
                 actions.Add((null,Collected?"Hand it over":"Book collection"));
+                actions.Add((null,Result));
                 Feedback=Result;
             }
             else Feedback=Prompt;
