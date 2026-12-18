@@ -1,5 +1,17 @@
 # Resume Our Growing Street
 
+## 18 December · House activities through C06
+
+Use `feature/maadi-restoration`. Verify the branch contains `f74546c9ac3331d1ebce3b64d4a304ac28bb2749` before resuming. If it ends at C05, recover C06 from that existing commit. Resolve the documentation tip separately. Only fast-forward after comparing ancestry.
+
+- `50166ade12d6cba41f2a3d2f0986a3495f802f79` records the earlier five checkpoints below.
+- `a79a4505850062f82f3db9e2cc4794988bf49512` links the hall pendant, rocker, sink drop, ripple and service tag to C05. Only the light goes out. Both action orders and adult delegation leave an open report. Keep the new dry-side approach.
+- `f74546c9ac3331d1ebce3b64d4a304ac28bb2749` links C06 choices to an insert or a borrowed case with individually removable objects. New approach beside the door. [Blender model inspection](docs/validation/packing-trays.jpg). The camera, movement and empty-hand speed stay unchanged.
+
+Run from GrowingStreetUnity. Use `python3 ArtSource/Checks/Space.py --routes /tmp/routes.json` then `dotnet run --project ArtSource/Checks/StrideTest.csproj -- Assets/Resources/Maadi /tmp/routes.json`. Run StationUI.py, PhoneUI.py and BenchReview.py. C06 passed 6,408 trips, 371,448 links, 20 quay traces, both carrier meshes, RTL order, stale taps, duplicate removal, 24 simulated UI paths and five map sizes. A temporary Roslyn probe parsed 55 scripts under three symbol sets. Unity was unavailable. Check report visibility, real audio, route reach, camera and mobile tap targets in Unity. No build or cloud job. No acceptance implied.
+
+Next inspect C07 Sign, DrawSign and DayCycle. A daytime shaded sign with an unnecessary lamp currently says “Enough light” even if turning off the lamp would obscure the arrow. Distinguish relocation from switching off, show Omar’s reading outcome and test both sampled times without touching sunlight. See [station checks](docs/stations.md) and open issues below. Protected post-meal persistence remains deferred.
+
 ## 18 December 2026 · Cross-account recovery
 
 Branch `feature/maadi-restoration`, project `GrowingStreetUnity`, Unity 6000.0.58f2 URP. Resolve the latest SHA from GitHub before editing. Most recent source at this checkpoint is the last row. No build, export or cloud automation authorized. Historical Android labels do not establish the installed build or a stable binary. No Unity executable here.
