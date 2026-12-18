@@ -78,7 +78,8 @@ namespace GrowingStreet
                     Plate(status,Panel,Edge,h*.024f);
                     DrawText(status,null,project.BoxReady?"Box ready":"Adult checked",h*.044f,Mint,true);
                 }
-                if(!project.Finished)
+                if(project.LiveObservation) DrawBankTarget(r);
+                else if(!project.Finished)
                     Button(Area(r,.61f,.811f,.363f,.166f),949,null,project.Prompt,OpenProject,true);
             }
             else
@@ -165,7 +166,12 @@ namespace GrowingStreet
                 project.CopyTo(recap);
                 return recap.Showing!=0;
             }
-            if(!projectOpen) return false;
+            if(!projectOpen)
+            {
+                if(project.LiveObservation && !busy && mode==ScreenMode.Play && AtProject &&
+                    BankPixel(Layout,out _)) project.Watch(Time.unscaledDeltaTime);
+                return false;
+            }
             if(!choosingHelp) project.Watch(Time.unscaledDeltaTime);
             if(Input.GetKeyDown(KeyCode.Escape)) CloseProject();
             else ReadButtons();
@@ -190,7 +196,7 @@ namespace GrowingStreet
             if(project.Finished && (project.Number>=5 && project.Number<=10 && project.Number!=8))
                 showOutcomeUntil=Time.unscaledTime+(project.Number==6?2f:1.25f);
             ClearProjectInput();
-            if(project.Finished || project.Stop!=before || (project.Number==4 && project.PegChecked)) CloseProject();
+            if(project.LiveObservation || project.Finished || project.Stop!=before || (project.Number==4 && project.PegChecked)) CloseProject();
         }
 
         void ObjectTap(Rect area,int slot)
@@ -728,6 +734,49 @@ namespace GrowingStreet
         }
 
         float focusUntil;
+        bool BankPixel(Rect r,out Vector2 pixel)
+        {
+            pixel=default;
+            if(!riverBird || !reedBed) return false;
+            var q=view.WorldToScreenPoint(project.SawBird?reedBed.position+Vector3.up*.97f:riverBird.position);
+            pixel=new Vector2(q.x,Screen.height-q.y);
+            return q.z>0 && Area(r,.155f,.246f,.69f,.451f).Contains(pixel);
+        }
+
+        void DrawBankTarget(Rect r)
+        {
+            int rev=project.Revision;
+            void Select(int slot)
+            {
+                if(busy || mode!=ScreenMode.Play || projectOpen || !AtProject ||
+                   rev!=project.Revision || !project.LiveObservation) return;
+                if(slot!=1 && !BankPixel(r,out _)) return;
+                project.Act(slot,rev);
+                if(slot==1) OpenProject();
+                ClearProjectInput();
+            }
+            Button(Area(r,.61f,.811f,.363f,.166f),949,null,"Picture",()=>Select(1),false,Glyph.Camera);
+            if(!BankPixel(r,out var at))
+            {
+                Vector3 local=view.transform.InverseTransformPoint(new Vector3(-22,1,.42f));
+                Icon(Around(Area(r,local.x<0?.07f:.93f,.46f,0,0).center,.118f*r.height),
+                    local.x<0?Glyph.Back:Glyph.Next,Sand);
+                return;
+            }
+            float d=.157f*r.height;
+            bool plant=project.SawBird;
+            bool ready=plant || project.WatchTime>=.65f;
+            // Hollow sight leaves the moving subject unobstructed.
+            var sight=Around(at,d);
+            foreach(int side in new[]{-1,1})
+            {
+                Vector2 corner=at+new Vector2(side*.5f,-.5f)*d;
+                Stroke(corner,corner-Vector2.right*side*d*.24f,.009f*r.height,ready?Sand:Mint);
+                Stroke(corner,corner+Vector2.up*d*.24f,.009f*r.height,ready?Sand:Mint);
+            }
+            Hit(sight,954,()=>{ if(ready) Select(plant?3:2); });
+        }
+
         static readonly string[] SoilState = { "Ready to dig", "Open hole", "Seed planted", "Needs water",
             "Watered", "Seedling", "Ready to pick" };
         static readonly string[] SoilKeys = { "bare","hole","sown","covered","wet","shoot","ripe" };

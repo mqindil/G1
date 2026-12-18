@@ -124,6 +124,72 @@ namespace GrowingStreet
                 StreetDetails.RestBay+new Vector3(.176f,1.29f,.665f));
         }
 
+        Transform riverBird,reedBed;
+        readonly Transform[] flightWings=new Transform[2];
+
+        void MakeBankLife()
+        {
+            const string pale="FCF0D3",green="598547";
+            reedBed=CourtyardArt.Group(transform,"Reed bed",new(-21.15f,-.26f,.42f));
+            for(int i=-4;i<=4;i++)
+            {
+                float z=i*.112f, x=.16f*Mathf.Sin(i*2.34f), height=1.03f+.093f*(i%3);
+                CourtyardArt.Box(reedBed,"Stem",x,height*.5f,z,.016f,height,.016f,green);
+                CourtyardArt.Ball(reedBed,"Seed head",new(x,height,z),new(.048f,.23f,.048f),"92603D");
+                foreach(int side in new[]{-1,1})
+                    CourtyardArt.Ball(reedBed,"Blade",new(x+.067f*side,.563f,z),new(.046f,.584f,.026f),
+                        side<0?"97AE4B":green).localRotation=Quaternion.Euler(0,0,-14*side);
+            }
+            CourtyardArt.BakeBlocks(reedBed);
+            riverBird=CourtyardArt.Group(transform,"River egret",Vector3.zero);
+            var bodyRoot=CourtyardArt.Group(riverBird,"Plumage",Vector3.zero);
+            CourtyardArt.Ball(bodyRoot,"Breast",Vector3.zero,new(.179f,.184f,.456f),pale);
+            CourtyardArt.Ball(bodyRoot,"Folded neck",new(0,.047f,.184f),new(.109f,.144f,.182f),pale);
+            CourtyardArt.Ball(bodyRoot,"Head",new(0,.105f,.245f),new(.11f,.112f,.148f),pale);
+            CourtyardArt.Ball(bodyRoot,"Bill",new(0,.096f,.373f),new(.035f,.027f,.192f),"DC9536");
+            for(int i=0;i<2;i++)
+            {
+                int side=2*i-1;
+                CourtyardArt.Ball(bodyRoot,"Eye",new(.051f*side,.115f,.266f),Vector3.one*.021f,"172C33");
+                CourtyardArt.Box(bodyRoot,"Leg",.033f*side,-.023f,-.263f,.014f,.014f,.32f,"31413A");
+                var wing=new StreetMesh();
+                // Thin double-sided flight feathers share the shoulder pivot.
+                for(int j=0;j<8;j++)
+                {
+                    float t=j/8f, d=(j+1)/8f;
+                    Vector3 Edge(float f,float back)=>new(side*(.012f+.536f*f),
+                        .061f*Mathf.Sin(f*Mathf.PI)-.022f*f,.105f-.132f*f*f-back);
+                    Vector3 a=Edge(t,0),b=Edge(d,0),c=Edge(d,.23f-.135f*d*d),e=Edge(t,.24f-.135f*t*t);
+                    Color32 colour=CourtyardArt.ColorOf(j<6?pale:"E3D9C2");
+                    wing.Panel(a,b,c,e,colour);
+                    wing.Panel(e,c,b,a,colour);
+                }
+                flightWings[i]=StreetMesh.Place(riverBird,wing.Finish("Wing"),new(side*.042f,.03f,0));
+            }
+            CourtyardArt.BakeBlocks(bodyRoot);
+        }
+
+        void ObserveBank()
+        {
+            if(project.Number<11) return;
+            bool nearby=!inLobby && mode==ScreenMode.Play && hero && hero.position.x<=-12 &&
+                Mathf.Abs(hero.position.z)<=9;
+            if(!nearby)
+            {
+                if(riverBird && riverBird.gameObject.activeSelf) riverBird.gameObject.SetActive(false);
+                return;
+            }
+            if(!riverBird) MakeBankLife();
+            if(!riverBird.gameObject.activeSelf) riverBird.gameObject.SetActive(true);
+            float time=Time.time;
+            var p=CornerProject.RiverFlight(time);
+            riverBird.localPosition=new(p.x,p.y,p.z);
+            riverBird.localRotation=Quaternion.LookRotation(new(p.vx,.428f*Mathf.Cos(1.74f*time),p.vz))
+                *Quaternion.Euler(0,0,11);
+            float stroke=12+37*Mathf.Sin(time*10.7f);
+            for(int i=0;i<2;i++) flightWings[i].localRotation=Quaternion.Euler(0,0,(2*i-1)*stroke);
+        }
+
         Mesh collectionMesh;
         int paperState=-1;
         void SyncCollection()

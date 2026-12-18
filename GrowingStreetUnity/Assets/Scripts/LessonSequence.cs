@@ -473,6 +473,14 @@ namespace GrowingStreet
             Feedback=Result;
         }
 
+        public bool LiveObservation=>Number==11 && Phase>0 && !PictureMode && !Finished;
+        public static (float x,float y,float z,float vx,float vz) RiverFlight(float time)
+        {
+            float a=time*.87f;
+            return (-22.98f+1.21f*MathF.Cos(a),1.77f+.246f*MathF.Sin(a*2),
+                .36f+2.05f*MathF.Sin(a),-1.21f*.87f*MathF.Sin(a),2.05f*.87f*MathF.Cos(a));
+        }
+
         public bool OtherView { get; private set; }
         public bool PictureMode { get; private set; }
         public bool SawBird { get; private set; }
@@ -501,7 +509,7 @@ namespace GrowingStreet
                 Phase=1;
                 return;
             }
-            if(slot==1 && Phase==1)
+            if(slot==1 && (Phase==1 || Phase==2))
             {
                 PictureMode=true;
                 Feedback="Picture";

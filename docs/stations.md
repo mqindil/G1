@@ -122,6 +122,12 @@ Offline — C10 station tests plus preceding station regressions passed. 406 atl
 
 ## C11 · Observe a bird and reeds from either protected Nile viewpoint
 
+18 Dec after c5aaf4f. Use binoculars now returns to the live view from the selected safe spot. Turn toward the Nile, keep the moving egret in frame until the sight turns gold, then tap the bird and the reeds. Grade 1 only requires the bird. Picture remains available during both observations, even if the production camera never frames the target. Backing out and moving away cannot award observations. Input checks the current revision and distance. No camera change, sound dependency, nest coordinates or rail bypass.
+
+The egret has separate wing pivots and follows an analytic loop inside the boat envelopes' shoreward clearance. Offline tests cover 1,800 flight samples, both shore approaches, interrupted observation and switching to Picture after the bird. The physical targets and taps still require Unity and device checks. Test صوت off, افتح المنظار → طير → نبات, then try صورة at the second viewpoint.
+
+Historical implementation follows.
+
 Parent `3526de2d6d77405a82be0ae9c15d312b31cefdca`. Choose Next for the second point or follow the first marker. From behind the rail tap Use binoculars, wait for wing movement and tap the bird, then the reeds. Picture gives the immediate, larger-target alternative, including during the wait. Grade 1 only requires the bird. The illustrated close view is an animated field diagram. No live zoom, tracking, species claim or protected camera modification. Both vantage points, early input, long resume delta, fallback and 6,092 route trips passed.
 
 Offline — C11 station tests plus preceding station regressions passed. 406 atlas cells and 250 live labels passed. Engine layout and touch still need Android.

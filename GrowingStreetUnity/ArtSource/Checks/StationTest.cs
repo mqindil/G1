@@ -294,6 +294,24 @@ static class StationTest
 
     static void C11()
     {
+        var live=At(11);
+        live.Act(0,live.Revision);
+        Check(live.LiveObservation,"return to the real rail");
+        for(int i=0;i<25;i++) live.Watch(.03f);
+        live.Act(2,live.Revision);
+        live.Act(1,live.Revision);
+        Check(!live.LiveObservation && live.PictureMode && live.SawBird,"picture after bird");
+        live.Act(3,live.Revision);
+        Check(live.Finished,"fallback completes without replay");
+        for(int i=0;i<1800;i++)
+        {
+            float t=i/60f;
+            var p=CornerProject.RiverFlight(t);
+            var q=CornerProject.RiverFlight(t+.001f);
+            Check(p.x< -21.7f && p.x> -24.2f && p.y>1.5f,"clear of shore and boat envelopes");
+            Check(MathF.Abs((q.x-p.x)*1000-p.vx)<.012f && MathF.Abs((q.z-p.z)*1000-p.vz)<.012f,
+                "continuous flight and tangent");
+        }
         foreach(bool second in new[]{false,true})
         foreach(bool card in new[]{false,true})
         {

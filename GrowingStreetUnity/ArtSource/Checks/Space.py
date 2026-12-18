@@ -423,6 +423,9 @@ for x,z,scale,direction in boats:
     bounds.append(bound)
     assert abs(x)+bound<var('RiverEnd')
     assert var('Bank')+4.95<z-bound and z+bound<var('across',sky)
+    # Full span and bill fit inside a .68 m disc around the flight path.
+    assert 24.2+.68 < z-bound and 21.7-.68 > var('Bank')
+    assert 1.5-.68 > -.09+wave and -.26 < -.09-wave
     assert keel*scale>bob+wave and .33*scale-bob-wave>.18
     assert -x*direction>2.68*scale  # all vertices share their alpha tag
     def pivot(angle):
