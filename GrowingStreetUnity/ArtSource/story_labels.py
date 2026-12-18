@@ -471,7 +471,9 @@ Dig|احفر
 Fill|املأ
 Leave round|سيب الجولة
 Home|البيت
-Seconds|ثواني""".splitlines()
+Seconds|ثواني
+Waiting for the neighbour|مستنيين الجارة
+Leave on the table|سيب الظرف على الترابيزة""".splitlines()
 known={r.split('|')[0] for r in rows+station_rows}
 station_rows.extend(r for r in extra if r.split('|')[0] not in known)
 pairs=[s.split('|') for s in rows]

@@ -351,6 +351,7 @@ static class StationTest
             var p=At(12,grade);
             var point=CornerProject.Stops[p.Stop];
             Check(p.InRange(point.x,0,point.z) && !p.InRange(-19.46f,0,-.4f),"return from Nile");
+            Check(!p.InRange(point.x-.50f,0,point.z) && p.InRange(point.x-.35f,0,point.z),"exchange clearance");
             void Tap(int slot)
             {
                 int before=p.Revision;
@@ -378,14 +379,33 @@ static class StationTest
             Tap(1);
             if(p.ExtremeHeat) { Check(p.Phase==5,"defer hot day"); Tap(2); }
             Check(p.Phase==6 && !p.Given && !p.Finished,"no early handoff");
-            Tap(6); Tap(6);
+            Tap(6); Tap(5);
+            Check(!p.Given && p.Phase==6,"no absent visitor");
+            for(int frame=0;frame<31;frame++) p.ObserveGuest(false,.25f);
+            Check(!p.CanLeavePacket,"too early to leave gift");
+            int stale=p.Revision;
+            p.ObserveGuest(false,.25f);
+            Check(p.CanLeavePacket && !p.Given,"blocked route allows explicit collection");
+            p.Act(5,stale);
+            Check(!p.Given,"ignore stale waiting input");
+            if(layout==0)
+            {
+                stale=p.Revision;
+                p.ObserveGuest(true,.016f);
+                p.Act(5,stale);
+                Check(!p.Given && !p.CanLeavePacket,"arrival cancels pickup");
+                Tap(6);
+            }
+            else Tap(5);
+            Tap(6);
+            Check(p.LeftForPickup==(layout==1),"correct transfer route");
             Check(p.Given && p.Phase==7 && !p.Finished,"one envelope");
             Tap(7);
             Check(p.Phase==8 && !p.Finished && !p.SeedlingVisible,"time passes");
             Tap(7);
             var log=new MissionLedger();
             p.CopyTo(log); p.CopyTo(log);
-            Check(log.Showing==13 && log.Lines.Count(x=>x.Caption=="Give to the neighbour")==1 &&
+            Check(log.Showing==13 && log.Lines.Count(x=>x.Caption==(layout==0?"Give to the neighbour":"Leave on the table"))==1 &&
                 log.Close() && !log.Close(),"one final receipt");
             p.Advance(); p.Advance(); Tap(6); p.CopyTo(log);
             Check(p.Number==12 && p.Visiting && p.Given && p.SeedlingVisible && log.Showing==0,"read-only revisit");

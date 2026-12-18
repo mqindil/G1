@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**18 Dec · C12** Check east approach with a late arrival and blocked path, both sides and both languages. Compare the envelope and one receipt. Next validate C08, film and profile on the identifiable Web player when available.
+
 **18 Dec · C01** Take Kit → Pick up → Sort all six → complete water decision → Take Kit → Dig → Place → Cover → Fill → Water → Sleep. Compare the same patch before digging, on wake and after Next Days. Check net clearance, skipped training, cold load and repeated taps.
 
 **18 Dec · Web** Verify the owner's URL against a matching receipt if available. Check profile and opening garden in fresh and returning contexts without clearing data. Continue independent activity repairs.

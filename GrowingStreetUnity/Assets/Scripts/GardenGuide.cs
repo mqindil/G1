@@ -635,7 +635,8 @@ namespace GrowingStreet
                 float stand=1-guest;
                 if(project.CaseStand) Icon(Around(Area(table,stand,.49f,0,0).center,h*.169f),Glyph.Basket,Mint);
                 else DrawCrate(Area(table,stand-.12f,.29f,.24f,.43f),true,project.Fit);
-                Icon(Around(Area(table,guest,.30f,0,0).center,h*.154f),Glyph.Duo,Ivory);
+                if(project.GuestReady)
+                    Icon(Around(Area(table,guest,.30f,0,0).center,h*.154f),Glyph.Duo,Ivory);
                 Envelope(Area(table,project.Given?guest-.09f:.41f,.45f,.18f,.25f),true);
                 if(phase>=8)
                 {
@@ -650,9 +651,14 @@ namespace GrowingStreet
                 }
                 else
                 {
-                    int slot=phase==6?6:7;
+                    if(phase==6 && !project.GuestReady && !project.CanLeavePacket)
+                    {
+                        DrawText(Area(r,.08f,.762f,.84f,.168f),null,"Waiting for the neighbour",h*.043f,Mint,true);
+                        return;
+                    }
+                    int slot=phase==6?(project.GuestReady?6:5):7;
                     Button(Area(r,.195f,.762f,.61f,.168f),920+slot,null,
-                        phase==6?"Give to the neighbour":phase==7?"A few days later":"Continue",
+                        phase==6?project.Prompt:phase==7?"A few days later":"Continue",
                         ()=>ProjectTap(slot,rev),true,Glyph.Next);
                 }
             }

@@ -304,10 +304,14 @@ namespace GrowingStreet
 
         PatioRoute guestRoute;
         float guestSurvey;
+        Vector3 GuestSeat=>ExchangePoint+new Vector3(-.74f,0,project.ReceptionLeft?-.24f:.24f);
+        bool GuestAtTable=>guestWalk!=null && guestWalk.actor && guestWalk.actor.gameObject.activeInHierarchy &&
+            Flat(guestWalk.actor.position,GuestSeat)<.084f &&
+            Vector3.Dot(guestWalk.actor.forward,Vector3.right)>.92f;
         void WalkToExchange(Walk w,float now)
         {
             if(inLobby || busy || mode!=ScreenMode.Play) return;
-            Vector3 seat=ExchangePoint+new Vector3(-.74f,0,project.ReceptionLeft?-.24f:.24f);
+            Vector3 seat=GuestSeat;
             Vector3 at=w.actor.position;
             float dt=Time.deltaTime;
             if(Flat(at,seat)<.084f)

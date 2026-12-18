@@ -184,7 +184,14 @@ public sealed partial class GardenGame {
                 _=>new[]{0,1,3,2}.Concat(grade>2?new[]{0,1,1}:Array.Empty<int>())
                     .Concat(new[]{1,0,1,2,6,7,7}).ToArray()
             };
-            foreach(int slot in path) Tap(920+slot);
+            foreach(int slot in path) {
+                if(n==12 && slot==6) {
+                    OpenProject(); buttons.Clear(); DrawProject(Layout);
+                    if(buttons.Any(b=>b.Target==926 || b.Target==925)) throw new Exception("early gift");
+                    for(int frame=0;frame<33;frame++) project.ObserveGuest(width==640,.25f);
+                    Tap(project.GuestReady?926:925);
+                } else Tap(920+slot);
+            }
             if(n==4) {
                 if(projectOpen || !project.PegChecked || project.BoxReady) throw new Exception("return to bench");
                 AtProject=false; OpenProject();

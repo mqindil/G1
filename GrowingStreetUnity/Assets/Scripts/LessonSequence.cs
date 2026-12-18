@@ -137,7 +137,7 @@ namespace GrowingStreet
             {
                 0=>"Choose dry seeds",1=>"Add a label",2=>"Keep some seeds",
                 3=>"Set up the stand",4=>"Check the route",5=>"Choose a rest spot",
-                6=>"Give to the neighbour",7=>"The same envelope!",8=>"A few days later",
+                6=>GuestReady?"Give to the neighbour":CanLeavePacket?"Leave on the table":"Waiting for the neighbour",7=>"The same envelope!",8=>"A few days later",
                 _=>WalkingHome?"Go home":"Another visit"
             },
             _=>null
@@ -398,6 +398,8 @@ namespace GrowingStreet
             float dx=x-point.x,dz=z-point.z;
             if(dx*dx+dz*dz>=.74f*.74f) return false;
             if(Number==11 && x< -20.05f) return false;
+            // Approach from the east. Preserve the visitor lane and enough clearance to unfold the table.
+            if(Number==12 && Stop==12 && dx<-.38f) return false;
             if(Number==8)
                 return Math.Abs(z-PatioRoute.CrossZ)<=PatioRoute.HalfCross-.34f &&
                     (Phase<2?x>=PatioRoute.NearCurb+.28f:x<=PatioRoute.FarCurb-.28f);
@@ -545,6 +547,20 @@ namespace GrowingStreet
         public bool ReceptionLeft { get; private set; }
         public bool CoolVisit { get; private set; }
         public bool Given { get; private set; }
+        public bool GuestReady { get; private set; }
+        public bool LeftForPickup { get; private set; }
+        float waiting;
+        public bool CanLeavePacket=>waiting>=8 && !GuestReady;
+        public void ObserveGuest(bool atTable,float playSeconds)
+        {
+            if(Number!=12 || Phase!=6 || Given || Finished) return;
+            bool wasReady=GuestReady, wasFallback=CanLeavePacket;
+            GuestReady=atTable;
+            if(!atTable && playSeconds>0) waiting+=Math.Min(playSeconds,.25f);
+            if(wasReady==GuestReady && wasFallback==CanLeavePacket) return;
+            Feedback=null;
+            Revision++; // invalidate a tap painted for a different recipient state
+        }
         public bool SeedlingVisible=>Number==12 && Given && (Finished || Visiting);
         public bool WalkingHome { get; private set; }
         public bool Visiting=>Number==12 && Phase==9;
@@ -598,7 +614,9 @@ namespace GrowingStreet
                     actions.Add((null,CoolVisit?"A cooler time":"Rest in shade"));
                     break;
                 case 6:
-                    if(slot!=6 || Given || Kept==0 || Shared==0) { Feedback=Prompt; return; }
+                    if(Given || Kept==0 || Shared==0 || !(slot==6 && GuestReady || slot==5 && CanLeavePacket))
+                    { Feedback=Prompt; return; }
+                    LeftForPickup=slot==5;
                     Given=true;
                     break;
                 case 7:

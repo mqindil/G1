@@ -382,9 +382,12 @@ namespace GrowingStreet
             if(project.Number!=12) return;
             if(!exchangeTable)
             {
-                if(Flat(hero.position,ExchangePoint)<1.04f) return;
+                var offset=hero.position-ExchangePoint;
+                if(Mathf.Abs(offset.x)<.65f && Mathf.Abs(offset.z)<.94f) return;
                 SetUpExchange();
             }
+            if(!inLobby && !busy && !onMission && !duel && mode==ScreenMode.Play)
+                project.ObserveGuest(GuestAtTable,Time.deltaTime);
             int state=project.Phase<4?0:1+(project.CaseStand?1:0)+(project.ReceptionLeft?2:0);
             if(state!=displayState)
             {
@@ -398,7 +401,8 @@ namespace GrowingStreet
             if(project.Given && givenAt<0) givenAt=Time.unscaledTime;
             float t=project.Given?Mathf.SmoothStep(0,1,(Time.unscaledTime-givenAt)/.82f):0;
             float side=project.ReceptionLeft?-1:1;
-            gift.localPosition=new Vector3(-.034f-.15f*t,.776f,side*(.143f+.172f*t));
+            gift.localPosition=new Vector3(-.034f-(project.LeftForPickup?.076f:.155f)*t,
+                .776f+.045f*Mathf.Sin(Mathf.PI*t),side*(.143f+.097f*t));
             if(seedling.gameObject.activeSelf!=project.SeedlingVisible)
                 seedling.gameObject.SetActive(project.SeedlingVisible);
             if(!project.SeedlingVisible) return;

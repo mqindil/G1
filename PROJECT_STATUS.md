@@ -1,5 +1,7 @@
 # Our Growing Street · 18 ديسمبر 2026
 
+**18 Dec · C12** Delayed and blocked visitor handling added after a5295d7. [Test steps](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Still awaiting real Unity verification.
+
 **18 Dec · C01** Garden change linked to actual sorting, digging and morning progress. [Checkpoint](HANDOVER.md). Visual acceptance open.
 
 **18 Dec · Web** Recovered branch at bfc7a18. [Source audit](HANDOVER.md) and clean WebGL packaging added. December 18 player identity still unverified.

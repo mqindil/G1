@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## 18 Dec · Exchange after a5295d77b78dcc4a7936d6f4225678404b66f22b
+
+On feature/maadi-restoration the gift previously ignored guest arrival. Watch the single existing Walker at the selected side. Phase 6 checks proximity and facing, invalidates stale callbacks, and offers an explicit table deposit after eight active seconds without arrival. The delay is a tuning choice. No timeout awards a packet. Preserve the east approach and both layouts. New Arabic labels generated together with their atlas. See git log -1 --format=%H -- GrowingStreetUnity/Assets/Scripts/LessonSequence.cs.
+
 ## 18 Dec · Garden after 45e1a6b8aff0e26b84a8aff81a975dbd0981135c
 
 On feature/maadi-restoration, C01 now opens woven pockets with the V2 grabber. The final deposit clears the dry rim. Digging lifts the weeds at the fig and overnight watering leads to new border leaves. The demonstration samples the same roots and returns to the checkpoint. Weeding is part of Dig. The V2 fig remains first and bean seeds follow at C02. No new task IDs or rewards. See git log -1 --format=%H -- GrowingStreetUnity/Assets/Scripts/Orchard.cs.

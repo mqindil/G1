@@ -1,4 +1,5 @@
 # Change history
+**18 Dec 2026 · feature/maadi-restoration** Web provenance 45e1a6b and C01 garden a5295d7 followed by C12 arrival and deferred collection checks. See [handover](HANDOVER.md). Source only.
 
 **18 Dec · Station pass** C07 window invitation, C08 escorted crossing, C09 paper rack, C10 shaded seat, C11 live bird and C12 seed transfer. Followed by actor role and mesh lifetime fixes, C03 served plates and C02 moisture feedback. [Commits](HANDOVER.md) and [offline validation](TEST_REPORT.md).
 

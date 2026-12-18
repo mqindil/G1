@@ -144,7 +144,7 @@ Offline — C11 station tests plus preceding station regressions passed. 406 atl
 
 Space and StrideTest now cover eight configurations with and without the table. 12,816 trips, 751,608 links, 40 quay traces and guest paths from both ends of the east route passed. Six grades, two layouts, stale submissions and read-only visits passed the isolated models. BenchReview checked four case and access combinations. The independent UI harness passed 24 paths. This does not verify Unity character avoidance or phone visuals.
 
-Phone — leave the river, approach the table. Choose Dry seeds, Beans · 17 Dec, reserve and share when asked, then choose the carrier, access and time. Check that one visitor approaches. Tap Give to the neighbour, watch the envelope, then A few days later → Continue. Expect one sprout, one summary, Stay or Go home and no duplicate gift. Arabic controls include بذور جافة, احتفظ, شارك, سلّم الظرف للجار, بعد كام يوم and ارجع البيت.
+Phone — leave the river, approach the table. Choose Dry seeds, Beans · 17 Dec, reserve and share when asked, then choose the carrier, access and time. Check that one visitor approaches. Wait for the visitor to face the table, then tap Give to the neighbour. If blocked for eight play seconds, tap Leave on the table instead. Neither waiting nor repeated taps may transfer twice. Watch the envelope, then A few days later → Continue. Expect one sprout, one summary, Stay or Go home and no duplicate gift. Arabic controls include بذور جافة, احتفظ, شارك, سلّم الظرف للجار, بعد كام يوم and ارجع البيت.
 
 Historical implementation follows.
 
