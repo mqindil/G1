@@ -1,5 +1,7 @@
 # Delivery roadmap
 
+**18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** First reference pass implemented for the brothers and house-to-market route. Remaining station images and device acceptance pending.
+
 **18 Dec · Street and menu** Shared balcony and porch sections, lobby route and Arabic tab order implemented. [Verification queue](NEXT_STEPS.md) remains open.
 
 **18 Dec · Current pass** C02–C12 now have [updated world feedback and limits](docs/stations.md). Prioritize the C12 visitor, C08 wait and C03 framing, existing profile recovery and post-meal persistence decision. Defer visual acceptance and any platform work.

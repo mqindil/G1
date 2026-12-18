@@ -188,7 +188,8 @@ namespace GrowingStreet
         void ChooseSupport(int grade)
         {
             project.Support(grade);
-            PlayerPrefs.SetInt(GradeKey,project.Grade);
+            confirmedGrade=project.Grade;
+            PlayerPrefs.SetInt(GradeKey,confirmedGrade);
             PlayerPrefs.Save();
             choosingHelp=false;
             ClearProjectInput();

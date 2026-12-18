@@ -43,8 +43,8 @@ namespace GrowingStreet
                 Contact(x-stand.x,z-stand.z,1.38f,.46f,.51f,.40f);
                 Contact(x-stand.x+1.68f,z-stand.z+.86f,.27f,.87f,.34f,.36f);
                 Contact(x-stand.x-1.54f,z-stand.z+.94f,.136f,.83f,.32f,.32f);
-                Contact(x+1.785f,z+18.105f,1.21f,.271f,.32f,.30f);
-                Contact(x+2.46f,z+16.16f,.24f,.91f,.44f,.28f);
+                Contact(x+2.09f,z+18.105f,.89f,.271f,.32f,.30f);
+                Contact(x+2.68f,z+17.02f,.31f,.66f,.44f,.28f);
                 Contact(Mathf.Abs(x)-3.32f,z+15.6f,.16f,3.2f,.44f,.31f);
             }
             else

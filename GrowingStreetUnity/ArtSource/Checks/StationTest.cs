@@ -115,7 +115,7 @@ static class StationTest
         {
             var p=At(4,grade);
             void Tap(int i)=>p.Act(i,p.Revision);
-            Check(p.InRange(-1.23f,.032f,-17.13f) && !p.InRange(1.45f,.032f,-15.49f),"repair aisle only");
+            Check(p.InRange(-1.55f,.032f,-17.13f) && !p.InRange(1.13f,.032f,-15.49f),"repair aisle only");
             Tap(4); Check(!p.Finished && !p.PegSeated && !p.PegChecked,"no load before inspection");
             Tap(0); Tap(1-p.Fit);
             Check(p.Phase==1 && p.Rejected!=p.Fit,"mismatched piece outside");

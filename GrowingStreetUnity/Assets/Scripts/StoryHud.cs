@@ -295,9 +295,9 @@ namespace GrowingStreet
                                 Room(axis+1.261f*j,4.545f,1.392f,.128f,Ivory);
                                 if(side<0)
                                 {
-                                    Room(axis+j*1.27f,1.505f,.91f,1.96f,WalkTint);
-                                    Room(axis+j*1.27f,.851f,.73f,.36f,Ivory);
-                                    Room(axis+j*1.261f,4.115f,.838f,.55f,WoodTint);
+                                    Room(axis+j*Bedroom.BedOffset,1.505f,.91f,1.96f,WalkTint);
+                                    Room(axis+j*Bedroom.BedOffset,.851f,.73f,.36f,Ivory);
+                                    Room(axis+j*Bedroom.DeskOffset,4.115f,.838f,.55f,WoodTint);
                                 }
                             }
                         }
@@ -324,12 +324,17 @@ namespace GrowingStreet
                     for(int i=-2;i<=2;i++) Block(-14.98f+i,PatioRoute.CrossZ,.53f,2.48f,Ivory);
                     Block(0,0,21.64f,25.08f,LawnTint);
                     Block(0,-15.66f,6.61f,6.26f,WalkTint);
-                    Block(0,-9.64f,2.45f,6.14f,WalkTint);
+                    float arch=StreetDetails.GateZ;
+                    Block(0,(arch-StreetDetails.EdgeZ)*.5f,2.45f,StreetDetails.EdgeZ+arch,WalkTint);
+                    Block(-2.02f,arch,1.74f,.52f,WoodTint);
+                    Block(2.16f,arch,2.02f,.52f,WoodTint);
+                    Block(0,arch,1.93f,.29f,Mint);
                     Block(-9.71f,PatioRoute.GateZ,2.35f,2.13f,WoodTint);
                     Block(0,-1.19f,10.71f,.84f,WalkTint);
                     Block(-5.15f,2.35f,1.04f,7.7f,WalkTint);
                     Block(5.14f,1.32f,1.12f,6.23f,WalkTint);
-                    Block(o.x,o.z-.52f,8.48f,5.05f,RoofTint);
+                    Block(o.x,o.z-.4142f,8.48f,5.1884f,RoofTint);
+                    Block(o.x,o.z+3.25f,7.6f,2.14f,WalkTint);
                     Block(o.x,o.z+1.83f,1.21f,.65f,Mint);
                     Block(6.68f,-9.16f,6,4.36f,RoofTint);
                     Block(-5.15f,8.83f,3.4f,3.65f,RoofTint);

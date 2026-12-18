@@ -11,8 +11,10 @@ namespace GrowingStreet
         public const int Treads=17;
         public const float DoorTrack=1.89f, DoorTravel=1.32f;
         public static readonly Vector3 Upstairs=Origin+Vector3.up*Rise;
-        public static readonly Vector3 Bed=Upstairs+new Vector3(-3.25f,0,1.505f);
-        public static readonly Vector3 Bedside=Bed+Vector3.right*1.27f;
+        public const float BedOffset=1.16f, DeskOffset=1.06f;
+        public static readonly Vector3 Bed=Upstairs+new Vector3(-1.98f-BedOffset,0,1.505f);
+        public static readonly Vector3 Letter=Upstairs+new Vector3(-1.98f-DeskOffset+.060f,.838f,4.039f);
+        public static readonly Vector3 Bedside=Bed+Vector3.right*BedOffset;
         public static readonly Vector3 Wake=Upstairs+new Vector3(-1.98f,.028f,1.42f);
 
         // Local villa units. The opening matches the lintel and raised jambs.
@@ -300,7 +302,15 @@ namespace GrowingStreet
             for(int j=0;j<3;j++) Box(desk,"School book",sign*(.301f-.061f*j),.923f,.107f,.056f,.26f,.171f,j==0?teal:"ECA84E");
             if(sign<0)
             {
-                // The shade clears the curtain and the two open pages.
+                // Omar left the empty packet on the open sketchbook.
+                var note=Group(desk,"Omar's envelope",new(.060f,.824f,-.076f));
+                note.localRotation=Quaternion.Euler(0,-8,0);
+                Box(note,"Paper",0,.005f,0,.207f,.010f,.146f,"E7B762");
+                Box(note,"Flap",0,.011f,.029f,.205f,.003f,.083f,"F5D48E");
+                Ball(note,"Leaf seal",new(0,.014f,0),new(.058f,.005f,.031f),"477E49")
+                    .localRotation=Quaternion.Euler(0,-34,0);
+                Box(note,"Stem",-.021f,.016f,-.014f,.037f,.002f,.004f,"34675F")
+                    .localRotation=Quaternion.Euler(0,-34,0);
                 Shape(desk,"Lamp foot",PrimitiveType.Cylinder,new(.303f,.802f,.081f),new(.122f,.01f,.122f),oak);
                 Ball(desk,"Clay base",new(.303f,.866f,.081f),new(.133f,.134f,.133f),"B66945");
                 Box(desk,"Lamp stem",.303f,.957f,.081f,.019f,.094f,.019f,"B38C49");
@@ -715,7 +725,7 @@ namespace GrowingStreet
                     }
                     Box(bay,"Sliding track",0,2.18f,j<0?.426f:4.545f,3.935f,.06f,.17f,wood);
                     Box(bay,"Lintel",0,2.48f,j<0?.426f:4.545f,3.935f,.56f,.14f,cream,true,true);
-                    if(side<0) Study(bay,dx,j);
+                    if(side<0) Study(bay,j*DeskOffset,j);
                     else
                     {
                         var table=Group(room,"Bedside pair",new(2.925f,0,2.48f));
@@ -770,7 +780,7 @@ namespace GrowingStreet
             hanging.localRotation=Quaternion.Euler(0,-90,0);
             Runner(room);
             MakeBed(room,Bed-Upstairs,.91f,"A0504B",false);
-            MakeBed(room,new(-.71f,0,1.505f),.91f,"657989",false);
+            MakeBed(room,new(-1.98f+BedOffset,0,1.505f),.91f,"657989",false);
             MakeBed(room,new(2.925f,0,2.48f),1.49f,"39887F",true);
             Box(room,"Picture frame",0,1.65f,-2.772f,1.53f,1.04f,.07f,wood);
             Box(room,"Nile sky",0,1.65f,-2.727f,1.39f,.90f,.026f,"89CBD9");

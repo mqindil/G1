@@ -66,7 +66,7 @@ namespace GrowingStreet
         void BuildWalks()
         {
             walks.Add(new Walk(neighbours[0],residents[0],1.22f,.4f,
-                Patio(1.45f,-1.62f),Patio(1.06f,-4.84f),Patio(3.87f,-3.10f),Patio(4.21f,-1.35f)));
+                Patio(1.45f,-1.62f),Patio(1.06f,-4.02f),Patio(3.87f,-3.10f),Patio(4.21f,-1.35f)));
             walks.Add(new Walk(neighbours[1],residents[1],.74f,1.6f,
                 Patio(4.52f,3.76f),Patio(3.51f,2.90f),Patio(3.9f,1.68f),Patio(4.02f,3.06f),Patio(5.88f,3.57f)));
             walks.Add(new Walk(neighbours[2],residents[2],.81f,.9f,

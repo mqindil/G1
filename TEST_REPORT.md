@@ -1,5 +1,7 @@
 # Verification ledger
 
+**18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Blender 4.3.2 export and bind review. Offline survey passed 93 footprints and 12,816 trips. Six ground reach runs of 606 samples each. Story, station, two-language, bench, mesh, review and save probes passed. Both external reference compiles passed. No engine play or build.
+
 **18 Dec · Street and lobby** Blender 4.3.2 exported six meshes. All 371,526 bytes of existing decompressed records match the parent. [Blender inspection](docs/validation/maadi-facades.jpg) uses simplified shells. Both external reference builds passed without warnings. PhoneUI passed 462 cells and 269 labels. StationUI passed 24 simulated paths including five tab positions, free exit and repeated Continue at C03–C12 with stubbed scene entry. Offline station, 12,816 trip, 129,600 shoe placement, preview and save probes passed. No Unity import, engine tests, GPU profile, device input or Android package.
 
 **18 Dec · WebGL #1** Cloud log and packed resources verified for bfc7a18. Preview browser explicitly reported unsupported WebGL. No gameplay claim. Offline profile label passed synthetic manifest and eight fallback fixtures. SaveProbe passed 41 cold loads, five malformed primaries and four injected failures. Real Unity JsonUtility and profile visibility remain pending.

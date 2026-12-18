@@ -20,18 +20,24 @@ namespace GrowingStreet
         readonly Transform[] joints = new Transform[Names.Length];
         readonly Transform model;
         readonly bool child;
-        // The skinned root alone carries the sheet scale. Keep parent controllers,
-        // interaction volumes, camera, tools and authored world routes unchanged.
+        // Only the skeleton scales. GardenGame adjusts the capsule and eyes
+        // independently, keeping the tool socket and world routes in metres.
         float fit=1;
         float Scale=>model.lossyScale.y*fit;
         int[] caneIndices;
         int bodyCount,usingBoth=-1;
         bool caneVisible=true;
 
-        void FitHeight(string name)
+        public void FitPupil(int grade)
+        {
+            FitHeight("Hamza", GardenReach.Crown(grade));
+            ResetSteps();
+        }
+
+        void FitHeight(string name,float pupilHeight=0)
         {
             float metres=name switch {
-                "Hamza"=>GardenReach.HamzaScale*1.5625f, "Omar"=>1.45f,
+                "Hamza"=>pupilHeight>0?pupilHeight:GardenReach.HamzaScale*1.5625f, "Omar"=>1.45f,
                 "Grandma"=>1.60f, "Grandpa"=>1.70f, "Vendor"=>1.68f,
                 "Neighbour"=>1.66f,
                 // Retain the previous Walker crown and parent scale until specified.

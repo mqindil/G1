@@ -8,7 +8,7 @@ namespace GrowingStreet
     sealed class PatioRoute
     {
         public const float NearCurb=-12.38f, FarCurb=-17.58f, CrossZ=2.25f, HalfCross=1.24f;
-        public const float GateZ=-.40f, MarketGateZ=-5.59f;
+        public const float GateZ=-.40f, MarketGateZ=-5.02f;
         const int W=129, H=129, Size=W*H;
         readonly bool[] blocked=new bool[Size], planned=new bool[Size];
         readonly List<(float x,float z,float w,float d)> footprints=new(128);

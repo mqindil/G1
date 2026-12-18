@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Local continuation of 2c0fa39. Keep the three regenerated packets with the rig, map, station and guide changes. Existing bfc7a18 players predate this work.
+
 ## 18 Dec · Street elevations and adventure entry
 
 Branch `feature/maadi-restoration` from verified 79051b49b79d6a7d8e2c7d21f9a366a7a13f1326. Resolve this checkpoint with `git log -1 --format=%H -- GrowingStreetUnity/ArtSource/maadi_blocks.py`. See [elevations](docs/visual.md). Play and the current map pin now share ContinueProject after the meal. Free garden remains separate and clears the active station route. Cold start still restores C03 after the meal, subsequent progress is session-only. No platform build, WebGL #1 predates these changes.

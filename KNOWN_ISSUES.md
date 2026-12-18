@@ -1,5 +1,7 @@
 # Issues and limitations
 
+**18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Open checks include first-person tool framing at both height limits, sleeve clearance, new camera cuts, roof and flower occlusion and adult reference fidelity.
+
 **18 Dec · Latest source through C12** C03–12 activity state still resets to C03 from the saved meal on process loss. Grandpa and the visitor need runtime checks when obstructed. The handoff can precede the guest. Grade pacing, real Arabic readability, crowd spacing, grip overlap, repeated lobby cast counts, shader and mobile performance are unverified. See [station gaps](docs/stations.md) and [test evidence](TEST_REPORT.md).
 
 **18 Dec · C05–C06** Local feedback now uses the existing pendant and a physical packing tray. Actual interaction cards still overlay the world. Sightlines after close, tag legibility, audio, two-second shelf review and accessibility need device review. C05 still has no subsequent adult repair. C06 and C12 do not add permanent inventory. C07 feedback and C08–12 presentation remain open.

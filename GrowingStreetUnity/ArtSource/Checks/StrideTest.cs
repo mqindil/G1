@@ -8,11 +8,11 @@ class Verify
 {
     // Replay full-depth dig, cover and release in body space from the packed
     // rig. Unity still owns the collision sweep, limb solver and interpolation.
-    static void GroundContact(V3[] rig)
+    static void GroundContact(V3[] rig,int grade)
     {
         const float rad=MathF.PI/180;
         var lean=Q.CreateFromYawPitchRoll(-15*rad,GardenReach.GroundLean*rad,-4*rad);
-        var scale=GardenReach.HamzaScale;
+        var scale=GardenReach.Crown(grade)/1.5625f;
         var shoulder=V3.UnitY*.024f+scale*(rig[1]+new V3(-.021f,.001f-.187f-GardenReach.GroundDrop,GardenReach.WorkShift)
             +V3.Transform(rig[6]-rig[1],lean));
         var arm=scale*(V3.Distance(rig[6],rig[7])+V3.Distance(rig[7],rig[8]));
@@ -199,7 +199,12 @@ class Verify
             joints[bone]=point;
             if(bone==8) pivot=point;
         }
-        GroundContact(joints);
+        for(int grade=1;grade<=6;grade++)
+        {
+            if(MathF.Abs(GardenReach.Crown(grade)-(1.21f+.04f*(grade-1)))>.0001f)
+                throw new Exception("Pupil growth");
+            GroundContact(joints,grade);
+        }
         var points=new System.Numerics.Vector3[n];
         var rigid=new bool[n];
         for(int i=0;i<n;i++)

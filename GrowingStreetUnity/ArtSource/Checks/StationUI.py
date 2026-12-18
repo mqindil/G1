@@ -148,11 +148,11 @@ public sealed partial class GardenGame {
             b.Action();
         }
         Pick(ar?962:961); Pick(962+grade); Pick(969);
-        if(profileRequired || mode!=ScreenMode.Home || project.Grade!=grade || arabic!=ar)
+        if(profileRequired || mode!=ScreenMode.Home || confirmedGrade!=grade || project.Grade!=grade || arabic!=ar)
             throw new Exception("profile application");
         var cold=new GardenGame();
         cold.LoadProfile();
-        if(cold.profileRequired || cold.project.Grade!=grade || cold.arabic!=ar)throw new Exception("cold profile");
+        if(cold.profileRequired || cold.confirmedGrade!=grade || cold.project.Grade!=grade || cold.arabic!=ar)throw new Exception("cold profile");
         foreach(int? bad in new int?[]{null,-1,7}) {
             PlayerPrefs.Language=bad;
             var repair=new GardenGame();
@@ -170,7 +170,7 @@ public sealed partial class GardenGame {
             PlayerPrefs.Saved=grade;
         }
         ChooseLanguage(); Pick(ar?961:962); Pick(grade==1?964:963); Pick(970);
-        if(arabic!=ar || project.Grade!=grade || PlayerPrefs.Saved!=grade)throw new Exception("cancel");
+        if(arabic!=ar || confirmedGrade!=grade || project.Grade!=grade || PlayerPrefs.Saved!=grade)throw new Exception("cancel");
         var strip=CardStrip(new Rect(0,0,width,height));
         for(int i=0;i<StreetNavigation.Cards;i++) {
             var card=LobbyCard(strip,i);

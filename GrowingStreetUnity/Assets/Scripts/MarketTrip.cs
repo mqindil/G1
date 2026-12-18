@@ -273,10 +273,17 @@ namespace GrowingStreet
 
         Vector3 MarketWaypoint()
         {
+            // Use the same walkable turns as the ground ribbon, including when
+            // the player has hidden it. The first frame may precede the survey.
+            if(marketTrip && gardenRouteId==4 && !courseDirty && courseCell==startCell)
+                foreach(var turn in course)
+                    if(Flat(hero.position,turn)>.53f)
+                        return turn+Vector3.up*1.15f;
             // If standing beside a villa, go round its front before aiming at the arch.
-            if(hero.position.z<-5.95f && Mathf.Abs(hero.position.x)>3.54f)
-                return new Vector3(hero.position.x,1,-5.31f);
-            if(hero.position.z>StreetDetails.GateZ+.4f) return new Vector3(0,1.37f,StreetDetails.GateZ);
+            if(hero.position.z<StreetDetails.GateZ-.36f && Mathf.Abs(hero.position.x)>3.54f)
+                return new Vector3(hero.position.x,1,StreetDetails.GateZ+.28f);
+            if(hero.position.z>StreetDetails.GateZ+.4f ||
+               (hero.position.z>StreetDetails.GateZ && Mathf.Abs(hero.position.x)>1)) return new Vector3(0,1.37f,StreetDetails.GateZ);
             if(hero.position.z>-StreetDetails.EdgeZ+.65f) return new Vector3(0,1,-StreetDetails.EdgeZ);
             if(hero.position.z<StreetDetails.Stand.z+.48f)
                 return StreetDetails.Stand+new Vector3(-2.48f,1,1.31f);
@@ -413,7 +420,7 @@ namespace GrowingStreet
             MarketButton(Area(r,.797f,.17f,.197f,.092f),26,4,"Garden tools",()=>marketTrip=false,false);
             if(!AtStand)
             {
-                Vector3 p=view.WorldToScreenPoint(StreetDetails.Stand+Vector3.up*2.22f);
+                Vector3 p=view.WorldToScreenPoint(MarketWaypoint());
                 Vector2 pt=new(p.x,Screen.height-p.y);
                 if(p.z<=0 || !Area(r,.052f,.20f,.896f,.516f).Contains(pt))
                     pt=new Vector2(p.x<Screen.width*.5f?r.x+d*.55f:r.xMax-d*.55f,r.center.y);

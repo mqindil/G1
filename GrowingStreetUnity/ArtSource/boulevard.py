@@ -83,6 +83,30 @@ for s in (-1,1):
         for sign in [-1,1]:
             pole((x+.094*sign,1.64,.094*k),(x+.112*sign,1.951,.112*k),.012,ink,n=5)
 rosette(0,3.472,.36,.131)
+# The flowering west jamb is the home landmark from either direction.
+for side in (-1,1):
+    for branch in range(3):
+        prev=(-1.54-.024*branch,1.25,side*.36)
+        for i in range(23):
+            t=i/22
+            a=max(0,t-.29)*(1.68+.18*branch)
+            x=-(1.47+.06*branch)*cos(a)+.042*sin(19*t+branch)
+            y=1.25+min(1,t/.29)*.84+(1.43+.071*branch)*sin(a)
+            z=side*(.40+.05*sin(17*t+branch))
+            pole(prev,(x,y,z),.021,'695238',.015,5)
+            prev=(x,y,z)
+            for j in range(4):
+                b=j*1.57+11*t+branch
+                u,v=x+.132*cos(b),y+.159*sin(b)
+                face([(x,y,z),(x+.076*cos(b)-.045*sin(b),y+.083*sin(b)+.045*cos(b),z+.042*side),
+                      (u,v,z+.058*side),(x+.076*cos(b)+.045*sin(b),y+.083*sin(b)-.045*cos(b),z+.042*side)],
+                     ('537140','729144','375B3B','749658')[j],side>0)
+            if (i+branch)%3 and i>4:
+                for j in range(5):
+                    b=j*2.4+i
+                    u,v=x+.088*cos(b),y+.082*sin(b)
+                    pole((u,v,z+side*.044),(u+.016,v+.012,z+side*.103),.016,
+                         ('BB3262','EA6187','A92954','D94778','F8919E')[j],.048,4)
 start('Fanlight')
 for j in range(12):
     def arc(a):return (.534*cos(a*pi/12),2.105+.235*sin(a*pi/12),2.154)

@@ -73,7 +73,7 @@ namespace GrowingStreet
             }
             if(lesson==0)
             {
-                if(Step==TaskId.Garden && storyCamera)
+                if(Step==TaskId.Garden && storyCamera && filmTime<1)
                     for(int i=0;i<litter.Length;i++)
                     {
                         var pos=view.WorldToScreenPoint(Pieces[i]);

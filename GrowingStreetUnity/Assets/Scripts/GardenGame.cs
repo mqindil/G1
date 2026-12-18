@@ -250,6 +250,19 @@ namespace GrowingStreet
         bool leftFoot;
         AudioClip footfall, pour;
 
+        int fittedGrade;
+        float PupilHeight=>GardenReach.Crown(confirmedGrade);
+
+        void FitPupil()
+        {
+            if(hamza==null || fittedGrade==confirmedGrade) return;
+            fittedGrade=confirmedGrade;
+            hamza.FitPupil(fittedGrade);
+            float height=PupilHeight+.04f;
+            body.height=height;
+            body.center=Vector3.up*(height*.5f);
+        }
+
         void BuildHero()
         {
             hero = Group(transform, "Hamza", new Vector3(0, .05f, 2.45f));
@@ -262,12 +275,11 @@ namespace GrowingStreet
             body = hero.gameObject.AddComponent<CharacterController>();
             body.radius = GardenReach.ControllerRadius;
             body.skinWidth = .032f;
-            body.height = 1.49f;
-            body.center = new Vector3(0, .745f, 0);
             body.stepOffset = .12f;
             body.minMoveDistance = 0;
             BuildAmbience();
             hamza = new FamilyRig(hero, "Hamza");
+            FitPupil();
             heroHead = hamza.Head;
             basketGrip = Group(hamza.LeftHand, "Basket grip", new Vector3(.012f,-.055f,.021f));
             hand = Group(hero, "Tool grip", GripOffset);
@@ -485,6 +497,7 @@ namespace GrowingStreet
 
         void Update()
         {
+            FitPupil();
 #if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
             SamplePhone();
 #endif
@@ -707,12 +720,12 @@ namespace GrowingStreet
             float actionPitch=Mathf.Lerp(pitch,first?(chosen==3?24:groundWork?52:44):(chosen==3?14:26),shot);
             var rotation=Quaternion.Euler(Mathf.Lerp(actionPitch,first?-27:-9,skyView),yaw-(first?0:27*shot),0);
 
-            Vector3 target = hero.position + Vector3.up * (first ? 1.32f : .99f);
+            Vector3 target = hero.position;
             if (first)
             {
                 // Headroom and turns next to the door can put a fixed eye
                 // offset through a thin wall, even with a clear controller.
-                target.y=SmoothFloor(hero.position.y)+1.32f;
+                target.y=SmoothFloor(hero.position.y)+PupilHeight*.91f;
                 Vector3 axis=rotation*Vector3.forward;
                 float radius=Stride.LensRadius(view.nearClipPlane,view.fieldOfView,view.aspect);
                 float reach=Physics.SphereCast(target,radius,axis,out var obstruction,.15f,1,
@@ -722,7 +735,7 @@ namespace GrowingStreet
             else
             {
                 float groundY=SmoothFloor(hero.position.y);
-                target.y=groundY+Mathf.Lerp(.932f,1.018f,Mathf.Max(shot,skyView))+skyView*.45f-(chosen==3?.025f:.239f)*shot;
+                target.y=groundY+(PupilHeight-1.25f)*.72f*(1-shot)+Mathf.Lerp(.932f,1.018f,Mathf.Max(shot,skyView))+skyView*.45f-(chosen==3?.025f:.239f)*shot;
                 // Frame the hands and the soil in profile during the stroke.
                 target+=hero.forward*(shot*(chosen==3?.209f:.327f));
             }

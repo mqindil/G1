@@ -76,7 +76,7 @@ class Model:
     def vertex(self, p, bone, color, uv=(0,0,0)):
         if self.is_head:
             # Cheek width and chin height also deform the headwear and hair.
-            fullness = (1.008,.993,1.018,1.024,1.01,1.037)[self.id]
+            fullness = (1.034,.976,1.018,1.024,1.01,1.037)[self.id]
             short = (.992,.993,.975,.98,.992,.966)[self.id]
             p = vec(0,self.chin,.004) + p*self.head_scale*vec(fullness,short,1)
         else:
@@ -293,6 +293,13 @@ class Model:
                 p=vec(.012*v,start+(.235+.011*front-start)*v,-.012)
                 p+=radial*(.083+.009*front+.021*sin(pi*t)+.014*max(0,-cos(a)))*cos(t*pi*.5)
                 normal=unit(radial*cos(t*pi*.5)+vec(0,v,0))
+                if self.role==0:
+                    # Uneven fringe, shorter at the temples. Keep the eyes clear.
+                    fringe=front**3*(1-t)**2
+                    p[1]+=fringe*(.009*sin(7*a+.5)-.006)
+                    p[0]-=.009*fringe
+                    p[2]+=.006*fringe
+                    radius*=1+.16*cos(5*a)
                 if self.role==1:
                     # Sink the tips into the hairline instead of leaving a gap.
                     p[2]-=.014*front*(1-t)**3
@@ -301,7 +308,7 @@ class Model:
                     radius*=.76
                 p+=radius*((.013+.009*front)*tangent*cos(b)+(.012+.004*front)*normal*sin(b))
                 shade=warmth*(.77+.17*sin(b)+.092*cos(3*b+t*3)+.14*v+.075*cos(2*b-t*4))
-                self.vertex(p,HEAD,dye("4A2B23" if self.id==0 else "382921",shade))
+                self.vertex(p,HEAD,dye("593322" if self.id==0 else "30201b",shade))
             self.grid(13,9,curl,True,True)
 
     def portrait(self):
@@ -370,6 +377,8 @@ class Model:
                 relief-=.0019*bump(.015,.063,.004,.005)
                 relief+=.0018*bump(.044,.088,.023,.012)-.0011*bump(.031,.114,.018,.004)
                 relief+=.0008*bump(.004,.055,.003,.006)-.0006*bump(0,.055,.002,.006)
+            if self.role==1:
+                relief+=.003*bump(0,.084,.011,.027)-.002*bump(.043,.078,.018,.014)
             z += front*(relief+.017*sin(a)**2)
             # Keep all outer edges inside the texture cell. Match portraits by landmarks.
             fade = min(1,max(0,(front-.40)/.30),max(0,(.145-y)/.021),
@@ -635,9 +644,9 @@ class Model:
 
     def clothes(self):
         child=self.id<2
-        shirt=["953f48","78899a","6b3746","edddc2","4e6979","683846",
+        shirt=["832d40","577996","6b3746","edddc2","4e6979","683846",
                "c7c7c5","f9f2e7","afc9d5","f7e9cb"][self.role]
-        pants=["c5a47e","3f4a5a","312427","755040","4e4841","332529",
+        pants=["cdb595","354359","312427","755040","4e4841","332529",
                "433328","bd805c","bd805c","642e40"][self.role]
         textile=-1
         def waist(p):

@@ -122,7 +122,9 @@ namespace GrowingStreet
             float fov=view.fieldOfView;
             for(float t=0;t<1;t+=Time.deltaTime/3.8f)
             {
-                var target=Vector3.Lerp(Pieces[0],Pieces[2],Ease(t,.21f,.89f));
+                // Show what blocks the planting spot before the collection demo.
+                var target=Vector3.Lerp(Pieces[0],Pool,Ease(t,.17f,.44f));
+                target=Vector3.Lerp(target,Plot,Ease(t,.49f,.81f));
                 float blend=Ease(t,0,.27f);
                 var end=target+new Vector3(.25f,3.58f,-2.28f);
                 Shot(Vector3.Lerp(from,end,blend),Vector3.Lerp(from+rot*Vector3.forward*3,target,blend),Mathf.Lerp(fov,50,blend));
@@ -130,6 +132,14 @@ namespace GrowingStreet
                 yield return null;
             }
             yield return Demonstrate(TaskId.Garden);
+            filmTime=1;
+            // Finish at the real rack, so the next objective has a visible address.
+            for(float t=0;t<1;t+=Time.deltaTime/1.35f)
+            {
+                Shot(Kiosk+new Vector3(.84f,1.49f,-1.55f+.26f*Ease(t,0,1)),
+                     Kiosk+new Vector3(0,1.14f,.68f),49);
+                yield return null;
+            }
         }
 
         IEnumerator TakeAtDesk()

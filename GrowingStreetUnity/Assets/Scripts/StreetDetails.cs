@@ -25,7 +25,13 @@ namespace GrowingStreet
             Box(house,"Frosted lantern",.77f,1.78f,2.27f,.15f,.235f,.15f,"FFE6AD");
             for(int j=0;j<2;j++)
                 Box(house,"Lantern frame",.77f,1.66f+j*.24f,2.27f,.19f,.035f,.19f,Iron);
-            if(variant%3==0)
+            if(home)
+            {
+                var tanks=Boulevard.Put(house,"VillaRoof");
+                tanks.localScale=new Vector3(1f/house.localScale.x,1f/house.localScale.y,1f/house.localScale.z);
+                tanks.localPosition=Vector3.up*(height+.11f);
+            }
+            else if(variant%3==0)
             {
                 Shape(house,"Roof cistern",PrimitiveType.Cylinder,new Vector3(1.21f,height+.61f,-.36f),
                     new Vector3(1.05f,.56f,1.05f),"54777B");
@@ -72,7 +78,7 @@ namespace GrowingStreet
         // Garden plan viewed from above, north up. The nursery and river
         // are west of the beds. The tap is east, the market is south.
         public const float GateZ=PatioRoute.MarketGateZ;
-        public static readonly Vector3 Stand=new(1.45f,0,-16.74f);
+        public static readonly Vector3 Stand=new(1.13f,0,-16.74f);
         public static readonly Vector3 RepairBase=Stand+new Vector3(-1.68f,.792f,-.89f);
         public static readonly Vector3 Nursery=new(-5.15f,0,8.83f);
         public static readonly Vector3 WaterPoint=new(5.10f,0,1.60f);
@@ -221,7 +227,7 @@ namespace GrowingStreet
             var fittings=Group(root,"Market furniture",Vector3.up*.032f);
             Market(fittings,Stand,0);
             // The seller walks along the back of the counter. Keep the apron open.
-            for(int i=0;i<4;i++)
+            for(int i=0;i<3;i++)
             {
                 Vector3 planter=MarketPlanter(i);
                 Box(fittings,"Crate",planter.x,.191f,planter.z,.556f,.382f,.543f,"B06444",true);
@@ -233,7 +239,7 @@ namespace GrowingStreet
             // the west aisle, away from the seller and the approach to lunch.
             Box(fittings,"Tool board",RepairBase.x+.24f,1.32f,RepairBase.z,.044f,1.04f,1.77f,"83523B",true);
             Box(fittings,"Crate",Stand.x+1.54f,.38f,Stand.z-.94f,.272f,.76f,1.66f,"A87548",true);
-            var seat=Group(fittings,"Market bench",new Vector3(-2.56f,0,-17.02f));
+            var seat=Group(fittings,"Market bench",new Vector3(-2.68f,0,-17.02f));
             Box(seat,"Seat",0,.458f,0,.61f,.13f,1.32f,"AD7042",true);
             for(int slat=-1;slat<=1;slat++)
                 Box(seat,"Slat",-.2225f,.758f+.125f*slat,0,.02f,.11f,1.32f,"B37D51");

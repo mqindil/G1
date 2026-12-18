@@ -213,7 +213,7 @@ namespace GrowingStreet
             foreach(int side in new[]{-1,1})
             {
                 float x=side<0?-2.31f:3.06f;
-                float length=side<0?1.16f:1.69f;
+                float length=StreetDetails.GateZ-.225f-(side<0?-6.975f:-7.505f);
                 Box(gate,"Garden return",x,.59f,-.225f-length*.5f,.224f,1.18f,length,"BF9976",true,true);
                 Box(gate,"Return cap",x,1.217f,-.225f-length*.5f,.254f,.074f,length,"CFAA87");
             }

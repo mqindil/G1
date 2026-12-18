@@ -39,7 +39,7 @@ namespace GrowingStreet
         // Preferences are independent of the v1 story and checkpoint backups.
         const string GradeKey="street.schoolGrade";
         bool profileRequired, previousArabic;
-        int pendingGrade;
+        int pendingGrade, confirmedGrade=2;
 
         void LoadProfile()
         {
@@ -48,13 +48,13 @@ namespace GrowingStreet
             arabic=language==1;
             pendingGrade=saved>=1 && saved<=6?saved:0;
             profileRequired=language<0 || language>1 || pendingGrade==0;
-            if(!profileRequired) project.Support(saved);
+            if(!profileRequired) project.Support(confirmedGrade=saved);
         }
 
         void ChooseLanguage()
         {
             previousArabic=arabic;
-            if(!profileRequired) pendingGrade=project.Grade;
+            if(!profileRequired) pendingGrade=confirmedGrade;
             mode=ScreenMode.Language;
         }
 
@@ -70,7 +70,8 @@ namespace GrowingStreet
             if(mode!=ScreenMode.Language || pendingGrade<1 || pendingGrade>6) return;
             if(profileRequired || project.Grade!=pendingGrade) project.Support(pendingGrade);
             PlayerPrefs.SetInt(LanguageKey,arabic?1:0);
-            PlayerPrefs.SetInt(GradeKey,pendingGrade);
+            confirmedGrade=pendingGrade;
+            PlayerPrefs.SetInt(GradeKey,confirmedGrade);
             PlayerPrefs.Save();
             profileRequired=false;
             Home();

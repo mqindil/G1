@@ -322,7 +322,7 @@ namespace GrowingStreet
                     Frond(3,p,Quaternion.Euler(38,i*60,0),.34f,.27f,.04f);
                 }
             }
-            for(int i=0;i<4;i++)
+            for(int i=0;i<3;i++)
                 Fan(i%2==0?1:3,StreetDetails.MarketPlanter(i),.68f,4,21);
             for(int side=-1;side<=1;side+=2)
             {

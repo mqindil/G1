@@ -1,4 +1,6 @@
 # Project state • 18 December 2026
+
+**18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** The accepted grade drives skeleton, eye and capsule height. Bedroom desk clue, garden survey, gate and repair aisle wired into active partials.
 **18 Dec 2026 · feature/maadi-restoration** Web provenance 45e1a6b and C01 garden a5295d7 followed by C12 arrival and deferred collection checks. See [handover](HANDOVER.md). Source only.
 
 **18 December 2026** Source `8e0d5a36c2ee18304e59fd0ffcb4d9dec99ef6bd` on `feature/maadi-restoration`. [Current ledger](HANDOVER.md). All twelve station models exist. Check incomplete interactions and pending acceptance in [stations](docs/stations.md). No platform output. Older entries below refer to earlier snapshots.

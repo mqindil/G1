@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Verify the envelope insert, six sizes, work poses and gate on the next authorized player. Compare remaining cast and stations when the new references arrive.
+
 **18 Dec · Next check** In pinned Unity, capture Play and Progress in both languages, inspect the three porch arches from the path, the shared bedroom hanging and two neighbouring balconies by day and night. Check the C03 meal checkpoint, Continue, Close and Free garden at C04, then return through C12. Confirm one visitor and one Grandma. Check mobile draw calls and camera clearance before wider rollout. No cloud job.
 
 **18 Dec · WebGL** On a WebGL-capable phone open the build dashboard → Play, never Replay build. Test #1 as a baseline only. On the next authorized build tap the globe and compare #number and SHA prefix to Overview. Use a separate fresh browser session for onboarding. Capture grade selection, lobby, garden and visitor delivery in both languages.

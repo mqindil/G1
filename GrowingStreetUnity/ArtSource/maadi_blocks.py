@@ -123,3 +123,17 @@ def build(start,box,pole,ring,face,rosette):
                 box(.038*i,.033+.04*j,.043,.037,.039,.006,[walnut,ivory,green,ivory,walnut,'944331',ivory,walnut][d])
     for i in range(-11,12):
         box(i*.023,-.39,.029,.006,.044,.008,stone)
+
+    # World metres, so the widened house does not stretch the circular tanks.
+    start('VillaRoof')
+    for x in (-2.31,-1.09):
+        box(x,.068,-.48,1.13,.136,1.13,'B89B79')
+        pole((x,.136,-.48),(x,1.14,-.48),.487,'70878A',n=24)
+        pole((x,1.14,-.48),(x,1.26,-.48),.487,'93A5A2',.32,24)
+        pole((x,1.26,-.48),(x,1.32,-.48),.22,iron,n=20)
+        for i in range(5):
+            y=.21+.214*i
+            pole((x,y,-.48),(x,y+.036,-.48),.502,'526766',n=24)
+        pole((x,.28,-.025),(x,.28,.27),.037,iron)
+        pole((x,.28,.27),(x,.04,.27),.037,iron)
+    pole((-2.31,.05,.27),(-1.09,.05,.27),.039,iron)

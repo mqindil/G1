@@ -46,7 +46,7 @@ for dx,dz,w,d in re.findall(r'"Crate",Stand.x([-+.\d]+)f,.38f,Stand.z([-+.\d]+)f
     rect('crate',sx+float(dx),sz+float(dz),float(w),float(d))
 assert sum(r[0]=='crate' for r in b)==2
 px,ds,pz=row(s,r'MarketPlanter.*?new\(([-.\d]+)f\+([.\d]+)f\*i,.*?,([-.\d]+)f')
-for i in range(4):rect('market herbs',px+i*ds,pz,.556,.543)
+for i in range(3):rect('market herbs',px+i*ds,pz,.556,.543)
 market_gate=var('MarketGateZ',Path('Assets/Scripts/PatioRoute.cs').read_text())
 gate=Path('Assets/Scripts/MarketTrip.cs').read_text()
 span=float(re.search(r'GateSpan=([.\d]+)f',gate)[1])
@@ -181,8 +181,10 @@ print('Upper pendants connected, curtain panels clear of sills and balcony openi
 # Clearance checks per floor, reserving the other storey for its own furniture.
 outer=b.copy()
 b[:]=[a for a in b if a[0] not in ['front','garden strip']]
-for x in [-3.25,-.71]:rect('child bed',hx+x,hz+1.505,.91,2.04)
-for x in [-3.241,-.719]:rect('study and chair',hx+x,hz+3.847,.838,1.09)
+bed_offset=var('BedOffset',room)
+desk_offset=var('DeskOffset',room)
+for x in [-1.98-bed_offset,-1.98+bed_offset]:rect('child bed',hx+x,hz+1.505,.91,2.04)
+for x in [-1.98-desk_offset,-1.98+desk_offset]:rect('study and chair',hx+x,hz+3.847,.838,1.09)
 rect('double bed',hx+2.925,hz+2.48,2.04,1.49)
 for dz in [-1.025,1.025]:rect('nightstand',hx+3.653,hz+2.48+dz,.464,.278)
 rect('partition',hx,hz+2.47,.116,4.16)
@@ -254,7 +256,7 @@ print('Upstairs, landing,',count,'treads, lower return and open doorway pass')
 for side in [-1,1]:
     rect('veranda pier',hx+side*2.24*1.60,hz+3.97*1.09,.27*1.60,.27*1.09)
 check_path([(0,2.98),(1.44,3.46),(1.44,5.31),(2.32,5.31)])
-for x,length in [(-2.31,1.16),(3.06,1.69)]:
+for x,length in [(-2.31,market_gate+6.75),(3.06,market_gate+7.28)]:
     rect('garden return',x,market_gate-.225-length/2,.224,length)
 rect('pocket door',hx+travel,hz+track,leaf,depth)
 s=Path('Assets/Scripts/StoryJourney.cs').read_text()
@@ -300,10 +302,10 @@ for i,(a,c) in enumerate(services):
 rect('basket',2.25,2.05,.64,.49)
 for sign in [-1,1]:
     rect('market pier',sign*1.48,-end,.32,.38)
-for path in [[(0,-6.05),(0,-10.23),services[2]],
-             [(0,-6.05),(0,-12.54),(0,-13.65),services[0]],
-             [(0,-6.05),(0,-12.54),(0,-13.65),services[1]],
-             [(0,-6.05),(0,-12.54),(0,-13.65),(1.45,-15.49)]]:
+for path in [[(0,market_gate-.46),(0,-10.23),services[2]],
+             [(0,market_gate-.46),(0,-12.54),(0,-13.65),services[0]],
+             [(0,market_gate-.46),(0,-12.54),(0,-13.65),services[1]],
+             [(0,market_gate-.46),(0,-12.54),(0,-13.65),route[-1]]]:
     for (x,z),(u,v) in zip(path,path[1:]):
         nearest=min(gap(x+(u-x)*t/100,z+(v-z)*t/100) for t in range(101))
         assert nearest[0]>.34,nearest
@@ -462,24 +464,29 @@ top=float(re.search(r'CardStrip\(Rect r\) => Area\(r,[.0-9]+f,([.0-9]+)f',lobby)
 data=gzip.decompress(Path('Assets/Resources/Maadi/Hamza.bytes').read_bytes())
 _,joints,vertices,_=struct.unpack_from('<4sHHI',data)
 coords=list(struct.iter_unpack('<3h14x',data[12+12*joints:12+12*joints+20*vertices]))
-rig_fit=float(re.search(r'HamzaScale=([.0-9]+)f/',Path('Assets/Scripts/GardenReach.cs').read_text())[1])/1.5625
-pitch=radians(tilt)
-for width,screen_h,cutout in [(1024,768,0),(1280,720,0),(2400,1080,102),(2160,1080,-94)]:
-    pad=max(8,min(24,screen_h*.027))
-    scale=(screen_h-2*pad)/height
-    safe_w=width-2*pad-abs(cutout)
-    distance=.5*screen_h/scale/tan(radians(fov*.5))
-    low,high=1,0
-    for angle in range(0,360,45):
-        rot=radians(angle-yaw)
-        for vx,vy,vz in coords:
-            x=rig_fit*(vx*cos(rot)+vz*sin(rot))/16000
-            z=rig_fit*(vz*cos(rot)-vx*sin(rot))/16000
-            y=rig_fit*vy/16000-aim
-            size=distance/(distance+z*cos(pitch)-y*sin(pitch))
-            u=.5+(x*scale*size+.5*cutout*(size-1))/safe_w
-            v=.5-((y*cos(pitch)+z*sin(pitch))/height+.5-centre)*size
-            low=min(low,v)
-            high=max(high,v)
-            assert .33<u<.68 and .008<v<top-.005,(width,angle,u,v)
-    print('Lobby bind projection',width,screen_h,round(low,3),round(high,3),'strip',top)
+def check_lobby(crown):
+    rig_fit=crown/1.5625
+    pitch=radians(tilt)
+    for width,screen_h,cutout in [(1024,768,0),(1280,720,0),(2400,1080,102),(2160,1080,-94)]:
+        pad=max(8,min(24,screen_h*.027))
+        scale=(screen_h-2*pad)/height
+        safe_w=width-2*pad-abs(cutout)
+        distance=.5*screen_h/scale/tan(radians(fov*.5))
+        low,high=1,0
+        for angle in range(0,360,45):
+            rot=radians(angle-yaw)
+            for vx,vy,vz in coords:
+                x=rig_fit*(vx*cos(rot)+vz*sin(rot))/16000
+                z=rig_fit*(vz*cos(rot)-vx*sin(rot))/16000
+                y=rig_fit*vy/16000-aim
+                size=distance/(distance+z*cos(pitch)-y*sin(pitch))
+                u=.5+(x*scale*size+.5*cutout*(size-1))/safe_w
+                v=.5-((y*cos(pitch)+z*sin(pitch))/height+.5-centre)*size
+                low=min(low,v)
+                high=max(high,v)
+                assert .33<u<.68 and .008<v<top-.005,(width,angle,u,v)
+        print('Lobby bind projection',width,screen_h,round(low,3),round(high,3),'strip',top)
+
+# Endpoints bound the same rig at every intermediate size.
+for crown in (1.21,1.25,1.41):
+    check_lobby(crown)

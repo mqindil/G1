@@ -10,7 +10,7 @@ namespace GrowingStreet
         public static readonly (float x,float z)[] Stops=
         {
             (-6.20f,-8.70f), // downstairs, facing the dining table
-            (-1.23f,-17.13f), // west aisle of the repair bench, separate from the fruit counter
+            (-1.55f,-17.13f), // west aisle of the repair bench, separate from the fruit counter
             (-7.90f,-8.59f), // dry floor outside the kitchen counter
             (-3.70f,-9.67f), // dry side facing the rocker on the stair wall
             (-6.76f,-8.28f), // packing shelf beside the open door
