@@ -23,7 +23,7 @@ static class StationTest
                 4=>new[]{0,p.Fit,3,4},
                 5=>new[]{0,1,2},
                 6=>new[]{0,0,1,2,7},
-                7=>grade>=5?new[]{1,3,0,2,3}:new[]{1,3},
+                7=>grade>=5?new[]{1,3,0,2,3}:grade==4?new[]{0,3,1,3}:new[]{1,3},
                 8=>new[]{0,1,3},
                 9=>new[]{1,2,4},
                 10=>grade>=5?new[]{2,4}:new[]{1,3},
@@ -197,6 +197,26 @@ static class StationTest
             Tap(1); Tap(3);
             if(evening) { Check(!p.Finished,"evening needs light"); Tap(2); Tap(3); }
             Check(p.InvitationReady && p.Finished && p.Lamp==evening,"enough light");
+        }
+        var day=At(7);
+        void Try(int slot)=>day.Act(slot,day.Revision);
+        Try(0); Try(2); Try(3);
+        Check(day.Feedback=="Move the sign" && !day.Finished,"moving before switching");
+        Try(1); Try(3);
+        Check(day.Feedback=="Switch off" && day.Readable,"sunlit position");
+        Try(2); Try(3);
+        Check(day.Finished && !day.Lamp,"daylight only");
+        foreach(bool evening in new[]{false,true})
+        {
+            var compare=At(7,4);
+            compare.SampleLight(evening);
+            void Tap(int slot)=>compare.Act(slot,compare.Revision);
+            Tap(1); if(evening) Tap(2);
+            Tap(3);
+            Check(!compare.Finished && compare.Feedback=="Shade","fourth grade comparison");
+            Tap(0); Tap(3);
+            if(!evening) { Tap(1); Tap(3); }
+            Check(compare.Finished && compare.Evening==evening,"fixed light");
         }
         var both=At(7,6);
         foreach(int slot in new[]{1,2,3,2,3,0,2,3}) both.Act(slot,both.Revision);

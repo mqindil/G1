@@ -362,6 +362,9 @@ namespace GrowingStreet
             Mesh packingMesh;
             Transform carrier;
             int packingRevision=-1;
+            Transform invitation;
+            Mesh signMesh;
+            int signState=-1;
             bool packingArabic;
 
             public HouseCues(Transform root,Light pendant)
@@ -491,6 +494,40 @@ namespace GrowingStreet
                 }
             }
 
+            // One movable copy. The rear clamp meets either the solid wall or
+            // the window mullion. Simulate the reading aid only on the board.
+            void SyncInvitation(CornerProject project)
+            {
+                if(project.Number<7) return;
+                int state=(project.SignAtWindow?1:0)|(project.Readable?2:0)|(project.Lamp?4:0);
+                if(state==signState) return;
+                signState=state;
+                if(!invitation)
+                {
+                    signMesh=new Mesh { name="Meeting invitation" };
+                    invitation=StreetMesh.Place(world,signMesh,Origin);
+                }
+                bool window=project.SignAtWindow;
+                invitation.localPosition=Origin+new Vector3(-3.85f,1.405f,window?1.046f:-.87f);
+                var board=new StreetMesh();
+                float depth=window?.052f:.101f;
+                board.Board(-depth*.5f,0,0,depth,.235f,.034f,"815133");
+                board.Board(0,0,0,.034f,.366f,.514f,"266A65");
+                board.Board(.019f,0,0,.008f,.312f,.462f,project.Readable?"FFEDC5":"34484B");
+                if(project.Readable)
+                {
+                    board.Board(.025f,0,-.056f,.008f,.054f,.218f,"224A45");
+                    board.Triangle(new(.029f,-.104f,.048f),new(.029f,.104f,.048f),
+                        new(.029f,0,.174f),ColorOf("224A45"));
+                }
+                if(project.Lamp)
+                {
+                    board.Board(.04f,.174f,0,.08f,.024f,.297f,"A07746");
+                    board.Board(.061f,.158f,0,.036f,.009f,.274f,"FFDC76");
+                }
+                board.WriteTo(signMesh);
+            }
+
             void SyncTray(CornerProject project,bool arabic)
             {
                 if(packingRevision==project.Revision && packingArabic==arabic) return;
@@ -515,6 +552,7 @@ namespace GrowingStreet
             public void Sync(CornerProject project,Vector3 observer,bool playing,bool arabic,AudioSource audio,AudioClip pour)
             {
                 SyncTray(project,arabic);
+                SyncInvitation(project);
                 if(switchedOff!=project.LightOff) SetHouseLight(project.LightOff);
                 if(!project.Dripping) return;
                 Vector3 tap=new(-1.565f,1.0465f,1.474f);

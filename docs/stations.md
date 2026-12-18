@@ -72,6 +72,12 @@ Offline — C06 station tests plus preceding station regressions passed. 406 atl
 
 ## C07 · Make the invitation readable under two lighting conditions
 
+18 Dec after `0ee1e17d0ad300d617b3473ebdcaf0bd854a17f0`. The single movable arrow board clips to the shaded west wall or the window bar clear of the pantry. Its surface, arrow and reading strip follow the card. A lit but shaded daytime sign prompts relocation first. At the window it prompts switching off. Grade 4 tests both positions under fixed conditions. Grades 5–6 compare both times. The recap records the successful light source and Omar’s reading outcome. A short HUD result precedes it. No extra light, camera or Omar is created. The mounting test checks source coordinates. A real Omar reading performance, visibility and daylight contrast still need work.
+
+Try Help → 4. Choose Window → Test the sign during the day. Try Shade → Test the sign. Switch the lamp on and test in the shade. Expect Move the sign, then Switch off after moving to Window and testing. Switch it off and test again. In grade 6 repeat under evening conditions with Lamp. Arabic labels include شبّاك, ضِل, لمبة, جرّب اللوحة. The outcome should say عمر شايف العلامة. Verify C08 follows once.
+
+Historical implementation follows.
+
 Parent `379e525a1631a41d42144c36977c6140c893f0af`. Move the sign → tap Shade → Test the sign. The arrow is obscured. Move to Window with the lamp off in daylight. For the evening comparison use Lamp then Test the sign. Help → 6 tests both times. The first case samples DayCycle, the second is a local comparison in the activity. No lighting or camera changes. Night, daylight, switching, avoidable use and 4,364 surveyed trips passed.
 
 Offline — C07 station tests plus preceding station regressions passed. 406 atlas cells and 219 live labels passed. Engine layout and touch still need Android.

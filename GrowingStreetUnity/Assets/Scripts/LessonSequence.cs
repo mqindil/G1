@@ -141,7 +141,7 @@ namespace GrowingStreet
                 case 4: Repair(slot); break;
                 case 5: Leak(slot); break;
                 case 6: Packing(slot); break;
-                case 7: Sign(slot); break;
+                case 7: Sign(slot); return;
                 case 8: Crossing(slot); break;
                 case 9: Air(slot); break;
                 case 10: Rest(slot); break;
@@ -326,6 +326,7 @@ namespace GrowingStreet
         public bool Readable=>Lamp || SignAtWindow && !Evening;
         public bool InvitationReady { get; private set; }
         bool timeSet, compared;
+        int testedPositions;
         public void SampleLight(bool evening)
         {
             if(Number!=7 || timeSet) return;
@@ -339,11 +340,27 @@ namespace GrowingStreet
             else if(slot==2) Lamp=!Lamp;
             else if(slot==3 && Phase==1)
             {
+                testedPositions|=SignAtWindow?2:1;
                 if(!Readable) { Feedback="Too dark"; return; }
-                if(!Evening && Lamp) { Feedback="Enough light"; return; }
+                // A shaded sign would become unreadable if the child simply
+                // switched off the reading lamp. Move it into daylight first.
+                if(!Evening && Lamp)
+                {
+                    Feedback=SignAtWindow?"Switch off":"Move the sign";
+                    return;
+                }
+                if(Grade==4 && testedPositions!=3)
+                {
+                    Feedback=SignAtWindow?"Shade":"Window";
+                    return;
+                }
+                actions.Add((null,Evening?"Evening":"Daylight"));
+                actions.Add((null,Lamp?"Lamp":"Window"));
                 if(Grade>=5 && !compared)
                 {
                     compared=true;
+                    testedPositions=0;
+                    Feedback="Omar can read it";
                     Evening=!Evening;
                     Phase=0;
                     Lamp=SignAtWindow=false;
@@ -351,6 +368,7 @@ namespace GrowingStreet
                 }
                 InvitationReady=true;
                 Result="Omar can read it";
+                actions.Add((null,Result));
             }
             else Feedback="Move the sign";
         }

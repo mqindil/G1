@@ -362,6 +362,11 @@ if len(sys.argv)>1:
     section=Path('Assets/Scripts/LessonSequence.cs').read_text().split('[] Stops=',1)[1].split('};',1)[0]
     stops=[tuple(map(float,item)) for item in re.findall(r'\(([-\d.]+)f,([-\d.]+)f\)',section)]
     assert len(stops)==13
+    # Two clip positions on either side of the west pantry, clear of the return.
+    sign_x,sign_y,lit_z,dark_z=row(room,r'invitation.localPosition=Origin\+new Vector3\(([-.\d]+)f,([.\d]+)f,window\?([.\d]+)f:([-.\d]+)f')
+    assert dark_z+.514/2 < -.27-.426/2 and dark_z-.514/2 > -1.23+.094/2
+    assert lit_z-.514/2 > -.27+.426/2 and sign_y-.366/2>1
+    assert abs(sign_x-.101+3.952)<.002 and abs(sign_x-.052+3.899)<.004
     assert .7<hypot(hx-.94-stops[4][0],hz+1.63-stops[4][1])<.88
     assert -.94+.15 < -.692-.113/2 and -.94+.142 < -.692-.113/2
     sx,sy,sz=row(room,r'"Lounge switch",Origin\+new Vector3\(([-.0-9]+)f,([.0-9]+)f,([-.0-9]+)f')
