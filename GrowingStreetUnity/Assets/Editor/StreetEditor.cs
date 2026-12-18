@@ -38,6 +38,12 @@ static class StreetEditor
         BuildReport report = BuildPipeline.BuildPlayer(new[] { Scene }, output, BuildTarget.Android, BuildOptions.Development | BuildOptions.DetailedBuildReport);
         if (report.summary.result != BuildResult.Succeeded)
             throw new System.InvalidOperationException("Android diagnostics build failed. See Editor log.");
+        WriteReceipt(report,output+".receipt",revision);
+#endif
+    }
+
+    static void WriteReceipt(BuildReport report,string pathToReceipt,string revision)
+    {
         var packed=new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         foreach(var bundle in report.packedAssets)
             foreach(var item in bundle.contents)
@@ -45,14 +51,13 @@ static class StreetEditor
         var receipt=new System.Collections.Generic.List<string> { revision, PlayerSettings.bundleVersion, Scene };
         foreach(string resource in new[]{"Hamza.bytes","Omar.bytes","Grandma.bytes","Grandpa.bytes",
             "Walker.bytes","Vendor.bytes","Boulevard.bytes","StoryAR.png","MarketAR.png","Faces.jpg",
-            "Textiles.jpg","Stone.jpg","Plaster.jpg","Cedar.jpg","Family.shader"})
+            "Textiles.jpg","Stone.jpg","Plaster.jpg","Cedar.jpg","Family.shader","Loam.jpg","Tools.png","Navigation.png","District.jpg","Leaves.png","Clay.bytes","Weather.bytes","Lunch.png"})
         {
             string path="Assets/Resources/Maadi/"+resource;
             if(!packed.Contains(path)) throw new System.InvalidOperationException("Missing build evidence for "+path);
             receipt.Add(path);
         }
-        System.IO.File.WriteAllLines(output+".receipt",receipt);
-#endif
+        System.IO.File.WriteAllLines(pathToReceipt,receipt);
     }
 
     [MenuItem("Growing Street/Open Courtyard")]
@@ -75,8 +80,36 @@ static class StreetEditor
         EditorUserBuildSettings.buildAppBundle = false;
         BuildPlayer(path, BuildTarget.Android);
     }
+    // BuildPhone.py --web exports an immutable snapshot to a disposable project.
+    public static void BuildWeb()
+    {
+        string revision=System.Environment.GetEnvironmentVariable("STREET_REVISION") ?? "";
+        string path=System.Environment.GetEnvironmentVariable("STREET_WEB");
+        if(!Application.isBatchMode || revision.Length!=40 ||
+            !System.Text.RegularExpressions.Regex.IsMatch(revision,"^[a-f0-9]{40}$") ||
+            !System.IO.File.Exists(".street-export") || System.IO.File.ReadAllText(".street-export")!=revision ||
+            string.IsNullOrEmpty(path) || !System.IO.Path.IsPathRooted(path) ||
+            System.IO.Directory.Exists(path) || System.IO.File.Exists(path))
+            throw new System.InvalidOperationException("Use BuildPhone.py --web with a fresh output path.");
+        if(Application.unityVersion!="6000.0.58f2" || EditorUserBuildSettings.activeBuildTarget!=BuildTarget.WebGL ||
+            !BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL,BuildTarget.WebGL))
+            throw new System.InvalidOperationException("Expected 6000.0.58f2 with Web Build Support.");
+#if !ENABLE_LEGACY_INPUT_MANAGER
+        throw new System.InvalidOperationException("Street needs the legacy Input Manager enabled.");
+#else
+        ConfigurePlayer();
+        PlayerSettings.bundleVersion="web."+revision.Substring(0,12);
+        PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Disabled;
+        BuildReport report=BuildPipeline.BuildPlayer(new[]{Scene},path,BuildTarget.WebGL,
+            BuildOptions.CleanBuildCache | BuildOptions.DetailedBuildReport);
+        if(report.summary.result!=BuildResult.Succeeded)
+            throw new System.InvalidOperationException("Web build failed. Check Editor.log.");
+        WriteReceipt(report,path+".receipt",revision);
+#endif
+    }
+
     [MenuItem("Growing Street/Build WebGL Preview")]
-    static void BuildWeb()
+    static void PreviewWeb()
     {
         if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
         {
@@ -87,7 +120,13 @@ static class StreetEditor
 
         string path = EditorUtility.OpenFolderPanel("Select a dedicated folder for the WebGL build", "", "");
         if (string.IsNullOrEmpty(path)) return;
+        if(System.IO.Directory.GetFileSystemEntries(path).Length!=0)
+        {
+            EditorUtility.DisplayDialog("Preview","Select an empty directory to avoid mixing exports.","OK");
+            return;
+        }
         ConfigurePlayer();
+        PlayerSettings.bundleVersion="local-preview";
         // Serve the build over a standard local HTTP server without custom encoding headers.
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
         BuildPlayer(path, BuildTarget.WebGL);

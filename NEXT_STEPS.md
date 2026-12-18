@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**18 Dec · Web** Verify the owner's URL against a matching receipt if available. Check profile and opening garden in fresh and returning contexts without clearing data. Continue independent activity repairs.
+
 **18 December · Resume after `8e0d5a36c2ee18304e59fd0ffcb4d9dec99ef6bd`** Use [handover](HANDOVER.md) for the commit order. First test C12 delayed arrival from both ends, switch the stand access side and block the guest with Hamza. Keep the handoff to one envelope, retain a fallback and avoid a locked receipt. Then run the C08 crossing with traffic, repeated map and lobby returns for the cast assertion, C02 bed changes and C03 third guest framing. Preserve old saves. A post-meal checkpoint needs explicit consent. Phone taps are in [stations](docs/stations.md). No build actions.
 
 **18 Dec · After C06** Confirm the [recovery ledger](HANDOVER.md) against GitHub. C07 first. Exercise the shaded daytime sign with the optional lamp, distinguish the two corrections, check day and evening grade variants, then review the transition to the C08 crossing. Leave global lighting and player controls intact.

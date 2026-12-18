@@ -22,6 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("editor", type=Path, help="Unity executable, not Hub")
     parser.add_argument("--check", action="store_true", help="Check export only, no Editor launch")
+    parser.add_argument("--web", action="store_true", help="Package a traceable WebGL export")
     args = parser.parse_args()
     revision = git("rev-parse", "HEAD")
     if git("branch", "--show-current") != branch or git("rev-parse", "origin/"+branch) != revision:
@@ -46,6 +47,18 @@ def main():
         editor = args.editor.resolve(strict=True)
         out = repo/"GrowingStreetUnity/Builds"/revision[:12]
         out.mkdir(parents=True, exist_ok=True)
+        if args.web:
+            import WebReceipt
+            web = folder/("web."+revision[:12])
+            run = Path(tempfile.mkdtemp(prefix="web-",dir=out))
+            subprocess.run([str(editor), "-batchmode", "-quit", "-projectPath", str(project),
+                            "-buildTarget", "WebGL", "-executeMethod", "StreetEditor.BuildWeb",
+                            "-logFile", str(run/"Editor.log")], check=True,
+                           env=dict(os.environ, STREET_REVISION=revision, STREET_WEB=str(web)))
+            package = run/(web.name+".zip")
+            WebReceipt.package(web, package, branch, revision, version)
+            print("Private WebGL package", package)
+            return
         apk = folder/("GrowingStreet-Test-"+revision[:12]+".apk")
         log = out/"Editor.log"
         print("Building", revision, "log", log, flush=True)

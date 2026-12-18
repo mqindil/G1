@@ -1,5 +1,7 @@
 # Verification ledger
 
+**18 Dec · Web** Offline WebReceiptTest passed a synthetic package and mocked host, rejecting altered data, wrong SHA, duplicate wasm and stale HTML. WebGL reference compile passed, Roslyn syntax checks passed for 55 scripts in four configurations. No Unity Editor API compilation, hosted run, phone capture or platform build.
+
 **18 December 2026 · Offline evidence after C02–C12 changes** See [handover](HANDOVER.md) for source IDs. In GrowingStreetUnity run the following offline checks.
 
 ```sh

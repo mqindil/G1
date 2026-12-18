@@ -1,5 +1,18 @@
 # Resume Our Growing Street
 
+## 18 Dec · Web provenance on feature/maadi-restoration
+
+Verified GitHub parent bfc7a1820965213590e4ac3477e4792a77d14f35 and matching tree. Local e8ddf2c workshop experiments predate twenty upstream commits. Leave those files isolated. Resolve this checkpoint with git log -1 --format=%H -- GrowingStreetUnity/ArtSource/Checks/WebReceipt.py.
+
+| Expected | Source and integration | Observed web behavior and repair |
+|---|---|---|
+| Identifiable Web player | StreetEditor previously used an arbitrary folder and generic bundleVersion. Android receipt did not apply. | Owner reports old content. No Web URL, ZIP, Actions artifact or release identified. Cause unverified. Added clean revision export, asset evidence, ZIP and hosted comparison. |
+| Profile before lobby | Courtyard only, GardenGame.Launch → LoadAdventure → LoadProfile. Valid returning pair bypasses the picker. | Web not observed. Check globe version, fresh profile, returning saves separately. |
+| Current world and story | EnsureGarden, FamilyRig, Boulevard, StoryJourney, LessonSequence. Neighbour shares the Walker pack. Existing grabber and fig precede bean planting. | Source active, web unverified. Check actual sequence against V2. A meal save resumes C03, later activities remain session-only. |
+| Nile and map | Existing PlasticPreview, StreetOutcomes, DistrictMap and GardenOverview | No published film or map capture verified. Check both routes, hidden HUD, replay and marker alignment in Unity. |
+
+See [build procedure](BUILD_GUIDE.md#web-provenance). No deployment, build, runtime claim or final art approval.
+
 ## 18 December 2026 · Last verified source after the C12 pass
 
 Resume on `feature/maadi-restoration` in GrowingStreetUnity, pinned 6000.0.58f2 URP. GitHub must contain `8e0d5a36c2ee18304e59fd0ffcb4d9dec99ef6bd`. This ledger follows it in a documentation commit. Read the live branch head, then check for newer commits. Older next steps below are historical. Do not replay detached attempts or restore the old scratch checkout over the branch.
