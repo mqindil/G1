@@ -999,6 +999,9 @@ namespace GrowingStreet
             }
             if(all.Count!=4 || neighbours.Count!=3 || walks.Count!=5)
                 throw new System.InvalidOperationException("Unexpected cast");
+            if(guestWalk==null || !walks.Contains(guestWalk) || neighbours.Contains(guestWalk.actor) ||
+                guestWalk.rig.Skin.sharedMesh.name!="Walker" || residents[1].Skin.sharedMesh.name!="Grandma")
+                throw new System.InvalidOperationException("Exchange visitor and Grandma must be distinct");
             string action=demonstration!=null?demonstration.Current.motion.ToString():
                 busy?"Action":inLobby?"Present":hamza.Pace<.05f?"Idle":walkSpeed>.75f?"Run":"Walk";
             var target=onMission?MarkerAnchor:Vector3.zero;

@@ -24,7 +24,17 @@ namespace GrowingStreet
             }
         }
         readonly List<Walk> walks=new();
+        Walk guestWalk;
         Transform seller;
+
+        // Only track newly allocated station geometry. Never own a shared
+        // renderer mesh, a character skin or a Unity primitive here.
+        readonly List<Mesh> stationMeshes=new();
+        Mesh OwnStationMesh(Mesh mesh)
+        {
+            stationMeshes.Add(mesh);
+            return mesh;
+        }
         FamilyRig vendorRig;
         static Vector3 Patio(float x,float z) => new(x,.024f,z);
 
@@ -67,14 +77,16 @@ namespace GrowingStreet
             vendorRig=new FamilyRig(seller,"Vendor");
             walks.Add(new Walk(seller,vendorRig,.55f,.4f,
                 seller.position+Vector3.right*1.08f,seller.position));
-            StreetWalker("Walker",1.11f,1.09f,new Vector3(9.14f,.024f,5.85f),
+            guestWalk=StreetWalker("Walker",1.11f,1.09f,new Vector3(9.14f,.024f,5.85f),
                 new Vector3(8.84f,.024f,-5.12f),new Vector3(9.14f,.024f,5.85f));
         }
 
-        void StreetWalker(string name,float scale,float speed,Vector3 from,Vector3 to,Vector3 back)
+        Walk StreetWalker(string name,float scale,float speed,Vector3 from,Vector3 to,Vector3 back)
         {
             Transform actor=Resident(name,from,scale,to.z>from.z?0:180);
-            walks.Add(new Walk(actor,new FamilyRig(actor,name),speed,.1f,to,back));
+            var walk=new Walk(actor,new FamilyRig(actor,name),speed,.1f,to,back);
+            walks.Add(walk);
+            return walk;
         }
 
         // Only the existing Grandpa rig changes destination. The garden and
@@ -93,7 +105,7 @@ namespace GrowingStreet
             mesh.Board(.056f,1.16f,.08f,.011f,.066f,.29f,mark);
             mesh.Triangle(new(.062f,1.16f,-.245f),new(.062f,1.29f,-.059f),
                 new(.062f,1.03f,-.059f),CourtyardArt.ColorOf(mark));
-            crossingSign=StreetMesh.Place(transform,mesh.Finish("Accessible crossing"),
+            crossingSign=StreetMesh.Place(transform,OwnStationMesh(mesh.Finish("Accessible crossing")),
                 new(PatioRoute.NearCurb,0,PatioRoute.CrossZ+PatioRoute.HalfCross));
         }
         Transform restMarker;
@@ -120,7 +132,7 @@ namespace GrowingStreet
                 foreach(int s in new[]{-1,1})
                     plate.Board(-.022f,-.086f,s*.076f,.016f,.062f,.025f,gold);
             }
-            restMarker=StreetMesh.Place(transform,plate.Finish("Family meeting point"),
+            restMarker=StreetMesh.Place(transform,OwnStationMesh(plate.Finish("Family meeting point")),
                 StreetDetails.RestBay+new Vector3(.176f,1.29f,.665f));
         }
 
@@ -140,7 +152,7 @@ namespace GrowingStreet
                     CourtyardArt.Ball(reedBed,"Blade",new(x+.067f*side,.563f,z),new(.046f,.584f,.026f),
                         side<0?"97AE4B":green).localRotation=Quaternion.Euler(0,0,-14*side);
             }
-            CourtyardArt.BakeBlocks(reedBed);
+            CourtyardArt.BakeBlocks(reedBed,stationMeshes);
             riverBird=CourtyardArt.Group(transform,"River egret",Vector3.zero);
             var bodyRoot=CourtyardArt.Group(riverBird,"Plumage",Vector3.zero);
             CourtyardArt.Ball(bodyRoot,"Breast",Vector3.zero,new(.179f,.184f,.456f),pale);
@@ -164,9 +176,9 @@ namespace GrowingStreet
                     wing.Panel(a,b,c,e,colour);
                     wing.Panel(e,c,b,a,colour);
                 }
-                flightWings[i]=StreetMesh.Place(riverBird,wing.Finish("Wing"),new(side*.042f,.03f,0));
+                flightWings[i]=StreetMesh.Place(riverBird,OwnStationMesh(wing.Finish("Wing")),new(side*.042f,.03f,0));
             }
-            CourtyardArt.BakeBlocks(bodyRoot);
+            CourtyardArt.BakeBlocks(bodyRoot,stationMeshes);
         }
 
         void ObserveBank()
@@ -200,7 +212,7 @@ namespace GrowingStreet
             paperState=state;
             if(!collectionMesh)
             {
-                collectionMesh=new Mesh { name="Paper collection" };
+                collectionMesh=OwnStationMesh(new Mesh { name="Paper collection" });
                 StreetMesh.Place(transform,collectionMesh,new(PatioRoute.FarCurb,0,3.97f));
             }
             var mesh=new StreetMesh();
@@ -334,7 +346,7 @@ namespace GrowingStreet
                 Walk w=walks[i];
                 var actor=w.actor;
                 if(i==2 && demonstration?.objective==TaskId.Pool) continue;
-                if(i==4 && exchangeTable && project.Number==12 && !onMission)
+                if(w==guestWalk && exchangeTable && project.Number==12 && !onMission)
                 {
                     WalkToExchange(w,now);
                     continue;

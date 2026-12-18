@@ -300,8 +300,8 @@ namespace GrowingStreet
                 foreach(int foot in new[]{-1,1})
                     Box(frame,"Leg",foot*.215f,.355f,side*.49f,.064f,.71f,.071f,"34675F");
             }
-            BakeBlocks(frame);
-            displayTray=new Mesh { name="Seed carrier" };
+            BakeBlocks(frame,stationMeshes);
+            displayTray=OwnStationMesh(new Mesh { name="Seed carrier" });
             StreetMesh.Place(exchangeTable,displayTray,Vector3.up*.776f);
             gift=Group(exchangeTable,"Shared seed envelope",Vector3.zero);
             Box(gift,"Envelope",0,.007f,0,.154f,.014f,.205f,"E7B762");
@@ -309,7 +309,7 @@ namespace GrowingStreet
             Ball(gift,"Bean mark",new(0,.017f,-.033f),new(.043f,.005f,.035f),"477E49");
             for(int i=-1;i<=1;i++)
                 Box(gift,"Date mark",i*.019f,.017f,.031f,.01f,.002f,.032f,"4F6551");
-            BakeBlocks(gift);
+            BakeBlocks(gift,stationMeshes);
             seedling=Group(exchangeTable,"Later growth",new(.105f,.776f,0));
             Shape(seedling,"Clay pot",PrimitiveType.Cylinder,new(0,.063f,0),new(.158f,.063f,.158f),"BB6441");
             Shape(seedling,"Soil",PrimitiveType.Cylinder,new(0,.126f,0),new(.134f,.006f,.134f),"573829");
@@ -317,7 +317,7 @@ namespace GrowingStreet
             foreach(int side in new[]{-1,1})
                 Ball(seedling,"First leaf",new(.045f*side,.272f,0),new(.126f,.028f,.064f),"72A446")
                     .localRotation=Quaternion.Euler(0,0,side*27);
-            BakeBlocks(seedling);
+            BakeBlocks(seedling,stationMeshes);
             fixtures=null;
             surveyAt=0;
             courseDirty=true;

@@ -381,7 +381,7 @@ if len(sys.argv)>1:
     assert hypot(stops[2][0]-stops[3][0],stops[2][1]-stops[3][1])>4
     ax,ay,az,ah=row(room,r'"Aerator",([-.\d]+)f,([.\d]+)f,([.\d]+)f,[.\d]+f,([.\d]+)f')
     basin_y,basin_z,basin_h,basin_d=row(room,r'"Basin",[-.\d]+f,([.\d]+)f,([.\d]+)f,[.\d]+f,([.\d]+)f,([.\d]+)f')
-    rx,ry,rz=row(room,r'"Basin ripple"\),new\(([-.\d]+)f,([.\d]+)f,([.\d]+)f')
+    rx,ry,rz=row(room,r'ripple=StreetMesh\.Place\(leakRoot,rippleMesh,new\(([-.\d]+)f,([.\d]+)f,([.\d]+)f')
     assert (rx,rz)==(ax,az) and basin_y+basin_h/2 < ry < ay-ah/2
     assert abs(rz-basin_z)+.108 < basin_d/2
     # C04 shares the market terrace, but its GPS belongs in the west aisle.

@@ -171,6 +171,9 @@ namespace GrowingStreet
             if(pathMesh) Destroy(pathMesh);
             if(repairMesh) Destroy(repairMesh);
             if(caseMesh) Destroy(caseMesh);
+            houseCues?.Release();
+            foreach(var mesh in stationMeshes) if(mesh) Destroy(mesh);
+            stationMeshes.Clear();
             foreach(var card in cards) if(card) { card.Release(); Destroy(card); }
             if(weather) Destroy(weather);
             Shader.SetGlobalFloat(NightId,0);

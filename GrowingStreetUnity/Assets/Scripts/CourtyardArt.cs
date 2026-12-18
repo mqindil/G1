@@ -161,7 +161,7 @@ namespace GrowingStreet
         }
 
         // Bake only the immutable neighborhood. Keep separate blocks for frustum culling.
-        internal static void BakeBlocks(Transform root)
+        internal static void BakeBlocks(Transform root,List<Mesh> owned=null)
         {
             var blocks=new Dictionary<(Material,int,int),List<CombineInstance>>();
             Matrix4x4 local=root.worldToLocalMatrix;
@@ -186,6 +186,7 @@ namespace GrowingStreet
             {
                 var host=Group(root,"Block / "+pair.Key.Item1.name,Vector3.zero);
                 var mesh=new Mesh { name="Street details" };
+                owned?.Add(mesh);
                 int count=0;
                 foreach(var part in pair.Value) count+=part.mesh.vertexCount;
                 if(count>65535) mesh.indexFormat=IndexFormat.UInt32;

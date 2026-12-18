@@ -359,7 +359,15 @@ namespace GrowingStreet
             readonly Transform rocker;
             Transform leakRoot,bead,ripple,maintenance;
             bool switchedOff;
-            Mesh packingMesh;
+            Mesh packingMesh,rippleMesh;
+
+            public void Release()
+            {
+                if(rippleMesh) Object.Destroy(rippleMesh);
+                if(packingMesh) Object.Destroy(packingMesh);
+                if(signMesh) Object.Destroy(signMesh);
+            }
+
             Transform carrier;
             int packingRevision=-1;
             Transform invitation;
@@ -406,7 +414,8 @@ namespace GrowingStreet
                     Vector3 a=Rim(i),b=Rim(i+1);
                     mesh.Panel(a*.81f,b*.81f,b,a,tint);
                 }
-                ripple=StreetMesh.Place(leakRoot,mesh.Finish("Basin ripple"),new(-1.565f,.875f,1.474f));
+                rippleMesh=mesh.Finish("Basin ripple");
+                ripple=StreetMesh.Place(leakRoot,rippleMesh,new(-1.565f,.875f,1.474f));
 
                 // Pin a work order to the timber jamb, away from the wet area.
                 maintenance=Group(leakRoot,"Reported to adult",new(-1.93f,1.39f,1.735f));
