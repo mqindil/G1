@@ -45,6 +45,7 @@ namespace GrowingStreet
         CharacterController body;
         Camera view;
         bool gardenReady,buildingGarden;
+        Bedroom.HouseCues houseCues;
         ScreenMode mode;
         Tool tool;
         bool arabic, first, busy, duel;
@@ -133,7 +134,7 @@ namespace GrowingStreet
             BuildHero();
             BuildBasket();
             BuildFamily();
-            bedroomDoor=Bedroom.Furnish(transform);
+            bedroomDoor=Bedroom.Furnish(transform,out houseCues);
             BuildYard();
             BuildOrchard();
             BuildDestinations();
@@ -662,6 +663,7 @@ namespace GrowingStreet
 #endif
             if(doubles.Count!=0) RestoreActors();
             SyncRepairBench();
+            houseCues.Sync(project,hero.position,!inLobby && !duel && !busy && mode==ScreenMode.Play,gardenAudio,pour);
             if(residents.Count>2) residents[2].SettleCane();
             UpdateDestination();
             if(view.cullingMask==0) return;

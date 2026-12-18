@@ -12,7 +12,7 @@ namespace GrowingStreet
             (-6.20f,-8.70f), // downstairs, facing the dining table
             (-1.23f,-17.13f), // west aisle of the repair bench, separate from the fruit counter
             (-7.90f,-8.59f), // dry floor outside the kitchen counter
-            (-3.70f,-8.75f), // lounge, separated from the sink
+            (-3.70f,-9.67f), // dry side facing the rocker on the stair wall
             (-6.20f,-7.84f), // inside the open door
             (-8.86f,-9.12f), // far end of the open lounge aisle
             (-11.70f,2.25f), // landward kerb
@@ -226,6 +226,18 @@ namespace GrowingStreet
                 Result="Box ready";
             }
             else Feedback=Prompt;
+        }
+
+        // Reporting schedules adult attention. Neither the report nor the
+        // light switch repairs the tap, including on the later visit home.
+        public bool Dripping=>Number>=5;
+        public const float DripPeriod=2.6f, FallTime=.18f;
+        public static (float height,float radius) DripAt(float phase)
+        {
+            // Three centimetre bead, from the aerator lip to the basin floor.
+            float t=Math.Clamp(phase/FallTime,0f,1f);
+            float ripple=(phase-FallTime)/.51f;
+            return (1.0465f-.1625f*t*t,ripple>=0 && ripple<1?.016f+.092f*ripple:0);
         }
 
         public bool AtLight { get; private set; }

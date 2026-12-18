@@ -123,21 +123,44 @@ static class StationTest
 
     static void C05()
     {
+        Check(!At(4).Dripping,"no advance warning before returning with the box");
+        for(int hz=24;hz<=120;hz+=6)
+        {
+            float previous=1.04651f;
+            bool seen=false;
+            for(int i=0;i<hz*CornerProject.DripPeriod;i++)
+            {
+                float time=(float)i/hz;
+                var drop=CornerProject.DripAt(time);
+                Check(drop.height<=previous && drop.height>=.88399f,"aerator to sink");
+                Check(drop.radius<=.108f && (drop.radius==0 || time>=CornerProject.FallTime),"contained impact");
+                if(drop.radius>0) seen=true;
+                previous=drop.height;
+            }
+            Check(seen && Math.Abs(previous-.884f)<.00001f,"visible even muted");
+        }
         foreach(bool lampFirst in new[]{false,true})
         foreach(bool delegateBoth in new[]{false,true})
         {
             var p=At(5);
+            Check(p.Dripping && !p.Reported && !p.LightOff,"two starting cues");
             if(lampFirst) p.OtherRoom();
+            var here=CornerProject.Stops[p.Stop];
+            var other=CornerProject.Stops[lampFirst?2:3];
+            Check(p.InRange(here.x,0,here.z) && !p.InRange(here.x,2.89f,here.z) &&
+                !p.InRange(other.x,0,other.z),"separate dry approach and sink");
             void Tap(int i)=>p.Act(i,p.Revision);
             if(delegateBoth) Tap(3);
             else
             {
-                if(lampFirst) { Tap(2); Check(!p.Reported,"independent leak"); }
+                if(lampFirst) { Tap(2); Check(p.Dripping && !p.Reported && p.LightOff,"independent leak"); }
                 Tap(2); Check(!p.Finished && p.Stop==2,"no switch at sink");
                 Tap(0); Tap(1);
                 if(!lampFirst) { Check(!p.LightOff && p.Stop==3,"independent light"); Tap(2); }
             }
             Check(p.Finished && p.Reported && p.LightOff,"two safe actions");
+            p.Advance();
+            Check(p.Number==6 && p.Dripping && p.Reported && p.LightOff,"report is not a repair");
         }
         Console.WriteLine("C05 passed");
     }

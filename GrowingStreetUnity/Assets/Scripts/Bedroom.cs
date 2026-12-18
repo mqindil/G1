@@ -91,7 +91,7 @@ namespace GrowingStreet
             return cushion;
         }
 
-        static void FamilyRoom(Transform hall)
+        static Light FamilyRoom(Transform hall)
         {
             const string wood="AD734C", linen="F1DFC8", paint="336E68", brass="DBAE62";
             // Store tall pieces against the blind section of the west wall.
@@ -162,16 +162,16 @@ namespace GrowingStreet
             var fixture=Group(hall,"Dining pendant",new(1.47f,2.29f,.527f));
             Box(fixture,"Flex",0,.253f,0,.018f,.403f,.018f,"344647");
             Shape(fixture,"Shade",PrimitiveType.Cylinder,Vector3.zero,new(.41f,.103f,.41f),paint);
-            Shape(fixture,"Diffuser",PrimitiveType.Cylinder,Vector3.down*.105f,new(.377f,.006f,.377f),"FFE6AD");
             var lamp=Group(fixture,"Warm fill",Vector3.down*.19f).gameObject.AddComponent<Light>();
             lamp.type=LightType.Point;
             lamp.color=ColorOf("FFEDCE");
             lamp.intensity=.91f;
             lamp.range=4.45f;
             lamp.shadows=LightShadows.None;
+            return lamp;
         }
 
-        static void Hall(Transform world)
+        static Light Hall(Transform world)
         {
             var hall=Group(world,"Garden hall",Origin);
             const string oak="88583A", trim="F2DFC0", blue="326B68";
@@ -224,8 +224,9 @@ namespace GrowingStreet
                 Box(hall,"Landscape",-.47f+.57f*i,1.54f,-1.143f,.4f,.425f,.011f,i==1?blue:"94C8CC");
                 Ball(hall,"Sun",new(-.53f+.57f*i,1.598f,-1.13f),new(.132f,.132f,.018f),"FFCC77");
             }
-            FamilyRoom(hall);
+            var pendant=FamilyRoom(hall);
             BakeBlocks(hall);
+            return pendant;
         }
 
         static void MakeBed(Transform room,Vector3 position,float width,string cover,bool shared)
@@ -344,9 +345,105 @@ namespace GrowingStreet
             StreetMesh.Place(room,weave.Finish("Brothers' runner"),new(-1.98f,.014f,1.86f));
         }
 
-        public static Transform Furnish(Transform world)
+        public sealed class HouseCues
         {
-            Hall(world);
+            float nextDrop;
+            readonly Transform world;
+            readonly Light hallLight;
+            readonly Renderer diffuser;
+            readonly Transform rocker;
+            Transform leakRoot,bead,ripple,maintenance;
+            bool switchedOff;
+
+            public HouseCues(Transform root,Light pendant)
+            {
+                world=root;
+                // Keep these moving parts outside the baked geometry. The light
+                // belongs to the existing pendant, never to a second fixture.
+                hallLight=pendant;
+                diffuser=Shape(pendant.transform.parent,"Diffuser",PrimitiveType.Cylinder,
+                    Vector3.down*.105f,new(.377f,.006f,.377f),"FFE6AD").GetComponent<Renderer>();
+                var plate=Group(world,"Lounge switch",Origin+new Vector3(2.50f,1.10f,-1.169f));
+                Box(plate,"Rocker surround",0,0,0,.162f,.212f,.03f,"EEE2C7");
+                rocker=Box(plate,"Rocker",0,0,.027f,.096f,.138f,.044f,"28655E");
+                Box(plate,"Switch mark",0,.085f,.017f,.043f,.009f,.005f,"BD893C");
+                SetHouseLight(false);
+            }
+
+            void SetHouseLight(bool off)
+            {
+                switchedOff=off;
+                hallLight.enabled=!off;
+                rocker.localRotation=Quaternion.Euler(off?14:-14,0,0);
+                diffuser.sharedMaterial=Paint(off?"857E73":"FFE6AD");
+            }
+
+            void FitLeak()
+            {
+                leakRoot=Group(world,"Kitchen leak",Origin);
+                bead=Ball(leakRoot,"Water bead",Vector3.zero,Vector3.one*.03f,"7DE9FA");
+                var mesh=new StreetMesh();
+                Color32 tint=ColorOf("AFF5FF");
+                Vector3 Rim(int i)
+                {
+                    float angle=i*Mathf.PI/10;
+                    return new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
+                }
+                for(int i=0;i<20;i++)
+                {
+                    Vector3 a=Rim(i),b=Rim(i+1);
+                    mesh.Panel(a*.81f,b*.81f,b,a,tint);
+                }
+                ripple=StreetMesh.Place(leakRoot,mesh.Finish("Basin ripple"),new(-1.565f,.875f,1.474f));
+
+                // Pin a work order to the timber jamb, away from the wet area.
+                maintenance=Group(leakRoot,"Reported to adult",new(-1.93f,1.39f,1.735f));
+                Box(maintenance,"Clip",0,.081f,.026f,.022f,.025f,.027f,"285551");
+                Box(maintenance,"Service tag",0,0,0,.175f,.214f,.026f,"EBAE44");
+                Ball(maintenance,"Pin",new(0,.081f,-.016f),Vector3.one*.019f,"285551");
+                var tool=Group(maintenance,"Spanner",new(0,-.012f,-.018f));
+                tool.localRotation=Quaternion.Euler(0,0,-35);
+                Box(tool,"Shaft",0,-.012f,0,.024f,.124f,.011f,"285551");
+                Box(tool,"Jaw",0,.042f,0,.074f,.018f,.011f,"285551");
+                foreach(int side in new[]{-1,1})
+                    Box(tool,"Prong",side*.028f,.063f,0,.018f,.024f,.011f,"285551");
+            }
+
+            public void Sync(CornerProject project,Vector3 observer,bool playing,AudioSource audio,AudioClip pour)
+            {
+                if(switchedOff!=project.LightOff) SetHouseLight(project.LightOff);
+                if(!project.Dripping) return;
+                Vector3 tap=new(-1.565f,1.0465f,1.474f);
+                float distance=Vector3.Distance(observer,Origin+tap);
+                bool near=distance<6 && playing;
+                if(!near)
+                {
+                    if(leakRoot && leakRoot.gameObject.activeSelf) leakRoot.gameObject.SetActive(false);
+                    return;
+                }
+                if(!leakRoot) FitLeak();
+                if(!leakRoot.gameObject.activeSelf) leakRoot.gameObject.SetActive(true);
+                if(maintenance.gameObject.activeSelf!=project.Reported) maintenance.gameObject.SetActive(project.Reported);
+                float now=Time.unscaledTime;
+                float phase=Mathf.Repeat(now,CornerProject.DripPeriod);
+                var frame=CornerProject.DripAt(phase);
+                bool falling=phase<CornerProject.FallTime;
+                if(bead.gameObject.activeSelf!=falling) bead.gameObject.SetActive(falling);
+                if(falling) bead.localPosition=new Vector3(tap.x,frame.height,tap.z);
+                bool spreading=frame.radius>0;
+                if(ripple.gameObject.activeSelf!=spreading) ripple.gameObject.SetActive(spreading);
+                if(spreading) ripple.localScale=Vector3.one*frame.radius;
+                if(spreading && phase<CornerProject.FallTime+.13f && now>=nextDrop && pour && audio)
+                {
+                    nextDrop=now+CornerProject.DripPeriod*.9f;
+                    audio.PlayOneShot(pour,.17f/(1+distance));
+                }
+            }
+        }
+
+        public static Transform Furnish(Transform world,out HouseCues cues)
+        {
+            cues=new HouseCues(world,Hall(world));
             var room=Group(world,"Hamza's room",Upstairs);
             const string wood="875538", teal="287872", cream="FFEBC4";
             // A single wood surface replaces nearly coplanar plank and rug layers.

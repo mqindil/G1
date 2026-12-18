@@ -44,6 +44,14 @@ The initial approach was isolated by the seat and desks on the 25 cm grid. Short
 
 ## C05 · Trace the drip and report it independently of the light
 
+18 Dec, after `50166ade12d6cba41f2a3d2f0986a3495f802f79`. The real dining pendant now switches with a rocker on the stair wall. Follow the dry approach to (-3.70, -9.67). A falling bead, expanding ring and reused local water sound mark the aerator. Reporting clips a spanner tag to the jamb. Switching off or reporting does not fix the leak. The active report and light state continue through the return visit within this session. The last action leaves 1.25 seconds for the outcome before the recap. Both choices still use the existing touch cards. Adult service and grade-specific follow-up are pending.
+
+On phone choose دور على التنقيط → أوضة فاضية → اطفي النور first. Approach the sink with sound muted. Watch a drop hit the basin, inspect, then بلّغ عن التنقيط. Expect a yellow service tag and one recap. Revisit after Continue. In separate sessions try reporting first and اطلب المساعدة للاتنين. Neither route should remove the drip. Check sightlines, response time and audio in Unity.
+
+Offline C05 tests cover both orders, delegation, wrong floor, range, 17 sample rates from 24 to 120 Hz and the C06 handoff. All 6,408 trips, 369,668 links, 20 quay traces, 24 UI walks and five map sizes passed. Geometry was checked against source dimensions. No Unity binding or runtime test.
+
+Historical implementation follows.
+
 Parent `618623bbb75edd6c9a2e3bf55dc0f05707c48d7c`. Continue → Find the drip. Approach the marked dry kitchen floor. Tap the water icon to inspect, then Report the leak. At the second location tap Switch off. Empty room reverses the order before starting. Ask for both delegates both jobs. The pulse and reused water sound persist until the report activity ends. Reported never means repaired. This interaction uses a local lamp symbol on the dry side of the lounge, not a live electrical prop. Both orders, delegation, rejected remote switch taps and 3,852 route trips passed.
 
 Offline — C05 station tests plus preceding station regressions passed. 406 atlas cells and 200 live labels passed. Engine layout and touch still need Android.

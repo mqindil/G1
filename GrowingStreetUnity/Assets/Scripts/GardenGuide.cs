@@ -147,14 +147,14 @@ namespace GrowingStreet
             ClearProjectInput();
         }
 
-        float showLoadUntil;
+        float showLoadUntil, showReportUntil;
         bool ReadProject()
         {
-            DripCue();
             if(!onMission && !duel && !busy) project.ResumeFromMeal(StreetProgress>=3);
             if(!projectOpen && project.Finished && !busy && mode==ScreenMode.Play && !duel && !onMission)
             {
                 if(project.Number==4 && Time.unscaledTime<showLoadUntil) return true;
+                if(project.Number==5 && Time.unscaledTime<showReportUntil) return true;
                 project.CopyTo(recap);
                 return recap.Showing!=0;
             }
@@ -180,6 +180,7 @@ namespace GrowingStreet
             if(project.Number>=3 && !AtProject) { CloseProject(); return; }
             int before=project.Stop;
             project.Act(slot,revision);
+            if(project.Number==5 && project.Finished) showReportUntil=Time.unscaledTime+1.25f;
             ClearProjectInput();
             if(project.Finished || project.Stop!=before || (project.Number==4 && project.PegChecked)) CloseProject();
         }
@@ -308,18 +309,6 @@ namespace GrowingStreet
             var hole=Area(box,.83f,.416f,0,0).center;
             Fill(Around(hole,.355f*h),Ink,fit==0?0:.18f*h);
             if(fitted) Fill(Around(hole,.26f*h),Mint,fit==0?0:.13f*h);
-        }
-
-        float nextDrop;
-        void DripCue()
-        {
-            if(project.Number!=5 || !OnProjectRoute || busy || mode!=ScreenMode.Play ||
-                !pour || Time.unscaledTime<nextDrop) return;
-            var sink=CornerProject.Stops[2];
-            float distance=Flat(hero.position,new Vector3(sink.x,0,sink.z));
-            if(distance>6) return;
-            nextDrop=Time.unscaledTime+2.6f;
-            gardenAudio.PlayOneShot(pour,.17f/(1+distance));
         }
 
         void Drop(Rect r)

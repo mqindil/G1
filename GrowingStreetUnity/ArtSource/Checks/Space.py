@@ -362,6 +362,15 @@ if len(sys.argv)>1:
     section=Path('Assets/Scripts/LessonSequence.cs').read_text().split('[] Stops=',1)[1].split('};',1)[0]
     stops=[tuple(map(float,item)) for item in re.findall(r'\(([-\d.]+)f,([-\d.]+)f\)',section)]
     assert len(stops)==13
+    sx,sy,sz=row(room,r'"Lounge switch",Origin\+new Vector3\(([-.0-9]+)f,([.0-9]+)f,([-.0-9]+)f')
+    assert abs(sz-.015-(-1.23+.094/2))<.002 and sy<1.18
+    assert .55<hypot(hx+sx-stops[3][0],hz+sz-stops[3][1])<.74
+    assert hypot(stops[2][0]-stops[3][0],stops[2][1]-stops[3][1])>4
+    ax,ay,az,ah=row(room,r'"Aerator",([-.\d]+)f,([.\d]+)f,([.\d]+)f,[.\d]+f,([.\d]+)f')
+    basin_y,basin_z,basin_h,basin_d=row(room,r'"Basin",[-.\d]+f,([.\d]+)f,([.\d]+)f,[.\d]+f,([.\d]+)f,([.\d]+)f')
+    rx,ry,rz=row(room,r'"Basin ripple"\),new\(([-.\d]+)f,([.\d]+)f,([.\d]+)f')
+    assert (rx,rz)==(ax,az) and basin_y+basin_h/2 < ry < ay-ah/2
+    assert abs(rz-basin_z)+.108 < basin_d/2
     # C04 shares the market terrace, but its GPS belongs in the west aisle.
     bx,by,bz=row(Path('Assets/Scripts/StreetDetails.cs').read_text(),
                  r'RepairBase=Stand\+new Vector3\(([-.0-9]+)f,([.0-9]+)f,([-.0-9]+)f')
