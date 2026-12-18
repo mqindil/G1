@@ -331,7 +331,8 @@ namespace GrowingStreet
                     Block(o.x,o.z+1.83f,1.21f,.65f,Mint);
                     Block(6.68f,-9.16f,6,4.36f,RoofTint);
                     Block(-5.15f,8.83f,3.4f,3.65f,RoofTint);
-                    Block(1.45f,-16.74f,2.76f,.92f,WoodTint);
+                    Block(StreetDetails.Stand.x,StreetDetails.Stand.z,2.76f,.92f,WoodTint);
+                    Block(StreetDetails.RepairBase.x,StreetDetails.RepairBase.z,.54f,1.84f,WoodTint);
                     Block(2.49f,-10.23f,.65f,.85f,WoodTint);
                     Block(Plot.x-1.72f,Plot.z,6.68f,2.51f,WoodTint);
                     if(Step>=TaskId.Cover) Block(Plot.x,Plot.z,.67f,.67f,Mint);

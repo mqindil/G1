@@ -101,13 +101,22 @@ static class StationTest
         {
             var p=At(4,grade);
             void Tap(int i)=>p.Act(i,p.Revision);
-            Tap(4); Check(!p.Finished,"no load before inspection");
+            Check(p.InRange(-1.23f,.032f,-17.13f) && !p.InRange(1.45f,.032f,-15.49f),"repair aisle only");
+            Tap(4); Check(!p.Finished && !p.PegSeated && !p.PegChecked,"no load before inspection");
             Tap(0); Tap(1-p.Fit);
             Check(p.Phase==1 && p.Rejected!=p.Fit,"mismatched piece outside");
             if(spare) Tap(2);
-            else { Tap(p.Fit); Tap(4); Check(!p.BoxReady,"adult first"); Tap(3); }
+            else
+            {
+                Tap(p.Fit);
+                Check(p.PegSeated && !p.PegChecked,"test fit before fastening");
+                Tap(4); Check(!p.BoxReady,"adult first"); Tap(3);
+            }
+            Check(p.PegChecked && p.PegSeated && !p.BoxReady,"ready for light load");
             Tap(4); Tap(4);
             Check(p.BoxReady && p.Spare==spare && p.Finished,"two safe carriers");
+            p.Advance();
+            Check(p.BoxReady && p.PegChecked && p.Spare==spare,"retain tested carrier");
         }
         Console.WriteLine("C04 passed");
     }

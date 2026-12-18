@@ -10,7 +10,7 @@ namespace GrowingStreet
         public static readonly (float x,float z)[] Stops=
         {
             (-6.20f,-8.70f), // downstairs, facing the dining table
-            (1.45f,-15.49f), // vendor’s existing clear counter approach
+            (-1.23f,-17.13f), // west aisle of the repair bench, separate from the fruit counter
             (-7.90f,-8.59f), // dry floor outside the kitchen counter
             (-3.70f,-8.75f), // lounge, separated from the sink
             (-6.20f,-7.84f), // inside the open door
@@ -198,6 +198,9 @@ namespace GrowingStreet
         public bool BoxReady { get; private set; }
         public int Fit { get; private set; }
         public int Rejected { get; private set; }=-1;
+        // The box stays at the workshop through inspection and the load test.
+        public bool PegSeated=>BoxReady || (Number==4 && Phase>=2);
+        public bool PegChecked=>BoxReady || (Number==4 && Phase>=3);
         void Repair(int slot)
         {
             if(Phase==0 && slot==0) Phase=1;

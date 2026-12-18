@@ -169,6 +169,8 @@ namespace GrowingStreet
             if(owner!=this) return;
             owner=null;
             if(pathMesh) Destroy(pathMesh);
+            if(repairMesh) Destroy(repairMesh);
+            if(caseMesh) Destroy(caseMesh);
             foreach(var card in cards) if(card) { card.Release(); Destroy(card); }
             if(weather) Destroy(weather);
             Shader.SetGlobalFloat(NightId,0);

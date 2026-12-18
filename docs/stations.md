@@ -1,6 +1,6 @@
 # A corner for a neighbour · V2
 
-Follow the approved 17 December V2, using V1 for dialogue and supporting detail. Work from feature/maadi-restoration. In GitHub use History on this file for the exact ordered station commits. A revision cannot embed its own hash. Keep the lobby's ten provisional map locations separate from these twelve story stations. Keep child data off the network.
+Follow the approved 17 December V2, using V1 for dialogue and supporting detail. Work from feature/maadi-restoration. In GitHub use History on this file for the exact ordered station commits. A revision cannot embed its own hash. The district now maps all twelve story stations. Use live approaches for route endpoints. Keep child data off the network.
 
 ## Starting point
 
@@ -36,9 +36,11 @@ Offline — C03 station tests plus preceding station regressions passed. 406 atl
 
 ## C04 · Restore the carrying box or test a sound spare
 
-Parent `2d32f59bbaf240cac61f6d20b56f6c0ebd15a7c8`. From the table tap Continue. Follow the route to the existing vendor counter. Check the box → tap the loose box → try the other shape, then the matching shape → Ask for repair → Try a light load. Or Use a spare after inspection. The model rejects a bad fit, requires adult confirmation and shows the successful light load on the receipt. Both routes, both end grades, premature loading and duplicate taps passed with 3,372 surveyed trips. The model substitutes for a new workshop and does not represent a physical donation. A separate shop, actor placement and donation inventory would need design and scene review.
+Original C04 parent `2d32f59bbaf240cac61f6d20b56f6c0ebd15a7c8`. Updated after the character pass `d9da33e2ed21f303274854300ddc335d3e482158`. Use the [workbench on the west side of the market](validation/repair-bench.jpg), not the fruit interaction. Blender review of actual procedural triangles with static support proxies and approximate lighting. Run `python3 ArtSource/Checks/BenchReview.py --render` from GrowingStreetUnity with .NET 8 and Blender. Omit the flag for geometry checks only. 1,560 triangles in this loaded example. Only the carrier mesh updates on a change in fit, approval, spare or load.
 
-Offline — C04 station tests plus preceding station regressions passed. 406 atlas cells and 193 live labels passed. Engine layout and touch still need Android.
+Phone check after C03 → Continue → follow 04 past the recycling desks to the bench. Face the case. Check the box → tap it → try the other shape → matching shape → Ask for repair. The overlay closes on adult confirmation. Walk away, then back. Try a light load must only work near the bench. Expect a visible parcel, short supported slide, one recap and the route to the sink. In another session take Use a spare instead. Expect a teal checked carrier. In Arabic use افحص الصندوق → اطلب تصليحه or خد البديل السليم → جرّب حاجة خفيفة. Try a rapid second press. The earlier lunch interaction must remain independent.
+
+The initial approach was isolated by the seat and desks on the 25 cm grid. Shortening and moving the seat opened the west passage without changing player radius, route rules or desk locations. Four geometry combinations, 24 simulated profile to C12 paths across two languages, remote and repeat load rejection, 6,408 trips and 368,984 links passed offline. No Unity play. The inset work area reuses an existing plinth. Part matching is still illustrated. The check is simulated without an adult performance. No dedicated workshop interior, donation inventory or carried box yet.
 
 ## C05 · Trace the drip and report it independently of the light
 
@@ -103,7 +105,7 @@ The same session carries the box, bag choice, crossing assistance and shaded or 
 | C01 | World restoration, pump, fig, four handoffs and two receipts | Check envelope cues, comparison recovery and timing in play |
 | C02 | Bed interaction, sample card and harvest | Sample is optional and separate from bed state |
 | C03 | Market, meal gate, table portions and compost start | No persistent compost maturation |
-| C04 | Counter route, matching, spare and test | Repair and adult approval are illustrated |
+| C04 | Bench route, physical box, fitting, spare and load | Matching and adult approval use cards. Verify framing and contact in motion. |
 | C05 | Sink and light routes, report and switch | No physical repair simulation |
 | C06 | Packing, borrowing and three slots | Session model, no persistent inventory change |
 | C07 | Sign position and light comparison | Diagram, no measured light or world sign placement |

@@ -76,6 +76,145 @@ namespace GrowingStreet
             westRight=Hinge(west,1);
         }
 
+        Mesh repairMesh, caseMesh;
+        Transform testedCase;
+        int benchRevision=-1, benchState=-1;
+
+        void SyncRepairBench()
+        {
+            // Test the loaded carrier along the tabletop. Local left is world
+            // -Z. Keep the base supported and stop short of the sample rack.
+            if(testedCase && showLoadUntil>0)
+            {
+                float t=Mathf.Clamp01((Time.unscaledTime-showLoadUntil+1.25f)/1.08f);
+                float slide=Mathf.Sin(Mathf.PI*t);
+                testedCase.localPosition=StreetDetails.RepairBase+Vector3.back*(.21f*slide*slide);
+                if(t>=1) showLoadUntil=0;
+            }
+            if(benchRevision==project.Revision) return;
+            benchRevision=project.Revision;
+            int state=project.Fit + (project.PegSeated?2:0) + (project.PegChecked?4:0)
+                + (project.Spare?8:0) + (project.BoxReady?16:0);
+            if(benchState==state) return;
+            if(!repairMesh)
+            {
+                var fittings=new StreetMesh();
+                RepairJoinery(fittings,null);
+                repairMesh=fittings.Finish("Market repair bench");
+                caseMesh=new Mesh { name="Light load test" };
+                var stand=StreetMesh.Place(scenery,repairMesh,StreetDetails.RepairBase);
+                testedCase=StreetMesh.Place(scenery,caseMesh,StreetDetails.RepairBase);
+                testedCase.localRotation=stand.localRotation=Quaternion.Euler(0,-90,0);
+            }
+            var mesh=new StreetMesh();
+            RepairJoinery(mesh,project);
+            mesh.WriteTo(caseMesh);
+            benchState=state;
+        }
+
+        // Local +Z faces the child. Only the carrier changes with the activity.
+        static void RepairJoinery(StreetMesh mesh,CornerProject model)
+        {
+            const string wood="A56B42", dark="74442F", trim="D29E63", iron="324B48", brass="E5B354";
+            void Board(float x,float y,float z,float w,float h,float d,string tint)
+            {
+                Color32 c=ColorOf(tint);
+                Vector3 a=new(x-w/2,y-h/2,z+d/2), b=new(x+w/2,y-h/2,z+d/2);
+                Vector3 u=Vector3.up*h, v=Vector3.back*d;
+                mesh.Panel(a,b,b+u,a+u,c);
+                mesh.Panel(b+v,a+v,a+v+u,b+v+u,c);
+                mesh.Panel(a+v,a,a+u,a+u+v,c);
+                mesh.Panel(b,b+v,b+u+v,b+u,c);
+                mesh.Panel(a+u,b+u,b+u+v,a+u+v,c);
+                mesh.Panel(a+v,b+v,b,a,c);
+            }
+            void Pin(float x,float y,float z,float r,float depth,string tint)
+            {
+                Color32 c=ColorOf(tint);
+                Vector3 centre=new(x,y,z), axis=Vector3.back*depth;
+                Vector3 Edge(int i)
+                {
+                    float angle=i*Mathf.PI/6;
+                    return centre+new Vector3(Mathf.Cos(angle)*r,Mathf.Sin(angle)*r,0);
+                }
+                for(int i=0;i<12;i++)
+                {
+                    Vector3 a=Edge(i), b=Edge(i+1);
+                    mesh.Triangle(centre,a,b,c);
+                    mesh.Panel(a,a+axis,b+axis,b,c);
+                }
+            }
+
+            if(model==null)
+            {
+                Board(0,.02f,0,1.84f,.04f,.54f,trim);
+                for(int i=-1;i<=1;i++)
+                {
+                    Board(i*.59f,-.14f,.277f,.565f,.21f,.014f,dark);
+                    Board(i*.59f,-.14f,.293f,.54f,.184f,.018f,wood);
+                    Board(i*.59f,-.12f,.319f,.14f,.03f,.034f,iron);
+                }
+                // The solid board behind these tools is part of the market survey.
+                for(int i=0;i<6;i++)
+                {
+                    float x=-.715f+.286f*i;
+                    Board(x,.56f,-.211f,.278f,.93f,.014f,i%2==0?wood:"B5794D");
+                    Pin(x,.854f,-.131f,.014f,.073f,brass);
+                    Board(x,.83f,-.136f,.018f,.047f,.01f,iron);
+                    Board(x,.809f,-.163f,.018f,.012f,.049f,iron);
+                    Board(x,.635f,-.169f,.038f,.25f,.032f,i%2==0?trim:iron);
+                    Board(x,.53f,-.169f,.047f,.05f,.041f,dark);
+                    if(i%3==0)
+                    {
+                        Board(x,.789f,-.17f,.187f,.058f,.059f,iron);
+                        Board(x-.087f,.789f,-.17f,.038f,.073f,.067f,"607876");
+                    }
+                    else if(i%3==1)
+                    {
+                        Board(x,.78f,-.17f,.147f,.039f,.048f,iron);
+                        for(int side=-1;side<=1;side+=2)
+                            Board(x+.052f*side,.814f,-.17f,.043f,.057f,.048f,iron);
+                    }
+                    else
+                    {
+                        Board(x,.78f,-.17f,.115f,.04f,.046f,trim);
+                        Board(x,.666f,-.147f,.053f,.177f,.016f,brass);
+                        for(int tick=0;tick<7;tick++)
+                            Board(x-.012f,.594f+tick*.023f,-.137f,tick%2==0?.028f:.015f,.004f,.004f,dark);
+                    }
+                }
+                Board(0,1.047f,-.202f,1.81f,.046f,.118f,dark);
+                // Two spare blanks on a low rack. The tested box gains its pin
+                // only on a correct fit, or when an adult supplies a sound spare.
+                Board(-.43f,.144f,.025f,.625f,.208f,.05f,iron);
+                Board(-.566f,.146f,.071f,.118f,.118f,.042f,brass);
+                Pin(-.291f,.146f,.092f,.059f,.042f,brass);
+                return;
+            }
+            string stain=model.Spare?"397D73":wood;
+            Board(.42f,.056f,.058f,.568f,.032f,.278f,dark);
+            for(int side=-1;side<=1;side+=2)
+                for(int row=0;row<3;row++)
+                    Pin(.42f+side*.238f,.101f+.062f*row,.198f,.007f,.004f,brass);
+            for(int side=-1;side<=1;side+=2)
+            {
+                Board(.42f+side*.267f,.164f,.058f,.034f,.184f,.272f,stain);
+                for(int row=0;row<3;row++)
+                    Board(.42f,.101f+.062f*row,.058f+side*.121f,.5f,.058f,.03f,stain);
+                Board(.42f+side*.211f,.258f,.214f,.04f,.26f,.034f,trim);
+            }
+            Board(.42f,.404f,.214f,.462f,.032f,.034f,dark);
+            Pin(.209f,.166f,.242f,.024f,.011f,brass);
+            string peg=model.PegChecked?"7BE0BE":model.PegSeated?brass:"33241B";
+            if(model.Fit==0) Board(.631f,.166f,.24f,.064f,.064f,.018f,peg);
+            else Pin(.631f,.166f,.249f,.032f,.018f,peg);
+            if(model.BoxReady)
+            {
+                Board(.42f,.188f,.056f,.216f,.232f,.106f,"F6E4BB");
+                Board(.42f,.188f,.111f,.043f,.23f,.004f,"448F68");
+            }
+        }
+
         static bool BlocksGate(Vector3 point)
         {
             float z=point.z-StreetDetails.GateZ;

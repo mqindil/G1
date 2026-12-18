@@ -176,7 +176,7 @@ public sealed partial class GardenGame {
         for(int n=3;n<=12;n++){
             int[] path=n switch {
                 3=>grade==6?new[]{0,1,2,3,4,5}:new[]{0,1,3,4,5},
-                4=>new[]{0,1-project.Fit,project.Fit,3,4},
+                4=>(ar==(width==640))?new[]{0,1-project.Fit,2}:new[]{0,1-project.Fit,project.Fit,3},
                 5=>new[]{0,1,2},6=>new[]{1,0,1,2,7},
                 7=>grade>=5?new[]{1,3,0,2,3}:new[]{1,3},
                 8=>new[]{0,1,3},9=>new[]{0,1,2,4},
@@ -186,6 +186,16 @@ public sealed partial class GardenGame {
                     .Concat(new[]{1,0,1,2,6,7,7}).ToArray()
             };
             foreach(int slot in path) Tap(920+slot);
+            if(n==4) {
+                if(projectOpen || !project.PegChecked || project.BoxReady) throw new Exception("return to bench");
+                AtProject=false; OpenProject();
+                if(project.BoxReady) throw new Exception("distant load");
+                AtProject=true; OpenProject();
+                int revision=project.Revision;
+                OpenProject();
+                if(projectOpen || !project.BoxReady || project.Spare!=(ar==(width==640)) || project.Revision!=revision ||
+                    showLoadUntil<=Time.unscaledTime) throw new Exception("bench test repeated");
+            }
             if(!project.Finished || project.Number!=n) throw new Exception("Blocked at C"+n);
             project.CopyTo(recap);
             foreach(var line in recap.Lines) Label(line.Caption);

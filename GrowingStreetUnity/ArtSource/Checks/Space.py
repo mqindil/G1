@@ -29,7 +29,9 @@ for side in (-1,1):
  rect('rail return',side*3.32,-(end+18.73)/2,.342,18.73-end-.36)
  rect('road tree',side*3.76,-14.33,.35,.35)
 rect('market curb',0,-18.73,6.64-.36,.342)
-rect('seat',-2.46,-16.16,.61,2.06)
+seat=re.search(r'"Market bench",new Vector3\(([-.0-9]+)f,0,([-.0-9]+)f',s)
+seat_size=re.search(r'Box\(seat,"Seat",0,[.0-9]+f,0,([.0-9]+)f,[.0-9]+f,([.0-9]+)f',s)
+rect('seat',*map(float,seat.groups()+seat_size.groups()))
 for side in [-1,1]:
  rect('garden strip',side*6.55,-1,1.33,7.4)
  for i in range(3):rect('light',side*10.27,-4.74+i*2.39 if side<0 and i<2 else -9.8+i*8.48,.24,.24)
@@ -329,7 +331,15 @@ if len(sys.argv)>1:
         fixtures.append([sign*span,market_gate-.48,.056,.49])
     section=Path('Assets/Scripts/LessonSequence.cs').read_text().split('[] Stops=',1)[1].split('};',1)[0]
     stops=[tuple(map(float,item)) for item in re.findall(r'\(([-\d.]+)f,([-\d.]+)f\)',section)]
-    assert stops
+    assert len(stops)==13
+    # C04 shares the market terrace, but its GPS belongs in the west aisle.
+    bx,by,bz=row(Path('Assets/Scripts/StreetDetails.cs').read_text(),
+                 r'RepairBase=Stand\+new Vector3\(([-.0-9]+)f,([.0-9]+)f,([-.0-9]+)f')
+    stand=pt("Stand")
+    bench=(stand[0]+bx,stand[1]+bz)
+    assert abs(by-.032-.76)<1e-6
+    assert .84 < bench[0]-stops[1][0] < 1.1 and abs(bench[1]+.42-stops[1][1])<.16
+    assert hypot(stand[0]-stops[1][0],stand[1]+1.25-stops[1][1])>2
     for target in stops: assert gap(*target)[0]>.34,(target,gap(*target))
     print(len(stops),'station approaches clear')
     cases=[]

@@ -64,7 +64,16 @@ namespace GrowingStreet
                 if(project.Reported) Icon(Around(Area(r,.93f,.25f,0,0).center,h*.066f),Glyph.Check,Mint);
             }
             if(AtProject)
-                Button(Area(r,.61f,.811f,.363f,.166f),949,null,project.Prompt,OpenProject,true);
+            {
+                if(project.Number==4 && project.PegChecked)
+                {
+                    var status=Area(r,.35f,.168f,.38f,.112f);
+                    Plate(status,Panel,Edge,h*.024f);
+                    DrawText(status,null,project.BoxReady?"Box ready":"Adult checked",h*.044f,Mint,true);
+                }
+                if(!project.Finished)
+                    Button(Area(r,.61f,.811f,.363f,.166f),949,null,project.Prompt,OpenProject,true);
+            }
             else
             {
                 WalkRangeForProject(r);
@@ -102,9 +111,18 @@ namespace GrowingStreet
 
         void OpenProject()
         {
-            if(duel || busy || mode!=ScreenMode.Play || carrying || !story.ReadyForNextLevel) return;
+            if(project.Finished || duel || busy || mode!=ScreenMode.Play || carrying || !story.ReadyForNextLevel) return;
             if(project.Number>=3 && !AtProject) return;
             StopMoving();
+            // The final test is a world action at the actual bench. The
+            // child can move, turn or leave after the adult's safety check.
+            if(project.Number==4 && project.PegChecked && !project.Finished)
+            {
+                project.Act(4,project.Revision);
+                if(project.BoxReady) showLoadUntil=Time.unscaledTime+1.25f;
+                ClearProjectInput();
+                return;
+            }
             if(project.Visiting && project.WalkingHome)
             {
                 project.Visit(false);
@@ -129,12 +147,14 @@ namespace GrowingStreet
             ClearProjectInput();
         }
 
+        float showLoadUntil;
         bool ReadProject()
         {
             DripCue();
             if(!onMission && !duel && !busy) project.ResumeFromMeal(StreetProgress>=3);
             if(!projectOpen && project.Finished && !busy && mode==ScreenMode.Play && !duel && !onMission)
             {
+                if(project.Number==4 && Time.unscaledTime<showLoadUntil) return true;
                 project.CopyTo(recap);
                 return recap.Showing!=0;
             }
@@ -161,7 +181,7 @@ namespace GrowingStreet
             int before=project.Stop;
             project.Act(slot,revision);
             ClearProjectInput();
-            if(project.Finished || project.Stop!=before) CloseProject();
+            if(project.Finished || project.Stop!=before || (project.Number==4 && project.PegChecked)) CloseProject();
         }
 
         void ObjectTap(Rect area,int slot)
@@ -276,12 +296,6 @@ namespace GrowingStreet
                 Button(Area(r,.104f,.56f,.365f,.187f),923,null,"Ask for repair",()=>ProjectTap(3,rev),false,Glyph.Duo);
             if(project.Phase is 1 or 2)
                 Button(Area(r,.61f,.56f,.308f,.187f),922,null,"Use a spare",()=>ProjectTap(2,rev));
-            if(project.Phase==3)
-            {
-                Icon(Around(new Vector2(box.xMax,box.y),h*.086f),Glyph.Check,Mint);
-                Button(Area(r,.29f,.56f,.42f,.187f),924,null,"Try a light load",()=>ProjectTap(4,rev),true,Glyph.Leaf);
-                if(project.Feedback==null) DrawText(Area(r,.22f,.768f,.56f,.095f),null,"Adult checked",h*.042f,Mint,true);
-            }
         }
 
         void DrawCrate(Rect box,bool fitted,int fit)
@@ -848,7 +862,8 @@ namespace GrowingStreet
         int GardenTarget=>gardenFocus.Destination(beds,water,tool==Tool.Can);
         bool AtGardenPin=>OnProjectRoute?AtProject:Flat(hero.position,Site(GardenTarget))<1.32f &&
             (GardenTarget!=3 || hero.position.z>Tap.z+.385f);
-        Vector3 GardenPin=>OnProjectRoute?ProjectPoint+Vector3.up*1.12f:Site(GardenTarget)+Vector3.up*(GardenTarget==3?1.85f:beds[GardenTarget]==6?1.25f:.82f);
+        Vector3 GardenPin=>OnProjectRoute?(project.Number==4?
+            StreetDetails.RepairBase+new Vector3(-.08f,.56f,.42f):ProjectPoint+Vector3.up*1.12f):Site(GardenTarget)+Vector3.up*(GardenTarget==3?1.85f:beds[GardenTarget]==6?1.25f:.82f);
 
         void DrawDestination(Rect r)
         {

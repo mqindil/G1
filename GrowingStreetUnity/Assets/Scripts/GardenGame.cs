@@ -661,6 +661,7 @@ namespace GrowingStreet
             if(PlasticPreviewReady) { TickPlasticPreview(); return; }
 #endif
             if(doubles.Count!=0) RestoreActors();
+            SyncRepairBench();
             if(residents.Count>2) residents[2].SettleCane();
             UpdateDestination();
             if(view.cullingMask==0) return;

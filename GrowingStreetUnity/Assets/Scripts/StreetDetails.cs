@@ -73,6 +73,7 @@ namespace GrowingStreet
         // are west of the beds. The tap is east, the market is south.
         public const float GateZ=PatioRoute.MarketGateZ;
         public static readonly Vector3 Stand=new(1.45f,0,-16.74f);
+        public static readonly Vector3 RepairBase=Stand+new Vector3(-1.68f,.792f,-.89f);
         public static readonly Vector3 Nursery=new(-5.15f,0,8.83f);
         public static readonly Vector3 WaterPoint=new(5.10f,0,1.60f);
         public static Vector3 MarketPlanter(int i)=>new(-2.70f+.61f*i,.423f,-18.105f);
@@ -228,17 +229,19 @@ namespace GrowingStreet
             }
             // Keep the narrow service aisle for the seller, with room to turn in front.
             Box(fittings,"Crate",Stand.x-1.68f,.38f,Stand.z-.89f,.54f,.76f,1.84f,"A87548",true);
-            Box(fittings,"Crate",Stand.x-1.68f,.91f,Stand.z-.39f,.51f,.30f,.78f,"AC7D51",true);
+            // The same solid plinth supports the bench. Keep its work face on
+            // the west aisle, away from the seller and the approach to lunch.
+            Box(fittings,"Tool board",RepairBase.x+.24f,1.32f,RepairBase.z,.044f,1.04f,1.77f,"83523B",true);
             Box(fittings,"Crate",Stand.x+1.54f,.38f,Stand.z-.94f,.272f,.76f,1.66f,"A87548",true);
-            var seat=Group(fittings,"Market bench",new Vector3(-2.46f,0,-16.16f));
-            Box(seat,"Seat",0,.458f,0,.61f,.13f,2.06f,"AD7042",true);
+            var seat=Group(fittings,"Market bench",new Vector3(-2.56f,0,-17.02f));
+            Box(seat,"Seat",0,.458f,0,.61f,.13f,1.32f,"AD7042",true);
             for(int slat=-1;slat<=1;slat++)
-                Box(seat,"Slat",-.2225f,.758f+.125f*slat,0,.02f,.11f,2.06f,"B37D51");
-            Box(seat,"Back",-.27f,.758f,0,.075f,.39f,2.06f,"A46238",true);
+                Box(seat,"Slat",-.2225f,.758f+.125f*slat,0,.02f,.11f,1.32f,"B37D51");
+            Box(seat,"Back",-.27f,.758f,0,.075f,.39f,1.32f,"A46238",true);
             foreach(int end in new[]{-1,1})
             {
-                Box(seat,"Foot",0,.21f,.78f*end,.51f,.42f,.16f,Iron);
-                Box(seat,"Back support",-.27f,.55f,.78f*end,.064f,.39f,.068f,Iron);
+                Box(seat,"Foot",0,.21f,.49f*end,.51f,.42f,.16f,Iron);
+                Box(seat,"Back support",-.27f,.55f,.49f*end,.064f,.39f,.068f,Iron);
             }
             for(int lane=-1;lane<=1;lane+=2)
                 for(int i=-7;i<=7;i++)
