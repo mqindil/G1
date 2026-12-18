@@ -1,5 +1,7 @@
 # Decision record
 
+**18 Dec · Owner override** Exactly one selected language at a time, including labels and dialogue. V2 governs the twelve stations. Preserve v1 data and asset identities. The owner assigned Android to Dot. Never run platform builds, exports, deployments or cloud automation under this brief. Use offline checks and available local Editor tests.
+
 **18 December 2026 · Characters** — Owner assigned the woman to the street and the man to the pump. Keep the three children staged. The woman, schoolgirl and curly-haired boy have unconfirmed heights. [Character checkpoint](docs/visual.md#character-sheets)
 
 **18 December 2026** — Use the bilingual appendix for station names, surveyed approaches for positions, and the original progress gate for unlocks. A language choice changes reading order. Save v1 is unchanged. [Visual checkpoint](docs/visual.md)

@@ -1,5 +1,7 @@
 # Issues and limitations
 
+**18 Dec · Open** C04 now has a bench with a world load test. Part matching still uses a card. Ground-floor views use simulated glazing. Character references remain partially implemented. The reported second Teta is unconfirmed on device. C03–12 progress beyond the meal is session-only. MapReturn requires Unity. [Handover](HANDOVER.md)
+
 **18 Dec · Corrections** Two Grandmas reported. Source has one Grandma and a similarly dressed neighbour. Verify re-entry and cutaway visibility on the tested package. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
 
 **18 December 2026 · Environment** — Blender previews omit Unity lighting, people and gameplay. The workshop still uses a card. Check the balcony camera, fabric contact and sorting approach on device. [Environment checkpoint](docs/visual.md#environment-references)

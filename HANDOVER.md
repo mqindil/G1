@@ -1,5 +1,23 @@
 # Resume Our Growing Street
 
+## 18 December 2026 · Cross-account recovery
+
+Branch `feature/maadi-restoration`, project `GrowingStreetUnity`, Unity 6000.0.58f2 URP. Resolve the latest SHA from GitHub before editing. Most recent source at this checkpoint is the last row. No build, export or cloud automation authorized. Historical Android labels do not establish the installed build or a stable binary. No Unity executable here.
+
+The development parent `e8ddf2ca36b9e7b616be68c786f1c719cb0316c3` already contained C12, profile setup, character packs and world work. Main, both WIP heads and the six Android snapshots checked were ancestors. No unpublished work was visible in the accessible copy. Private changes on an old machine remain unknown.
+
+| Pushed commit | Reuse on resume |
+|---|---|
+| `926ab284326cfd9b6290c9f1a0e95a8ac5bd7001` | Recover either missing preference while keeping the other. Isolate inspection defaults. |
+| `d9da33e2ed21f303274854300ddc335d3e482158` | Hamza, Omar, Teta and street neighbour source plus four packed meshes. [Blender portraits](docs/validation/character-faces.jpg) |
+| `11741219d674783c3cae7268e45caa5fc423eb95` | C04 west repair aisle, checked case, spare and in-world load. [Offline Blender view](docs/validation/repair-bench.jpg) |
+| `26a401d9884bdd53de3d30cef524f5c94256e7ce` | District and angled map agree on twelve numbered sites. C03 follows the lunch gate. |
+| `328b5ee6889c719aba68083f838c589e5b6e0bf6` | Backed frames and rails, rotated pantry, low crockery, desk clearance and continuous door track. |
+
+Use [V2 station ledger](docs/stations.md) and [visual checks](docs/visual.md). Reviewed V2 and supplementary V1, character and environment sheets, house, HUD, planting and clinic references. This is partial integration. Keep the rejected baseline and pending reference batches open. Lobby re-entry, repeated initialization, actor restoration, grade-specific outcomes, character contact, camera, RTL, lighting, map taps, full routes and performance still need runtime checks. No change to movement, save schema, scene files, GUIDs, meta files or pinned packages.
+
+The session currently resumes from the saved meal at C03 after process loss. Approval for additional persistence is pending. Keep working on independent changes. Next verify C05 physical cues, then C06 carrier and contents in the world. Retain the earlier completion and What If guards.
+
 **18 Dec · Corrections** Verified parent 6b397ef. Inspect the new profile before entering the five-page lobby. Retain isolated inspection saves. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
 
 **18 December 2026 · Environment** — Resume on feature/maadi-restoration after 0214f34. Reuse the current home, open sorting targets and packed stall. Preserve the character decisions below. [Environment checkpoint](docs/visual.md#environment-references)

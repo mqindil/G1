@@ -1,5 +1,7 @@
 # Project state • 17 December 2026
 
+**18 Dec · Current source** [Branch, full SHAs and evidence](HANDOVER.md). Existing twelve models extend through C12 in one session. Latest tested code at this checkpoint is `328b5ee`. The Android package under review is unknown.
+
 **18 Dec · Corrections** Use grade and language preferences outside v1. Do not assume the last documented APK is installed. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
 
 **18 December 2026 · Environment** — The environment pass covers the home, sorting area, planter stone, stall and Corniche. C01–C12 logic and v1 persistence remain unchanged. [Environment checkpoint](docs/visual.md#environment-references)

@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**18 Dec · Resume after `328b5ee`** Match the current branch head to [handover](HANDOVER.md). Next connect C05 to the actual aerator and dry-side light. Preserve both action orders and delegation. A report must never imply repair. Check the deferred C03–C12 recovery decision separately.
+
 **18 Dec · Recovery** Compare the paired siblings and paired scarf silhouettes against 2514–2524. Then implement the missing physical C04 work area. Check profile on a returning device missing a language or grade. Expect setup, retention of the valid selection and the existing lobby after Continue. No platform export.
 
 **18 Dec · Corrections** Run FirstProfile 1 and 2 and confirm the receipt against the exact clean export. Continue world and station corrections. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)

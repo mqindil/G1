@@ -1,5 +1,7 @@
 # Change history
 
+**18 Dec · Recovery** Repaired incomplete language and grade preferences, updated four rigged meshes, added the C04 bench and load test, exposed twelve numbered targets on both public maps, supported the interior windows and cleared the pantry, desk and sliding door. [Commit ledger and limitations](HANDOVER.md)
+
 **18 Dec · Corrections** Added persistent grade setup, independent scripts, startup and actor safeguards, and diagnostic package evidence. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
 
 **18 December 2026 · Environment** — Added bedding and upholstery meshes, timber balcony shade, limestone finishes, sorting details, a six-tray market with a dial scale and closer river rail spacing. [Environment checkpoint](docs/visual.md#environment-references)

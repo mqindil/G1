@@ -1,5 +1,7 @@
 # Delivery roadmap
 
+**18 Dec · Current** [Recovered work](HANDOVER.md) through the kitchen and door. Continue hands-on station work from C05. Remaining reference batches, physical interactions, grade depth, persistence approval and runtime acceptance are open.
+
 **18 Dec · Corrections** الأولوية دلوقتي لمطابقة النسخة، اختيار الصف واللغة، ومنع تكرار الشخصيات. القبول البصري لسه مفتوح. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
 
 **18 December 2026** — Prioritize pinned Editor import, matching day and night captures, live twelve-stop playthrough and phone profiling before signoff. [Visual checkpoint](docs/visual.md)

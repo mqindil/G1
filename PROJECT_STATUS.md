@@ -1,5 +1,7 @@
 # Our Growing Street · 17 ديسمبر 2026
 
+**18 Dec · Source checkpoint `328b5ee6889c719aba68083f838c589e5b6e0bf6`** on `feature/maadi-restoration`. Profile repair, four cast meshes, C04 bench, twelve map callouts and home clearances pushed. See [handover](HANDOVER.md) for evidence and gaps. Offline checks only. No platform build or visual approval.
+
 **18 Dec · Profile recovery** Verified feature/maadi-restoration at `e8ddf2ca36b9e7b616be68c786f1c719cb0316c3` before this change. C12, all twelve directory entries, profile and cast guards already exist. Fixed partial preference recovery and isolated inspection defaults. In 24 simulated profile and card paths, 144 partial or invalid preference cases passed. PhoneUI, SaveProbe and ReviewProbe passed offline. No Unity or phone run.
 
 **18 Dec · Corrections** Owner rejected the tested visuals. APK identity unknown. Corrected first launch, text rendering and cast safeguards in source. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
