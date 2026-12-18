@@ -348,6 +348,7 @@ namespace GrowingStreet
             float travel=Ease(t,.32f,.73f);
             float progress=Ease(t,.16f,.83f);
             float above=set?.326f*(1-progress):0;
+            ClearRoots(site?0:dig?travel:1);
             FigSoil(dig?travel:cover?1-travel:set?1:0,set || cover,above);
             Dampen(result?1:clip==Clip.Pour?progress:0);
             tree.gameObject.SetActive(!dig && !site);

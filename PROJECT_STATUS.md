@@ -1,5 +1,7 @@
 # Our Growing Street · 18 ديسمبر 2026
 
+**18 Dec · C01** Garden change linked to actual sorting, digging and morning progress. [Checkpoint](HANDOVER.md). Visual acceptance open.
+
 **18 Dec · Web** Recovered branch at bfc7a18. [Source audit](HANDOVER.md) and clean WebGL packaging added. December 18 player identity still unverified.
 
 **18 December 2026 · Last source `8e0d5a36c2ee18304e59fd0ffcb4d9dec99ef6bd`** on `feature/maadi-restoration`. C02 and C03 feedback, C04–12 world actions and role checks are pushed. Source and offline tests only. Full station acceptance, reliable post-meal cold recovery and final art are open. [Exact ledger](HANDOVER.md) and [validation](TEST_REPORT.md). The older Android 11 label at 6b397ef is historical. No stable device build confirmed for this code.

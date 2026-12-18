@@ -1,5 +1,7 @@
 # Verification ledger
 
+**18 Dec · Garden** Android development and WebGL reference compiles, 12,816 trips, 606 strokes, 129,600 shoe placements, 720 orders, 24 card paths, 41 cold loads and 10 predictions passed offline. No actual Unity contact or graphics test. Clean export check passed on 45e1a6b.
+
 **18 Dec · Web** Offline WebReceiptTest passed a synthetic package and mocked host, rejecting altered data, wrong SHA, duplicate wasm and stale HTML. WebGL reference compile passed, Roslyn syntax checks passed for 55 scripts in four configurations. No Unity Editor API compilation, hosted run, phone capture or platform build.
 
 **18 December 2026 · Offline evidence after C02–C12 changes** See [handover](HANDOVER.md) for source IDs. In GrowingStreetUnity run the following offline checks.

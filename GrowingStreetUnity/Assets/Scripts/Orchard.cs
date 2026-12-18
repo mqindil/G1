@@ -122,6 +122,18 @@ namespace GrowingStreet
         {
             youngTree=FigTree();
             var bed=Group(transform,"Restored ground",Plot);
+            var weeds=new StreetMesh();
+            for(int i=0;i<9;i++)
+            {
+                Vector3 root=Quaternion.Euler(0,137*i,0)*Vector3.forward*(.022f*i);
+                for(int j=0;j<7;j++)
+                {
+                    Vector3 outward=Quaternion.Euler(0,51*j+81*i,0)*Vector3.forward;
+                    Leaf(weeds,root,outward*(.052f+.011f*j)+Vector3.up*(.18f-.023f*j),
+                        .014f,ColorOf(j%2==0?"958243":"AEA052"));
+                }
+            }
+            plotWeeds=StreetMesh.Place(bed,OwnStationMesh(weeds.Finish("Tangled roots")),Vector3.up*.029f);
             plotMarker=Patch(bed,"Open soil",SoilHeight+.004f,.226f,.199f,.004f,"241715","704A31");
             earthCap=Patch(bed,"Crumbled soil",SoilHeight,.29f,.254f,.054f,"705039","906647");
             moisture=Patch(bed,"Damp earth",SoilHeight+.005f,.42f,.37f,.061f,"483225","72503B");
@@ -145,8 +157,21 @@ namespace GrowingStreet
             moisture.localScale=new(fraction,1,fraction);
         }
 
+        // Absolute samples also support replay, interrupted strokes and cold loads.
+        void ClearRoots(float sweep)
+        {
+            float u=Ease(sweep,0,.72f);
+            bool visible=u<1 && !duel;
+            if(plotWeeds.gameObject.activeSelf!=visible) plotWeeds.gameObject.SetActive(visible);
+            if(!visible) return;
+            plotWeeds.localPosition=new Vector3(.207f*u,.029f+.099f*Mathf.Sin(u*Mathf.PI),0);
+            plotWeeds.localRotation=Quaternion.Euler(0,0,-68*u);
+            plotWeeds.localScale=Vector3.one*(1-Ease(u,.44f,1));
+        }
+
         void ShowTree()
         {
+            ClearRoots(Step<=TaskId.Dig?0:1);
             bool planted=Step>=TaskId.Cover;
             tree.gameObject.SetActive(planted);
             FigSoil(Step is TaskId.Place or TaskId.Cover?1:0,Step==TaskId.Cover);

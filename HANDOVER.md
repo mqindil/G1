@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## 18 Dec · Garden after 45e1a6b8aff0e26b84a8aff81a975dbd0981135c
+
+On feature/maadi-restoration, C01 now opens woven pockets with the V2 grabber. The final deposit clears the dry rim. Digging lifts the weeds at the fig and overnight watering leads to new border leaves. The demonstration samples the same roots and returns to the checkpoint. Weeding is part of Dig. The V2 fig remains first and bean seeds follow at C02. No new task IDs or rewards. See git log -1 --format=%H -- GrowingStreetUnity/Assets/Scripts/Orchard.cs.
+
 ## 18 Dec · Web provenance on feature/maadi-restoration
 
 Verified GitHub parent bfc7a1820965213590e4ac3477e4792a77d14f35 and matching tree. Local e8ddf2c workshop experiments predate twenty upstream commits. Leave those files isolated. Resolve this checkpoint with git log -1 --format=%H -- GrowingStreetUnity/ArtSource/Checks/WebReceipt.py.

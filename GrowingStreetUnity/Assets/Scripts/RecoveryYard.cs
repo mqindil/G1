@@ -130,6 +130,30 @@ namespace GrowingStreet
                 if(live) { if(s<0) jawLeft=pivot; else jawRight=pivot; }
                 var bend=new Vector3(s*.069f,.044f,.673f)-pivot.localPosition;
                 var end=GrabContact+Vector3.right*(s*.036f)-pivot.localPosition;
+                // A woven pocket on each half opens with the jaws. Keep the
+                // existing grip, padded contact points and load socket clear.
+                var net=new StreetMesh();
+                Vector3 Knot(float u,float v)
+                {
+                    Vector3 rim=u<.6f?Vector3.Lerp(Vector3.zero,bend,u/.6f):
+                        Vector3.Lerp(bend,end,(u-.6f)/.4f);
+                    return rim+new Vector3(s*.013f,-.039f,0)*(4*u*(1-u)*v);
+                }
+                void Thread(Vector3 a,Vector3 b,Vector3 across)
+                {
+                    Vector3 d=across*.0022f;
+                    Color c=ColorOf("E8C582");
+                    net.Panel(a-d,b-d,b+d,a+d,c);
+                    net.Panel(a+d,b+d,b-d,a-d,c);
+                }
+                for(int k=0;k<10;k++)
+                {
+                    float u=k*.1f;
+                    for(int row=1;row<=3;row++)
+                        Thread(Knot(u,row/3f),Knot(u+.1f,row/3f),Vector3.up);
+                    if(k!=0) Thread(Knot(u,0),Knot(u,1),Vector3.forward);
+                }
+                StreetMesh.Place(pivot,OwnStationMesh(net.Finish("Woven litter pocket")),Vector3.zero);
                 Rod(pivot,Vector3.zero,bend,.014f,"287763");
                 Rod(pivot,bend,end,.016f,"E69A46");
                 Ball(pivot,"Grip pad",end,new(.034f,.035f,.033f),"E69A46");
@@ -207,6 +231,7 @@ namespace GrowingStreet
         // A worn, unplanted strip between the paving and the nursery path.
         // Reuse the loam and terrace collision. The thin rim sinks into the
         // paving while the contact patches stay flat under the actual litter.
+        Transform dryRim,greenRim,plotWeeds;
         void SoilStrip(Transform yard)
         {
             const int sides=64, rings=7;
@@ -216,6 +241,7 @@ namespace GrowingStreet
             Vector3 middle=SoilCentre+Vector3.up*.027f;
             vertices[0]=middle;
             var grass=new StreetMesh();
+            var green=new StreetMesh();
             int n=0;
             for(int i=0;i<sides;i++)
             {
@@ -241,6 +267,17 @@ namespace GrowingStreet
                         faces[n++]=k-sides; faces[n++]=next; faces[n++]=next-sides;
                     }
                     if(ring!=rings-1 || i%5==0) continue;
+                    // Keep the approach to the tap, fig and collection kiosk open.
+                    if(Mathf.Abs(point.z-middle.z)>1.14f && point.x>middle.x-2.55f)
+                    {
+                        for(int j=0;j<11;j++)
+                        {
+                            var heading=Quaternion.Euler(0,i*91+j*137,0)*Vector3.forward;
+                            float size=.104f+.056f*Mathf.Sin(7*i+3*j);
+                            Leaf(green,point-Vector3.up*.006f,heading*size+
+                                Vector3.up*(.164f-size*.68f),.032f,ColorOf(j%2==0?"558345":"87A849"));
+                        }
+                    }
                     for(int j=0;j<9;j++)
                     {
                         var offset=Quaternion.Euler(0,47*j+79*i,0)*Vector3.forward;
@@ -256,7 +293,9 @@ namespace GrowingStreet
             var soil=Group(yard,"Unplanted soil",Vector3.zero).gameObject;
             soil.AddComponent<MeshFilter>().sharedMesh=mesh;
             soil.AddComponent<MeshRenderer>().sharedMaterial=Finish("825E42","Loam");
-            StreetMesh.Place(yard,grass.Finish("Wild grass"),Vector3.zero);
+            dryRim=StreetMesh.Place(yard,OwnStationMesh(grass.Finish("Wild grass")),Vector3.zero);
+            greenRim=StreetMesh.Place(yard,OwnStationMesh(green.Finish("New ground cover")),Vector3.zero);
+            greenRim.gameObject.SetActive(false);
         }
 
         void BuildDebris(int id)
@@ -274,7 +313,7 @@ namespace GrowingStreet
                 for(int j=0;j<5;j++)
                     Leaf(patch,point,Quaternion.Euler(0,72*j,0)*new Vector3(.061f,.078f,0),.014f,ColorOf("858B45"));
             }
-            debris[id]=StreetMesh.Place(transform,patch.Finish("Windblown leaves"),Pieces[id]);
+            debris[id]=StreetMesh.Place(transform,OwnStationMesh(patch.Finish("Windblown leaves")),Pieces[id]);
         }
 
         // The table appears only after the return from the Nile. Keep the
@@ -574,6 +613,9 @@ namespace GrowingStreet
         void SyncYard(bool preview=false)
         {
             DressHands();
+            dryRim.gameObject.SetActive(!duel && story.Deposits<Restoration.Count);
+            greenRim.gameObject.SetActive(!duel && Step>=TaskId.Visit);
+            greenRim.localScale=new Vector3(1,story.Restored?1:.46f,1);
             kitRack.gameObject.SetActive(!story.HasGrabber);
             trowelRack.gameObject.SetActive(!story.HasKit);
             for(int i=0;i<litter.Length;i++)

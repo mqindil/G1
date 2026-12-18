@@ -221,6 +221,7 @@ namespace GrowingStreet
                 float tilt=0;
                 if(soil)
                 {
+                    if(onMission && action==Act.Dig) ClearRoots(sweep);
                     if(onMission) FigSoil(action==Act.Dig?sweep:1-sweep,action==Act.Cover);
                     tilt=Mathf.Lerp(8,onMission?GardenReach.GroundTilt:40,stroke);
                     float lateral=action==Act.Dig?.034f:.21f*(1-sweep);
