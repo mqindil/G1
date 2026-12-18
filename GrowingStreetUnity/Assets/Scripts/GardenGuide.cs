@@ -59,7 +59,7 @@ namespace GrowingStreet
                 Plate(pair,Panel,Edge,h*.02f);
                 Icon(Around(Area(pair,.12f,.5f,0,0).center,h*.088f),Glyph.Duo,Mint);
                 DrawText(Area(pair,.227f,0,.741f,1),null,
-                    hero.position.x>=PatioRoute.NearCurb && !CrossingClear()?"Wait with Grandpa":"Walk with Grandpa",.042f*h,Ivory,true);
+                    (hero.position.x>=PatioRoute.NearCurb && !CrossingClear()) || Flat(hero.position,neighbours[2].position)>2.7f?"Wait with Grandpa":"Walk with Grandpa",.042f*h,Ivory,true);
             }
             if(project.Number==11 && project.Phase==0)
                 Button(Area(r,.338f,.177f,.324f,.145f),951,null,project.OtherView?"Previous":"Next",project.ChangeView,false,Glyph.Center);

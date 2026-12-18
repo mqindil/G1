@@ -406,7 +406,7 @@ namespace GrowingStreet
             else if(Phase==2 && slot==3 && WithAdult && SignPlaced)
             {
                 Arrived=true;
-                Result="Clear path";
+                Result=Assisted?"Get adult help":"Clear path";
             }
             else Feedback="Steps ahead";
         }

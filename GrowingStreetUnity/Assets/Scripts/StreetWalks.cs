@@ -77,6 +77,78 @@ namespace GrowingStreet
             walks.Add(new Walk(actor,new FamilyRig(actor,name),speed,.1f,to,back));
         }
 
+        // Only the existing Grandpa rig changes destination. The garden and
+        // pump retain ownership until the later family outing.
+        bool outing,headingWest,returned;
+        Transform crossingSign;
+        void SyncCrossingSign()
+        {
+            if(!project.SignPlaced || crossingSign) return;
+            // Clamp to the existing upright north of the zebra. The pointer
+            // faces the pavement and aims south toward the actual crossing.
+            var mesh=new StreetMesh();
+            mesh.Board(0,.886f,0,.052f,.34f,.052f,"274644");
+            mesh.Board(.03f,1.16f,0,.045f,.395f,.61f,"274644");
+            string mark=project.Assisted?"F1B453":"9DE3BC";
+            mesh.Board(.056f,1.16f,.08f,.011f,.066f,.29f,mark);
+            mesh.Triangle(new(.062f,1.16f,-.245f),new(.062f,1.29f,-.059f),
+                new(.062f,1.03f,-.059f),CourtyardArt.ColorOf(mark));
+            crossingSign=StreetMesh.Place(transform,mesh.Finish("Accessible crossing"),
+                new(PatioRoute.NearCurb,0,PatioRoute.CrossZ+PatioRoute.HalfCross));
+        }
+        float nextSurvey;
+        int escortLeg=-1;
+        bool EscortAtGate=>outing && Mathf.Abs(neighbours[2].position.x+StreetDetails.EdgeX)<2.05f &&
+            Mathf.Abs(neighbours[2].position.z-PatioRoute.GateZ)<2.1f;
+        bool EscortInTraffic=>outing && neighbours[2].position.x<PatioRoute.NearCurb+.55f &&
+            neighbours[2].position.x>PatioRoute.FarCurb-.55f;
+
+        void Outing(Walk w,float now)
+        {
+            var actor=w.actor;
+            if(inLobby || mode!=ScreenMode.Play || busy || timeLapse) return;
+            outing=true;
+            if(project.SignPlaced && (hero.position.x<=PatioRoute.NearCurb+.38f || project.Arrived))
+                headingWest=true;
+            int leg=project.Number>=12?2:headingWest?1:0;
+            Vector3 goal=leg==2?w.path[w.next]:leg==1?
+                new Vector3(PatioRoute.QuayX,.098f,PatioRoute.QuayZ):new Vector3(PatioRoute.WaitX,.072f,PatioRoute.WaitZ);
+            if(Flat(actor.position,goal)<.085f)
+            {
+                if(leg==2) { returned=true; outing=false; w.speed=0; }
+                w.rig.Idle(now,1);
+                return;
+            }
+            if(leg!=escortLeg || now>=nextSurvey)
+            {
+                escortLeg=leg;
+                Survey(escort,actor);
+                escort.Plan(goal.x,goal.z);
+                nextSurvey=now+.6f;
+            }
+            var at=actor.position;
+            float dt=Time.deltaTime;
+            if(!escort.CompanionStep(at.x,at.z,goal.x,goal.z,dt,CrossingClear(),out float dx,out float dz))
+            {
+                w.rig.Idle(now,1);
+                return;
+            }
+            Vector3 shift=new(dx,0,dz);
+            float yawBefore=actor.eulerAngles.y;
+            actor.rotation=Quaternion.RotateTowards(actor.rotation,Quaternion.LookRotation(shift),192*dt);
+            if(Vector3.Dot(actor.forward,shift.normalized)<.66f ||
+                (EscortAtGate && Mathf.Abs(at.x+StreetDetails.EdgeX)<1.61f && westOpen<.99f) ||
+                (Flat(at+shift,hero.position)<.63f && Flat(at+shift,hero.position)<Flat(at,hero.position)))
+                shift=Vector3.zero;
+            if(shift.sqrMagnitude>0)
+            {
+                var point=at+shift;
+                point.y=PatioRoute.CompanionFloor(point.x,point.z);
+                actor.position=point;
+            }
+            w.rig.Travel(shift,Mathf.DeltaAngle(yawBefore,actor.eulerAngles.y)/Mathf.Max(.001f,dt),levelPatio:true);
+        }
+
         void WalkResidents(float now)
         {
             for(int i=0;i<walks.Count;i++)
@@ -97,6 +169,11 @@ namespace GrowingStreet
                 if(i==2 && onMission && Step==TaskId.Pump && story.waterPlan is 1 or 3)
                 {
                     if(!busy && story.waterPlan==1) w.rig.Idle(now,1);
+                    continue;
+                }
+                if(i==2 && !returned && project.Number>=8 && !onMission)
+                {
+                    Outing(w,now);
                     continue;
                 }
                 float dt=Time.deltaTime;

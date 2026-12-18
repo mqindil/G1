@@ -213,7 +213,7 @@ namespace GrowingStreet
         {
             bool approach=hero.position.x< -StreetDetails.EdgeX+3.05f &&
                 (hero.position.x< -StreetDetails.EdgeX || Mathf.Abs(hero.position.z-PatioRoute.GateZ)<2.52f);
-            westOpen=Mathf.MoveTowards(westOpen,approach && !inLobby?1:0,Time.deltaTime*1.85f);
+            westOpen=Mathf.MoveTowards(westOpen,(approach || EscortAtGate) && !inLobby?1:0,Time.deltaTime*1.85f);
             float swing=90*Mathf.SmoothStep(0,1,westOpen);
             westLeft.localRotation=Quaternion.Euler(0,swing,0);
             westRight.localRotation=Quaternion.Euler(0,-swing,0);

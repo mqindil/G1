@@ -67,6 +67,36 @@ static class StoryTest
             var observer=Array.Find(points,p=>Math.Abs(p[0]-.16f)<.01f && Math.Abs(p[1]-3.79f)<.01f);
             var quay=Array.Find(points,p=>p[0]<-19);
             Check(observer!=null && quay!=null,"Missing decision endpoints");
+            // Sample the actual companion steering in both directions.
+            foreach(int hz in new[]{24,30,60,90,120})
+            {
+                float x=-4.5f,z=-1.7f;
+                void Escort(float gx,float gz)
+                {
+                    grid.Plan(gx,gz);
+                    int delay=0;
+                    for(int i=0;i<hz*28;i++)
+                    {
+                        if(MathF.Sqrt((x-gx)*(x-gx)+(z-gz)*(z-gz))<.085f) return;
+                        bool wait=x>=PatioRoute.NearCurb && x<PatioRoute.NearCurb+.2f && delay++<hz;
+                        grid.CompanionStep(x,z,gx,gz,1f/hz,!wait,out float dx,out float dz);
+                        x+=dx; z+=dz;
+                        if(wait) Check(x>=PatioRoute.NearCurb,"companion crossed during wait");
+                        if(x<PatioRoute.NearCurb && x>PatioRoute.FarCurb)
+                            Check(Math.Abs(z-PatioRoute.CrossZ)<.91f,"companion left zebra");
+                        foreach(var f in fixtures)
+                        {
+                            float u=Math.Max(0,Math.Abs(x-f[0])-f[2]);
+                            float v=Math.Max(0,Math.Abs(z-f[1])-f[3]);
+                            Check(u*u+v*v>.299f*.299f,$"companion cuts {f[0]},{f[1]} at {x},{z}");
+                        }
+                    }
+                    throw new Exception($"companion stalled at {x},{z} for {gx},{gz}");
+                }
+                Escort(PatioRoute.WaitX,PatioRoute.WaitZ);
+                Escort(PatioRoute.QuayX,PatioRoute.QuayZ);
+                Escort(-4.5f,-1.7f);
+            }
             grid.Plan(quay[0],quay[1]);
             foreach(int hz in new[]{24,30,60,90,120})
             {

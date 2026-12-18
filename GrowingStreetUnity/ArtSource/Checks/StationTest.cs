@@ -237,6 +237,9 @@ static class StationTest
             Check(p.WithAdult && !p.Arrived && !p.InRange(-11.7f,0,2.25f) &&
                 p.InRange(-18.4f,.098f,2.25f) && !p.InRange(-17.72f,0,2.25f),"crossing exit");
             Tap(3); Check(p.Arrived && p.Assisted==assistance,"adult and clear routes");
+            Check(p.Result==(assistance?"Get adult help":"Clear path"),"specific arrival");
+            p.Advance();
+            Check(p.Number==9 && p.SignPlaced && p.Assisted==assistance,"retain access plan");
         }
         Console.WriteLine("C08 passed");
     }

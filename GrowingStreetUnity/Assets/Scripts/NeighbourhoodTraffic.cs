@@ -38,7 +38,7 @@ namespace GrowingStreet
         {
             // Reserve the crossing before the player reaches either kerb.
             // Vehicles already past their stop line finish crossing first.
-            bool waiting=hero && hero.position.x< -8.2f && Mathf.Abs(hero.position.z-PatioRoute.CrossZ)<4.6f;
+            bool waiting=EscortInTraffic || (hero && hero.position.x< -8.2f && Mathf.Abs(hero.position.z-PatioRoute.CrossZ)<4.6f);
             dt=Mathf.Min(dt,.1f);
             const float bend=3.3f, x=StreetX-bend, z=StreetZ-bend;
             for(int i=0;i<cars.Length;i++)

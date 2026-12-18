@@ -84,6 +84,14 @@ Offline — C07 station tests plus preceding station regressions passed. 406 atl
 
 ## C08 · Place an accessible crossing sign and reach the opposite pavement
 
+18 Dec after `e8ed1d8a3f6dc8e053ed297a2c555f5bcd8f3886`. Grandpa uses his existing actor and route field to approach the kerb, wait for a plan, cross and later return to his garden circuit. His own arrival reserves the traffic hold and opens the gate. The controller is unchanged. The selected plan places one nonblocking arrow on the guard beside the zebra. Assistance remains available at C12. No extra actors, unsafe route or new save field.
+
+Twenty offline companion round trips through the survey passed at 24/30/60/90/120 Hz with both cart and bed configurations. These check waypoint steering, kerb waits, clearances and return. They exclude Unity turns, crowds, gate timing and live vehicles. The UI still allows independent player movement. Omar's demonstration and multiple visitors remain open.
+
+Phone — Meet Grandpa → Wait with Grandpa → Steps ahead. Expect no route through the obstruction. Choose Clear path or Get adult help. Look for the arrow on the rail and one Grandpa. Wait at the near kerb for the cars, cross the stripes together and confirm on the far pavement. Return to the lobby then resume. Check that he can clear the gate and cannot block the interaction circle.
+
+Historical implementation follows.
+
 Parent `2317a25bede4fb18045985bff4ef776c794b4dfb`. Meet Grandpa → Wait with Grandpa → try Steps ahead, then Clear path or Get adult help. Walk the marked crossing when clear. Tap Follow the sign only on the far pavement. The adult is represented by the companion cue, not a new escort actor. Actual collision, car holds and crossing boundaries remain authoritative. Tests rejected actions in the road and outside the crossing, checked two valid plans and exercised 4,908 surveyed routes. Device review must confirm the hold and the marker from both directions.
 
 Offline — C08 station tests plus preceding station regressions passed. 406 atlas cells and 227 live labels passed. Engine layout and touch still need Android.

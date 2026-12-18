@@ -44,6 +44,35 @@ namespace GrowingStreet
             }
             dz=Math.Clamp(z+dz,CrossZ-limit,CrossZ+limit)-z;
         }
+        // Stand clear of the two interaction circles. Follow the same legal
+        // crossing strip as the player, including when traffic is clearing.
+        public const float WaitX=-11.55f, WaitZ=3.10f, QuayX=-18.87f, QuayZ=1.26f;
+        public static float CompanionFloor(float x,float z)
+        {
+            if(x<=FarCurb) return .098f;
+            if(x<NearCurb) return .052f;
+            if(x<=-10.97f) return .072f;
+            return x<=-10.63f && Math.Abs(z-GateZ)<.97f?.056f:.024f;
+        }
+
+        public bool CompanionStep(float x,float z,float gx,float gz,float dt,bool clear,out float dx,out float dz)
+        {
+            dx=dz=0;
+            int cell=Start(x,z);
+            if(cell<0) return false;
+            int turn=FirstTurn(cell,x,z);
+            if(turn<0) return false;
+            bool last=Next(cell)==cell;
+            dx=(last?gx:X(turn))-x;
+            dz=(last?gz:Z(turn))-z;
+            float distance=MathF.Sqrt(dx*dx+dz*dz);
+            float scale=Math.Min(1,1.24f*Math.Clamp(dt,0,.08f)/Math.Max(.001f,distance));
+            dx*=scale;
+            dz*=scale;
+            Crossing(x,z,ref dx,ref dz,clear);
+            return dx*dx+dz*dz>.0000001f;
+        }
+
         public void Block(float x,float z,float w,float d,float radius=.34f)
         {
             footprints.Add((x,z,w,d));
