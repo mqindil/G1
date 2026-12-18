@@ -359,10 +359,13 @@ namespace GrowingStreet
             readonly Transform rocker;
             Transform leakRoot,bead,ripple,maintenance;
             bool switchedOff;
-            Mesh packingMesh,rippleMesh;
+            Mesh packingMesh,rippleMesh,mealMesh;
+            Transform servings;
+            int mealState=-1;
 
             public void Release()
             {
+                if(mealMesh) Object.Destroy(mealMesh);
                 if(rippleMesh) Object.Destroy(rippleMesh);
                 if(packingMesh) Object.Destroy(packingMesh);
                 if(signMesh) Object.Destroy(signMesh);
@@ -432,6 +435,81 @@ namespace GrowingStreet
 
             // A canvas insert fits Hamza's existing bag. The alternative is
             // a rigid borrowed case. All geometry is local to the same shelf.
+            // Coordinates are local to the hall. The two glazed dishes are
+            // baked into the table. Only the late guest needs another saucer.
+            static void ServeTable(StreetMesh mesh,CornerProject model)
+            {
+                void Disc(float x,float y,float z,float radius,float thickness,string tint)
+                {
+                    Color32 top=ColorOf(tint);
+                    Vector3 Rim(int i,float h)
+                    {
+                        float a=i*(Mathf.PI/6);
+                        return new(x+radius*Mathf.Cos(a),h,z+radius*Mathf.Sin(a));
+                    }
+                    float high=y+thickness;
+                    for(int i=0;i<12;i++)
+                    {
+                        var a=Rim(i,high);
+                        var b=Rim(i+1,high);
+                        mesh.Triangle(new(x,high,z),b,a,top);
+                        mesh.Panel(Rim(i,y),a,b,Rim(i+1,y),top);
+                    }
+                }
+                for(int i=0;i<model.Guests;i++)
+                {
+                    float x=i==2?1.202f:1.478f;
+                    float z=i==2?.524f:.524f+(2*i-1)*.305f;
+                    float y=.774f;
+                    if(i==2)
+                    {
+                        Disc(x,.745f,z,.087f,.015f,"F1E7D1");
+                        Disc(x,.760f,z,.079f,.003f,"28716C");
+                        y=.763f;
+                    }
+                    if((model.Served&(1<<i))==0) continue;
+                    Disc(x,y,z,.074f,.019f,"D99953");
+                    Disc(x-.022f,y+.019f,z,.031f,.009f,"C54A35");
+                    Disc(x+.031f,y+.019f,z+.015f,.022f,.012f,"618644");
+                    Disc(x+.021f,y+.019f,z-.027f,.019f,.012f,"86A849");
+                }
+                // Keep edible leftovers separate from the peel. The brown
+                // layer represents dry leaves, never finished compost.
+                if(model.Phase<1) return;
+                mesh.Board(1.704f,.765f,.219f,.166f,.04f,.196f,"DBE8D8");
+                Disc(1.704f,.785f,.219f,.065f,.018f,"D99953");
+                if(model.Phase>=2) mesh.Board(1.704f,.81f,.219f,.17f,.014f,.20f,"29746A");
+                mesh.Board(1.704f,.751f,.829f,.16f,.012f,.182f,"916041");
+                for(int i=-1;i<=1;i++)
+                    mesh.Board(1.704f+.034f*i,model.Phase<3?.753f:.765f,model.Phase<3?.526f+i*i*.017f:.813f+i*i*.017f,
+                        .029f,.016f,.063f,"EB8C29");
+                if(model.CompostStarted)
+                    for(int i=-1;i<=1;i++)
+                        mesh.Board(1.704f,.776f,.825f+i*.035f,.102f,.006f,.024f,i==0?"BC863B":"E0B65D");
+            }
+
+            void SyncMeal(CornerProject project)
+            {
+                if(project.Number!=3)
+                {
+                    if(servings && servings.gameObject.activeSelf) servings.gameObject.SetActive(false);
+                    return;
+                }
+                if(project.Served==0 && !servings) return;
+                if(!servings)
+                {
+                    mealMesh=new Mesh { name="Family portions" };
+                    servings=StreetMesh.Place(world,mealMesh,Origin);
+                }
+                if(!servings.gameObject.activeSelf) servings.gameObject.SetActive(true);
+                int state=project.Served | (project.Phase<<3) | (project.CompostStarted?32:0);
+                if(mealState==state) return;
+                var mesh=new StreetMesh();
+                ServeTable(mesh,project);
+                mesh.WriteTo(mealMesh);
+                mealState=state;
+            }
+
             static void PackTray(StreetMesh mesh,CornerProject model,bool arabic)
             {
                 const string teal="276662", gold="E8AD4C", paper="FFE7B8";
@@ -560,6 +638,7 @@ namespace GrowingStreet
 
             public void Sync(CornerProject project,Vector3 observer,bool playing,bool arabic,AudioSource audio,AudioClip pour)
             {
+                SyncMeal(project);
                 SyncTray(project,arabic);
                 SyncInvitation(project);
                 if(switchedOff!=project.LightOff) SetHouseLight(project.LightOff);

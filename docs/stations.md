@@ -30,6 +30,10 @@ Offline — C02 station tests plus preceding station regressions passed. 406 atl
 
 ## C03 · Serve the guests and start compost at the family table
 
+18 Dec · The hall now shows baladi bread, tomato and cucumber at each served setting. A smaller third saucer appears by the stool when the grade 6 visitor arrives. Closing the card shows the portions so far. The reserved food gets a teal lid before the peel goes to a separate tray. Adding leaves shows a brown layer, then a two-second view before the receipt. No mature compost or new points. Geometry uses one lazily updated mesh and the existing table, plates and approach. BenchReview checks both orders across six grades, retries, tray bounds and fruit bowl clearance. Mobile framing and the short delay still need play review.
+
+Phone — Serve one per guest → tap an occupied plate twice → Back. Look for a single portion on the table. Reopen and finish the other place, then the late place in grade 6. Food → Peel → Dry leaves. Check the lidded food and separate dry layer before Continue. The marker should now lead to the repair bench.
+
 Parent `87bed61041e19c650b53665b4d6935900655ba4d`. Preserve all six market plans. With the earned lunch milestone, Back to garden → Serve one per guest starts an optional in-world route. Walk to the table and tap the prompt again. Set one portion at each marked place, save the food, select the peel then Dry leaves. Grade 6 adds a guest. Expect a batch awaiting decomposition, never instant compost. The contextual model uses the hall approach, button-sized places and the current GPS. Close returns to ordinary garden play. Session actions are independent of the saved lunch. On cold start with a completed meal, return here, without repeating the market. Backward compatibility leaves later visits and old rewards intact. The station test exercised spare portions, repeated placements, wrong items and meal gating. All nine lunch paths and 3,144 fixture routes passed.
 
 Offline — C03 station tests plus preceding station regressions passed. 406 atlas cells and 185 live labels passed. Engine layout and touch still need Android.

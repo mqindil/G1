@@ -1,5 +1,5 @@
 """From GrowingStreetUnity run python3 ArtSource/Checks/BenchReview.py [--render] [--trays].
-Exercise the production bench, tray and C04–C06 models with .NET 8, then optionally
+Exercise the production bench, tray and C03–C06, C09 and C12 models with .NET 8, then optionally
 inspect its triangles under Blender studio lighting. No Unity execution.
 """
 from pathlib import Path
@@ -21,6 +21,7 @@ def inspect(directory):
     geometry = geometry.replace("Vector3.up", "Vector3.UnitY").replace("Vector3.back", "(-Vector3.UnitZ)")
     mesh = fragment("StreetMesh", "        readonly List<Vector3>", "        public void WriteTo")
     mesh = mesh.replace("Vector3.up", "Vector3.UnitY").replace("Vector3.back", "(-Vector3.UnitZ)")
+    geometry += fragment("Bedroom", "            static void ServeTable", "            void SyncMeal")
     geometry += fragment("Bedroom", "            static void PackTray", "            void SyncInvitation")
     geometry += fragment("RecoveryYard", "        static void DrawSeedCarrier", "        void SyncExchange")
     geometry += fragment("StreetWalks", "        static void CollectionRack", "        float nextSurvey")
@@ -38,6 +39,35 @@ class StreetMesh {
     static string ColorOf(string s)=>s;
 """ + geometry + """
     static void Main(){
+        for(int grade=1;grade<=6;grade++) foreach(int first in new[]{0,1}){
+            var table=new CornerProject();
+            table.Support(grade);
+            table.ResumeFromMeal(true);
+            int Serve(int slot){
+                table.Act(slot,table.Revision);
+                var m=new StreetMesh();
+                ServeTable(m,table);
+                foreach(var p in m.points){
+                    if(p.X<1.1035f || p.X>1.8425f || p.Z<-.0145f || p.Z>1.0645f || p.Y<.74499f ||
+                        (MathF.Abs(p.X-1.466f)<.149f && MathF.Abs(p.Z-.525f)<.1235f))
+                        throw new Exception("table edge or fruit bowl");
+                }
+                for(int i=0;i<table.Guests;i++){
+                    bool late=i==2;
+                    var food=m.points.Where(p=>MathF.Abs(p.X-(late?1.202f:1.478f))<.09f &&
+                        MathF.Abs(p.Z-(late?.524f:.524f+(2*i-1)*.305f))<.09f && p.Y>(late?.7631f:.7741f));
+                    if(food.Any()!=((table.Served&(1<<i))!=0)) throw new Exception("missing or duplicated serving");
+                }
+                return m.Count;
+            }
+            if(Serve(2)!=0)throw new Exception("uninvited guest");
+            int one=Serve(first);
+            if(one<=0 || Serve(first)!=one || Serve(1-first)<=one)throw new Exception("guest count");
+            if(grade==6 && (table.Guests!=3 || Serve(2)<=one*2))throw new Exception("late guest");
+            int closed=Serve(3);
+            if(Serve(4)!=closed || Serve(5)<=closed || !table.CompostStarted)throw new Exception("separation");
+        }
+        Console.WriteLine("C03 dish clearance, 6 grades, both orders, repeats, late place, peel and dry layer passed");
         foreach(int grade in new[]{1,2}) foreach(bool spare in new[]{false,true}){
             var model=new CornerProject();
             model.Support(grade);

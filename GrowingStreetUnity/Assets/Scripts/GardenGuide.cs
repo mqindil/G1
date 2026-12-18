@@ -198,6 +198,7 @@ namespace GrowingStreet
             ClearProjectInput();
             // Show the table once the plan is ready and once after delivery.
             // Re-entry paints the next action from the current revision.
+            if(project.Number==3 && project.Finished) showOutcomeUntil=Time.unscaledTime+2f;
             if(project.Number==12 && project.Finished) showOutcomeUntil=Time.unscaledTime+2.2f;
             if(project.LiveObservation || project.Finished || project.Stop!=before ||
                 (project.Number==4 && project.PegChecked) ||
