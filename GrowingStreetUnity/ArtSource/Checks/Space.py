@@ -237,7 +237,7 @@ print('Both windows supported, west pantry and study clear, door pull to wall (m
 rect('sofa',hx+3.458,hz+.53,.79,1.86)
 rect('stair wall',hx+1.08,hz-1.23,5.78,.094)
 # Use the actual generated fixture footprints, including the counter overhang.
-for label in ['Stone counter','Dining top','Stool seat','End chair']:
+for label in ['Stone counter','Packing shelf','Packing cabinet','Dining top','Stool seat','End chair']:
     x,y,z,w,h,d=row(room,r'Box\(hall,"'+label+'",'+','.join(['([-.0-9]+)f']*6))
     assert -.65<z-d/2 and z+d/2<1.98 and abs(x)+w/2<2.79
     rect(label,hx+x,hz+z,w,d)
@@ -362,6 +362,8 @@ if len(sys.argv)>1:
     section=Path('Assets/Scripts/LessonSequence.cs').read_text().split('[] Stops=',1)[1].split('};',1)[0]
     stops=[tuple(map(float,item)) for item in re.findall(r'\(([-\d.]+)f,([-\d.]+)f\)',section)]
     assert len(stops)==13
+    assert .7<hypot(hx-.94-stops[4][0],hz+1.63-stops[4][1])<.88
+    assert -.94+.15 < -.692-.113/2 and -.94+.142 < -.692-.113/2
     sx,sy,sz=row(room,r'"Lounge switch",Origin\+new Vector3\(([-.0-9]+)f,([.0-9]+)f,([-.0-9]+)f')
     assert abs(sz-.015-(-1.23+.094/2))<.002 and sy<1.18
     assert .55<hypot(hx+sx-stops[3][0],hz+sz-stops[3][1])<.74

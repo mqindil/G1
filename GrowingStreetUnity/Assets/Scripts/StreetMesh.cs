@@ -45,6 +45,19 @@ namespace GrowingStreet
             triangles.Add(k); triangles.Add(k+1); triangles.Add(k+2);
         }
 
+        public void Board(float x,float y,float z,float w,float h,float d,string tint)
+        {
+            Color32 c=ColorOf(tint);
+            Vector3 a=new(x-w/2,y-h/2,z+d/2), b=new(x+w/2,y-h/2,z+d/2);
+            Vector3 u=Vector3.up*h, v=Vector3.back*d;
+            Panel(a,b,b+u,a+u,c);
+            Panel(b+v,a+v,a+v+u,b+v+u,c);
+            Panel(a+v,a,a+u,a+u+v,c);
+            Panel(b,b+v,b+u+v,b+u,c);
+            Panel(a+u,b+u,b+u+v,a+u+v,c);
+            Panel(a+v,b+v,b,a,c);
+        }
+
         public void Clear()
         {
             points.Clear();

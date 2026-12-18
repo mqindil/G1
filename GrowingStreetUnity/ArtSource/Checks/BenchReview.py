@@ -1,5 +1,5 @@
-"""From GrowingStreetUnity run python3 ArtSource/Checks/BenchReview.py [--render].
-Exercise the production bench geometry and C04 model with .NET 8, then optionally
+"""From GrowingStreetUnity run python3 ArtSource/Checks/BenchReview.py [--render] [--trays].
+Exercise the production bench, tray and C04–C06 models with .NET 8, then optionally
 inspect its triangles under Blender studio lighting. No Unity execution.
 """
 from pathlib import Path
@@ -20,6 +20,8 @@ def inspect(directory):
     geometry = fragment("MarketTrip", "        static void RepairJoinery", "        static bool BlocksGate")
     geometry = geometry.replace("Vector3.up", "Vector3.UnitY").replace("Vector3.back", "(-Vector3.UnitZ)")
     mesh = fragment("StreetMesh", "        readonly List<Vector3>", "        public void WriteTo")
+    mesh = mesh.replace("Vector3.up", "Vector3.UnitY").replace("Vector3.back", "(-Vector3.UnitZ)")
+    geometry += fragment("Bedroom", "            static void PackTray", "            void SyncTray")
     src = """
 using System;
 using System.Collections.Generic;
@@ -79,6 +81,44 @@ class StreetMesh {
             if(before==fastened || loaded==fastened || !model.BoxReady)throw new Exception("missing load");
             System.IO.File.WriteAllText($"case{grade}-{spare}.json",loaded);
             Console.WriteLine($"Grade {grade}, spare {spare}, loose, checked and loaded geometry passed");
+            model.Advance();
+            Tap(3);
+            model.Advance();
+            if(model.Number!=6) throw new Exception("did not reach packing");
+            Tap(spare?1:0);
+            string Tray(){
+                var m=new StreetMesh();
+                PackTray(m,model,grade==2);
+                if(m.points.Min(v=>v.Y)!=0 || m.points.Any(v=>MathF.Abs(v.X)>.145f ||
+                    v.Y>.22f || MathF.Abs(v.Z)>.08f)) throw new Exception("outside shelf");
+                for(int j=0;j<m.triangles.Count;j+=3){
+                    Vector3 P(int i)=>m.points[m.triangles[j+i]];
+                    if(Vector3.Cross(P(1)-P(0),P(2)-P(0)).LengthSquared()<1e-14f)
+                        throw new Exception("invalid packing triangle");
+                }
+                return JsonSerializer.Serialize(new { v=m.points.Select(p=>new[]{p.X,p.Y,p.Z}),
+                    c=m.colors, t=m.triangles });
+            }
+            string empty=Tray();
+            Tap(0); Tap(1);
+            string pair=Tray();
+            Tap(3);
+            string excess=Tray();
+            if(!model.ExtraPencil(2) || model.ExtraPencil(1) || empty==pair || pair==excess)
+                throw new Exception("crowding feedback");
+            Tap(2);
+            if(excess!=Tray()) throw new Exception("overfilled tray");
+            Tap(6);
+            if(pair!=Tray()) throw new Exception("failed removal");
+            Tap(2); Tap(7);
+            if(!model.Finished || excess==Tray()) throw new Exception("missing bottle");
+            var packed=new StreetMesh();
+            PackTray(packed,model,grade==2);
+            float expected=grade==2?-.09f:.09f;
+            if(packed.points.Where(v=>v.Y>.21f).Any(v=>MathF.Abs(v.X-expected)>.019f))
+                throw new Exception("bottle and on-screen slot order disagree");
+            if(grade==1) System.IO.File.WriteAllText($"tray-{spare}.json",Tray());
+            Console.WriteLine($"C06 borrowed {spare}, load, overflow, removal and refill passed");
         }
     }
 }}
@@ -106,7 +146,13 @@ def render(path):
     scene.render.resolution_x=900
     scene.render.resolution_y=720
     data=json.loads(path.read_text())
-    m=bpy.data.meshes.new('Repair bench')
+    trays=path.name.startswith('tray')
+    if trays:
+        other=json.loads(path.with_name('tray-True.json').read_text())
+        data['t'].extend(i+len(data['v']) for i in other['t'])
+        data['c'].extend(other['c'])
+        data['v']=[[x-.17,y,z] for x,y,z in data['v']]+[[x+.17,y,z] for x,y,z in other['v']]
+    m=bpy.data.meshes.new('Packing' if trays else 'Repair bench')
     t=data['t']
     m.from_pydata([(x,-z,y) for x,y,z in data['v']],[],[t[i:i+3] for i in range(0,len(t),3)])
     m.update()
@@ -122,26 +168,30 @@ def render(path):
         m.materials.append(material(c))
     for face in m.polygons:
         face.material_index=m.materials.find(data['c'][face.vertices[0]])
-    print(len(m.polygons),'bench triangles')
+    print(len(m.polygons),'triangles')
     # Surrounding static support and back board from StreetDetails.Build.
-    for p,d,c in [((0,0,-.38),(1.84,.54,.76),'A87548'),((0,.24,.56),(1.77,.044,1.04),'83523B'),
-                  ((0,0,-.81),(8,8,.1),'DABF9C')]:
+    supports=[((0,0,-.38),(1.84,.54,.76),'A87548'),((0,.24,.56),(1.77,.044,1.04),'83523B'),
+                  ((0,0,-.81),(8,8,.1),'DABF9C')]
+    if trays:
+        supports=[((0,0,-.025),(2,2,.05),'CB985F')]
+    for p,d,c in supports:
         bpy.ops.mesh.primitive_cube_add(size=1,location=p)
         bpy.context.object.scale=d
         bpy.context.object.data.materials.append(material(c))
     def aim(ob):
-        ob.rotation_euler=(Vector((0,0,.28))-ob.location).to_track_quat('-Z','Y').to_euler()
+        ob.rotation_euler=(Vector((0,0,.085 if trays else .28))-ob.location).to_track_quat('-Z','Y').to_euler()
     bpy.ops.object.light_add(type='AREA',location=(-2,-3,4))
     light=bpy.context.object
     light.data.energy=340
     light.data.size=3
     aim(light)
-    bpy.ops.object.camera_add(location=(.79,-2.96,1.01))
+    bpy.ops.object.camera_add(location=(.14,.88,.45) if trays else (.79,-2.96,1.01))
     scene.camera=bpy.context.object
     aim(scene.camera)
     scene.camera.data.lens=45
     scene.render.image_settings.file_format='JPEG'
-    scene.render.filepath=str(Path('../docs/validation/repair-bench.jpg').resolve())
+    name='packing-trays' if trays else 'repair-bench'
+    scene.render.filepath=str(Path('../docs/validation/'+name+'.jpg').resolve())
     bpy.ops.render.render(write_still=True)
 
 
@@ -152,6 +202,9 @@ if __name__=='__main__':
         with tempfile.TemporaryDirectory() as tmp:
             directory=Path(tmp)
             inspect(directory)
+            if '--trays' in sys.argv:
+                subprocess.run(['blender','-b','--python-exit-code','1','-P',__file__,'--',
+                                '--bench-json',str(directory/'tray-False.json')],check=True)
             if '--render' in sys.argv:
                 subprocess.run(['blender','-b','--python-exit-code','1','-P',__file__,'--',
                                 '--bench-json',str(directory/'case1-False.json')],check=True)

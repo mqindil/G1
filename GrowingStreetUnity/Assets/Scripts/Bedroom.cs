@@ -117,6 +117,11 @@ namespace GrowingStreet
                     Shape(rack,"Glazed plate",PrimitiveType.Cylinder,new(0,y+.012f+.024f*plate,-.085f),
                         new(.342f,.012f,.342f),plate%2==level?linen:paint);
             }
+            // A narrow cabinet supports the three packing compartments by the door.
+            Box(hall,"Packing cabinet",-.955f,.39f,1.63f,.33f,.78f,.46f,paint,true);
+            Box(hall,"Packing shelf",-.94f,.812f,1.63f,.30f,.064f,.49f,wood,true);
+            Box(hall,"Packing drawer",-.955f,.56f,1.393f,.296f,.341f,.014f,"508E84");
+            Box(hall,"Packing pull",-.955f,.605f,1.375f,.129f,.02f,.025f,brass);
             Box(hall,"Kitchen base",-1.91f,.39f,1.47f,1.58f,.78f,.54f,paint,true);
             Box(hall,"Stone counter",-1.91f,.812f,1.47f,1.64f,.064f,.59f,linen,true);
             Box(hall,"Plinth",-1.91f,.048f,1.191f,1.54f,.096f,.025f,"234C49");
@@ -354,6 +359,10 @@ namespace GrowingStreet
             readonly Transform rocker;
             Transform leakRoot,bead,ripple,maintenance;
             bool switchedOff;
+            Mesh packingMesh;
+            Transform carrier;
+            int packingRevision=-1;
+            bool packingArabic;
 
             public HouseCues(Transform root,Light pendant)
             {
@@ -409,8 +418,103 @@ namespace GrowingStreet
                     Box(tool,"Prong",side*.028f,.063f,0,.018f,.024f,.011f,"285551");
             }
 
-            public void Sync(CornerProject project,Vector3 observer,bool playing,AudioSource audio,AudioClip pour)
+            // A canvas insert fits Hamza's existing bag. The alternative is
+            // a rigid borrowed case. All geometry is local to the same shelf.
+            static void PackTray(StreetMesh mesh,CornerProject model,bool arabic)
             {
+                const string teal="276662", gold="E8AD4C", paper="FFE7B8";
+                string shell=model.Borrowed?teal:"975332";
+                mesh.Board(0,.006f,0,.284f,.012f,.138f,shell);
+                for(int i=0;i<4;i++)
+                    mesh.Board((i-1.5f)*.09f,.043f,0,.009f,.062f,.118f,shell);
+                foreach(int sign in new[]{-1,1})
+                {
+                    mesh.Board(0,.043f,sign*.064f,.28f,.062f,.01f,shell);
+                    mesh.Board(0,.07f,sign*.069f,.28f,.008f,.004f,gold);
+                    if(model.Borrowed)
+                    {
+                        mesh.Board(sign*.136f,.096f,0,.009f,.044f,.112f,teal);
+                        mesh.Board(sign*.136f,.123f,0,.011f,.01f,.144f,gold);
+                    }
+                    else mesh.Board(sign*.096f,.039f,-.072f,.025f,.076f,.006f,"66351E");
+                }
+                for(int i=0;i<3;i++)
+                {
+                    int item=model.AtSlot(i);
+                    if(item<0) continue;
+                    float x=(arabic?1-i:i-1)*.09f;
+                    // Slotted inserts hold the thin items upright. The bottle
+                    // stands on its own base in the full-width compartment.
+                    if(item!=2)
+                    {
+                        foreach(int sign in new[]{-1,1})
+                        {
+                            mesh.Board(x,.048f,sign*.013f,.08f,.072f,.01f,shell);
+                            if(item!=0) mesh.Board(x+sign*.024f,.048f,0,.032f,.072f,.016f,shell);
+                        }
+                    }
+                    if(item==0)
+                    {
+                        mesh.Board(x,.08f,0,.075f,.136f,.014f,paper);
+                        mesh.Triangle(new(x-.037f,.148f,-.0075f),new(x+.037f,.148f,-.0075f),
+                            new(x,.111f,-.0075f),ColorOf("D49958"));
+                        mesh.Board(x,.11f,-.008f,.016f,.016f,.002f,teal);
+                    }
+                    else if(item==2)
+                    {
+                        // Twelve-sided reusable bottle with integral shoulders.
+                        Vector3 Rim(int k,float y,float r)
+                        {
+                            float a=k*Mathf.PI/6;
+                            return new(x+r*Mathf.Cos(a),y,r*Mathf.Sin(a));
+                        }
+                        void Band(float y,float r,float top,float end,string tint)
+                        {
+                            Color32 c=ColorOf(tint);
+                            for(int j=0;j<12;j++)
+                                mesh.Panel(Rim(j,y,r),Rim(j,top,end),Rim(j+1,top,end),Rim(j+1,y,r),c);
+                        }
+                        Band(.012f,.033f,.11f,.033f,"398BB4");
+                        Band(.11f,.033f,.136f,.033f,paper);
+                        Band(.136f,.033f,.173f,.033f,"398BB4");
+                        Band(.173f,.033f,.194f,.018f,"398BB4");
+                        Band(.194f,.018f,.214f,.018f,teal);
+                        for(int j=0;j<12;j++)
+                            mesh.Triangle(new(x,.214f,0),Rim(j+1,.214f,.018f),Rim(j,.214f,.018f),ColorOf(teal));
+                    }
+                    else
+                    {
+                        mesh.Board(x,.089f,0,.015f,.154f,.015f,item==1?gold:"DC6452");
+                        mesh.Board(x,.171f,0,.016f,.01f,.016f,paper);
+                        mesh.Board(x,.183f,0,.015f,.014f,.015f,"DC856B");
+                    }
+                }
+            }
+
+            void SyncTray(CornerProject project,bool arabic)
+            {
+                if(packingRevision==project.Revision && packingArabic==arabic) return;
+                packingArabic=arabic;
+                packingRevision=project.Revision;
+                bool selected=project.Number==6 && project.Phase>0;
+                if(!selected)
+                {
+                    if(carrier && carrier.gameObject.activeSelf) carrier.gameObject.SetActive(false);
+                    return;
+                }
+                if(!carrier)
+                {
+                    packingMesh=new Mesh { name="Packing tray" };
+                    carrier=StreetMesh.Place(world,packingMesh,Origin+new Vector3(-.94f,.844f,1.63f));
+                }
+                var mesh=new StreetMesh();
+                PackTray(mesh,project,arabic);
+                mesh.WriteTo(packingMesh);
+            }
+
+            public void Sync(CornerProject project,Vector3 observer,bool playing,bool arabic,AudioSource audio,AudioClip pour)
+            {
+                SyncTray(project,arabic);
                 if(switchedOff!=project.LightOff) SetHouseLight(project.LightOff);
                 if(!project.Dripping) return;
                 Vector3 tap=new(-1.565f,1.0465f,1.474f);

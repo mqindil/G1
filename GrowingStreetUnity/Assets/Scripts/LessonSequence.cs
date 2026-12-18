@@ -13,7 +13,7 @@ namespace GrowingStreet
             (-1.23f,-17.13f), // west aisle of the repair bench, separate from the fruit counter
             (-7.90f,-8.59f), // dry floor outside the kitchen counter
             (-3.70f,-9.67f), // dry side facing the rocker on the stair wall
-            (-6.20f,-7.84f), // inside the open door
+            (-6.76f,-8.28f), // packing shelf beside the open door
             (-8.86f,-9.12f), // far end of the open lounge aisle
             (-11.70f,2.25f), // landward kerb
             (-18.40f,2.25f), // marked crossing exit
@@ -278,6 +278,12 @@ namespace GrowingStreet
         public bool Borrowed { get; private set; }
         readonly int[] slots={-1,-1,-1};
         public int AtSlot(int position)=>slots[position];
+        public bool ExtraPencil(int position)
+        {
+            if(slots[position]!=1 && slots[position]!=3) return false;
+            for(int i=0;i<position;i++) if(slots[i]==1 || slots[i]==3) return true;
+            return false;
+        }
         public static readonly string[] Items={"Envelope","Pencil","Bottle","Pencil"};
         public bool Packed=>Array.IndexOf(slots,0)>=0 && Array.IndexOf(slots,2)>=0 &&
             (Array.IndexOf(slots,1)>=0 || Array.IndexOf(slots,3)>=0);

@@ -173,7 +173,12 @@ static class StationTest
             void Tap(int i)=>p.Act(i,p.Revision);
             Tap(carrier); Tap(0); Tap(1); Tap(3); Tap(2); Tap(7);
             Check(!p.Finished && !p.Packed && p.AtSlot(2)==3,"duplicate takes space");
-            Tap(5); Tap(2); Tap(7);
+            Check(p.ExtraPencil(2) && !p.ExtraPencil(1),"guide points at just one spare");
+            int before=p.Revision;
+            Tap(5);
+            p.Act(6,before);
+            Check(p.AtSlot(2)==3 && !p.ExtraPencil(2),"stale release after removal");
+            Tap(2); Tap(7);
             Check(p.Finished && p.Packed && p.Borrowed==(carrier==1),"both carriers and either pencil");
             Tap(4); Check(p.Packed,"completed load locked");
         }

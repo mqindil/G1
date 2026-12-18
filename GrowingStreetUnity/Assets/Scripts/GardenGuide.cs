@@ -147,14 +147,14 @@ namespace GrowingStreet
             ClearProjectInput();
         }
 
-        float showLoadUntil, showReportUntil;
+        float showLoadUntil, showOutcomeUntil;
         bool ReadProject()
         {
             if(!onMission && !duel && !busy) project.ResumeFromMeal(StreetProgress>=3);
             if(!projectOpen && project.Finished && !busy && mode==ScreenMode.Play && !duel && !onMission)
             {
                 if(project.Number==4 && Time.unscaledTime<showLoadUntil) return true;
-                if(project.Number==5 && Time.unscaledTime<showReportUntil) return true;
+                if((project.Number==5 || project.Number==6) && Time.unscaledTime<showOutcomeUntil) return true;
                 project.CopyTo(recap);
                 return recap.Showing!=0;
             }
@@ -180,7 +180,8 @@ namespace GrowingStreet
             if(project.Number>=3 && !AtProject) { CloseProject(); return; }
             int before=project.Stop;
             project.Act(slot,revision);
-            if(project.Number==5 && project.Finished) showReportUntil=Time.unscaledTime+1.25f;
+            if(project.Finished && (project.Number==5 || project.Number==6))
+                showOutcomeUntil=Time.unscaledTime+(project.Number==6?2f:1.25f);
             ClearProjectInput();
             if(project.Finished || project.Stop!=before || (project.Number==4 && project.PegChecked)) CloseProject();
         }
@@ -346,19 +347,26 @@ namespace GrowingStreet
                 return;
             }
             float h=r.height;
-            Icon(Around(Area(r,.143f,.325f,0,0).center,h*.122f),
+            Rect PackArea(float x,float y,float w,float d)=>Area(r,arabic?1-x-w:x,y,w,d);
+            Icon(Around(PackArea(.143f,.325f,0,0).center,h*.122f),
                 project.Borrowed?Glyph.Basket:Glyph.Bag,Mint);
             for(int i=0;i<3;i++)
             {
-                var space=Area(r,.219f+i*.192f,.22f,.174f,.19f);
+                var space=PackArea(.219f+i*.192f,.22f,.174f,.19f);
                 ObjectTap(space,4+i);
                 int item=project.AtSlot(i);
-                if(item>=0) PackPicture(space,item);
+                if(item>=0)
+                {
+                    PackPicture(space,item);
+                    // Early grades can spot the duplicate by shape, even before reading.
+                    if(project.Guided && project.ExtraPencil(i))
+                        Icon(Around(Area(space,.83f,.25f,0,0).center,h*.061f),Glyph.Back,Sand);
+                }
                 else DrawText(space,null,Numbers[i],.053f*h,Mint,true);
             }
             for(int i=0;i<4;i++)
             {
-                var piece=Area(r,.055f+i*.154f,.47f,.144f,.275f);
+                var piece=PackArea(.055f+i*.154f,.47f,.144f,.275f);
                 ObjectTap(piece,i);
                 if(project.AtSlot(0)==i || project.AtSlot(1)==i || project.AtSlot(2)==i)
                     Icon(Around(piece.center,h*.093f),Glyph.Check,Mint);
@@ -369,7 +377,7 @@ namespace GrowingStreet
                 }
             }
             int rev=project.Revision;
-            Button(Area(r,.69f,.503f,.254f,.193f),927,null,"Check the list",()=>ProjectTap(7,rev),false,Glyph.Check);
+            Button(PackArea(.69f,.503f,.254f,.193f),927,null,"Check the list",()=>ProjectTap(7,rev),false,Glyph.Check);
         }
 
         void PackPicture(Rect tile,int item)
@@ -553,7 +561,7 @@ namespace GrowingStreet
                 ObjectTap(crate,0);
                 DrawCrate(Area(crate,.22f,.08f,.56f,.52f),true,project.Fit);
                 ObjectName(crate,"Box ready");
-                Piece(r,1,2,1,"Borrow a case",Glyph.Bag);
+                Piece(r,1,2,1,"Borrow a case",Glyph.Basket);
             }
             else if(phase==4)
             {
@@ -589,7 +597,7 @@ namespace GrowingStreet
                 Fill(Area(table,.06f,.72f,.88f,.065f),Sand);
                 float guest=project.ReceptionLeft?.21f:.79f;
                 float stand=1-guest;
-                if(project.CaseStand) Icon(Around(Area(table,stand,.49f,0,0).center,h*.169f),Glyph.Bag,Mint);
+                if(project.CaseStand) Icon(Around(Area(table,stand,.49f,0,0).center,h*.169f),Glyph.Basket,Mint);
                 else DrawCrate(Area(table,stand-.12f,.29f,.24f,.43f),true,project.Fit);
                 Icon(Around(Area(table,guest,.30f,0,0).center,h*.154f),Glyph.Duo,Ivory);
                 Envelope(Area(table,project.Given?guest-.09f:.41f,.45f,.18f,.25f),true);

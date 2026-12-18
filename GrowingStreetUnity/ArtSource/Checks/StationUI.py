@@ -195,8 +195,10 @@ public sealed partial class GardenGame {
                 if(projectOpen || !project.BoxReady || project.Spare!=(ar==(width==640)) || project.Revision!=revision ||
                     showLoadUntil<=Time.unscaledTime) throw new Exception("bench test repeated");
             }
-            if(n==5 && (projectOpen || showReportUntil<=Time.unscaledTime || !project.Reported || !project.LightOff))
+            if(n==5 && (projectOpen || showOutcomeUntil<=Time.unscaledTime || !project.Reported || !project.LightOff))
                 throw new Exception("missing outcome before recap");
+            if(n==6 && (projectOpen || !project.Packed || showOutcomeUntil<Time.unscaledTime+1.9f))
+                throw new Exception("missing shelf review");
             if(n>=5 && !project.Dripping) throw new Exception("report stopped leak");
             if(!project.Finished || project.Number!=n) throw new Exception("Blocked at C"+n);
             project.CopyTo(recap);
