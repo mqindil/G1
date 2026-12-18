@@ -9,6 +9,7 @@ namespace GrowingStreet
         public static readonly Vector3 Door=Origin+Vector3.forward*1.32f;
         public const float Rise=2.891f, HalfRun=1.80f, FlightZ=-2.03f;
         public const int Treads=17;
+        public const float DoorTrack=1.89f, DoorTravel=1.32f;
         public static readonly Vector3 Upstairs=Origin+Vector3.up*Rise;
         public static readonly Vector3 Bed=Upstairs+new Vector3(-3.25f,0,1.505f);
         public static readonly Vector3 Bedside=Bed+Vector3.right*1.27f;
@@ -93,9 +94,29 @@ namespace GrowingStreet
         static void FamilyRoom(Transform hall)
         {
             const string wood="AD734C", linen="F1DFC8", paint="336E68", brass="DBAE62";
-            Box(hall,"Tall pantry",-2.953f,1.04f,1.45f,.426f,2.08f,.60f,paint,true);
-            Box(hall,"Pantry shaker",-2.953f,1.04f,1.14f,.397f,2.02f,.029f,"508E84");
-            Box(hall,"Pantry pull",-2.827f,1.03f,1.108f,.029f,.25f,.035f,brass);
+            // Store tall pieces against the blind section of the west wall.
+            var pantry=Group(hall,"West pantry",new(-3.65f,0,-.27f));
+            pantry.localRotation=Quaternion.Euler(0,-90,0);
+            Box(pantry,"Tall pantry",0,1.04f,0,.426f,2.08f,.60f,paint,true);
+            Box(pantry,"Pantry shaker",0,1.04f,-.31f,.397f,2.02f,.029f,"508E84");
+            Box(pantry,"Pantry pull",.126f,1.03f,-.342f,.029f,.25f,.035f,brass);
+
+            var rack=Group(hall,"Crockery",new(-3.015f,0,1.44f));
+            var bounds=rack.gameObject.AddComponent<BoxCollider>();
+            bounds.size=new Vector3(.55f,.844f,.60f);
+            bounds.center=Vector3.up*(bounds.size.y*.5f);
+            Box(rack,"Counter return",0,.812f,0,.55f,.064f,.60f,linen);
+            Box(rack,"Timber back",0,.39f,.281f,.48f,.78f,.038f,wood);
+            foreach(int side in new[]{-1,1})
+                Box(rack,"Stile",side*.2575f,.39f,0,.035f,.78f,.60f,paint);
+            for(int level=0;level<2;level++)
+            {
+                float y=.08f+level*.36f;
+                Box(rack,"Shelf",0,y-.022f,-.019f,.48f,.044f,.562f,wood);
+                for(int plate=0;plate<4;plate++)
+                    Shape(rack,"Glazed plate",PrimitiveType.Cylinder,new(0,y+.012f+.024f*plate,-.085f),
+                        new(.342f,.012f,.342f),plate%2==level?linen:paint);
+            }
             Box(hall,"Kitchen base",-1.91f,.39f,1.47f,1.58f,.78f,.54f,paint,true);
             Box(hall,"Stone counter",-1.91f,.812f,1.47f,1.64f,.064f,.59f,linen,true);
             Box(hall,"Plinth",-1.91f,.048f,1.191f,1.54f,.096f,.025f,"234C49");
@@ -279,7 +300,7 @@ namespace GrowingStreet
                 Box(desk,"Lamp stem",.303f,.957f,.081f,.019f,.094f,.019f,"B38C49");
                 Shape(desk,"Lamp shade",PrimitiveType.Cylinder,new(.303f,1.052f,.081f),new(.202f,.067f,.202f),"FFDF9C");
             }
-            Box(desk,"Sketchbook",-sign*.087f,.81f,-.076f,.342f,.032f,.241f,sign<0?"F3E1B4":"BBD9E9");
+            Box(desk,"Sketchbook",-sign*.060f,.808f,-.076f,.342f,.032f,.241f,sign<0?"F3E1B4":"BBD9E9");
         }
 
         // Single surface for the woven diamonds. Adjacent bands share an
@@ -456,8 +477,12 @@ namespace GrowingStreet
             foreach(int side in new[]{-1,1})
             {
                 float x=side*2.56f;
+                // Back the recessed frame without obstructing the open door.
+                Box(floor,"Window backing",x,1.61f,1.902f,1.13f,1.56f,.168f,cream);
+                foreach(int edge in new[]{-1,1})
+                    Box(floor,"Pelmet return",x+edge*.52f,2.435f,1.836f,.064f,.063f,.304f,wood);
                 Box(floor,"Window lining",x,1.61f,1.796f,1.32f,1.56f,.045f,cream);
-                Box(floor,"Sunlit glass",x,1.61f,1.761f,1.20f,1.45f,.021f,"A4CCCD");
+                Box(floor,"Sunlit glass",x,1.61f,1.761f,1.20f,1.45f,.026f,"A4CCCD");
                 Box(floor,"Window bar",x,1.61f,1.742f,.046f,1.47f,.024f,cream);
                 Box(floor,"Window bar",x,1.90f,1.741f,1.21f,.047f,.025f,cream);
                 if(side<0)
@@ -469,7 +494,7 @@ namespace GrowingStreet
                 Box(floor,"Sill",x,.804f,1.679f,1.41f,.095f,.246f,wood);
                 Box(floor,"Curtain rail",x,2.453f,1.686f,1.607f,.042f,.044f,wood);
                 for(int j=0;j<6;j++)
-                    Box(floor,"Pleat",x+side*(.33f+j*.062f),1.69f,1.657f-.025f*(j%2),.081f,1.51f,.06f,j%2==0?"D69253":"F4BF77");
+                    Box(floor,"Pleat",x+side*(.33f+j*.062f),1.69f,1.669f-.025f*(j%2),.081f,1.51f,.06f,j%2==0?"D69253":"F4BF77");
             }
             var lamp=Group(room,"Warm reading light",new(-1.42f,2.41f,2.45f)).gameObject.AddComponent<Light>();
             lamp.type=LightType.Point;
@@ -481,7 +506,7 @@ namespace GrowingStreet
             BakeBlocks(room);
             // A pocket door avoids a swing through a waiting player. It slides
             // on the inside face of the front wall, clear of the arch.
-            var door=Group(world,"Sliding cedar door",Origin+Vector3.forward*1.918f);
+            var door=Group(world,"Sliding cedar door",Origin+Vector3.forward*DoorTrack);
             Box(door,"Cedar",0,1.178f,0,1.259f,2.356f,.086f,"235755",true);
             for(int i=-1;i<=1;i++)
                 foreach(int s in new[]{-1,1})

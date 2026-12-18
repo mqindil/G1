@@ -203,7 +203,37 @@ for a,v in combinations([f for f in b if f[0] in ('child bed','study and chair',
     assert circleclear(a,v)>.005,(a,v)
 print('Two bedroom doors, study aisle, double bed and both balcony approaches clear')
 b[:]=outer
-rect('pantry',hx-2.953,hz+1.45,.426,.60)
+# The side pantry is rotated a quarter turn. Its depth runs along X.
+px,pz=row(room,r'"West pantry",new\(([-.\d]+)f,0,([-.\d]+)f')
+assert 'pantry.localRotation=Quaternion.Euler(0,-90,0)' in room
+pw,ph,pd=row(room,r'"Tall pantry",0,[.\d]+f,0,([.\d]+)f,([.\d]+)f,([.\d]+)f')
+assert 0 < px-pd/2+(2.56-.09)*1.60 < .01 and pz+pw/2 < 1.046-1.07/2
+rect('pantry',hx+px,hz+pz,pd,pw)
+cx,cz=row(room,r'"Crockery",new\(([-.\d]+)f,0,([-.\d]+)f')
+cw,ch,cd=row(room,r'rack.gameObject.AddComponent<BoxCollider>\(\);\s*bounds.size=new Vector3\(([.\d]+)f,([.\d]+)f,([.\d]+)f')
+rect('crockery',hx+cx,hz+cz,cw,cd)
+assert cx+cw/2 < -1.91-1.64/2 and ch < 1.61-1.45/2 and cz+cd/2 < 1.761-.026/2
+# Test the entire sweep analytically, including raised panels and the outer pull.
+track,travel=var('DoorTrack',room),var('DoorTravel',room)
+leaf,depth=row(room,r'"Cedar",0,[.\d]+f,0,([.\d]+)f,[.\d]+f,([.\d]+)f')
+pull,thickness=row(room,r'"Brass pull",.*?s\*([.\d]+)f,[.\d]+f,[.\d]+f,([.\d]+)f')
+wall=(1.91-.18/2)*1.09
+assert track+pull+thickness/2 < wall-.005
+def window_box(name):
+    return row(room,r'"'+name+r'",x[^,]*,[.\d]+f,([.\d]+)f,([.\d]+)f,[.\d]+f,([.\d]+)f')
+back,bw,bd=window_box('Window backing')
+lining,lw,ld=window_box('Window lining')
+assert back-bd/2 <= lining+ld/2 < track-.047-.022/2 and back+bd/2>=wall
+assert 2.56-bw/2 > travel+leaf/2+.03
+bracket,_,bracket_depth=window_box('Pelmet return')
+assert bracket+bracket_depth/2>=wall
+for name in ('Rolled blind','Curtain rail'):
+    zfix,_,dfix=window_box(name)
+    assert bracket-bracket_depth/2<=zfix+dfix/2
+book,by,bz,bookw,bookh,bookd=row(room,r'"Sketchbook",-sign\*'+','.join([r'([-.\d]+)f']*6))
+assert abs(by-bookh/2-(.75+.084/2)) < .0001
+assert hypot(.303-book-bookw/2,.081-bz-bookd/2)>.061
+print('Both windows supported, west pantry and study clear, door pull to wall (mm)',round(1000*(wall-track-pull-thickness/2),1))
 rect('sofa',hx+3.458,hz+.53,.79,1.86)
 rect('stair wall',hx+1.08,hz-1.23,5.78,.094)
 # Use the actual generated fixture footprints, including the counter overhang.
@@ -221,7 +251,7 @@ for side in [-1,1]:
 check_path([(0,2.98),(1.44,3.46),(1.44,5.31),(2.32,5.31)])
 for x,length in [(-2.31,1.16),(3.06,1.69)]:
     rect('garden return',x,market_gate-.225-length/2,.224,length)
-rect('pocket door',hx+1.32,hz+1.918,1.259,.086)
+rect('pocket door',hx+travel,hz+track,leaf,depth)
 s=Path('Assets/Scripts/StoryJourney.cs').read_text()
 def loc(n):
     if n in ('Plot','Pool'):

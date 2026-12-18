@@ -177,7 +177,7 @@ namespace GrowingStreet
 
         void SlideDoor(float amount)
         {
-            bedroomDoor.localPosition=Bedroom.Origin+new Vector3(1.32f*amount,0,1.918f);
+            bedroomDoor.localPosition=Bedroom.Origin+new Vector3(Bedroom.DoorTravel*amount,0,Bedroom.DoorTrack);
         }
 
         void SyncStory()
