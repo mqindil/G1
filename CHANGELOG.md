@@ -1,5 +1,7 @@
 # Change history
 
+**18 Dec · Station pass** C07 window invitation, C08 escorted crossing, C09 paper rack, C10 shaded seat, C11 live bird and C12 seed transfer. Followed by actor role and mesh lifetime fixes, C03 served plates and C02 moisture feedback. [Commits](HANDOVER.md) and [offline validation](TEST_REPORT.md).
+
 **18 Dec · Recovery** Repaired incomplete language and grade preferences, updated four rigged meshes, added the C04 bench and load test, exposed twelve numbered targets on both public maps, supported the interior windows and cleared the pantry, desk and sliding door. [Commit ledger and limitations](HANDOVER.md)
 
 **18 Dec · Corrections** Added persistent grade setup, independent scripts, startup and actor safeguards, and diagnostic package evidence. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)

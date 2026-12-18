@@ -1,4 +1,6 @@
-# Project state • 17 December 2026
+# Project state • 18 December 2026
+
+**18 December 2026** Source `8e0d5a36c2ee18304e59fd0ffcb4d9dec99ef6bd` on `feature/maadi-restoration`. [Current ledger](HANDOVER.md). All twelve station models exist. Check incomplete interactions and pending acceptance in [stations](docs/stations.md). No platform output. Older entries below refer to earlier snapshots.
 
 **18 Dec · Through C06** [Updated recovery point](HANDOVER.md) with physical water and light cues, packing shelf and Blender comparison. Preserve the single-language profile and session-only station state. No APK or WebGL produced.
 

@@ -1,6 +1,8 @@
 # Sunlit Maadi · 18 December 2026
 
-Continue on feature/maadi-restoration from C12 4813ad0. Resolve each full SHA with `git log --format="%H %s" -- docs/visual.md`. See [station acceptance](stations.md) for session limitations. Use the courtyard for daytime materials and the dark view for matching lights. The map illustration has conflicting numbers. The appendix and playable anchors govern. No change to v1 or What If. No Unity or APK capture here. Each block uses the reference Android development compile against 2021.3.33 modules and PhoneUI, without Unity 6 import, shader compilation, measurements or visual signoff.
+See [handover](../HANDOVER.md) for the latest source on feature/maadi-restoration. The station pass uses existing house, pavement and river locations. The sign, rack, bench, bird, exchange table and servings have source or geometric checks only. Blender reviews cover the [cast](validation/character-faces.jpg), [repair bench](validation/repair-bench.jpg) and [packing trays](validation/packing-trays.jpg). These are studio inspections. Unity 6 visual review is open.
+
+Historical baseline at C12 4813ad0. Resolve each full SHA with `git log --format="%H %s" -- docs/visual.md`. See [station acceptance](stations.md) for session limitations. Use the courtyard for daytime materials and the dark view for matching lights. The map illustration has conflicting numbers. The appendix and playable anchors govern. No change to v1 or What If. No Unity or APK capture here. Each block uses the reference Android development compile against 2021.3.33 modules and PhoneUI, without Unity 6 import, shader compilation, measurements or visual signoff.
 
 ## A · Lighting
 

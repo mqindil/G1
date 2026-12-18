@@ -1,5 +1,28 @@
 # Resume Our Growing Street
 
+## 18 December 2026 · Last verified source after the C12 pass
+
+Resume on `feature/maadi-restoration` in GrowingStreetUnity, pinned 6000.0.58f2 URP. GitHub must contain `8e0d5a36c2ee18304e59fd0ffcb4d9dec99ef6bd`. This ledger follows it in a documentation commit. Read the live branch head, then check for newer commits. Older next steps below are historical. Do not replay detached attempts or restore the old scratch checkout over the branch.
+
+| Confirmed source | Result in the project |
+|---|---|
+| `0ee1e17d0ad300d617b3473ebdcaf0bd854a17f0` | C06 checkpoint and Blender [tray inspection](docs/validation/packing-trays.jpg). See prior sections for profile, rigs, twelve markers, house, bench and C05–06. |
+| `e8ed1d8a3f6dc8e053ed297a2c555f5bcd8f3886` | C07 invitation moves between shade and window. Correct the location before switching off light. |
+| `bd4e8022a4a9c428186d822c74f0eacc14342185` | C08 existing Grandpa follows a crossing plan with a rail marker, traffic hold and a return route. |
+| `7ca6d6d84e264e54dd08ae79c7ae6da7818fe41e` | C09 rack, reversible smoke comparison, booked paper or handoff receipt. |
+| `c5aaf4f9d1c497b4f9398009696e0f54da897336` | C10 shaded bench and meeting marker distinguish rest and deferral. |
+| `1dc8564917aeee3d4364b144b706c3932559c190` | C11 live egret and reeds from two safe viewpoints. Picture fallback remains available. |
+| `79edcc68782ede92fc030d6c2c6cf2d598067d53` | C12 courtyard stand, existing visitor, one transfer, later sprout, return. |
+| `49a65274e9f24b41c349431580dc217096fa9124` | Explicit street visitor reference, inspection assertion and cleanup of the new station meshes. |
+| `500873a0830ce2bceb816f5bda58ec8c10036e8f` | C03 served plates, late guest saucer, covered food and separate peel and leaves. |
+| `8e0d5a36c2ee18304e59fd0ffcb4d9dec99ef6bd` | C02 plot and day isolation, real stage readings and grade regression checks. |
+
+**Boundary** Keep v1 and the two mission summaries. Profiles survive through existing preferences. The post-meal activities remain in memory. After a cold launch a saved meal reopens C03, even after C12. Do not extend the save format or write a second progress record until approved. No changes to asset identities, scenes, engine version, reward rules or camera controller. No generated videos. No build, deployment or cloud work. No stable phone result verified for these commits.
+
+**Evidence** See [test report](TEST_REPORT.md) and [station-by-station taps](docs/stations.md). Incoming references are partial. Studio inspections only cover selected assets. The later activities still use action cards alongside world models. No visual acceptance. Three child packs stay outside the live asset set. Keep existing roles distinct. No duplicate Teta reproduced in play here. The new assertion is a pending Editor check.
+
+**Next work** Check visitor arrival before the C12 gift and Grandpa waiting at C08 under real movement and obstruction, with a non-blocking fallback. Exercise repeated lobby returns, map transitions and loading for duplicate actors. Test the C03 outcome from the normal hall view in both languages. Without Editor, exercise blocked C12 visitor paths and delayed arrivals, then align delivery motion with the recipient. Preserve one transfer and a way out even if the path cannot clear. Check grade pacing, remaining grip penetrations, lighting and visual references before acceptance.
+
 ## 18 December · House activities through C06
 
 Use `feature/maadi-restoration`. Verify the branch contains `4455e4a3bc1a173904757e21b072f72a59567698` before resuming. The earlier detached attempt f74546c was superseded by this verified code commit after the handover note e5d7083. Do not cherry-pick both. Resolve the documentation tip separately. Only fast-forward after comparing ancestry.

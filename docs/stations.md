@@ -165,21 +165,23 @@ The same session carries the box, bag choice, crossing assistance and shaded or 
 | Station | Source implementation | Remaining difference or verification |
 |---|---|---|
 | C01 | World restoration, pump, fig, four handoffs and two receipts | Check envelope cues, comparison recovery and timing in play |
-| C02 | Bed interaction, sample card and harvest | Sample is optional and separate from bed state |
-| C03 | Market, meal gate, table portions and compost start | No persistent compost maturation |
-| C04 | Bench route, physical box, fitting, spare and load | Matching and adult approval use cards. Verify framing and contact in motion. |
-| C05 | Sink and light routes, report and switch | No physical repair simulation |
-| C06 | Packing, borrowing and three slots | Session model, no persistent inventory change |
-| C07 | Sign position and light comparison | Diagram, no measured light or world sign placement |
-| C08 | Two approaches, route choice and crossing | Adult cue, no new walking companion |
-| C09 | Smoke comparison, booking and handoff | Symbolic worker, no persistent pickup schedule |
-| C10 | Palm rest point, shade and delayed travel | Hypothetical heat, no weather simulation |
-| C11 | Two rail approaches, moving bird, reeds and picture | Illustrated observation, no live binocular camera |
-| C12 | Courtyard approach, dry sample, label, allocation, stand, access, time and return | Diagram with envelope, neighbour icon and shoot. No 3D neighbour performance, persistent second garden or timed before/after cinematic |
+| C02 | Sample retries, nearby bed condition and real harvest | Sample is optional. Verify mobile cue legibility |
+| C03 | Market, portions on existing plates, reserved food and waste tray | Test camera view. No persistent compost maturation |
+| C04 | Bench route, physical box, fitting, spare and load | Matching and adult approval use cards. Verify framing and contact |
+| C05 | Drip, switch, pendant and maintenance tag | No physical repair simulation |
+| C06 | Cabinet, three-slot packing tray and borrowing | Session inventory. Check mirrored controls |
+| C07 | Move the sign and compare lamp conditions | No measured light or performed reading |
+| C08 | Two approaches, sign, Grandpa crossing and return | Verify waits, traffic and recovery if blocked |
+| C09 | Rack, smoke comparison, collection receipt and booking | Symbolic worker and no persistent pickup schedule |
+| C10 | Shaded seat, meeting marker and delayed travel | Local time cue without a weather simulation |
+| C11 | Two rail approaches, live egret, reeds and picture fallback | Check tap accuracy, obstruction and camera reach |
+| C12 | Courtyard table, label, carrier, visitor, gift, sprout and return | Arrival timing, hand contact, persistence and later visit staging pending |
 
 Grade support is partial. V2 duration, comprehension, optional discoveries, larger world effects and all phone acceptance remain open. Do not represent these card activities as twelve fully staged 3D missions.
 
 ### Reproducible offline evidence
+
+[Latest evidence](../TEST_REPORT.md) includes the eight fixture configurations, 12,816 trips and 751,608 links. The counts below are the earlier baseline.
 
 Run the commands in Ordered work and checks plus `python3 ArtSource/Checks/StationUI.py`. The new probe drives production card callbacks and hit lookup with drawing doubles and assumed arrivals. It checks caption lookup and button centres, ID uniqueness, completion and return. It cannot check glyph appearance, device physics or tap feel.
 

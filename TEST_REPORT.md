@@ -1,5 +1,24 @@
 # Verification ledger
 
+**18 December 2026 · Offline evidence after C02–C12 changes** See [handover](HANDOVER.md) for source IDs. In GrowingStreetUnity run the following offline checks.
+
+```sh
+python3 ArtSource/Checks/Space.py --routes /tmp/v2routes.json
+dotnet run --project ArtSource/Checks/StrideTest.csproj -- Assets/Resources/Maadi /tmp/v2routes.json
+python3 ArtSource/Checks/BenchReview.py
+python3 ArtSource/Checks/SaveProbe.py
+python3 ArtSource/Checks/ReviewProbe.py
+python3 ArtSource/Checks/StationUI.py
+python3 ArtSource/Checks/PhoneUI.py
+```
+
+- Eight combinations of pump position, beds and exchange table. Passed 12,816 directed trips, 751,608 checked links and 40 quay traces. Thirteen approach fixtures include alternative approaches. Both maps have twelve numbered stations.
+- Station and story models passed C01–12, 720 pickup orders, nine lunch paths, 110 story points, 6 grades and 2 exchange layouts. C02 rejects stale plot input. BenchReview checks C03 food on six grades and two serving orders, case, packing tray, paper and seed carrier. No physics simulation.
+- SaveProbe passed 41 cold loads, five malformed primaries and four injected write failures for existing data. ReviewProbe passed 10 predictions, 55 comparisons and 15 replays with simulated time and callbacks. C03–12 session state is outside that save.
+- 24 simulated card walks, 144 profile combinations, 460 Arabic atlas cells, 267 live labels and five landscape map sizes. Input arrival and rendering are simulated. No hardware touch, shaping or clipping verdict.
+- Reaches, 129,600 shoe placements and 12,003 stair ankle samples checked. 103 of 10,200 grip samples remain inside the shaft. Inspect real skinned contact.
+- Local Roslyn syntax parse of 55 files succeeded with Editor, Android development and release symbols. No Unity 6 binding, Editor import, Play Mode, FPS, device run, APK or WebGL. Older compile and render claims apply only to the cited snapshots.
+
 **18 Dec · C05–C06** Final C06 survey passed 6,408 trips and 371,448 links, including the new door cabinet and dry-side switch. See [handover](HANDOVER.md) for offline geometry, language, model tests and runtime gaps. The 818 triangles in the Blender comparison show two alternative carriers together. The runtime creates one.
 
 **18 Dec · `328b5ee` and preceding batches** Space.py and isolated StrideTest passed 6,408 trips, 368,984 links, 20 quay traces, 720 pickup permutations and 129,600 shoe placements. Corrected a test variable shadowing the gate span. The existing hand still has 103 of 10,200 samples inside the shaft. Earlier probes passed 24 simulated UI walks, 144 preference combinations, 41 cold saves, 5 malformed cases and 4 injected failures. PhoneUI checked 460 Arabic cells, 268 labels and five simulated map sizes. Roslyn parsed 55 source files for three symbol sets. No Unity assembly binding, Editor run, Android tests or GPU evidence. [Evidence](HANDOVER.md)

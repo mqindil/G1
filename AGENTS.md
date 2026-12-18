@@ -1,5 +1,7 @@
 # Our Growing Street · قواعد العمل
 
+**18 Dec · Continuation** Check [current handover](HANDOVER.md) and [verification](TEST_REPORT.md) first. The eight route combinations include the exchange table. Preserve separate roles for Grandma, street visitor and pump neighbour. Run the station model, mesh and both language probes for relevant edits. Do not use old build links as permission to run a build.
+
 **18 Dec · Resume** Read the newest [handover](HANDOVER.md) before older notes. Derive the tip from GitHub on `feature/maadi-restoration`. Both public maps must share the same twelve `StationSite` targets. Keep the active route, preview and stop coordinates consistent. Use the 12-stop V2 story first, V1 for omitted details. Do not activate the staged children, edit asset identities, change scene structure or extend persistence without the owner's approval.
 
 **18 Dec · Owner override** No APK, AAB, WebGL, deployment or cloud job, including free jobs. Dot handles Android separately. Keep the pinned editor, v1, scene and asset identities. Use one language at a time. Verify the branch tip before edits.

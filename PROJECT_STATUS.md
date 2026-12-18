@@ -1,4 +1,6 @@
-# Our Growing Street · 17 ديسمبر 2026
+# Our Growing Street · 18 ديسمبر 2026
+
+**18 December 2026 · Last source `8e0d5a36c2ee18304e59fd0ffcb4d9dec99ef6bd`** on `feature/maadi-restoration`. C02 and C03 feedback, C04–12 world actions and role checks are pushed. Source and offline tests only. Full station acceptance, reliable post-meal cold recovery and final art are open. [Exact ledger](HANDOVER.md) and [validation](TEST_REPORT.md). The older Android 11 label at 6b397ef is historical. No stable device build confirmed for this code.
 
 **18 Dec · C06 source `4455e4a3bc1a173904757e21b072f72a59567698`** on the feature/maadi-restoration line. C05 world feedback and C06 physical packing now follow station choices. [Latest code, proof, test limits and next step](HANDOVER.md). No Unity, phone or new platform build result.
 
