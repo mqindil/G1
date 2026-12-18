@@ -2,6 +2,8 @@
 from pathlib import Path
 import tempfile,subprocess
 src=Path('Assets/Scripts')
+lobby=(src/'MaadiLobby.cs').read_text()
+stamp=lobby[lobby.index('        [System.Serializable]\n        sealed class CloudStamp'):lobby.index('        string BuildLabel()')]
 journey=(src/'StoryJourney.cs').read_text()
 with tempfile.TemporaryDirectory() as tmp:
     d=Path(tmp)
@@ -39,10 +41,17 @@ class Probe {
         public static void SetString(string k,string v){Fail();ram[k]=v;}
         public static string GetString(string k)=>ram.GetValueOrDefault(k,"");
     }
-"""+journey[journey.index('        string pendingStory'):journey.index('        void Checkpoint(')]+
+"""+stamp+journey[journey.index('        string pendingStory'):journey.index('        void Checkpoint(')]+
 journey[journey.index('        void PersistStory('):journey.index('        void SlideDoor(')]+r"""
     static void Require(bool value){if(!value)throw new Exception("checkpoint mismatch");}
     static void Main(){
+        string sha="0123456789abcdef0123456789abcdef01234567";
+        string manifest=JsonSerializer.Serialize(new{buildNumber=23,scmCommitId=sha,other="private"});
+        Require(FormatBuildLabel(manifest,"local")=="#23  0123456789ab");
+        foreach(string invalid in new[]{null,"","{","null","{}",manifest.Replace(sha,"short"),
+            manifest.Replace(sha,sha.Substring(0,39)+"!"),manifest.Replace(":23,",":0,")})
+            Require(FormatBuildLabel(invalid,"local")=="local");
+        Console.WriteLine("Cloud label and eight fallback fixtures passed");
         string legacy=@"{""version"":1,""sorted"":1,""delivered"":0,""task"":3,""carried"":-1,""choice"":-1}";
         foreach(string bad in new[]{"", "{}", "{", "null",legacy.Replace(":"+"1,",":99,")}){
             PlayerPrefs.ram=new(){{StoryKey,bad},{StoryKey+".previous",legacy}};

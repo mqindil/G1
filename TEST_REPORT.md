@@ -1,5 +1,7 @@
 # Verification ledger
 
+**18 Dec · WebGL #1** Cloud log and packed resources verified for bfc7a18. Preview browser explicitly reported unsupported WebGL. No gameplay claim. Offline profile label passed synthetic manifest and eight fallback fixtures. SaveProbe passed 41 cold loads, five malformed primaries and four injected failures. Real Unity JsonUtility and profile visibility remain pending.
+
 **18 Dec · C12** Six grades × two layouts with delayed arrival, eight-second fallback, stale input and one receipt passed. 24 simulated UI paths, 462 atlas entries, 269 labels, five landscape projections, 12,816 route trips, save and preview probes passed. Rechecked station model and both platform reference compiles after restricting the table approach. Real movement and rendering pending.
 
 **18 Dec · Garden** Android development and WebGL reference compiles, 12,816 trips, 606 strokes, 129,600 shoe placements, 720 orders, 24 card paths, 41 cold loads and 10 predictions passed offline. No actual Unity contact or graphics test. Clean export check passed on 45e1a6b.

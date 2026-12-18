@@ -297,6 +297,39 @@ namespace GrowingStreet
             }
         }
 
+        // Build Automation bypasses the local export entry points. Read only
+        // public identifiers from its optional manifest, once per session.
+        string buildLabel;
+        [System.Serializable]
+        sealed class CloudStamp
+        {
+            public int buildNumber=0;
+            public string scmCommitId=null;
+        }
+
+        static string FormatBuildLabel(string manifest,string fallback)
+        {
+            if(string.IsNullOrEmpty(manifest)) return fallback;
+            try
+            {
+                var stamp=JsonUtility.FromJson<CloudStamp>(manifest);
+                string sha=stamp?.scmCommitId;
+                if(sha==null || sha.Length!=40 || stamp.buildNumber<1) return fallback;
+                foreach(char ch in sha) if(!System.Uri.IsHexDigit(ch)) return fallback;
+                return "#"+stamp.buildNumber+"  "+sha.Substring(0,12);
+            }
+            catch(System.ArgumentException) { return fallback; }
+        }
+
+        string BuildLabel()
+        {
+            if(buildLabel!=null) return buildLabel;
+            const string key="UnityCloudBuildManifest.json";
+            var asset=Resources.Load<TextAsset>(key) ?? Resources.Load<TextAsset>(key+".txt");
+            buildLabel=FormatBuildLabel(asset?asset.text:null,Application.version);
+            return buildLabel;
+        }
+
         void DrawProfile(Rect card)
         {
             float h=card.height;
@@ -546,7 +579,7 @@ namespace GrowingStreet
             {
                 DrawProfile(card);
                 // Package version is an identifier, not a localized sentence.
-                DrawLatin(Area(card,.06f,.93f,.88f,.063f),Application.version,.032f*h,Mint,false,TextAnchor.MiddleCenter);
+                DrawLatin(Area(card,.06f,.93f,.88f,.063f),BuildLabel(),.041f*h,Mint,false,TextAnchor.MiddleCenter);
             }
             else if(mode==ScreenMode.Pause)
             {

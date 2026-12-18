@@ -1,5 +1,18 @@
 # Resume Our Growing Street
 
+## 18 Dec · G2 WebGL #1 verified against GitHub
+
+[Default WebGL #1](https://cloud.unity.com/organizations/11270749415960/projects/a7a24604-b071-4495-9f8f-9c97fefca9b1/cloud-build/buildtargets/default-webgl/builds/1) is an authenticated Unity dashboard record. Overview showed Success, cache rebuild, 25.08 MB, finished Dec 18 2026 at 10:16 AM, Unity 6000.7.0f1, branch feature/maadi-restoration and bfc7a1820965213590e4ac3477e4792a77d14f35. No build profile shown. This Cloud editor differs from pinned 6000.0.58f2. No setting changed, no run started, no sharing enabled.
+
+| Check | Evidence | Outcome |
+|---|---|---|
+| Startup | Full Log 538 GrowingStreetUnity/Assets, 10742 Courtyard opened, then loaded | Correct project folder and expected scene at build time. Runtime not observed. |
+| Art and text | Packed list 14568 onward includes StoryAR, District, Navigation, Tools, Faces, Textiles, Stone, Plaster, Cedar, Loam, Walker, Hamza, Omar, Grandma and Grandpa. Boulevard at 14604 and Family.shader at 14694. | Present. Screen use, quality and cast uniqueness still unverified. |
+| Version display | UnityCloudBuildManifest.json.txt at 14727. Profile previously used only Application.version. | Now loads the optional Cloud stamp at first profile view. Never display raw manifest. Check on the next authorized player. |
+| Browser | Existing Play button gave “Your browser does not support WebGL.” | No gameplay screenshot or device result. Do not attribute the owner's visual complaint to this browser. |
+
+This supersedes the earlier unknown source note. Build #1 includes the earlier profile and station work but predates 45e1a6b, a5295d7 and 5d22c7549e102f663b2e3b8d6de8fdc0c8b633f0. The new profile patch follows those commits. Use git log -1 --format=%H -- GrowingStreetUnity/Assets/Scripts/MaadiLobby.cs. Preserve the existing build and saves. No approval for a Cloud rerun.
+
 ## 18 Dec · Exchange after a5295d77b78dcc4a7936d6f4225678404b66f22b
 
 On feature/maadi-restoration the gift previously ignored guest arrival. Watch the single existing Walker at the selected side. Phase 6 checks proximity and facing, invalidates stale callbacks, and offers an explicit table deposit after eight active seconds without arrival. The delay is a tuning choice. No timeout awards a packet. Preserve the east approach and both layouts. New Arabic labels generated together with their atlas. See git log -1 --format=%H -- GrowingStreetUnity/Assets/Scripts/LessonSequence.cs.

@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**18 Dec · WebGL** On a WebGL-capable phone open the build dashboard → Play, never Replay build. Test #1 as a baseline only. On the next authorized build tap the globe and compare #number and SHA prefix to Overview. Use a separate fresh browser session for onboarding. Capture grade selection, lobby, garden and visitor delivery in both languages.
+
 **18 Dec · C12** Check east approach with a late arrival and blocked path, both sides and both languages. Compare the envelope and one receipt. Next validate C08, film and profile on the identifiable Web player when available.
 
 **18 Dec · C01** Take Kit → Pick up → Sort all six → complete water decision → Take Kit → Dig → Place → Cover → Fill → Water → Sleep. Compare the same patch before digging, on wake and after Next Days. Check net clearance, skipped training, cold load and repeated taps.
