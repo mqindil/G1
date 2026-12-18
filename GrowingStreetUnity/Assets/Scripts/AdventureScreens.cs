@@ -44,16 +44,18 @@ namespace GrowingStreet
 
         void LoadProfile()
         {
-            arabic=PlayerPrefs.GetInt(LanguageKey,0)==1;
+            int language=PlayerPrefs.GetInt(LanguageKey,-1);
             int saved=PlayerPrefs.GetInt(GradeKey,0);
-            profileRequired=saved<1 || saved>6;
+            arabic=language==1;
+            pendingGrade=saved>=1 && saved<=6?saved:0;
+            profileRequired=language<0 || language>1 || pendingGrade==0;
             if(!profileRequired) project.Support(saved);
         }
 
         void ChooseLanguage()
         {
             previousArabic=arabic;
-            pendingGrade=profileRequired?0:project.Grade;
+            if(!profileRequired) pendingGrade=project.Grade;
             mode=ScreenMode.Language;
         }
 

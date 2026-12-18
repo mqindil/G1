@@ -158,6 +158,7 @@ namespace GrowingStreet
                 previousDelta=Time.captureDeltaTime;
                 return;
             }
+            PlayerPrefs.SetInt(LanguageKey,0);
             PlayerPrefs.SetInt(GradeKey,2);
             var task=inspect switch {
 #if UNITY_EDITOR

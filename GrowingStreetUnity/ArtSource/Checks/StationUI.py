@@ -61,8 +61,8 @@ public sealed partial class GardenGame {
     const string LanguageKey="street.language";
     void Home()=>mode=ScreenMode.Home;
     static class PlayerPrefs {
-        public static int Saved,Language;
-        public static int GetInt(string key,int fallback)=>key==GradeKey?Saved:Language;
+        public static int? Saved,Language;
+        public static int GetInt(string key,int fallback)=>(key==GradeKey?Saved:Language)??fallback;
         public static void SetInt(string key,int grade){if(key==LanguageKey)Language=grade;else if(key==GradeKey)Saved=grade;else throw new Exception();}
         public static void Save(){}
     }
@@ -125,14 +125,14 @@ public sealed partial class GardenGame {
     }
     void Walk(int grade,bool ar,int width,int height){
         arabic=ar; Screen.height=height; Layout=new Rect(0,0,width,height);
-        PlayerPrefs.Saved=0;
-        PlayerPrefs.Language=0;
+        PlayerPrefs.Saved=null;
+        PlayerPrefs.Language=null;
         LoadProfile();
         if(arabic || !profileRequired) throw new Exception("fresh profile");
         ChooseLanguage();
         CancelProfile();
         ConfirmProfile();
-        if(mode!=ScreenMode.Language || PlayerPrefs.Saved!=0)throw new Exception("skipped profile");
+        if(mode!=ScreenMode.Language || PlayerPrefs.Saved!=null || PlayerPrefs.Language!=null)throw new Exception("skipped profile");
         void Pick(int id){
             buttons.Clear();
             DrawProfile(new Rect(width*.265f,height*.116f,width*.47f,height*.768f));
@@ -146,6 +146,22 @@ public sealed partial class GardenGame {
         var cold=new GardenGame();
         cold.LoadProfile();
         if(cold.profileRequired || cold.project.Grade!=grade || cold.arabic!=ar)throw new Exception("cold profile");
+        foreach(int? bad in new int?[]{null,-1,7}) {
+            PlayerPrefs.Language=bad;
+            var repair=new GardenGame();
+            repair.LoadProfile(); repair.ChooseLanguage(); repair.CancelProfile();
+            if(!repair.profileRequired || repair.mode!=ScreenMode.Language || repair.pendingGrade!=grade ||
+               repair.arabic || PlayerPrefs.Language!=bad) throw new Exception("missing or invalid language");
+            repair.arabic=ar; repair.ConfirmProfile();
+            if(repair.profileRequired || repair.project.Grade!=grade || PlayerPrefs.Language!=(ar?1:0))
+                throw new Exception("language repair lost grade");
+            PlayerPrefs.Saved=bad;
+            repair=new GardenGame();
+            repair.LoadProfile(); repair.ChooseLanguage(); repair.ConfirmProfile();
+            if(!repair.profileRequired || repair.arabic!=ar || repair.pendingGrade!=0 ||
+               PlayerPrefs.Saved!=bad) throw new Exception("missing or invalid grade");
+            PlayerPrefs.Saved=grade;
+        }
         ChooseLanguage(); Pick(ar?961:962); Pick(grade==1?964:963); Pick(970);
         if(arabic!=ar || project.Grade!=grade || PlayerPrefs.Saved!=grade)throw new Exception("cancel");
         mode=ScreenMode.Play;

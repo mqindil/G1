@@ -1,5 +1,7 @@
 # Our Growing Street · قواعد العمل
 
+**18 Dec · Owner override** No APK, AAB, WebGL, deployment or cloud job, including free jobs. Dot handles Android separately. Keep the pinned editor, v1, scene and asset identities. Use one language at a time. Verify the branch tip before edits.
+
 **18 Dec · Corrections** Use one selected language per screen. Keep visual acceptance open as further sheets arrive. Check unique cast on every capture. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
 
 ## تحديث ١٦ ديسمبر ٢٠٢٦

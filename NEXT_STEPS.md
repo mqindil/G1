@@ -1,5 +1,7 @@
 # نقطة الاستكمال
 
+**18 Dec · Recovery** Compare the paired siblings and paired scarf silhouettes against 2514–2524. Then implement the missing physical C04 work area. Check profile on a returning device missing a language or grade. Expect setup, retention of the valid selection and the existing lobby after Continue. No platform export.
+
 **18 Dec · Corrections** Run FirstProfile 1 and 2 and confirm the receipt against the exact clean export. Continue world and station corrections. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
 
 **18 December 2026 · Environment** — Compare the home, task reach, stall dial and river sight lines in 6000.0.58f2. Check both languages and cameras before device acceptance. [Environment checkpoint](docs/visual.md#environment-references)

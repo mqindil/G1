@@ -1,5 +1,7 @@
 # Our Growing Street · 17 ديسمبر 2026
 
+**18 Dec · Profile recovery** Verified feature/maadi-restoration at `e8ddf2ca36b9e7b616be68c786f1c719cb0316c3` before this change. C12, all twelve directory entries, profile and cast guards already exist. Fixed partial preference recovery and isolated inspection defaults. In 24 simulated profile and card paths, 144 partial or invalid preference cases passed. PhoneUI, SaveProbe and ReviewProbe passed offline. No Unity or phone run.
+
 **18 Dec · Corrections** Owner rejected the tested visuals. APK identity unknown. Corrected first launch, text rendering and cast safeguards in source. [Checklist](docs/visual.md#rejected-visual-baseline-and-correction-checklist)
 
 **18 December 2026 · Environment** — Environment source and offline reviews follow 0214f34. Runtime visual approval is pending. [Environment checkpoint](docs/visual.md#environment-references)
