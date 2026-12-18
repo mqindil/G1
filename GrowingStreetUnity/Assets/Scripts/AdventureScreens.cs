@@ -13,7 +13,6 @@ namespace GrowingStreet
         int finishedStages, selectedStage;
         Tool bagChoice;
         int StreetProgress => story.UnlockedStages(finishedStages);
-        int CurrentStage => Mathf.Min(StreetProgress, 2);
         // The persisted meal unlocks C03's kitchen step. Only its recap completes C03.
         int StationProgress=>StreetProgress<3?StreetProgress:project.Visiting?LevelNames.Length:
             Mathf.Max(2,project.Number-(project.Finished?0:1));
@@ -82,7 +81,7 @@ namespace GrowingStreet
             if(!mapArt) mapArt=Resources.Load<Texture2D>("Maadi/District");
             district=stationDetail=false;
             view.cullingMask=~0;
-            mapFinger=-1;
+            ResetMap();
             selectedStage = CurrentStation;
             mode = ScreenMode.Map;
         }

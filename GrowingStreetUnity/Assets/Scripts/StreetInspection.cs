@@ -389,6 +389,28 @@ namespace GrowingStreet
                     yield return new WaitForEndOfFrame();
                     if(mode!=ScreenMode.Map || !LiveMap || !view.orthographic || !buttons.Exists(b=>b.Target==1))
                         throw new System.InvalidOperationException("Full map or Back missing");
+                    void CheckPins()
+                    {
+                        if(LevelNames.Length!=12)
+                            throw new System.InvalidOperationException("Expected twelve stations");
+                        for(int i=0;i<12;i++)
+                        {
+                            int id=100+i;
+                            if(buttons.FindAll(b=>b.Target==id).Count!=1)
+                                throw new System.InvalidOperationException("Missing or duplicate station "+(i+1));
+                            TapPoint(buttons.Find(b=>b.Target==id).Rect.center);
+                            if(selectedStage!=i || mode!=ScreenMode.Map || JsonUtility.ToJson(story)!=initial)
+                                throw new System.InvalidOperationException("Station selection changed story or missed "+(i+1));
+                        }
+                        TapPoint(buttons.Find(b=>b.Target==100).Rect.center);
+                    }
+                    CheckPins();
+                    TapPoint(buttons.Find(b=>b.Target==8).Rect.center);
+                    yield return new WaitForEndOfFrame();
+                    if(!district) throw new System.InvalidOperationException("District map missing");
+                    CheckPins();
+                    ToggleDistrict();
+                    yield return new WaitForEndOfFrame();
                     var aim=ProjectMap(Plot);
                     var destinationPixel=aim+new Vector2(.043f,-.026f)*Layout.height;
                     ZoomAt(1.25f,aim,destinationPixel);

@@ -12,11 +12,15 @@ namespace GrowingStreet
             new(-.46f,-.22f),new(-.31f,-.35f),new(-.33f,-.045f),new(.105f,-.32f)
         };
         static readonly int[] Approaches={-1,-1,0,1,2,4,5,6,8,9,10,12};
-        static Vector3 StationSite(int i)
+        Vector3 StationSite(int i)
         {
             if(i==0) return Bedroom.Door;
             if(i==1) return Beds[1]+Vector3.forward*1.15f;
-            var site=CornerProject.Stops[Approaches[i]];
+            // C03 starts at the fruit stand. Once lunch is packed, continue
+            // at the table. Multi-stop activities follow their current GPS.
+            if(i==2 && StreetProgress<3) return StreetDetails.Stand+Vector3.forward*1.25f;
+            int stop=i+1==project.Number && project.Stop>=0?project.Stop:Approaches[i];
+            var site=CornerProject.Stops[stop];
             return new Vector3(site.x,0,site.z);
         }
         bool CanEnterStation=>selectedStage<3?selectedStage<=StreetProgress:
@@ -178,9 +182,8 @@ namespace GrowingStreet
 
         void DrawDistrict(Rect board,Rect r)
         {
-            float h=r.height,size=.099f*h;
+            float h=r.height;
             Fill(Full,new Color(.97f,.89f,.72f,.37f));
-            Vector2 Point(int i)=>board.center+Callouts[i]*board.height;
             foreach(var leg in legs)
             {
                 var a=ProjectMap(leg.a);
@@ -188,8 +191,21 @@ namespace GrowingStreet
                 Stroke(a,b,h*.015f,Ink);
                 Stroke(a,b,h*.008f,leg.stop<=StationProgress?Sand:Ivory);
             }
+            DrawStationPins(r,board.center,board.height);
+        }
+
+        // Share one set of numbered controls between the angled view and
+        // the district. A separate leader locates each actual stop, including
+        // neighbouring doors which would otherwise share a touch target.
+        void DrawStationPins(Rect r,Vector2 centre,float spacing)
+        {
+            float h=r.height,size=.099f*h;
+            Vector2 Point(int i)=>centre+Callouts[i]*spacing;
+            bool Visible(Vector2 p)=>p.x>=r.x+size*.60f && p.x<=r.xMax-size*.60f &&
+                p.y>=r.y+size*.60f && p.y<=r.y+h*.785f;
             for(int i=0;i<LevelNames.Length;i++)
             {
+                if(!Visible(Point(i))) continue;
                 var at=ProjectMap(StationSite(i));
                 Stroke(at,Point(i),h*.004f,Ink);
                 Plate(Around(at,h*.023f),Sand,Ink,h*.012f);
@@ -198,7 +214,7 @@ namespace GrowingStreet
             {
                 int index=i;
                 Vector2 point=Point(i);
-                if(!Full.Contains(point) || point.y>r.y+h*.80f) continue;
+                if(!Visible(point)) continue;
                 bool selected=i==selectedStage,done=i<StationProgress,available=i<=StationProgress;
                 Rect pin=Around(point,size);
                 if(selected)

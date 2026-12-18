@@ -83,21 +83,17 @@ namespace GrowingStreet
             }
             if(!game)
             {
-                // Each selectable pin is an existing station. The rest stay
-                // in the progression directory until their locations exist.
-                for(int i=0;i<3;i++)
+                if(MapPreview)
                 {
-                    int index=i;
-                    Vector3 site=StationSite(i);
-                    var point=ProjectMap(site);
-                    if(!field.Contains(point) || (point-playerAt).sqrMagnitude<d*d*.49f ||
-                        (mission && (point-EdgePin(target)).sqrMagnitude<d*d*.49f)) continue;
-                    bool unlocked=i<=StreetProgress;
-                    var pin=Around(point,d*.67f);
-                    Plate(pin,!MapPreview && selectedStage==i?ColorOf("197554"):Panel,Ivory,d*.34f);
-                    if(unlocked) DrawText(pin,null,(i+1).ToString(),d*.43f,Ivory,true);
-                    else Icon(Inset(pin,d*.12f),Glyph.Lock,Ivory);
-                    if(!MapPreview) Hit(Around(point,d),110+i,()=>selectedStage=index);
+                    // Keep the carousel a preview. The open map owns all twelve targets.
+                    var pin=Around(EdgePin(StationSite(CurrentStation)),d*.72f);
+                    Plate(pin,Sand,Ink,d*.36f);
+                    DrawText(pin,null,Numbers[CurrentStation],d*.44f,Ink,true);
+                }
+                else
+                {
+                    var centre=ProjectMap(new Vector3(-9,0,-4.25f));
+                    DrawStationPins(r,centre,h*Mathf.Max(1,mapZoom));
                 }
             }
             if(mission || game)
@@ -152,7 +148,7 @@ namespace GrowingStreet
             }
             else
             {
-                if(selectedStage>=3) selectedStage=CurrentStage;
+                stationDetail=false;
                 PositionOverview();
             }
         }
@@ -162,7 +158,7 @@ namespace GrowingStreet
         int previewStage=-1;
         void PreviewCheckpoint()
         {
-            int stage=story.ReadyForNextLevel && selectedStage==2 && StreetProgress>=2?2:0;
+            int stage=story.ReadyForNextLevel && selectedStage==2 && StreetProgress==2?2:0;
             if(previewStage==stage) return;
             previewStage=stage;
             hero.position=story.ReadyForNextLevel?(stage==2?MarketSpawn:GardenSpawn):StorySpawn;

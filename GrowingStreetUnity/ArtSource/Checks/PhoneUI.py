@@ -75,7 +75,34 @@ for i,(x,y) in enumerate(pins):
     assert all((x-a)**2+(y-b)**2>(.099*1.20)**2 for a,b in pins[:i])
 for script in ("MaadiLobby","GardenOverview","DistrictMap"):
     assert not re.search(r'(/10\b|of 10\b|10 stops|StageKeys)',read(script))
-print("12 unique bilingual stations and separate default map targets passed")
+# Exercise the default map before any pan. Include asymmetric safe areas and
+# test square hit rectangles, not just centre-to-centre distances.
+from math import sin, radians
+assert "DrawStationPins(r,centre,h*Mathf.Max(1,mapZoom))" in read("GardenOverview")
+assert "DrawStationPins(r,board.center,board.height)" in district
+assert "Hit(Around(point,size*1.20f),100+i" in district
+assert "ProjectMap(StationSite(i))" in district
+assert "i==2 && StreetProgress<3" in district and "project.Stop>=0?project.Stop:Approaches[i]" in district
+assert list(map(int,district.split("Approaches={")[1].split("}")[0].split(",")))==[-1,-1,0,1,2,4,5,6,8,9,10,12]
+for w,h,cut in [(640,360,0),(1600,720,74),(1024,768,0),(2400,1080,105),(1280,720,50)]:
+    pad=max(8,min(24,.027*h))
+    for inset in (0,cut):
+        left,top=inset+pad,pad
+        width,height=w-2*pad-cut,h-2*pad
+        for live in (False,True):
+            scale=height if live else h
+            radius=max(19.8,24*h/w)
+            cx=left+width/2-3*h/(2*radius) if live else w/2
+            cy=top+height/2+1.25*sin(radians(72))*h/(2*radius) if live else h/2
+            reach=.099*height*.60
+            for i,(x,y) in enumerate(pins):
+                px,py=cx+x*scale,cy+y*scale
+                assert left+reach<=px<=left+width-reach and top+reach<=py<=top+.785*height,(w,i)
+                assert all(max(abs(x-a),abs(y-b))*scale>2*reach for a,b in pins[:i]),(w,i)
+                assert py+reach<top+.848*height
+                assert px-reach>left+.122*height or py-reach>top+.122*height
+                assert px+reach<left+width-.122*height or py-reach>top+.265*height
+print("12 unique stations, angled and district default touch bounds passed on five landscape sizes")
 sizes=numbers("ArabicSize")
 assert len(sizes)==len(keys) and min(sizes)>0
 for name in names:
