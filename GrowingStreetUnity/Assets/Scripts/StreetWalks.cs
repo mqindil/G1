@@ -290,6 +290,43 @@ namespace GrowingStreet
             w.rig.Travel(shift,Mathf.DeltaAngle(yawBefore,actor.eulerAngles.y)/Mathf.Max(.001f,dt),levelPatio:true);
         }
 
+        PatioRoute guestRoute;
+        float guestSurvey;
+        void WalkToExchange(Walk w,float now)
+        {
+            if(inLobby || busy || mode!=ScreenMode.Play) return;
+            Vector3 seat=ExchangePoint+new Vector3(-.74f,0,project.ReceptionLeft?-.24f:.24f);
+            Vector3 at=w.actor.position;
+            float dt=Time.deltaTime;
+            if(Flat(at,seat)<.084f)
+            {
+                w.actor.rotation=Quaternion.RotateTowards(w.actor.rotation,Quaternion.LookRotation(Vector3.right),180*dt);
+                if(project.Given) w.rig.Present(now);
+                else w.rig.Idle(now,1);
+                return;
+            }
+            if(guestRoute==null || now>=guestSurvey)
+            {
+                guestRoute??=new PatioRoute();
+                Survey(guestRoute,w.actor);
+                guestRoute.Plan(seat.x,seat.z);
+                guestSurvey=now+.65f;
+            }
+            if(!guestRoute.CompanionStep(at.x,at.z,seat.x,seat.z,dt,false,out float dx,out float dz))
+            {
+                w.rig.Idle(now,1);
+                return;
+            }
+            var step=new Vector3(dx,0,dz);
+            float before=w.actor.eulerAngles.y;
+            w.actor.rotation=Quaternion.RotateTowards(w.actor.rotation,Quaternion.LookRotation(step),190*dt);
+            if(Vector3.Dot(w.actor.forward,step.normalized)<.7f ||
+                (Flat(at+step,hero.position)<.65f && Flat(at+step,hero.position)<Flat(at,hero.position)))
+                step=Vector3.zero;
+            w.actor.position+=step;
+            w.rig.Travel(step,Mathf.DeltaAngle(before,w.actor.eulerAngles.y)/Mathf.Max(.001f,dt),levelPatio:true);
+        }
+
         void WalkResidents(float now)
         {
             for(int i=0;i<walks.Count;i++)
@@ -297,6 +334,11 @@ namespace GrowingStreet
                 Walk w=walks[i];
                 var actor=w.actor;
                 if(i==2 && demonstration?.objective==TaskId.Pool) continue;
+                if(i==4 && exchangeTable && project.Number==12 && !onMission)
+                {
+                    WalkToExchange(w,now);
+                    continue;
+                }
                 if(Introducing && i==Guide-8)
                 {
                     w.rig.Idle(now,1);

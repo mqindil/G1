@@ -199,6 +199,8 @@ public sealed partial class GardenGame {
                 throw new Exception("missing outcome before recap");
             if(n==6 && (projectOpen || !project.Packed || showOutcomeUntil<Time.unscaledTime+1.9f))
                 throw new Exception("missing shelf review");
+            if(n==12 && (projectOpen || !project.SeedlingVisible || showOutcomeUntil<=Time.unscaledTime))
+                throw new Exception("missing time transition");
             if(n>=5 && !project.Dripping) throw new Exception("report stopped leak");
             if(!project.Finished || project.Number!=n) throw new Exception("Blocked at C"+n);
             project.CopyTo(recap);

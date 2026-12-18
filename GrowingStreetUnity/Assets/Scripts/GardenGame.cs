@@ -667,6 +667,7 @@ namespace GrowingStreet
             SyncCollection();
             SyncRestMarker();
             ObserveBank();
+            SyncExchange();
             houseCues.Sync(project,hero.position,!inLobby && !duel && !busy && mode==ScreenMode.Play,arabic,gardenAudio,pour);
             if(residents.Count>2) residents[2].SettleCane();
             UpdateDestination();

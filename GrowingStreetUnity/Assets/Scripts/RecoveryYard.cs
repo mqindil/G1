@@ -277,6 +277,96 @@ namespace GrowingStreet
             debris[id]=StreetMesh.Place(transform,patch.Finish("Windblown leaves"),Pieces[id]);
         }
 
+        // The table appears only after the return from the Nile. Keep the
+        // pump route and all six C01 pickups free until then.
+        static readonly Vector3 ExchangePoint=new(-4.62f,.024f,3.03f);
+        Transform exchangeTable,gift,seedling;
+        Mesh displayTray;
+        int displayState=-1;
+        float givenAt=-1,sproutedAt=-1;
+
+        void SetUpExchange()
+        {
+            exchangeTable=Group(transform,"Neighbour exchange",ExchangePoint);
+            var top=exchangeTable.gameObject.AddComponent<BoxCollider>();
+            top.center=Vector3.up*.388f;
+            top.size=new(.58f,.776f,1.16f);
+            var frame=Group(exchangeTable,"Joinery",Vector3.zero);
+            for(int i=-2;i<=2;i++)
+                Box(frame,"Plank",i*.116f,.749f,0,.115f,.054f,1.16f,i%2==0?"B57A4C":"C88E57");
+            foreach(int side in new[]{-1,1})
+            {
+                Box(frame,"Brace",0,.675f,side*.49f,.51f,.094f,.059f,"70503C");
+                foreach(int foot in new[]{-1,1})
+                    Box(frame,"Leg",foot*.215f,.355f,side*.49f,.064f,.71f,.071f,"34675F");
+            }
+            BakeBlocks(frame);
+            displayTray=new Mesh { name="Seed carrier" };
+            StreetMesh.Place(exchangeTable,displayTray,Vector3.up*.776f);
+            gift=Group(exchangeTable,"Shared seed envelope",Vector3.zero);
+            Box(gift,"Envelope",0,.007f,0,.154f,.014f,.205f,"E7B762");
+            Box(gift,"Label",0,.015f,0,.091f,.003f,.134f,"FFF2CC");
+            Ball(gift,"Bean mark",new(0,.017f,-.033f),new(.043f,.005f,.035f),"477E49");
+            for(int i=-1;i<=1;i++)
+                Box(gift,"Date mark",i*.019f,.017f,.031f,.01f,.002f,.032f,"4F6551");
+            BakeBlocks(gift);
+            seedling=Group(exchangeTable,"Later growth",new(.105f,.776f,0));
+            Shape(seedling,"Clay pot",PrimitiveType.Cylinder,new(0,.063f,0),new(.158f,.063f,.158f),"BB6441");
+            Shape(seedling,"Soil",PrimitiveType.Cylinder,new(0,.126f,0),new(.134f,.006f,.134f),"573829");
+            Rod(seedling,new(0,.128f,0),new(0,.298f,0),.009f,"45863D");
+            foreach(int side in new[]{-1,1})
+                Ball(seedling,"First leaf",new(.045f*side,.272f,0),new(.126f,.028f,.064f),"72A446")
+                    .localRotation=Quaternion.Euler(0,0,side*27);
+            BakeBlocks(seedling);
+            fixtures=null;
+            surveyAt=0;
+            courseDirty=true;
+        }
+
+        static void DrawSeedCarrier(StreetMesh mesh,CornerProject task)
+        {
+            // Local +Z is screen right when looking at the table from the east.
+            float centre=task.ReceptionLeft?.331f:-.331f;
+            string wood=task.CaseStand?"297873":task.Spare?"44857B":"AD724A";
+            mesh.Board(0,.013f,centre,.36f,.026f,.408f,wood);
+            foreach(int s in new[]{-1,1})
+            {
+                mesh.Board(.167f*s,.052f,centre,.026f,.067f,.408f,wood);
+                mesh.Board(0,.064f,centre+s*.191f,.308f,.089f,.026f,wood);
+            }
+            for(int i=0;i<task.Kept;i++)
+                mesh.Board(0,.036f+.019f*i,centre,.197f,.019f,.214f,"E8B863");
+        }
+
+        void SyncExchange()
+        {
+            if(project.Number!=12) return;
+            if(!exchangeTable)
+            {
+                if(Flat(hero.position,ExchangePoint)<1.04f) return;
+                SetUpExchange();
+            }
+            int state=project.Phase<4?0:1+(project.CaseStand?1:0)+(project.ReceptionLeft?2:0);
+            if(state!=displayState)
+            {
+                var mesh=new StreetMesh();
+                if(state>0) DrawSeedCarrier(mesh,project);
+                mesh.WriteTo(displayTray);
+                displayState=state;
+            }
+            bool show=project.Phase>=3;
+            if(gift.gameObject.activeSelf!=show) gift.gameObject.SetActive(show);
+            if(project.Given && givenAt<0) givenAt=Time.unscaledTime;
+            float t=project.Given?Mathf.SmoothStep(0,1,(Time.unscaledTime-givenAt)/.82f):0;
+            float side=project.ReceptionLeft?-1:1;
+            gift.localPosition=new Vector3(-.034f-.15f*t,.776f,side*(.143f+.172f*t));
+            if(seedling.gameObject.activeSelf!=project.SeedlingVisible)
+                seedling.gameObject.SetActive(project.SeedlingVisible);
+            if(!project.SeedlingVisible) return;
+            if(sproutedAt<0) sproutedAt=Time.unscaledTime;
+            seedling.localScale=Vector3.one*Mathf.SmoothStep(.04f,1,(Time.unscaledTime-sproutedAt)/1.55f);
+        }
+
         void BuildYard()
         {
             var fixedParts=Group(transform,"Recovery yard",Vector3.zero);

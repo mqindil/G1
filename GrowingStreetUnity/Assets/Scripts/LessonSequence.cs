@@ -21,7 +21,7 @@ namespace GrowingStreet
             (-19.02f,9.14f), // shaded bench beyond the palm
             (-19.46f,-.40f), // behind the Nile rail, existing lookout
             (-19.46f,1.15f), // a second observation angle
-            (-2.75f,3.10f), // courtyard approach beside the restored corner
+            (-3.57f,3.03f), // courtyard side of the seed table
         };
         public int Stop=>Number switch
         {
@@ -531,6 +531,7 @@ namespace GrowingStreet
         public bool ReceptionLeft { get; private set; }
         public bool CoolVisit { get; private set; }
         public bool Given { get; private set; }
+        public bool SeedlingVisible=>Number==12 && Given && (Finished || Visiting);
         public bool WalkingHome { get; private set; }
         public bool Visiting=>Number==12 && Phase==9;
 

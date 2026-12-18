@@ -367,14 +367,14 @@ static class StationTest
             Tap(6); Tap(6);
             Check(p.Given && p.Phase==7 && !p.Finished,"one envelope");
             Tap(7);
-            Check(p.Phase==8 && !p.Finished,"time passes");
+            Check(p.Phase==8 && !p.Finished && !p.SeedlingVisible,"time passes");
             Tap(7);
             var log=new MissionLedger();
             p.CopyTo(log); p.CopyTo(log);
             Check(log.Showing==13 && log.Lines.Count(x=>x.Caption=="Give to the neighbour")==1 &&
                 log.Close() && !log.Close(),"one final receipt");
             p.Advance(); p.Advance(); Tap(6); p.CopyTo(log);
-            Check(p.Number==12 && p.Visiting && p.Given && log.Showing==0,"read-only revisit");
+            Check(p.Number==12 && p.Visiting && p.Given && p.SeedlingVisible && log.Showing==0,"read-only revisit");
             p.Visit(true);
             Check(p.Stop==0 && !p.InRange(point.x,0,point.z),"walk home");
             p.Visit(false);

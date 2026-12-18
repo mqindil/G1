@@ -96,6 +96,14 @@ static class StoryTest
                 Escort(PatioRoute.WaitX,PatioRoute.WaitZ);
                 Escort(PatioRoute.QuayX,PatioRoute.QuayZ);
                 Escort(-4.5f,-1.7f);
+                if(Array.Exists(fixtures,f=>Math.Abs(f[0]+4.62f)<.001f && Math.Abs(f[1]-3.03f)<.001f))
+                {
+                    x=9.14f; z=5.85f;
+                    Escort(-5.36f,3.27f);
+                    Escort(-5.36f,2.79f);
+                    x=8.84f; z=-5.12f;
+                    Escort(-5.36f,2.79f);
+                }
             }
             grid.Plan(quay[0],quay[1]);
             foreach(int hz in new[]{24,30,60,90,120})
@@ -205,9 +213,9 @@ static class StoryTest
             Check(side>0?x>PatioRoute.NearCurb:x<PatioRoute.FarCurb,"Failed to cross");
         }
         int extra=CornerProject.Stops.Length;
-        Check(layouts.Length==4 && paths==2*(29+extra)*(28+extra)+2*(26+extra)*(25+extra),
+        Check(layouts.Length==8 && paths==4*(29+extra)*(28+extra)+4*(26+extra)*(25+extra),
             "Incomplete reachability matrix");
-        Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, 20 observer-to-quay traces including traffic holds, both trolley locations with and without crop beds");
+        Console.WriteLine($"PatioRoute passed {paths} directed trips, {links} checked links, {layouts.Length*5} observer-to-quay traces including traffic holds, both trolley locations with and without crop beds and the C12 table");
     }
 
     static void PlaybackTests()

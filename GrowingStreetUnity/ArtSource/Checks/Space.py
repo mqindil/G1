@@ -403,6 +403,16 @@ if len(sys.argv)>1:
         beds=[[x,z,w,d] for label,x,z,w,d in b if label=='bed']
         assert len(beds)==3
         cases.append([[f for f in base if f not in beds], targets])
+    ex,ey,ez=row(yard,r'ExchangePoint=new\(([-.\d]+)f,([.\d]+)f,([.\d]+)f')
+    ew,eh,ed=row(yard,r'top.size=new\(([.\d]+)f,([.\d]+)f,([.\d]+)f')
+    assert ey==.024 and abs(ey+eh-.8)<.0001
+    assert .92 < stops[12][0]-ex < 1.12 and abs(ez-stops[12][1])<.04
+    table=('exchange',ex,ez,ew/2,ed/2)
+    assert all(circleclear(table,f)>.05 for f in b)
+    for side in (-1,1): assert gap(ex-.74,ez+.24*side)[0]>.38
+    # Check the visit separately from the original yard.
+    for layout in cases[:]:
+        cases.append([layout[0]+[list(table[1:])], layout[1]])
     Path(sys.argv[2]).write_text(json.dumps(cases))
 
 # Check the local-to-west transform against both shader displacement limits.

@@ -22,6 +22,7 @@ def inspect(directory):
     mesh = fragment("StreetMesh", "        readonly List<Vector3>", "        public void WriteTo")
     mesh = mesh.replace("Vector3.up", "Vector3.UnitY").replace("Vector3.back", "(-Vector3.UnitZ)")
     geometry += fragment("Bedroom", "            static void PackTray", "            void SyncInvitation")
+    geometry += fragment("RecoveryYard", "        static void DrawSeedCarrier", "        void SyncExchange")
     geometry += fragment("StreetWalks", "        static void CollectionRack", "        float nextSurvey")
     src = """
 using System;
@@ -136,6 +137,16 @@ class StreetMesh {
             Tap(1); Tap(2); Tap(spare?5:4);
             if((Sheets()>0)!=spare) throw new Exception("collection and receipt differ");
             Console.WriteLine($"C09 physical pocket, booking {spare} passed");
+            model.Advance(); Tap(1); Tap(3);
+            model.Advance(); Tap(1); Tap(2); if(grade>1) Tap(3);
+            model.Advance(); Tap(1); Tap(2); Tap(spare?1:0); Tap(grade);
+            if(model.Number!=12 || model.Phase!=5) throw new Exception("missing layout");
+            var stand=new StreetMesh();
+            DrawSeedCarrier(stand,model);
+            if(stand.points.Any(p=>MathF.Abs(p.X)>.29f || MathF.Abs(p.Z)>.58f ||
+                (model.ReceptionLeft?p.Z:-p.Z)<.12f || p.Y<0))
+                throw new Exception("tray intrudes on handover");
+            Console.WriteLine($"C12 layout {grade}, case {spare} passed");
         }
     }
 }}
