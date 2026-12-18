@@ -52,7 +52,19 @@ static class StationTest
             p.Act(dry,p.Revision);
             p.Act((dry+1)%p.Samples,p.Revision);
             Check(!p.SoilDone && p.Overflow>=0 && !p.Finished,"wet bed retry");
+            Check(p.BedCondition(3)==null,"no answers before practice");
             int old=p.Revision;
+            p.StartSoil(0,day);
+            Check(p.Overflow>=0 && p.Revision==old,"same exercise resumes");
+            p.StartSoil(1,day);
+            p.Act(dry,old);
+            Check(p.Phase==0 && p.Overflow==-1 && p.Feedback==null && p.Dry==(1+day)%p.Samples,"new plot rejects stale taps");
+            p.Act(p.Dry,p.Revision);
+            p.StartSoil(1,day+1);
+            Check(p.Phase==0 && p.Dry==(2+day)%p.Samples,"new day clears previous reading");
+            dry=p.Dry;
+            p.Act(dry,p.Revision);
+            old=p.Revision;
             p.Act(dry,old);
             p.Act(dry,old);
             if(grade==6)
@@ -61,6 +73,8 @@ static class StationTest
                 p.Act(p.Dry,p.Revision);
             }
             Check(p.SoilDone && !p.Finished,"sample cannot grant a harvest");
+            for(int stage=0;stage<=6;stage++)
+                Check(p.BedCondition(stage)==(stage==3?"Dry soil":stage==4 || stage==5?"Damp soil":null),"read actual crop");
             p.BedAction(("action_harvest","Harvest"),true);
             var card=new MissionLedger();
             p.CopyTo(card); p.CopyTo(card);

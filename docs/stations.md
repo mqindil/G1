@@ -24,6 +24,8 @@ Phone — Play → Continue. On a fresh start look for the envelope during Swipe
 
 ## C02 · Check moisture at the bean beds and recap the real harvest
 
+18 Dec · Same-plot retries retain the sample in the same day. Moving an unfinished exercise to a different bed or day clears the puddle and invalidates old taps. After solving it, check the nearby covered bed for Dry soil and water it once with the real can. Look for Damp soil at stages 4 and 5. No moisture claim on empty, unsown, uncovered or harvest-ready soil. The HUD reads crop state without spending water or issuing a reward. StationTest covers stages 0–6, six grades, three days, plot changes and stale events. Android legibility still needs verification.
+
 Parent `bdd58f6865543e5a2c16bcaff49c1f1b765dd70c`. Tap Check the soil near a real bed. Inspect one sample then water the cracked one. Choosing damp soil shows a puddle. Retry without spending a dose. Help → 6 changes to three samples and a second dry location. Continue and complete real bed actions, two Next day transitions and Harvest. Only that harvest opens the activity receipt and existing market gate. Keep the existing consequence for watering a real moist bed. The optional model never spends water, changes beds or replaces real actions. The list includes only current-session bed actions. The small model and all later tasks use the existing panel, tool artwork and touch dispatch. Support can be changed in each activity. All six starting grades × three days, stale taps, overwatering and the harvest gate passed.
 
 Offline — C02 station tests plus preceding station regressions passed. 406 atlas cells and 174 live labels passed. Engine layout and touch still need Android.

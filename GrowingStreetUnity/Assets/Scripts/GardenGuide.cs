@@ -7,7 +7,6 @@ namespace GrowingStreet
     {
         readonly CornerProject project=new();
         bool projectOpen, choosingHelp;
-        int soilBed;
 
         bool projectTrip;
         bool OnProjectRoute=>projectTrip && project.Stop>=0 && !onMission && !marketTrip &&
@@ -104,16 +103,24 @@ namespace GrowingStreet
         {
             if(project.Stop>=0 && StreetProgress>=3)
                 Button(Area(r,.325f,.31f,.35f,.145f),910,null,project.Prompt,StartProjectRoute,false,Glyph.Map);
-            else if(project.Number==2 && !project.SoilDone && chosen<Beds.Length &&
+            else if(project.Number==2 && chosen>=0 && chosen<Beds.Length &&
                 Vector3.Distance(hero.position,Beds[chosen])<=2.05f)
-                Button(Area(r,.334f,.31f,.332f,.145f),911,null,"Check the soil",OpenSoil,false,Glyph.Leaf);
+            {
+                if(!project.SoilDone)
+                    Button(Area(r,.334f,.31f,.332f,.145f),911,null,"Check the soil",OpenSoil,false,Glyph.Leaf);
+                else if(project.BedCondition(beds[chosen]) is string condition)
+                {
+                    var tag=Area(r,.36f,.158f,.28f,.084f);
+                    Plate(tag,Panel,Edge,.022f*r.height);
+                    DrawText(tag,null,condition,.042f*r.height,beds[chosen]==3?Sand:Mint,true);
+                }
+            }
         }
 
         void OpenSoil()
         {
-            if(chosen>=Beds.Length || Vector3.Distance(hero.position,Beds[chosen])>2.05f) return;
-            soilBed=chosen;
-            project.StartSoil(soilBed,day);
+            if(chosen<0 || chosen>=Beds.Length || Vector3.Distance(hero.position,Beds[chosen])>2.05f) return;
+            project.StartSoil(chosen,day);
             OpenProject();
         }
 

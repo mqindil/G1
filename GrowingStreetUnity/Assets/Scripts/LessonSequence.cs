@@ -61,7 +61,14 @@ namespace GrowingStreet
         public int Dry { get; private set; }
         public int Overflow { get; private set; }=-1;
         public int Samples=>Grade>=5?3:2;
-        int round;
+        int round, sampleBed=-1, sampleDay=-1;
+        // The optional exercise cannot water a crop. Once solved, read the
+        // real plot stage for the child standing beside it.
+        public string BedCondition(int stage)
+        {
+            if(Number!=2 || !SoilDone || Finished) return null;
+            return stage switch { 3=>"Dry soil", 4 or 5=>"Damp soil", _=>null };
+        }
 
         public void Support(int grade)
         {
@@ -75,7 +82,14 @@ namespace GrowingStreet
         public void StartSoil(int bed,int day)
         {
             if(Number!=2 || Finished || SoilDone) return;
-            if(Phase==0) Dry=(bed+day)%Samples;
+            if(sampleBed==bed && sampleDay==day) return;
+            sampleBed=bed;
+            sampleDay=day;
+            Phase=round=0;
+            Feedback=null;
+            Overflow=-1;
+            Dry=(bed+day)%Samples;
+            Revision++;
         }
 
         public void BedAction((string key,string title) text,bool harvest)
