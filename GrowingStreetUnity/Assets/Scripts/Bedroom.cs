@@ -765,6 +765,9 @@ namespace GrowingStreet
                 Box(end,"Return",0,.54f,0,.085f,.074f,1.16f,wood);
                 for(int j=-4;j<=4;j++) Box(end,"Spindle",0,0,j*.124f,.037f,1.09f,.037f,wood);
             }
+            var hanging=Boulevard.Put(room,"Kilim");
+            hanging.localPosition=new(-.058f,1.63f,2.44f);
+            hanging.localRotation=Quaternion.Euler(0,-90,0);
             Runner(room);
             MakeBed(room,Bed-Upstairs,.91f,"A0504B",false);
             MakeBed(room,new(-.71f,0,1.505f),.91f,"657989",false);

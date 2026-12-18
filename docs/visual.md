@@ -1,5 +1,10 @@
 # Sunlit Maadi · 18 December 2026
 
+### Street elevations and menus · partial
+
+- House and street references — [Blender review of two neighbouring fronts](validation/maadi-facades.jpg). Shutter blades, casements, timber and masonry balconies, brackets and overhead shade replace repeated flat panels. Family porch arches and a woven hanging use the existing piers and bedroom partition. Reproduce from GrowingStreetUnity via `blender -b --python-exit-code 1 -P ArtSource/Checks/FacadeReview.py`. This isolates packed sections on stand-in shells. The home, foliage, actual gameplay view and evening lighting still need captures. Surface wear, window depth and street variation remain below reference.
+- Lobby and events — selected language drives tab order, arrows and swipe direction. Completed stops use mint, current gold, remaining muted. Both early recaps belong to C01. Continue targets the current walk after the meal. Check the secondary Free garden action and globe on narrow phones. Gameplay and visual signoff remain open.
+
 See [handover](../HANDOVER.md) for the latest source on feature/maadi-restoration. The station pass uses existing house, pavement and river locations. The sign, rack, bench, bird, exchange table and servings have source or geometric checks only. Blender reviews cover the [cast](validation/character-faces.jpg), [repair bench](validation/repair-bench.jpg) and [packing trays](validation/packing-trays.jpg). These are studio inspections. Unity 6 visual review is open.
 
 Historical baseline at C12 4813ad0. Resolve each full SHA with `git log --format="%H %s" -- docs/visual.md`. See [station acceptance](stations.md) for session limitations. Use the courtyard for daytime materials and the dark view for matching lights. The map illustration has conflicting numbers. The appendix and playable anchors govern. No change to v1 or What If. No Unity or APK capture here. Each block uses the reference Android development compile against 2021.3.33 modules and PhoneUI, without Unity 6 import, shader compilation, measurements or visual signoff.

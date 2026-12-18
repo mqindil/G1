@@ -157,9 +157,7 @@ namespace GrowingStreet
             if(!CanEnterStation) return;
             if(StreetProgress>=3 && selectedStage==CurrentStation)
             {
-                StartGarden();
-                project.ResumeFromMeal(true);
-                StartProjectRoute();
+                ContinueProject();
                 return;
             }
             if(district) { district=false; stationDetail=true; PositionOverview(); return; }

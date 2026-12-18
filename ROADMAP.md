@@ -1,5 +1,7 @@
 # Delivery roadmap
 
+**18 Dec · Street and menu** Shared balcony and porch sections, lobby route and Arabic tab order implemented. [Verification queue](NEXT_STEPS.md) remains open.
+
 **18 Dec · Current pass** C02–C12 now have [updated world feedback and limits](docs/stations.md). Prioritize the C12 visitor, C08 wait and C03 framing, existing profile recovery and post-meal persistence decision. Defer visual acceptance and any platform work.
 
 **18 Dec · Current** [Recovered work](HANDOVER.md) through the kitchen and door. Continue hands-on station work from C05. Remaining reference batches, physical interactions, grade depth, persistence approval and runtime acceptance are open.

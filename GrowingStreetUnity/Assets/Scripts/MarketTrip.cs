@@ -231,7 +231,24 @@ namespace GrowingStreet
         {
             if(!story.ReadyForNextLevel) StartStory();
             else if(finishedStages==2) StartMarket();
+            else if(project.Visiting) FreeGarden();
+            else if(StreetProgress>=3) ContinueProject();
             else StartGarden();
+        }
+
+        // The lobby and map must start the same walk. Opening either screen
+        // must never count as reaching the station or finishing an action.
+        void ContinueProject()
+        {
+            StartGarden();
+            project.ResumeFromMeal(true);
+            StartProjectRoute();
+        }
+
+        void FreeGarden()
+        {
+            LeaveProjectRoute();
+            StartGarden();
         }
 
         void StartMarket()

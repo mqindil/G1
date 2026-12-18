@@ -269,7 +269,7 @@ namespace GrowingStreet
 
         internal static void House(Transform scene,Canopy canopy,float x,float z,int floors,int variant,float yaw=0)
         {
-            string[] palette = { "D3986E", "E6CDA1", "B89B81", "E0B2A0" };
+            string[] palette = { "E0C59E", "E6CDA1", "D5C4A9", "EBD6B9" };
             string[] shutters = { "52857B", "5D8A83", "66816F", "819A8C" };
             var house = Group(scene, "Maadi villa " + (variant + 1), new Vector3(x, 0, z));
             house.localRotation=Quaternion.Euler(0,yaw,0);
@@ -308,56 +308,16 @@ namespace GrowingStreet
             StreetDetails.SideWindows(house,home?1:floors,green);
             if(!home) Box(house, "Door", 0, .99f, 2.04f, 1.02f, 1.98f, .09f, green);
             if(!home) Box(house, "Step", 0, .09f, 2.3f, 1.42f, .18f, .65f, "D0BB9D", true);
-            // Window awnings share the market canvas palette and are batched
-            // with the fixed facade. Leave the door, footpath and balcony clear.
-            if(variant<2 || variant%3==0)
+            // Fabric awnings identify the market. Reuse one section per
+            // floor, with an open or masonry balcony facing the street.
+            if(home) Boulevard.Put(house,"Porch");
+            for(int f=0;f<(home?1:floors);f++)
             {
-                float awningX=variant%2==0?-1.60f:1.60f;
-                for(int strip=-3;strip<=3;strip++)
-                {
-                    string canvas=strip%2==0?"FFE9BC":variant%2==0?"398C89":"DF863F";
-                    Box(house,"Canvas",awningX+.196f*strip,2.075f,2.48f,.196f,.046f,.72f,canvas)
-                        .localRotation=Quaternion.Euler(16,0,0);
-                    Box(house,"Valance",awningX+.196f*strip,1.924f,2.82f,.196f,.126f,.032f,canvas);
-                }
-            }
-            for (int f = 0; f < (home?1:floors); f++)
-            {
-                float y = f * 2.45f;
-                if (f > 0) Box(house, "Storey trim", 0, y, 2.03f, 5.35f, .13f, .16f, "EEDDCA");
-                for (int j = -1; j <= 1; j++)
-                {
-                    if (f == 0 && j == 0) continue;
-                    float wx = j * 1.60f;
-                    Box(house, "Window frame", wx, y + 1.38f, 2.06f, 1.03f, 1.20f, .11f, "F3E6CF");
-                    Box(house, "Glazing", wx, y + 1.38f, 2.13f, .87f, 1.04f, .035f, "274856");
-                    if(Mathf.Abs(x)<10)
-                    {
-                        Box(house,"Skylight",wx,y+1.722f,2.15f,.854f,.342f,.014f,"4B7278");
-                        Box(house,"Crossbar",wx,y+1.545f,2.174f,.89f,.052f,.039f,"EAD9BF");
-                    }
-                    Box(house, "Mullion", wx, y + 1.38f, 2.16f, .036f, 1.0f, .035f, "EAD9BF");
-                    foreach (int side in new[] { -1, 1 })
-                    {
-                        Box(house, "Timber shutter", wx + side * .65f, y + 1.38f, 2.12f, .25f, 1.10f, .085f, green);
-                        for (int slat = 0; slat < 5; slat++)
-                            Box(house, "Shutter slat", wx + side * .65f, y + .98f + slat * .2f, 2.17f, .23f, .035f, .025f, "425E53");
-                    }
-                }
-                if (f == 0) continue;
-                Box(house, "Balcony slab", 0, y + .18f, 2.42f, 2.15f, .18f, .90f, "EAD5B7");
-                Box(house, "Balcony rail", 0, y + .91f, 2.84f, 2.1f, .07f, .07f, green);
-                for (int i = -4; i <= 4; i++)
-                    Box(house, "Baluster", i * .25f, y + .57f, 2.84f, .042f, .66f, .042f, green);
-                for(int side=-1;side<=1;side+=2)
-                {
-                    Box(house,"Rail return",side*1.025f,y+.91f,2.43f,.064f,.07f,.82f,green);
-                    for(int n=0;n<3;n++)
-                        Box(house,"Baluster",side*1.025f,y+.57f,2.28f+n*.187f,.04f,.66f,.04f,green);
-                }
-                Box(house,"Flower box",.52f,y+.37f,2.63f,.83f,.23f,.28f,"B06444");
-                Box(house,"Box rim",.52f,y+.483f,2.63f,.89f,.041f,.32f,"CA8051");
-                Box(house,"Sill",0,y+.81f,2.18f,1.17f,.095f,.30f,"F8EAD3");
+                Vector3 baseAt=Vector3.up*(2.45f*f);
+                Boulevard.Put(house,!home && (variant+f)%3==0?"Sunshade":"Shutters").localPosition=baseAt;
+                if(f==0) continue;
+                Box(house,"Storey trim",0,baseAt.y,2.03f,5.35f,.13f,.16f,"EEDDCA");
+                Boulevard.Put(house,variant%2==0?"Loggia":"Veranda").localPosition=baseAt;
             }
         }
 

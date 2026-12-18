@@ -32,7 +32,8 @@ namespace GrowingStreet
         Tool inspected = Tool.Trowel;
         bool cardDragged;
         static Rect CardStrip(Rect r) => Area(r,.078f,.831f,.844f,.151f);
-        static Rect LobbyCard(Rect strip, int index) => Area(strip,.2015f*index,0,.194f,1);
+        Rect LobbyCard(Rect strip, int index) =>
+            Area(strip,.2015f*(arabic?StreetNavigation.Cards-1-index:index),0,.194f,1);
 
         void SelectPage(LobbyPage next)
         {
@@ -92,7 +93,7 @@ namespace GrowingStreet
                 return true;
             }
             int index=StreetNavigation.Preview((int)page,start,end,
-                drag.x,drag.y,threshold,cardDragged,phase==TouchPhase.Canceled);
+                arabic?-drag.x:drag.x,drag.y,threshold,cardDragged,phase==TouchPhase.Canceled);
             if(index!=(int)page)
             {
                 SelectPage((LobbyPage)index);
@@ -330,6 +331,20 @@ namespace GrowingStreet
             return buildLabel;
         }
 
+        // Non-interactive. The map owns destination selection.
+        void StopStrip(Rect bounds,int completed)
+        {
+            float unit=bounds.width/LevelNames.Length;
+            for(int i=0;i<LevelNames.Length;i++)
+            {
+                float x=bounds.x+unit*(arabic?LevelNames.Length-1-i:i);
+                bool next=i==completed;
+                float height=bounds.height*(next?1:.56f);
+                Fill(new Rect(x+unit*.07f,bounds.center.y-height*.5f,unit*.86f,height),
+                    next?Sand:i<completed?Mint:Rim,height*.42f);
+            }
+        }
+
         void DrawProfile(Rect card)
         {
             float h=card.height;
@@ -372,21 +387,33 @@ namespace GrowingStreet
                 RoundButton(new Rect(r.xMax-.135f*h,r.y+.021f*h,.115f*h,.115f*h),2,Glyph.Language,ChooseLanguage);
                 Rect panel=Area(r,.648f,.198f+.016f*(1-ease),.339f,.489f);
                 Plate(panel,Glass,Rim,h*.022f);
+                bool journey=StreetProgress>=3 && !project.Visiting;
+                if(page==LobbyPage.Play || page==LobbyPage.Progress)
+                {
+                    var steps=Area(r,.648f,.025f,.339f,.145f);
+                    steps.xMax=r.xMax-.155f*h;
+                    Plate(steps,Glass,Rim,h*.022f);
+                    DrawText(Area(steps,.04f,.04f,.92f,.54f),null,"@Stops="+StationProgress+"/12",.042f*h,Ivory,true);
+                    StopStrip(Area(steps,.055f,.647f,.89f,.20f),StationProgress);
+                }
                 string title,detail,stat,action;
                 if(page==LobbyPage.Play)
                 {
                     title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
-                    detail=StreetProgress>=3?"Our corner":story.pendingReview!=0 ? "Compare outcomes" : story.ReadyForNextLevel ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
+                    // A cold save restores the meal before the first station tick.
+                    if(journey) detail=project.Number==2?"Serve one per guest":project.Prompt;
+                    else if(project.Visiting) detail="Our corner";
+                    else detail=story.pendingReview!=0 ? "Compare outcomes" : story.ReadyForNextLevel ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
                         Step==TaskId.Pump ? WaterGoals[story.waterPlan] : Step==TaskId.Travel ? Destinations[story.delivered*2+story.choice] : Goals[(int)Step];
-                    stat=story.ReadyForNextLevel ? ("@Picked="+savedHarvest) : story.Restored ?
+                    stat=journey?("@Seeds="+savedSeeds+"|@Picked="+savedHarvest):story.ReadyForNextLevel ? ("@Picked="+savedHarvest) : story.Restored ?
                         ("@DELIVERED="+story.delivered+"/4") : ("@Sort="+story.Deposits+"/6");
-                    action=StreetProgress>=3?"Free garden":Step==TaskId.Door && story.guide<=1?"Play":"Continue";
+                    action=journey?"Continue":project.Visiting?"Free garden":Step==TaskId.Door && story.guide<=1?"Play":"Continue";
                     if(showDecisionRecovery) detail="Interrupted. Tap Continue";
                 }
                 else if(page==LobbyPage.Progress)
                 {
                     title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
-                    detail=("@Stops="+StationProgress+"/12|@Points="+story.Points);
+                    detail=("@Points="+story.Points);
                     stat="@Seeds="+savedSeeds+"|@Picked="+savedHarvest;
                     action="Open journal";
                 }
@@ -401,9 +428,11 @@ namespace GrowingStreet
                 bool recovering=page==LobbyPage.Play && showDecisionRecovery;
                 DrawText(Area(panel,.04f,.29f,.92f,.19f),recovering?"resume_adventure":"story",detail,.042f*h,recovering?Sand:Ivory);
                 DrawText(Area(panel,.035f,.489f,.93f,.132f),null,stat,.037f*h,Mint);
-                string key=page!=LobbyPage.Play?PageKeys[(int)page]:StreetProgress>=3?"free_garden":
+                string key=page!=LobbyPage.Play?PageKeys[(int)page]:project.Visiting?"free_garden":
                     Step==TaskId.Door?"begin_adventure":"resume_adventure";
                 Button(Area(panel,.05f,.643f,.90f,.306f),3,key,action,OpenCategory,true,PageIcons[(int)page]);
+                if(page==LobbyPage.Play && journey)
+                    Button(Area(r,.665f,.699f,.305f,.12f),979,"free_garden","Free garden",FreeGarden,false,Glyph.Leaf);
             }
 
             Rect strip=CardStrip(r);
@@ -415,15 +444,15 @@ namespace GrowingStreet
                 Plate(card,pressed?Ink:active?Pine:Glass,active?Mint:Rim,h*.016f);
                 if(active) Fill(Inset(card,.004f*h),new Color(.37f,.9f,.59f,.08f*ease),.014f*h);
                 bool wide=card.width>=h*.27f;
-                Icon(wide?Area(card,.044f,.243f,.265f,.486f):Area(card,.31f,.068f,.38f,.38f),
+                Icon(wide?Area(card,arabic?.691f:.044f,.243f,.265f,.486f):Area(card,.31f,.068f,.38f,.38f),
                     PageIcons[i],active?Sand:Ivory);
-                DrawText(wide?Area(card,.324f,.134f,.642f,.674f):Area(card,.04f,.465f,.92f,.403f),
+                DrawText(wide?Area(card,arabic?.034f:.324f,.134f,.642f,.674f):Area(card,.04f,.465f,.92f,.403f),
                     PageKeys[i],PageNames[i],.041f*h,active?Color.white:Ivory,true);
                 if(active) Fill(Area(card,.5f-.27f*ease,.908f,.54f*ease,.028f),Mint,.004f*h);
             }
             for(int i=0;i<2;i++)
             {
-                int move=i==0?4:1;
+                int move=(i==0)!=arabic?StreetNavigation.Cards-1:1;
                 var arrow=Around(new Vector2(r.x+r.width*(i==0?.038f:.962f),strip.center.y),Mathf.Min(h*.126f,r.width*.074f));
                 var matrix=GUI.matrix;
                 if(i==1) GUIUtility.RotateAroundPivot(180,arrow.center);
@@ -531,7 +560,7 @@ namespace GrowingStreet
                 if(logged) Icon(Area(mark,.47f,.28f,.47f,.44f),Glyph.Check,Ink);
                 Hit(mark,81+i,()=>ToggleObservation(index));
             }
-            Button(Area(box,.22f,.799f,.56f,.147f),2,"play_stage","TO THE GARDEN",ContinueStory,true,Glyph.Play);
+            Button(Area(box,.22f,.799f,.56f,.147f),2,"play_stage","TO THE GARDEN",StreetProgress>=3?FreeGarden:ContinueStory,true,Glyph.Play);
         }
 
         void DrawInventory(Rect r)

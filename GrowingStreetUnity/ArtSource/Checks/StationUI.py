@@ -13,10 +13,13 @@ def section(name, start, end):
     a = source.index(start)
     return source[a:source.index(end, a)]
 
-cards = (section("StoryHud", "        void CloseCompletion", "        bool ScrollCompletion")
+cards = (section("MarketTrip", "        void ContinueStory()", "        void StartMarket()")
+         + section("GardenGuide","        void StartProjectRoute()", "        void DrawProjectRoute")
+         + section("StoryHud", "        void CloseCompletion", "        bool ScrollCompletion")
          + section("GardenGuide", "        void OpenProject()", "        bool ReadProject")
          + section("GardenGuide", "        void ChooseSupport", "        float focusUntil"))
 controls = (section("AdventureScreens", "        const string GradeKey", "        void OpenMap")
+            + section("MaadiLobby","        static Rect CardStrip","        void SelectPage")
             + section("MaadiLobby","        void DrawProfile", "        void DrawLobby")
             + section("StreetInterface", "        enum Glyph", "        static readonly Color")
             + section("GardenGame", "        struct HitArea", "        GUIStyle label")
@@ -88,7 +91,12 @@ public sealed partial class GardenGame {
     void Plate(Rect r,int c,int edge,float radius){}
     void Stroke(Vector2 a,Vector2 b,float w,int tint){}
     void Fill(Rect r,int c,float radius=0){}
-    void LeaveProjectRoute(){}
+    bool projectTrip;
+    int finishedStages=3;
+    int StreetProgress=>story.UnlockedStages(finishedStages);
+    void StartGarden(){}
+    void StartStory()=>throw new Exception("Unexpected restart");
+    void StartMarket()=>throw new Exception("Unexpected market trip");
     Rect Around(Vector2 p,float d)=>new(p.X-d/2,p.Y-d/2,d,d);
     void Label(string s){
         if(string.IsNullOrEmpty(s) || (arabic && !int.TryParse(s,out _) && !ArabicIndex.ContainsKey(s)))
@@ -163,6 +171,14 @@ public sealed partial class GardenGame {
         }
         ChooseLanguage(); Pick(ar?961:962); Pick(grade==1?964:963); Pick(970);
         if(arabic!=ar || project.Grade!=grade || PlayerPrefs.Saved!=grade)throw new Exception("cancel");
+        var strip=CardStrip(new Rect(0,0,width,height));
+        for(int i=0;i<StreetNavigation.Cards;i++) {
+            var card=LobbyCard(strip,i);
+            if(!strip.Contains(card.center) || !card.Contains(new Vector2(strip.x+strip.width*(ar?4.5f-i:i+.5f)/5,strip.center.Y)))
+                throw new Exception("Lobby card order");
+            for(int j=0;j<i;j++)
+                if(LobbyCard(strip,j).Contains(card.center)) throw new Exception("Duplicate card hit");
+        }
         mode=ScreenMode.Play;
         project.StartSoil(0,1);
         Tap(913); Tap(939+grade); if(PlayerPrefs.Saved!=grade)throw new Exception("support preference");
@@ -171,8 +187,15 @@ public sealed partial class GardenGame {
         Tap(914);
         project.BedAction(("action_harvest","Harvest"),true);
         Receipt();
-        project.ResumeFromMeal(true);
         for(int n=3;n<=12;n++){
+            FreeGarden();
+            if(projectTrip) throw new Exception("Free garden retained destination");
+            ContinueStory();
+            int lobbyRevision=project.Revision;
+            ContinueStory();
+            if(!projectTrip || project.Number!=n || lobbyRevision!=project.Revision || project.Finished)
+                throw new Exception("Lobby replayed or skipped station "+n);
+            Label(project.Prompt);
             int[] path=n switch {
                 3=>grade==6?new[]{0,1,2,3,4,5}:new[]{0,1,3,4,5},
                 4=>(ar==(width==640))?new[]{0,1-project.Fit,2}:new[]{0,1-project.Fit,project.Fit,3},
@@ -223,6 +246,8 @@ public sealed partial class GardenGame {
         AtProject=false;
         OpenProject();
         if(projectOpen) throw new Exception("Remote revisit");
+        ContinueStory();
+        if(projectTrip || !project.Visiting) throw new Exception("Free garden after C12");
     }
     static void Main(){
         for(int g=1;g<=6;g++) foreach(bool ar in new[]{false,true})

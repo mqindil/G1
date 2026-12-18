@@ -1,5 +1,7 @@
 # Our Growing Street · 18 ديسمبر 2026
 
+**18 Dec · Street and lobby** Six shared Blender sections packed and wired into CourtyardArt and Bedroom. Mirrored Arabic lobby tabs, twelve progress segments and separate Continue and Free garden actions after the meal. Source and offline probes passed. Visual acceptance remains open. See [handover](HANDOVER.md).
+
 **18 Dec · WebGL #1** Confirmed bfc7a18 on the feature branch in Unity Cloud G2. New Cloud profile identifier follows 5d22c75. See [build audit](HANDOVER.md). Actual gameplay and final visuals open.
 
 **18 Dec · C12** Delayed and blocked visitor handling added after a5295d7. [Test steps](docs/stations.md#c12--exchange-the-labelled-envelope-and-visit-again). Still awaiting real Unity verification.

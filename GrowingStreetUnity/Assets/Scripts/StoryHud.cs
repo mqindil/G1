@@ -94,6 +94,8 @@ namespace GrowingStreet
             Plate(panel,Panel,Edge,.04f*h);
             DrawText(Area(panel,.02f,.018f,.29f,.111f),null,"What you did",h*.046f,Mint,true);
             DrawText(Area(panel,.32f,.018f,.66f,.111f),null,LevelNames[Mathf.Max(0,recap.Showing-2)],h*.046f,Ivory,true);
+            // The first two recaps are both part of C01.
+            StopStrip(Area(panel,.036f,.123f,.928f,.017f),recap.Showing-1);
             listArea=Area(panel,arabic?.162f:.02f,.148f,.818f,.582f);
             for(int j=0;j<VisibleRows && j+topRow<recap.Lines.Count;j++)
             {

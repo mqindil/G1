@@ -1,5 +1,9 @@
 # Resume Our Growing Street
 
+## 18 Dec · Street elevations and adventure entry
+
+Branch `feature/maadi-restoration` from verified 79051b49b79d6a7d8e2c7d21f9a366a7a13f1326. Resolve this checkpoint with `git log -1 --format=%H -- GrowingStreetUnity/ArtSource/maadi_blocks.py`. See [elevations](docs/visual.md). Play and the current map pin now share ContinueProject after the meal. Free garden remains separate and clears the active station route. Cold start still restores C03 after the meal, subsequent progress is session-only. No platform build, WebGL #1 predates these changes.
+
 ## 18 Dec · G2 WebGL #1 verified against GitHub
 
 [Default WebGL #1](https://cloud.unity.com/organizations/11270749415960/projects/a7a24604-b071-4495-9f8f-9c97fefca9b1/cloud-build/buildtargets/default-webgl/builds/1) is an authenticated Unity dashboard record. Overview showed Success, cache rebuild, 25.08 MB, finished Dec 18 2026 at 10:16 AM, Unity 6000.7.0f1, branch feature/maadi-restoration and bfc7a1820965213590e4ac3477e4792a77d14f35. No build profile shown. This Cloud editor differs from pinned 6000.0.58f2. No setting changed, no run started, no sharing enabled.

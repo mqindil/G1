@@ -262,6 +262,10 @@ for j in range(10):
         face(pts,'6BC7B9' if k in [-4,3] else '31978D')
         face(pts,'1B635E',True)
 
+# Bake shared neighbourhood sections into the existing Resources packet.
+import runpy
+runpy.run_path(str(Path(__file__).with_name("maadi_blocks.py")))["build"](start,box,pole,ring,face,rosette)
+
 # Store flat shaded geometry. Blender owns triangulation and the normals.
 stream=bytearray(b'MAD1')
 stream.extend(struct.pack('<H',len(pieces)))

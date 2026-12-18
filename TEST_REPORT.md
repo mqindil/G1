@@ -1,5 +1,7 @@
 # Verification ledger
 
+**18 Dec · Street and lobby** Blender 4.3.2 exported six meshes. All 371,526 bytes of existing decompressed records match the parent. [Blender inspection](docs/validation/maadi-facades.jpg) uses simplified shells. Both external reference builds passed without warnings. PhoneUI passed 462 cells and 269 labels. StationUI passed 24 simulated paths including five tab positions, free exit and repeated Continue at C03–C12 with stubbed scene entry. Offline station, 12,816 trip, 129,600 shoe placement, preview and save probes passed. No Unity import, engine tests, GPU profile, device input or Android package.
+
 **18 Dec · WebGL #1** Cloud log and packed resources verified for bfc7a18. Preview browser explicitly reported unsupported WebGL. No gameplay claim. Offline profile label passed synthetic manifest and eight fallback fixtures. SaveProbe passed 41 cold loads, five malformed primaries and four injected failures. Real Unity JsonUtility and profile visibility remain pending.
 
 **18 Dec · C12** Six grades × two layouts with delayed arrival, eight-second fallback, stale input and one receipt passed. 24 simulated UI paths, 462 atlas entries, 269 labels, five landscape projections, 12,816 route trips, save and preview probes passed. Rechecked station model and both platform reference compiles after restricting the table approach. Real movement and rendering pending.
