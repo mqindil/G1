@@ -280,8 +280,14 @@ static class StationTest
             bool delay=later || p.ExtremeHeat;
             Tap(delay?2:1); Tap(delay?3:4);
             Check(!p.Finished,"confirm the selected plan");
+            p.Watch(60);
+            Check(p.RestTime==(delay?.08f:0f) && p.WatchTime==0,"local time only");
+            for(int j=0;j<45;j++) p.Watch(1f/30);
+            Check(!delay || p.RestTime==1.4f,"later slot preview");
             Tap(delay?4:3);
             Check(p.Rested && p.Shaded!=delay && p.Later==delay,"safe rest or return");
+            p.Advance();
+            Check(p.Number==11 && p.WatchTime==0 && p.Packed,"no free sighting from waiting");
         }
         Console.WriteLine("C10 passed");
     }

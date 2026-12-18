@@ -110,6 +110,12 @@ Offline — C09 station tests plus preceding station regressions passed. 406 atl
 
 ## C10 · Test a shaded rest stop and defer the hottest trip
 
+18 Dec after 7ca6d6d. A covered timber seat fits between the palm and the next tree. Approach (-19.02,9.14) from the river side. The sign shows a seat or a clock according to the confirmed plan. Postponement moves an illustrative sun on the card only. C11 starts with no observation time credited. Offline tests covered grades 1 and 6, wrong confirmations, time and bottle continuity. Space and PatioRoute passed 6,408 trips and 375,240 links. Check the actual shadow, head clearance, vegetation and camera in Unity.
+
+Phone — choose In the sun, then Rest in shade → Drink from your bottle. In the extreme heat scenario choose Go later → A cooler time instead. Look for one marker on the support and one receipt.
+
+Historical implementation follows.
+
 Parent `7704dafcc62a144d494f11053010096913e94aaf`. At the palm tap Choose a rest spot → In the sun, then Rest in shade → Drink from your bottle. Go later → A cooler time is another plan. The harder scenario selected on entry requires postponement. This represents a hypothetical hot day, no weather data or global clock change. Both routes, incompatible confirmations and the extra heat constraint passed plus 5,484 surveyed trips.
 
 Offline — C10 station tests plus preceding station regressions passed. 406 atlas cells and 243 live labels passed. Engine layout and touch still need Android.

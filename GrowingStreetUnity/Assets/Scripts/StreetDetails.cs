@@ -338,8 +338,44 @@ namespace GrowingStreet
             Box(house,"Ridge",0,3.075f,0,.115f,.095f,3.69f,frame);
         }
 
+        public static readonly Vector3 RestBay=new(-18.07f,.098f,9.14f);
+        static void RestStop(Transform root)
+        {
+            // The bench and frame occupy a single surveyed footprint. The
+            // canopy cantilevers over the pedestrian side without front posts.
+            var bay=Group(root,"Corniche shade",RestBay);
+            const string timber="AC7045", sand="F2DAAA", aqua="368279";
+            var baseBox=bay.gameObject.AddComponent<BoxCollider>();
+            baseBox.size=new(.56f,.89f,1.54f);
+            baseBox.center=Vector3.up*.445f;
+            for(int i=0;i<5;i++)
+                Box(bay,"Seat slat",-.222f+i*.097f,.433f,0,.087f,.054f,1.52f,timber);
+            for(int i=0;i<3;i++)
+                Box(bay,"Back slat",.181f,.553f+i*.124f,0,.052f,.111f,1.52f,timber);
+            foreach(int side in new[]{-1,1})
+            {
+                Box(bay,"Iron foot",0,.025f,side*.665f,.542f,.05f,.136f,Iron);
+                Box(bay,"Upright",.233f,1.15f,side*.665f,.077f,2.3f,.084f,Iron,true);
+                Box(bay,"Seat leg",-.214f,.219f,side*.665f,.06f,.382f,.079f,Iron);
+                Box(bay,"Seat bearer",0,.386f,side*.665f,.526f,.066f,.08f,Iron);
+                Box(bay,"Canopy arm",-.436f,2.264f,side*.665f,1.41f,.077f,.082f,Iron);
+                Box(bay,"Knee brace",-.007f,2.046f,side*.665f,.644f,.051f,.059f,Iron)
+                    .localRotation=Quaternion.Euler(0,0,-45);
+            }
+            for(int i=-4;i<=4;i++)
+            {
+                string tone=i%2==0?aqua:sand;
+                Box(bay,"Shade panel",-.434f,2.321f,.206f*i,1.46f,.044f,.206f,tone);
+                Box(bay,"Valance",-1.148f,2.242f,.206f*i,.032f,.131f,.206f,tone);
+            }
+            var roof=bay.gameObject.AddComponent<BoxCollider>();
+            roof.center=new(-.434f,2.321f,0);
+            roof.size=new(1.46f,.044f,1.854f);
+        }
+
         static void Promenade(Transform root)
         {
+            RestStop(root);
             Box(root,"Corniche paving",-18.88f,.038f,0,2.60f,.12f,RiverEnd*2,"CCB697",true,true);
             var barrier=Group(root,"Quay barrier",new(-20.29f,.53f,0));
             barrier.gameObject.AddComponent<BoxCollider>().size=new(.22f,1.06f,2*RiverEnd);

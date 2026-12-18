@@ -96,6 +96,34 @@ namespace GrowingStreet
             crossingSign=StreetMesh.Place(transform,mesh.Finish("Accessible crossing"),
                 new(PatioRoute.NearCurb,0,PatioRoute.CrossZ+PatioRoute.HalfCross));
         }
+        Transform restMarker;
+        void SyncRestMarker()
+        {
+            if(!project.Rested || restMarker) return;
+            var plate=new StreetMesh();
+            const string gold="E7A743",cream="FAEDCA";
+            plate.Board(0,0,0,.038f,.36f,.352f,"234C47");
+            if(project.Later)
+            {
+                for(int i=0;i<12;i++)
+                {
+                    float a=i*Mathf.PI/6;
+                    plate.Board(-.021f,.135f*Mathf.Cos(a),.135f*Mathf.Sin(a),.01f,.018f,.018f,cream);
+                }
+                plate.Board(-.025f,.05f,0,.014f,.114f,.021f,gold);
+                plate.Board(-.025f,0,-.034f,.014f,.021f,.08f,gold);
+            }
+            else
+            {
+                plate.Board(-.022f,.09f,0,.016f,.039f,.271f,cream);
+                plate.Board(-.022f,-.044f,0,.016f,.036f,.206f,gold);
+                foreach(int s in new[]{-1,1})
+                    plate.Board(-.022f,-.086f,s*.076f,.016f,.062f,.025f,gold);
+            }
+            restMarker=StreetMesh.Place(transform,plate.Finish("Family meeting point"),
+                StreetDetails.RestBay+new Vector3(.176f,1.29f,.665f));
+        }
+
         Mesh collectionMesh;
         int paperState=-1;
         void SyncCollection()

@@ -68,6 +68,11 @@ def circleclear(a,b):return hypot(max(abs(a[1]-b[1])-a[3]-b[3],0),max(abs(a[2]-b
 for i in range(4):rect('east tree',16.98,(i-1.5)*step,.3,.3)
 for i in range(4):rect('west tree',-18.20,-14.95+9.82*i,.36,.36)
 for along in [-7,-2.52,7]:rect('quay palm',-18.21,along,.44,.44)
+bench_x,bench_y,bench_z=row(s,r'RestBay=new\(([-.\d]+)f,([.\d]+)f,([.\d]+)f')
+bench_w,bench_h,bench_d=row(s,r'baseBox.size=new\(([.\d]+)f,([.\d]+)f,([.\d]+)f')
+assert abs(bench_y-(.038+.12/2))<1e-6 and bench_x+bench_w/2 < -17.65
+assert bench_x-bench_w/2-(-20.29+.11)>1.7 and bench_z-.927>7+.44
+rect('rest stop',bench_x,bench_z,bench_w,bench_d)
 crossing=Path("Assets/Scripts/PatioRoute.cs").read_text()
 near,far,cross,reach,west=[var(k,crossing) for k in ("NearCurb","FarCurb","CrossZ","HalfCross","GateZ")]
 shift=var("WestShift")
@@ -362,6 +367,7 @@ if len(sys.argv)>1:
     section=Path('Assets/Scripts/LessonSequence.cs').read_text().split('[] Stops=',1)[1].split('};',1)[0]
     stops=[tuple(map(float,item)) for item in re.findall(r'\(([-\d.]+)f,([-\d.]+)f\)',section)]
     assert len(stops)==13
+    assert abs(stops[9][1]-bench_z)<.01 and .82<bench_x-stops[9][0]<1.1
     # Two clip positions on either side of the west pantry, clear of the return.
     sign_x,sign_y,lit_z,dark_z=row(room,r'invitation.localPosition=Origin\+new Vector3\(([-.\d]+)f,([.\d]+)f,window\?([.\d]+)f:([-.\d]+)f')
     assert dark_z+.514/2 < -.27-.426/2 and dark_z-.514/2 > -1.23+.094/2

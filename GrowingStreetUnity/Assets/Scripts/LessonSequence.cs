@@ -18,7 +18,7 @@ namespace GrowingStreet
             (-11.70f,2.25f), // landward kerb
             (-18.40f,2.25f), // marked crossing exit
             (-18.72f,3.50f), // visiting collection service, beyond the crossing
-            (-18.87f,6.36f), // clear side of the existing palm
+            (-19.02f,9.14f), // shaded bench beyond the palm
             (-19.46f,-.40f), // behind the Nile rail, existing lookout
             (-19.46f,1.15f), // a second observation angle
             (-2.75f,3.10f), // courtyard approach beside the restored corner
@@ -450,6 +450,7 @@ namespace GrowingStreet
         public bool Shaded { get; private set; }
         public bool ExtremeHeat { get; private set; }
         public bool Rested { get; private set; }
+        public float RestTime { get; private set; }
 
         void Rest(int slot)
         {
@@ -461,11 +462,15 @@ namespace GrowingStreet
                 Later=slot==2;
                 Shaded=!Later;
                 Phase=1;
+                Feedback=Later?"Go later":"Rest in shade";
                 return;
             }
             if(slot!=(Later?4:3) || !Packed) { Feedback=Prompt; return; }
             Rested=true;
             Result=Later?"A cooler time":"Rest in shade";
+            actions.Add((null,Later?"Go later":"Rest in shade"));
+            actions.Add((null,Later?"A cooler time":"Drink from your bottle"));
+            Feedback=Result;
         }
 
         public bool OtherView { get; private set; }
@@ -482,6 +487,8 @@ namespace GrowingStreet
 
         public void Watch(float elapsed)
         {
+            if(Number==10 && Later && Phase==1 && elapsed>0)
+                RestTime=Math.Min(1.4f,RestTime+Math.Min(elapsed,.08f));
             if(Number==11 && Phase==1 && elapsed>0)
                 WatchTime=Math.Min(2,WatchTime+Math.Min(elapsed,.08f));
         }

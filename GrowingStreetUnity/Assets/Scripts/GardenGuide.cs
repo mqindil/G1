@@ -46,11 +46,11 @@ namespace GrowingStreet
             Plate(goal,Panel,Edge,h*.024f);
             DrawText(Area(goal,.034f,0,.932f,1),null,project.Prompt,h*.048f,Ivory,true);
             GuidanceSwitch(Around(Area(r,.05f,.247f,0,0).center,.137f*h));
-            if(project.Finished && (project.Number==7 || project.Number==9))
+            if(project.Finished && (project.Number==7 || project.Number==9 || project.Number==10))
             {
                 var read=Area(r,.28f,.18f,.44f,.13f);
                 Plate(read,Panel,Edge,.018f*h);
-                Icon(Around(Area(read,arabic?.88f:.12f,.5f,0,0).center,.083f*h),project.Number==7?Glyph.Duo:project.Booked?Glyph.Phone:Glyph.Check,Mint);
+                Icon(Around(Area(read,arabic?.88f:.12f,.5f,0,0).center,.083f*h),project.Number==7?Glyph.Duo:project.Number==10?Glyph.Sun:project.Booked?Glyph.Phone:Glyph.Check,Mint);
                 DrawText(Area(read,arabic?.02f:.22f,0,.76f,1),null,project.Result,.045f*h,Ivory,true);
             }
             if(project.Number==8 && project.SignPlaced)
@@ -161,7 +161,7 @@ namespace GrowingStreet
             if(!projectOpen && project.Finished && !busy && mode==ScreenMode.Play && !duel && !onMission)
             {
                 if(project.Number==4 && Time.unscaledTime<showLoadUntil) return true;
-                if((project.Number>=5 && project.Number<=7 || project.Number==9) && Time.unscaledTime<showOutcomeUntil) return true;
+                if((project.Number>=5 && project.Number<=10 && project.Number!=8) && Time.unscaledTime<showOutcomeUntil) return true;
                 project.CopyTo(recap);
                 return recap.Showing!=0;
             }
@@ -187,7 +187,7 @@ namespace GrowingStreet
             if(project.Number>=3 && !AtProject) { CloseProject(); return; }
             int before=project.Stop;
             project.Act(slot,revision);
-            if(project.Finished && (project.Number>=5 && project.Number<=7 || project.Number==9))
+            if(project.Finished && (project.Number>=5 && project.Number<=10 && project.Number!=8))
                 showOutcomeUntil=Time.unscaledTime+(project.Number==6?2f:1.25f);
             ClearProjectInput();
             if(project.Finished || project.Stop!=before || (project.Number==4 && project.PegChecked)) CloseProject();
@@ -507,7 +507,17 @@ namespace GrowingStreet
                 ObjectName(shade,"Rest in shade");
                 Piece(r,2,3,2,"Go later",Glyph.Next);
             }
-            else if(project.Later) Piece(r,0,1,4,"A cooler time",Glyph.Duo);
+            else if(project.Later)
+            {
+                // An illustrative time change only. The shared day cycle stays intact.
+                var later=Tile(r,0,1);
+                ObjectTap(later,4);
+                float t=Mathf.Clamp01(project.RestTime/1.4f);
+                Fill(Area(later,.21f,.13f,.58f,.456f),Pine,h*.02f);
+                Icon(Around(Area(later,.30f+.4f*t,.245f+.195f*t,0,0).center,.088f*h),Glyph.Sun,Sand);
+                Fill(Area(later,.21f,.55f,.58f,.035f),Mint);
+                ObjectName(later,"A cooler time");
+            }
             else
             {
                 Rect bottle=Tile(r,0,1);
