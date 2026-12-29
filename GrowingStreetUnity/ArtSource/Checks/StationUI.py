@@ -20,7 +20,7 @@ cards = (section("MarketTrip", "        void ContinueStory()", "        void Sta
          + section("GardenGuide", "        void ChooseSupport", "        float focusUntil"))
 controls = (section("AdventureScreens", "        const string GradeKey", "        void OpenMap")
             + section("MaadiLobby","        static Rect CardStrip","        void SelectPage")
-            + section("MaadiLobby","        void DrawProfile", "        void DrawLobby")
+            + section("MaadiLobby","        void DrawProfile", "        void LobbyContent")
             + section("StreetInterface", "        enum Glyph", "        static readonly Color")
             + section("GardenGame", "        struct HitArea", "        GUIStyle label")
             + section("StreetInterface", "        int ButtonAt(", "        bool OverUI")
