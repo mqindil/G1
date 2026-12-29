@@ -175,10 +175,11 @@ namespace GrowingStreet
                     var icon=t.gameObject.AddComponent<RawImage>();
                     icon.texture=symbols;
                     int n=(int)glyph;
-                    icon.uvRect=new Rect((n%4)*.25f+.002f,1-(n/4+1)*.25f+.002f,.246f,.246f);
+                    // Mirror the sampled glyph without moving the top-left anchored button artwork.
+                    float left=(n%4)*.25f+.002f;
+                    icon.uvRect=new Rect(flip?left+.246f:left,1-(n/4+1)*.25f+.002f,flip?-.246f:.246f,.246f);
                     icon.color=tint;
                     icon.raycastTarget=false;
-                    if(flip) t.localScale=new Vector3(-1,1,1);
                     t.gameObject.SetActive(true);
                 }
                 Rect Place(float x,float y,float width,float height)=>Area(bounds,arabic?1-x-width:x,y,width,height);

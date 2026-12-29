@@ -55,6 +55,16 @@ namespace GrowingStreet
                 foreach(var text in profileLayer.GetComponentsInChildren<TextMeshProUGUI>())
                     if(text.isTextOverflowing || text.textInfo.characterCount==0)
                         throw new InvalidOperationException("Profile text layout "+text.text+" count="+text.textInfo.characterCount+" overflow="+text.isTextOverflowing+" box="+text.rectTransform.rect.size+" needed="+text.preferredHeight);
+                if(mode!=ScreenMode.Home) return;
+                var arrow=buttons.Find(b=>b.Target==11).Rect;
+                foreach(var icon in profileLayer.GetComponentsInChildren<UnityEngine.UI.RawImage>())
+                {
+                    if(icon.uvRect.width>=0) continue;
+                    var corners=new Vector3[4];
+                    icon.rectTransform.GetWorldCorners(corners);
+                    if(Array.TrueForAll(corners,c=>arrow.Contains(new Vector2(c.x,Screen.height-c.y)))) return;
+                }
+                throw new InvalidOperationException("Right arrow outside navigation button");
             }
 
             if(inspect==Inspection.FirstProfile)
@@ -83,6 +93,13 @@ namespace GrowingStreet
                     throw new InvalidOperationException("Confirmation failed");
                 Snap("Lobby");
                 Check(true,3);
+                foreach(var destination in new[]{LobbyPage.Progress,LobbyPage.Challenge,LobbyPage.Play})
+                {
+                    Tab(destination);
+                    for(int i=0;i<5;i++) yield return frame;
+                    Check(true,3);
+                    Snap("Arabic"+destination.ToString());
+                }
                 Tap(2);
                 for(int i=0;i<4;i++) yield return frame;
                 Tap(961);

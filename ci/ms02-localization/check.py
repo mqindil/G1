@@ -1,0 +1,50 @@
+"""Check every possible profile and dashboard key, including restored progress."""
+import json
+import re
+from pathlib import Path
+
+assets = Path(__file__).resolve().parents[2] / "GrowingStreetUnity/Assets"
+ui = assets / "Resources/Localization"
+scripts = assets / "Scripts"
+
+def load(language):
+    entries = json.loads((ui / (language + ".json")).read_text(encoding="utf-8"))["entries"]
+    table = {}
+    for row in entries:
+        key, value = row["key"], row["value"]
+        if key in table or not value.strip():
+            raise ValueError(f"Duplicate or empty {language} entry {key}")
+        if language == "ar" and re.search("[a-zA-Z]", value):
+            raise ValueError("English text in Arabic caption " + key)
+        if language == "en" and re.search("[\u0600-\u06ff]", value):
+            raise ValueError("Arabic text in English caption " + key)
+        table[key] = value
+    return table
+
+def section(name, start, stop):
+    code = (scripts / (name + ".cs")).read_text(encoding="utf-8")
+    return code.split(start, 1)[1].split(stop, 1)[0]
+
+en, ar = load("en"), load("ar")
+if en.keys() != ar.keys():
+    raise ValueError("Language key mismatch " + str(en.keys() ^ ar.keys()))
+needed = set()
+for file, start, stop in [
+    ("StoryArabic", "string[] LevelNames=", "};"),
+    ("StoryHud", "string[] Goals=", "};"),
+    ("StreetDecisions", "string[] WaterGoals=", "};"),
+    ("WasteJourney", "string[] Destinations=", "};"),
+    ("MaadiLobby", "string[] PageNames =", "};"),
+    ("LessonSequence", "public string Prompt=>", "_=>null"),
+    ("MaadiLobby", "void LobbyContent(", "void DrawLobby("),
+]:
+    values = re.findall(r'"([^"]+)"', section(file, start, stop))
+    needed.update(v for v in values if "@" not in v and not v.startswith("/"))
+    needed.update(re.findall(r"@([^=]+)=", " ".join(values)))
+screen = (scripts / "ProfileCanvas.cs").read_text(encoding="utf-8")
+needed.update(re.findall(r'Local\("([^"@]+)"\)', screen))
+needed.update(re.findall(r'@([A-Za-z ]+)=', screen))
+missing = needed - en.keys()
+if missing:
+    raise ValueError("Untranslated lobby states " + str(missing))
+print(f"Checked {len(en)} paired strings, {len(needed)} reachable keys and both UI languages.")
