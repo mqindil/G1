@@ -33,7 +33,7 @@ jobs:
       - if: always()
         run: |
           sudo apt-get update -qq && sudo apt-get install -y python3-pil
-          /usr/bin/python3 ci/ms01/metrics.py rtl-proof RTL
+          /usr/bin/python3 ci/rtl/verify.py rtl-proof
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
