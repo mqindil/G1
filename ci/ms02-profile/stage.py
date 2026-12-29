@@ -1,0 +1,34 @@
+"""Wire the synthetic device only into the disposable Linux checkout."""
+from pathlib import Path
+import shutil
+scripts=Path('GrowingStreetUnity/Assets/Scripts')
+shutil.copy('ci/ms02-profile/ProfileProof.cs',scripts/'ProfileProof.cs')
+def patch(path,pairs):
+    file=scripts/path
+    data=file.read_text()
+    for old,new in pairs:
+        if data.count(old)!=1: raise ValueError('Review test injection: '+old)
+        data=data.replace(old,new)
+    file.write_text(data)
+
+patch('GardenGame.cs',[
+    ('            LoadAdventure();','''            LoadAdventure();
+            Application.runInBackground=true;
+            StartCoroutine(ProfileProof());'''),
+    ('if(driveTest) move=testStick;', '''if(driveTest && inspect==Inspection.StairRun)
+            {
+                PrepareThumb();
+                ReadInput();
+            }
+            else if(driveTest) move=testStick;'''),
+    ('for (int i = 0; i < Input.touchCount; i++)\n            {\n                Touch finger = Input.GetTouch(i);',
+     '''bool device=driveTest && inspect==Inspection.StairRun;
+            for (int i = 0; i < (device?1:Input.touchCount); i++)
+            {
+                Touch finger = device?thumb:Input.GetTouch(i);''')])
+patch('StreetInspection.cs',[
+    ('Time.captureDeltaTime=previousDelta;\n            driveTest=true;', 'Time.captureDeltaTime=.05f;\n            driveTest=true;'),
+    ('for(int pass=0;pass<2;pass++)','for(int pass=0;pass<4;pass++)'),
+    ('float sign=pass==0?1:-1;', 'float sign=pass%2==0?1:-1;'),
+    ('(pass==0?Bedroom.Origin.y:Bedroom.Upstairs.y)','(pass%2==0?Bedroom.Origin.y:Bedroom.Upstairs.y)'),
+    ('t<.55f && n<samples.Length','t<1.48f && n<samples.Length')])

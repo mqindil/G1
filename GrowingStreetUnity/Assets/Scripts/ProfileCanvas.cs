@@ -57,7 +57,7 @@ namespace GrowingStreet
                     tex.SetPixel(x,y,new Color(1,1,1,Mathf.Clamp01(22-d.magnitude)));
                 }
                 tex.Apply(false,true);
-                profileTile=Sprite.Create(tex,new Rect(0,0,48,48),Vector2.one*.5f,100,0,
+                profileTile=UnityEngine.Sprite.Create(tex,new Rect(0,0,48,48),Vector2.one*.5f,100,0,
                     SpriteMeshType.FullRect,new Vector4(23,23,23,23));
             }
             profileLayer.gameObject.SetActive(true);

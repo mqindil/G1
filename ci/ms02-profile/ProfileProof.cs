@@ -9,10 +9,29 @@ namespace GrowingStreet
     public sealed partial class GardenGame
     {
 
+        Touch thumb;
+        int begins,drags,ends,obstructed,hidden;
+        void PrepareThumb()
+        {
+            const int id=81;
+            bool moving=testStick.sqrMagnitude>.001f;
+            var phase=!moving?TouchPhase.Ended:moveFinger==id?TouchPhase.Moved:TouchPhase.Began;
+            var origin=new Vector2(.206f*Screen.width,.37f*Screen.height);
+            if(phase==TouchPhase.Began) begins++;
+            if(phase==TouchPhase.Ended && moveFinger==id) ends++;
+            if(phase==TouchPhase.Moved)
+            {
+                drags++;
+                origin+=testStick.normalized*StickRadius*(testStick.magnitude<.8f?Stride.WalkRing:1);
+            }
+            thumb=new Touch {fingerId=id,phase=phase,position=origin};
+        }
+
         IEnumerator ProfileProof()
         {
             var folder=Environment.GetEnvironmentVariable("CAPTURE_DIR");
             if(string.IsNullOrEmpty(folder)) yield break;
+            Application.logMessageReceived+=(msg,trace,type)=>{ if(type==LogType.Exception) Application.Quit(8); };
             var frame=new WaitForEndOfFrame();
             void Snap(string name)
             {
@@ -76,14 +95,18 @@ namespace GrowingStreet
             {
                 int n=0;
                 string csv=Path.Combine(Application.persistentDataPath,"StreetChecks","StairRun.csv");
-                while(!File.Exists(csv) && n<650)
+                while(!File.Exists(csv) && n<1010)
                 {
                     yield return frame;
+                    if(Physics.CheckSphere(view.transform.position,.035f,1,QueryTriggerInteraction.Ignore)) obstructed++;
+                    if(hamza.Skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) hidden++;
                     Snap("step"+(n++).ToString("D4"));
                 }
                 yield return frame;
                 File.Copy(csv,Path.Combine(folder,"StairRun.csv"));
-                Debug.Log("[MS02] Stair frames "+n);
+                Debug.Log($"[MS02] Stair frames {n} contacts={begins} drags={drags} releases={ends} lensIntersections={obstructed} hidden={hidden}");
+                if(begins!=4 || ends!=4 || drags<400 || n<600 || obstructed>0)
+                    throw new InvalidOperationException("Check stair contacts, duration and lens clearance");
             }
             else
             {

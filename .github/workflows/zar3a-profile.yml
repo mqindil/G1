@@ -20,9 +20,7 @@ jobs:
           persist-credentials: false
       - run: |
           cp ci/player/StreetLinux.cs GrowingStreetUnity/Assets/Editor/
-          cp ci/ms02-profile/ProfileProof.cs GrowingStreetUnity/Assets/
-          sed -i '/^            LoadAdventure();/a\            Application.runInBackground=true; StartCoroutine(ProfileProof());' GrowingStreetUnity/Assets/Scripts/GardenGame.cs
-          sed -i '/IEnumerator WalkProbe(bool flight)/,/driveTest=true/s/Time.captureDeltaTime=previousDelta;/Time.captureDeltaTime=.05f;/' GrowingStreetUnity/Assets/Scripts/StreetInspection.cs
+          python3 ci/ms02-profile/stage.py
           python3 ci/ms01/editor-guard.py
           python3 - <<'PY'
           import json,pathlib
@@ -55,7 +53,7 @@ jobs:
           pactl info | grep 'Default Sink'
           sudo chmod +x player/Street.x86_64
           xvfb-run -a -s '-screen 0 1920x1080x24' /usr/bin/python3 ci/ms02-profile/check.py
-      - if: always()
+      - if: always() && hashFiles('player-proof/*.png') != ''
         run: /usr/bin/python3 ci/ms01/metrics.py player-proof English1280 Arabic1280 Selected1280 Lobby1280 Staircase1280 Stairs4
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

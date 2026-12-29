@@ -14,7 +14,7 @@ for scene,w,h in [('FirstProfile',1280,720),('FirstProfile',960,720),('FirstProf
     try:
         proc=subprocess.run(['./player/Street.x86_64','-screen-fullscreen','0','-screen-width',str(w),
             '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep','1'],
-            env=env,timeout=160 if scene=='StairRun' else 55)
+            env=env,timeout=350 if scene=='StairRun' else 55)
         if proc.returncode: errors.append(name+' exit '+str(proc.returncode))
     except subprocess.TimeoutExpired: errors.append(name+' timeout')
     lines=log.read_text(errors='replace').splitlines()
@@ -25,7 +25,7 @@ for scene,w,h in [('FirstProfile',1280,720),('FirstProfile',960,720),('FirstProf
         frames=sorted(home.glob('step*.png'))
         if frames:
             for i in range(9): shutil.copy(frames[round((len(frames)-1)*i/8)],out/f'Stairs{i}.png')
-            subprocess.run(['ffmpeg','-loglevel','error','-framerate','20','-i',str(home/'step%04d.png'),'-pix_fmt','yuv420p','-c:v','libx264',str(out/'stairs.mp4')],check=True)
+            subprocess.run(['ffmpeg','-loglevel','error','-framerate','20','-i',str(home/'step%04d.png'),'-t','30','-pix_fmt','yuv420p','-c:v','libx264',str(out/'stairs.mp4')],check=True)
         if (home/'StairRun.csv').exists():
             shutil.copy(home/'StairRun.csv',out)
             rows=list(csv.DictReader((home/'StairRun.csv').open()))
@@ -37,6 +37,6 @@ for scene,w,h in [('FirstProfile',1280,720),('FirstProfile',960,720),('FirstProf
         for p in home.glob('*.png'):
             if Image.open(p).size!=(w,h): errors.append('wrong resolution '+name)
             shutil.copy(p,out/(p.stem+str(w)+'.png'))
-    if faults and scene=='FirstProfile': break
+    if faults: print('Review failures before accepting this capture')
 print(errors)
 sys.exit(int(bool(errors)))
