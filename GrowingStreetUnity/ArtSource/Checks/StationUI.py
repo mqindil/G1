@@ -22,7 +22,7 @@ controls = (section("AdventureScreens", "        const string GradeKey", "      
             + section("MaadiLobby","        static Rect CardStrip","        void SelectPage")
             + section("MaadiLobby","        void DrawProfile", "        void LobbyContent")
             + section("StreetInterface", "        enum Glyph", "        static readonly Color")
-            + section("GardenGame", "        struct HitArea", "        GUIStyle label")
+            + section("GardenGame", "        struct HitArea", "        void DrawStick()")
             + section("StreetInterface", "        int ButtonAt(", "        bool OverUI")
             + section("StreetInterface", "        bool Hit(", "        void Button(")
             + section("AdventureScreens", "        static Rect Area(", "        (string key, string title) GardenGoal"))

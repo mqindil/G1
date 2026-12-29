@@ -1003,6 +1003,74 @@
     {
       "key": "Choose first",
       "value": "اختار مكان الأول"
+    },
+    {
+      "key": "Wordmark",
+      "value": "زرعة"
+    },
+    {
+      "key": "StreetTag",
+      "value": "شارعنا بيكبر"
+    },
+    {
+      "key": "ContinuePlay",
+      "value": "كمّل اللعب"
+    },
+    {
+      "key": "BagPin",
+      "value": "الشنطة"
+    },
+    {
+      "key": "Stamps",
+      "value": "الطوابع"
+    },
+    {
+      "key": "Settings",
+      "value": "الإعدادات"
+    },
+    {
+      "key": "LanguageGrade",
+      "value": "اللغة والسنة"
+    },
+    {
+      "key": "Battery",
+      "value": "توفير البطارية"
+    },
+    {
+      "key": "ReduceMotion",
+      "value": "تقليل الحركة"
+    },
+    {
+      "key": "NextStep",
+      "value": "التالي"
+    },
+    {
+      "key": "StartGame",
+      "value": "يلا نبدأ"
+    },
+    {
+      "key": "Year1",
+      "value": "أولى"
+    },
+    {
+      "key": "Year2",
+      "value": "تانية"
+    },
+    {
+      "key": "Year3",
+      "value": "تالتة"
+    },
+    {
+      "key": "Year4",
+      "value": "رابعة"
+    },
+    {
+      "key": "Year5",
+      "value": "خامسة"
+    },
+    {
+      "key": "Year6",
+      "value": "سادسة"
     }
   ]
 }

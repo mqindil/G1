@@ -80,9 +80,9 @@ namespace GrowingStreet
                         float radius=h*(.073f+.011f*Mathf.Sin(Time.time*6+i));
                         if(pos.z<=0) continue;
                         _=Disc;
-                        GUI.color=Sand;
-                        GUI.DrawTexture(Around(new(pos.x,Screen.height-pos.y),radius),stickRing);
-                        GUI.color=Color.white;
+                        Hud.tint=Sand;
+                        Hud.Picture(Around(new(pos.x,Screen.height-pos.y),radius),stickRing);
+                        Hud.tint=Color.white;
                     }
                 return;
             }
@@ -107,11 +107,11 @@ namespace GrowingStreet
             Fill(At(-.061f,.71f,.122f,.078f),Sand,.024f*length);
             for(int side=-1;side<=1;side+=2)
             {
-                var old=GUI.matrix;
-                GUIUtility.RotateAroundPivot(-side*(24+open*25),origin+Vector2.up*(.736f*length));
+                var old=Hud.matrix;
+                Hud.Rotate(-side*(24+open*25),origin+Vector2.up*(.736f*length));
                 Fill(At(-.026f,.736f,.052f,.285f),Mint,.015f*length);
                 Fill(At(-.047f,.971f,.094f,.083f),Sand,.02f*length);
-                GUI.matrix=old;
+                Hud.matrix=old;
             }
             Fill(At(-.091f,0,.176f,.273f),Sand,length*.036f);
             Fill(At(-.251f,.032f,.281f,.274f),Mint,length*.074f);

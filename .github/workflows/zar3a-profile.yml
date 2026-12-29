@@ -54,7 +54,23 @@ jobs:
           export PULSE_COOKIE="$HOME/.config/pulse/cookie"
           pactl info | grep 'Default Sink'
           sudo chmod +x player/Street.x86_64
-          xvfb-run -a -s '-screen 0 1920x1080x24' /usr/bin/python3 ci/ms02-profile/check.py
+          echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          echo "PULSE_SERVER=$PULSE_SERVER" >> "$GITHUB_ENV"
+          echo "PULSE_COOKIE=$PULSE_COOKIE" >> "$GITHUB_ENV"
+          if [[ "$DECISIONS_ONLY" != true ]]; then
+            MENU_PHASE=first xvfb-run -a -s '-screen 0 2560x1440x24' /usr/bin/python3 ci/ms02-profile/check.py
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && hashFiles('player-proof/Title*.png') != ''
+        with:
+          name: menu-proof
+          path: player-proof/
+          retention-days: 7
+      - name: Exercise remaining missions and stairs
+        run: MENU_PHASE=rest xvfb-run -a -s '-screen 0 1920x1080x24' /usr/bin/python3 ci/ms02-profile/check.py
+      - name: Report pixel thresholds and reject missing shaders
+        if: always() && hashFiles('player-proof/*.png') != ''
+        run: /usr/bin/python3 ci/ms02-profile/visual.py player-proof
       - if: always() && hashFiles('player-proof/*.png') != ''
         run: |
           if [[ "$DECISIONS_ONLY" == true ]]; then

@@ -6,12 +6,10 @@ namespace GrowingStreet
     public sealed partial class GardenGame
     {
         enum Glyph { Menu, Map, Bag, Camera, Back, Check, Lock, Plus, Minus, Language, Play, Duo, Sun, Basket, Home, Leaf, Dump, Replay, Pause, Next, Center, River, Road, Phone }
-        static readonly Color Ink = ColorOf("0B292B"), Sand = ColorOf("FFCA60"), Ivory = ColorOf("FFF7E1"),
-            Mint = ColorOf("A5E6CB"), Panel = new(.033f,.145f,.154f,.95f), Edge = new(1,.96f,.81f,.28f);
+        static readonly Color Ink = ColorOf("132C2F"), Sand = ColorOf("F4B942"), Ivory = ColorOf("FFF9EC"),
+            Mint = ColorOf("A5E6CB"), Panel = ColorOf("0E2B2EE0"), Edge = ColorOf("FFF6E33D");
         static readonly string[] Numbers = { "1","2","3","4","5","6","7","8","9","10","11","12" };
         Texture2D symbols, tools;
-        Font headline, bodyFont;
-        GUIContent textBuffer = new GUIContent();
         ScreenMode lastMode;
         float entered;
         int savedSeeds, savedHarvest, savedDay;
@@ -21,8 +19,6 @@ namespace GrowingStreet
 
         void LoadInterface()
         {
-            headline = Resources.Load<Font>("Maadi/BarlowCondensed_700Bold");
-            bodyFont = Resources.Load<Font>("Maadi/Manrope_700Bold");
             symbols = Resources.Load<Texture2D>("Maadi/Navigation");
             tools = Resources.Load<Texture2D>("Maadi/Tools");
             uiAudio = gameObject.AddComponent<AudioSource>();
@@ -36,7 +32,7 @@ namespace GrowingStreet
         static Rect Shift(Rect r, float dy) => new(r.x,r.y+dy,r.width,r.height);
         static Rect Inset(Rect r, float n) => new(r.x+n,r.y+n,r.width-2*n,r.height-2*n);
         static void Fill(Rect r, Color c, float radius = 0)
-            => GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, c, 0f, radius);
+            => Hud.Surface(r,c,radius,owner.profileTile);
         static void Plate(Rect r, Color fill, Color edge, float radius)
         {
             float line = Mathf.Max(1f, Screen.height*.0025f);
@@ -49,9 +45,9 @@ namespace GrowingStreet
         {
             float cell = 1f/cols;
             var uv = new Rect((index%cols)*cell+.002f,1-(index/cols+1)*cell+.002f,cell-.004f,cell-.004f);
-            GUI.color = tint;
-            GUI.DrawTextureWithTexCoords(Around(r.center,Mathf.Min(r.width,r.height)),sheet,uv,true);
-            GUI.color = Color.white;
+            Hud.tint = tint;
+            Hud.Picture(Around(r.center,Mathf.Min(r.width,r.height)),sheet,uv);
+            Hud.tint = Color.white;
         }
         void Icon(Rect r, Glyph g, Color tint)
         {
@@ -143,11 +139,11 @@ namespace GrowingStreet
             if(h/em+.5f<Screen.height*.034f && smallArabic.Count<96 && smallArabic.Add(english))
                 Debug.LogWarning("Check Arabic size on this viewport: "+english);
 #endif
-            GUI.color=tint;
+            Hud.tint=tint;
             float x=align==TextAnchor.MiddleLeft?rtl.xMax-h*ratio:
                 align==TextAnchor.MiddleRight?rtl.xMin:rtl.center.x-h*ratio*.5f;
-            GUI.DrawTextureWithTexCoords(new Rect(x,rtl.center.y-h*.5f,h*ratio,h),texture,uv);
-            GUI.color=Color.white;
+            Hud.Picture(new Rect(x,rtl.center.y-h*.5f,h*ratio,h),texture,uv);
+            Hud.tint=Color.white;
             return true;
         }
 
@@ -197,26 +193,7 @@ namespace GrowingStreet
 
         void DrawLatin(Rect box,string english,float size,Color color,bool display,TextAnchor align)
         {
-            textBuffer.text = english;
-            label.font = display ? headline : bodyFont;
-            label.normal.textColor = color;
-            label.alignment = align;
-            int minimum=Mathf.Max(9,Mathf.RoundToInt(Screen.height*.028f));
-            label.fontSize=Mathf.Max(minimum,Mathf.RoundToInt(size));
-            label.wordWrap=false;
-            float width=label.CalcSize(textBuffer).x;
-            if(width>box.width)
-            {
-                // Use a second line before reducing type. Never shrink to unreadable glyphs.
-                label.wordWrap=true;
-                if(label.CalcHeight(textBuffer,box.width)>box.height)
-                {
-                    int fit=Mathf.FloorToInt(label.fontSize*box.width/width);
-                    label.fontSize=Mathf.Max(minimum,fit);
-                    label.wordWrap=fit<minimum;
-                }
-            }
-            GUI.Label(box,textBuffer,label);
+            Hud.Text(box,english,size,color,display?balooLatin:readex,align);
         }
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
@@ -228,7 +205,7 @@ namespace GrowingStreet
         int ButtonAt(Vector2 point)
         {
             float minimum=Screen.dpi>0?Screen.dpi*.32f:Screen.height*.13f;
-            minimum=Mathf.Clamp(minimum,Mathf.Min(44,Screen.height*.15f),Screen.height*.17f);
+            minimum=Mathf.Clamp(minimum,Screen.height*(52f/720f),Screen.height*.17f);
             int closest=-1;
             float gap=float.PositiveInfinity;
             for(int i=buttons.Count-1;i>=0;i--)
@@ -256,7 +233,6 @@ namespace GrowingStreet
             if(review.Waiting && (phase is TouchPhase.Began or TouchPhase.Ended or TouchPhase.Canceled))
                 TraceReview(phase.ToString(),comparing);
 #endif
-            if(!completionOpen && mode==ScreenMode.Home && CarouselInput(id,point,phase)) return;
             if (phase == TouchPhase.Began)
             {
                 int index=ButtonAt(point);
@@ -327,7 +303,7 @@ namespace GrowingStreet
         {
             switch(mode)
             {
-                case ScreenMode.Language: CancelProfile(); break;
+                case ScreenMode.Language: LeaveMenu(); break;
                 case ScreenMode.Play: Pause(); break;
                 case ScreenMode.Sorting:
                 case ScreenMode.Decision:
@@ -335,7 +311,7 @@ namespace GrowingStreet
                 case ScreenMode.GardenMap:
                 case ScreenMode.Lunch:
                 case ScreenMode.Inventory when !inLobby: Resume(); break;
-                case ScreenMode.Home: break;
+                case ScreenMode.Home: if(page!=LobbyPage.Play) SelectPage(LobbyPage.Play); break;
                 default: Home(); break;
             }
         }
@@ -355,15 +331,12 @@ namespace GrowingStreet
             mode=ScreenMode.Journal;
         }
 
-        void OnGUI()
+        void DrawControls()
         {
 #if UNITY_EDITOR
             if(PlasticPreviewReady) return;
 #endif
-            if (Event.current.type != EventType.Repaint) return;
             if(CanvasScreen && profileLayer && profileLayer.gameObject.activeSelf) return;
-            label ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Normal, wordWrap=false,
-                padding = new RectOffset(), clipping = TextClipping.Clip, richText=false };
             buttons.Clear();
             if (lastMode != mode) { entered=Time.unscaledTime; lastMode=mode; }
             Rect r = Layout;

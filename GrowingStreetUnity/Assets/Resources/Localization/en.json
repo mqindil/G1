@@ -14,7 +14,7 @@
     },
     {
       "key": "Your grade",
-      "value": "Your grade"
+      "value": "What grade are you in?"
     },
     {
       "key": "Continue",
@@ -1003,6 +1003,74 @@
     {
       "key": "Choose first",
       "value": "Choose an option"
+    },
+    {
+      "key": "Wordmark",
+      "value": "Zar3a"
+    },
+    {
+      "key": "StreetTag",
+      "value": "Our Growing Street"
+    },
+    {
+      "key": "ContinuePlay",
+      "value": "Continue"
+    },
+    {
+      "key": "BagPin",
+      "value": "Bag"
+    },
+    {
+      "key": "Stamps",
+      "value": "Stamps"
+    },
+    {
+      "key": "Settings",
+      "value": "Settings"
+    },
+    {
+      "key": "LanguageGrade",
+      "value": "Language & grade"
+    },
+    {
+      "key": "Battery",
+      "value": "Battery saver"
+    },
+    {
+      "key": "ReduceMotion",
+      "value": "Reduce motion"
+    },
+    {
+      "key": "NextStep",
+      "value": "Next"
+    },
+    {
+      "key": "StartGame",
+      "value": "Let’s go!"
+    },
+    {
+      "key": "Year1",
+      "value": "Grade 1"
+    },
+    {
+      "key": "Year2",
+      "value": "Grade 2"
+    },
+    {
+      "key": "Year3",
+      "value": "Grade 3"
+    },
+    {
+      "key": "Year4",
+      "value": "Grade 4"
+    },
+    {
+      "key": "Year5",
+      "value": "Grade 5"
+    },
+    {
+      "key": "Year6",
+      "value": "Grade 6"
     }
   ]
 }

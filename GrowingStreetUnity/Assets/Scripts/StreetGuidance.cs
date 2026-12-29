@@ -119,10 +119,10 @@ namespace GrowingStreet
         {
             var delta=b-a;
             if(delta.sqrMagnitude<.01f) return;
-            var matrix=GUI.matrix;
-            GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg,a);
+            var matrix=Hud.matrix;
+            Hud.Rotate(Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg,a);
             Fill(new Rect(a.x-width*.5f,a.y-width*.5f,delta.magnitude+width,width),color,width*.5f);
-            GUI.matrix=matrix;
+            Hud.matrix=matrix;
         }
 
         static void Callout(Vector2 from,Vector2 to,float h)

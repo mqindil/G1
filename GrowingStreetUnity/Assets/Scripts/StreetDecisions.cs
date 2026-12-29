@@ -253,7 +253,7 @@ namespace GrowingStreet
                     Restoration.Film(decision) is 1 or 3?Glyph.River:Glyph.Road;
                 if(StillReady(i))
                 {
-                    GUI.DrawTexture(picture,cards[i],ScaleMode.ScaleToFit,false);
+                    Hud.Fit(picture,cards[i]);
                     if(!comparison)
                     {
                         var disc=new Rect(picture.x,picture.y,h*.103f,h*.103f);

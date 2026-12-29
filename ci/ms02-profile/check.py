@@ -3,12 +3,6 @@ import os, subprocess, csv, shutil, sys
 from PIL import Image
 out=Path("player-proof")
 out.mkdir(exist_ok=True)
-# Preserve just the editor-authored, deterministic renderer pair for review.
-render=Path('GrowingStreetUnity/Assets/Rendering')
-for asset in ('StreetRenderer.asset','StreetURP.asset'):
-    for suffix in ('','.meta'):
-        shutil.copyfile(render/(asset+suffix),out/(asset+suffix))
-shutil.copyfile(render.with_suffix('.meta'),out/'Rendering.meta')
 errors=[]
 standard=[('FirstProfile',1280,720),('Sorting',960,720),('Sorting',1280,720),('Sorting',1600,720),('FigPractice',1280,720),('Cleaning',1280,720),('FigView',1280,720),('Fill',1280,720),('CleaningDemo',1280,720),('PlantingDemo',1280,720),('PumpDemo',1280,720),('WasteDemo',1280,720),('BeanDemo',1280,720),('HarvestDemo',1280,720),('LunchDemo',1280,720),('FirstProfile',960,720),('FirstProfile',1600,720),('MapReturn',1280,720),('Onboarding',1280,720),('MeetOmar',960,720),('MeetOmar',1280,720),('MeetOmar',1600,720),('FirstWalk',1280,720),('FullInventory',1280,720),('Dig',1280,720),('Bedroom',960,720),('Bedroom',1280,720),('Kitchen',1280,720),('FarCurb',1600,720),('FarCurb',1280,720),('Staircase',1280,720),('StairRun',768,432)]
 decisions=[('DisposalCards',1280,720,n) for n in range(1,5)]
@@ -17,7 +11,13 @@ existing=[(scene,w,h,[960,1280,1600].index(w)+1 if scene=='Sorting' else 1)
           for scene,w,h in standard]
 if os.environ.get('DECISIONS_ONLY')=='true':
     existing=[s for s in existing if s[0]=='WasteDemo' or (s[0]=='Sorting' and s[3]==3)]
-for scene,w,h,step in decisions+existing:
+# Publish menu captures early enough to review while the full journey is running.
+matrix=decisions+existing
+if os.environ.get("MENU_PHASE")=="first":
+    matrix=[('FirstProfile',1280,720,1),('FirstProfile',1024,768,1),('FirstProfile',2400,1080,1)]
+elif os.environ.get("MENU_PHASE")=="rest":
+    matrix=[s for s in matrix if s[:2]!=('FirstProfile',1280)]
+for scene,w,h,step in matrix:
     name=f'{scene}{w}-{step}'
     home=Path("profiles",name).resolve()
     home.mkdir(parents=True)
@@ -27,12 +27,15 @@ for scene,w,h,step in decisions+existing:
     try:
         proc=subprocess.run(['./player/Street.x86_64','-screen-fullscreen','0','-screen-width',str(w),
             '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep',str(step)],
-            env=env,timeout=450 if scene in ('StairRun','FigPractice','WasteDemo') else 185)
+            env=env,timeout=450 if scene in ('StairRun','FigPractice','WasteDemo','FirstProfile') else 185)
         if proc.returncode: errors.append(name+' exit '+str(proc.returncode))
     except subprocess.TimeoutExpired: errors.append(name+' timeout')
     lines=log.read_text(errors='replace').splitlines()
     faults=[s[:180] for s in lines if any(k in s for k in ['Exception:', 'Shader error','FMOD failed','Profile fonts unavailable','was not found in the','Failed to initialize graphics'])]
-    if faults or not (home/'done').exists(): errors.append(name+' incomplete or errors')
+    if faults or not (home/'done').exists():
+        errors.append(name+' incomplete or errors')
+        for i,line in enumerate(lines):
+            if 'Exception:' in line: print('\n'.join(lines[i:i+5])[:900])
     print(name,[s[:170] for s in lines if '[MS02]' in s or 'live frames' in s],faults[:4],flush=True)
     if scene=='StairRun':
         frames=sorted(home.glob('step*.png'))

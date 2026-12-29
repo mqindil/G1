@@ -14,7 +14,8 @@ namespace GrowingStreet
         internal static readonly string[] Numbers = {
             "bed0","bed1","bed2","water","seeds","day","harvest","street.completedStages",
             "street.language","street.schoolGrade","street.maadiLanguage","street.gps",
-            "street.plantObservations","street.watchLunch","street.watchBeanPlant","street.watchBeanHarvest"
+            "street.plantObservations","street.watchLunch","street.watchBeanPlant","street.watchBeanHarvest",
+            "street.reduceMotion","street.batterySaver"
         };
         internal static readonly string[] Stories = {"street.maadi.v1","street.maadi.v1.previous"};
         [Serializable] sealed class Snapshot

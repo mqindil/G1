@@ -237,6 +237,7 @@ namespace GrowingStreet
         void OnDestroy()
         {
             if(owner!=this) return;
+            ReleaseMenu();
             owner=null;
             if(profileTile) { Destroy(profileTile.texture); Destroy(profileTile); }
             if(balooLatin) Destroy(balooLatin);

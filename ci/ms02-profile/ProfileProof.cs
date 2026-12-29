@@ -67,94 +67,169 @@ namespace GrowingStreet
                 foreach(var text in profileLayer.GetComponentsInChildren<TextMeshProUGUI>())
                     if(text.isTextOverflowing || text.textInfo.characterCount==0)
                         throw new InvalidOperationException("Profile text layout "+text.text+" count="+text.textInfo.characterCount+" overflow="+text.isTextOverflowing+" box="+text.rectTransform.rect.size+" needed="+text.preferredHeight);
-                if(mode!=ScreenMode.Home) return;
-                var arrow=buttons.Find(b=>b.Target==11).Rect;
-                foreach(var icon in profileLayer.GetComponentsInChildren<UnityEngine.UI.RawImage>())
+                if(!NewMenu) return;
+                foreach(var line in menuGroup.GetComponentsInChildren<TextMeshProUGUI>())
+                    if(System.Text.RegularExpressions.Regex.IsMatch(line.text,@"\b(RTL|LTR|FPS|S2|12s|v?\d+\.\d+)\b|□"))
+                        throw new InvalidOperationException("Technical copy or missing glyph "+line.text);
+                float min=52*Layout.height/680f;
+                for(int i=0;i<buttons.Count;i++)
                 {
-                    if(icon.uvRect.width>=0) continue;
-                    var corners=new Vector3[4];
-                    icon.rectTransform.GetWorldCorners(corners);
-                    if(Array.TrueForAll(corners,c=>arrow.Contains(new Vector2(c.x,Screen.height-c.y)))) return;
+                    var b=buttons[i];
+                    if(b.Rect.width<min-.5f || b.Rect.height<min-.5f ||
+                       !Layout.Contains(b.Rect.min) || !Layout.Contains(b.Rect.max))
+                        throw new InvalidOperationException("Unsafe target "+b.Target+" "+b.Rect+" in "+Layout);
+                    for(int j=0;j<i;j++)
+                        if(b.Rect.Overlaps(buttons[j].Rect))
+                            throw new InvalidOperationException("Overlap "+b.Target+" and "+buttons[j].Target);
                 }
-                throw new InvalidOperationException("Right arrow outside navigation button");
+                if(menu==MenuStep.Hub)
+                {
+                    for(int i=0;i<3;i++)
+                    {
+                        var pin=buttons.Find(b=>b.Target==991+i);
+                        var pos=view.WorldToScreenPoint(anchors[i].position);
+                        if(pin.Action==null || Mathf.Abs(pin.Rect.center.x-pos.x)>2 ||
+                           Mathf.Abs(Screen.height-pos.y-pin.Rect.yMax-pin.Rect.height*.47f)>2)
+                            throw new InvalidOperationException("Pin drift "+i);
+                    }
+                }
             }
 
             if(inspect==Inspection.FirstProfile)
             {
-                for(int i=0;i<10;i++) yield return frame;
+                IEnumerator Settle()
+                {
+                    yield return frame;
+                    while(menuGroup && Time.unscaledTime-menuOpened<.46f) yield return frame;
+                    yield return frame;
+                }
+                yield return Settle();
+                Check(false,0);
+                if(menu!=MenuStep.Title || buttons.Count!=2) throw new InvalidOperationException("Title actions");
+                Snap("Title");
+                Tap(990);
+                yield return Settle();
                 Check(false,0);
                 if(buttons.Exists(b=>b.Target==969)) throw new InvalidOperationException("Premature continue");
                 Snap("English");
                 Tap(962);
-                for(int i=0;i<4;i++) yield return frame;
+                yield return Settle();
                 Snap("Arabic");
                 Check(true,0);
+                Tap(975);
+                yield return Settle();
+                if(buttons.Exists(b=>b.Target==969)) throw new InvalidOperationException("Missing grade gate");
                 Tap(965);
-                for(int i=0;i<4;i++) yield return frame;
+                yield return Settle();
                 Snap("Selected");
                 Check(true,3);
-                Tap(961);
-                for(int i=0;i<4;i++) yield return frame;
-                Check(false,3);
-                Tap(962);
-                for(int i=0;i<4;i++) yield return frame;
                 Tap(969);
-                for(int i=0;i<10;i++) yield return frame;
+                yield return Settle();
                 if(mode!=ScreenMode.Home || profileRequired || !arabic || confirmedGrade!=3 ||
                    PlayerPrefs.GetInt(GradeKey)!=3 || PlayerPrefs.GetInt(LanguageKey)!=1)
                     throw new InvalidOperationException("Confirmation failed");
                 Snap("Lobby");
                 Check(true,3);
-                foreach(var destination in new[]{LobbyPage.Progress,LobbyPage.Challenge,LobbyPage.Play})
-                {
-                    Tab(destination);
-                    for(int i=0;i<5;i++) yield return frame;
-                    Check(true,3);
-                    Snap("Arabic"+destination.ToString());
-                }
                 Tap(2);
-                for(int i=0;i<4;i++) yield return frame;
+                yield return Settle();
+                Check(true,3);
+                Snap("ArSettings");
+                Tap(972);
+                yield return Settle();
+                if(!reduceMotion || PlayerPrefs.GetInt(MotionKey)!=1 || menuGroup.transform.localScale!=Vector3.one)
+                    throw new InvalidOperationException("Reduce motion");
+                Tap(973);
+                yield return Settle();
+                if(!batterySaver || PlayerPrefs.GetInt(BatteryKey)!=1) throw new InvalidOperationException("Battery setting");
+                Tap(973);
+                yield return Settle();
+                Tap(971);
+                yield return Settle();
                 Tap(961);
-                for(int i=0;i<4;i++) yield return frame;
+                yield return Settle();
                 Tap(970);
-                yield return frame;
+                yield return Settle();
                 if(!arabic || mode!=ScreenMode.Home) throw new InvalidOperationException("Cancel failed");
-                for(int i=0;i<4;i++) yield return frame;
                 Tap(2);
-                for(int i=0;i<4;i++) yield return frame;
+                yield return Settle();
+                Tap(971);
+                yield return Settle();
                 Tap(961);
-                for(int i=0;i<4;i++) yield return frame;
+                yield return Settle();
+                Tap(975);
+                yield return Settle();
+                Check(false,3);
+                Snap("EnglishGrade");
                 Tap(969);
-                for(int i=0;i<6;i++) yield return frame;
+                yield return Settle();
                 Snap("EnglishLobby");
                 Check(false,3);
-                void Tab(LobbyPage target)
+                Tap(2);
+                yield return Settle();
+                Snap("EnSettings");
+                Tap(972);
+                yield return Settle();
+                Tap(970);
+                yield return Settle();
+                if(Screen.width==1280)
                 {
-                    var at=LobbyCard(CardStrip(Layout),(int)target).center;
-                    Pointer(88,at,TouchPhase.Began);
-                    Pointer(88,at,TouchPhase.Ended);
+                    foreach(MaadiTimeOfDay light in Enum.GetValues(typeof(MaadiTimeOfDay)))
+                    {
+                        SetLightingPreset(light,0);
+                        yield return frame;
+                        yield return frame;
+                        Snap("Courtyard"+light);
+                    }
+                    SetLightingPreset(MaadiTimeOfDay.Morning,0);
+                }
+                if(Screen.width==1024 || Screen.width==2400)
+                {
+                    File.WriteAllText(Path.Combine(folder,"done"),"OK");
+                    Application.Quit(0);
+                    yield break;
+                }
+                IEnumerator Tab(LobbyPage target)
+                {
+                    if(page!=LobbyPage.Play)
+                    {
+                        Tap(990);
+                        yield return Settle();
+                    }
+                    if(target==LobbyPage.Challenge)
+                    {
+                        Tap(2);
+                        yield return Settle();
+                        Tap(974);
+                    }
+                    else if(target!=LobbyPage.Play) Tap(991+Array.IndexOf(PinPages,target));
+                    yield return frame;
                     if(page!=target) throw new InvalidOperationException("Switch failed "+target);
                 }
-                foreach(var target in new[]{LobbyPage.Progress,LobbyPage.Challenge,LobbyPage.Play})
+                foreach(bool rtl in new[]{true,false})
                 {
-                    Tab(target);
-                    for(int i=0;i<5;i++) yield return frame;
-                    Check(false,3);
-                    Snap(target.ToString());
+                    arabic=rtl;
+                    yield return Settle();
+                    foreach(var target in new[]{LobbyPage.Progress,LobbyPage.Challenge,LobbyPage.Play})
+                    {
+                        yield return Tab(target);
+                        yield return Settle();
+                        Check(rtl,3);
+                        Snap((rtl?"Arabic":"")+target.ToString());
+                    }
                 }
                 string original=JsonUtility.ToJson(story);
                 foreach(bool rtl in new[]{false,true})
                 {
                     arabic=rtl;
                     string prefix=rtl?"Ar":"En";
-                    if(page!=LobbyPage.Play) Tab(LobbyPage.Play);
+                    if(page!=LobbyPage.Play) yield return Tab(LobbyPage.Play);
                     restoredUntil=Time.unscaledTime+15;
                     for(int i=0;i<5;i++) yield return frame;
                     Check(rtl,3);
                     if(!showingRestore) throw new InvalidOperationException("No restore notice");
                     Snap(prefix+"Restore");
                     restoredUntil=0;
-                    Tab(LobbyPage.Map);
+                    yield return Tab(LobbyPage.Map);
                     for(int i=0;i<6;i++) yield return frame;
                     Check(rtl,3);
                     if(!MapPreview || !OverlayVisible || showingRestore) throw new InvalidOperationException("Preview not active");
@@ -230,7 +305,7 @@ namespace GrowingStreet
                     for(int i=0;i<5;i++) yield return frame;
                     if(!MapPreview || original!=JsonUtility.ToJson(story)) throw new InvalidOperationException("Return changed story");
                     Debug.Log("[MS02] 12 live and 12 district pins, lock, zoom, reset and return passed RTL="+rtl);
-                    Tab(LobbyPage.Inventory);
+                    yield return Tab(LobbyPage.Inventory);
                     for(int i=0;i<5;i++) yield return frame;
                     Check(rtl,3);
                     Snap(prefix+"Kit");
@@ -244,7 +319,7 @@ namespace GrowingStreet
                     Snap(prefix+"FullKit");
                     Tap(1);
                     for(int i=0;i<4;i++) yield return frame;
-                    Tab(LobbyPage.Progress);
+                    yield return Tab(LobbyPage.Progress);
                     for(int i=0;i<4;i++) yield return frame;
                     Tap(3);
                     for(int i=0;i<4;i++) yield return frame;

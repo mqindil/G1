@@ -16,8 +16,8 @@ namespace GrowingStreet
         static readonly string[] PageNames = { "Play", "Map", "Inventory", "Progress", "Challenge" };
         static readonly Glyph[] PageIcons = { Glyph.Play, Glyph.Map, Glyph.Bag, Glyph.Leaf, Glyph.Duo };
         static readonly string[] PageKeys = { "begin_adventure", "level_map", "inventory", "collection", "duel" };
-        static readonly Color Pine = CourtyardArt.ColorOf("165253");
-        static readonly Color Glass = new(.035f,.16f,.17f,.94f), Rim = new(.85f,.96f,1,.26f);
+        static readonly Color Pine = CourtyardArt.ColorOf("2E7D7B");
+        static readonly Color Glass = CourtyardArt.ColorOf("0E2B2EE0"), Rim = new(.85f,.96f,1,.26f);
         float itemAngle;
         bool Inspecting => inLobby && page==LobbyPage.Inventory && tool!=Tool.Hand;
         float TurnAngle
@@ -187,11 +187,18 @@ namespace GrowingStreet
             // Fit the full standing silhouette to the safe area, including wide phones.
             var safe = Layout;
             float stageHeight=2.245f*Screen.height/safe.height;
+            if(InCourtyard) stageHeight=Mathf.Max(stageHeight,3.58f*Screen.width/(safe.width*view.aspect));
             float distance=.5f*stageHeight/Mathf.Tan(.5f*view.fieldOfView*Mathf.Deg2Rad);
             var aim=hero.position+Vector3.up*.77f;
             var orbit=Quaternion.Euler(2.8f,205,0);
             float dx=(safe.center.x/Screen.width-.5f)*stageHeight*view.aspect;
             float dy=((safe.y+.419f*safe.height)/Screen.height-.5f)*stageHeight;
+            if(InCourtyard)
+            {
+                dx+=1.08f;
+                dy=(safe.center.y/Screen.height-.5f)*stageHeight;
+                if(!reduceMotion) distance+=.08f*Mathf.Sin(time*2*Mathf.PI/9);
+            }
             view.transform.SetPositionAndRotation(aim+orbit*new Vector3(-dx,dy,-distance),orbit);
             if(!Inspecting) return;
             // Keep the gameplay socket rigid. Vary projection distance, never tool scale.
@@ -457,10 +464,10 @@ namespace GrowingStreet
             {
                 int move=(i==0)!=arabic?StreetNavigation.Cards-1:1;
                 var arrow=Around(new Vector2(r.x+r.width*(i==0?.038f:.962f),strip.center.y),Mathf.Min(h*.126f,r.width*.074f));
-                var matrix=GUI.matrix;
-                if(i==1) GUIUtility.RotateAroundPivot(180,arrow.center);
+                var matrix=Hud.matrix;
+                if(i==1) Hud.Rotate(180,arrow.center);
                 RoundButton(arrow,10+i,Glyph.Back,()=>SelectPage((LobbyPage)(((int)page+move)%StreetNavigation.Cards)));
-                GUI.matrix=matrix;
+                Hud.matrix=matrix;
             }
         }
 
@@ -612,8 +619,6 @@ namespace GrowingStreet
             else if(mode==ScreenMode.Language)
             {
                 DrawProfile(card);
-                // Package version is an identifier, not a localized sentence.
-                DrawLatin(Area(card,.06f,.93f,.88f,.063f),BuildLabel(),.041f*h,Mint,false,TextAnchor.MiddleCenter);
             }
             else if(mode==ScreenMode.Pause)
             {

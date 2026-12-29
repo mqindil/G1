@@ -441,9 +441,9 @@ namespace GrowingStreet
             float width=MarketWidth[row],em=64f/MarketSize[row],ratio=width/64;
             float height=Mathf.Min(Mathf.Min(size*1.06f*em,rect.height),rect.width/ratio);
             Rect uv=new(.5f*(row%2)+(512-width)/2048,1-(row/2+1)/16f,width/1024,1/16f);
-            GUI.color=color;
-            GUI.DrawTextureWithTexCoords(new Rect(rect.center.x-height*ratio*.5f,rect.center.y-height/2,height*ratio,height),marketArabic,uv);
-            GUI.color=Color.white;
+            Hud.tint=color;
+            Hud.Picture(new Rect(rect.center.x-height*ratio*.5f,rect.center.y-height/2,height*ratio,height),marketArabic,uv);
+            Hud.tint=Color.white;
         }
 
         void MarketButton(Rect r,int id,int row,string title,System.Action action,bool hot)

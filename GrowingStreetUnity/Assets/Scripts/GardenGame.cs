@@ -739,6 +739,14 @@ namespace GrowingStreet
         void LateUpdate()
         {
             SyncProfile();
+            UpdateMenuMotion();
+            UpdateView();
+            TrackCourtyard();
+            RenderControls();
+        }
+
+        void UpdateView()
+        {
             Shader.SetGlobalVector(SightLine,Vector4.zero);
             if(!gardenReady) return;
 #if UNITY_EDITOR
@@ -1170,7 +1178,6 @@ namespace GrowingStreet
         }
         readonly List<HitArea> buttons = new();
         readonly Dictionary<int, HitArea> touchButtons = new();
-        GUIStyle label;
 
         void DrawStick()
         {
@@ -1178,28 +1185,28 @@ namespace GrowingStreet
             if (moveFinger < 0) return;
             bool running=stick.sqrMagnitude>radius*radius*Stride.WalkRing*Stride.WalkRing && !carrying;
             var accent=running?Sand:Mint;
-            var old=GUI.color;
-            GUI.color=new Color(.022f,.093f,.096f,.48f);
-            GUI.DrawTexture(Around(anchor,radius*2),Disc);
-            GUI.color=new Color(1,.98f,.86f,.57f);
-            GUI.DrawTexture(Around(anchor,radius*2),stickRing);
-            GUI.color=accent;
-            GUI.DrawTexture(Around(anchor,radius*2*Stride.WalkRing),stickRing);
+            var old=Hud.tint;
+            Hud.tint=new Color(.022f,.093f,.096f,.48f);
+            Hud.Picture(Around(anchor,radius*2),Disc);
+            Hud.tint=new Color(1,.98f,.86f,.57f);
+            Hud.Picture(Around(anchor,radius*2),stickRing);
+            Hud.tint=accent;
+            Hud.Picture(Around(anchor,radius*2*Stride.WalkRing),stickRing);
             // Centre mark and a contrasting rim remain legible over sunlit stone.
-            GUI.DrawTexture(Around(anchor,.085f*radius),Disc);
+            Hud.Picture(Around(anchor,.085f*radius),Disc);
             // Direction ticks also give the thumb a visual speed scale.
             Vector2 pointer=stick.normalized;
             for(int tick=1;tick<=6;tick++)
             {
                 float t=tick/7f;
                 if(stick.sqrMagnitude<=t*t*radius*radius) break;
-                GUI.DrawTexture(Around(anchor+pointer*(radius*t),.045f*radius),Disc);
+                Hud.Picture(Around(anchor+pointer*(radius*t),.045f*radius),Disc);
             }
-            GUI.color=Ink;
-            GUI.DrawTexture(Around(anchor+stick,.658f*radius),Disc);
-            GUI.color=accent;
-            GUI.DrawTexture(Around(anchor+stick,.592f*radius),Disc);
-            GUI.color=old;
+            Hud.tint=Ink;
+            Hud.Picture(Around(anchor+stick,.658f*radius),Disc);
+            Hud.tint=accent;
+            Hud.Picture(Around(anchor+stick,.592f*radius),Disc);
+            Hud.tint=old;
         }
 
         Texture2D disc, stickRing;

@@ -148,7 +148,7 @@ namespace GrowingStreet
             Tool selection=inLobby?inspected:bagChoice;
             var mapNow=map?(selectedStage,district,mapZoom>1,StationProgress,CanEnterStation,story.pendingReview):default;
             var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed,tool):default;
-            if(profileLayer && profileLayer.gameObject.activeSelf && selection==canvasTool &&
+            if(profileLayer && profileLayer.gameObject.activeSelf && paintedMenu==menu && selection==canvasTool &&
                 choiceState==choiceNow && sortState==sortNow && lessonState==lessonNow && mapState==mapNow && missionState==missionNow &&
                 canvasChecks==careChecks && bounds==profileBounds &&
                 showingRestore==(Time.unscaledTime<restoredUntil) && (buttons.Count>0 || (guide && Guide==1)) && canvasMode==mode && canvasGuide==Guide && canvasPage==page && canvasSelection==selectionTime &&
@@ -181,7 +181,7 @@ namespace GrowingStreet
                 profileLayer.SetParent(transform,false);
                 host.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
                 var scaler=host.AddComponent<CanvasScaler>();
-                scaler.referenceResolution=new Vector2(1920,1080);
+                scaler.referenceResolution=new Vector2(1280,720);
                 scaler.matchWidthOrHeight=.5f;
                 scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 var tex=new Texture2D(48,48,TextureFormat.RGBA32,false);
@@ -197,8 +197,13 @@ namespace GrowingStreet
                     SpriteMeshType.FullRect,new Vector4(23,23,23,23));
             }
             profileLayer.gameObject.SetActive(true);
+            bool changingMenu=paintedMenu!=menu || !menuGroup || canvasMode!=mode;
+            ClearMenu();
+            if(changingMenu) menuOpened=Time.unscaledTime;
+            paintedMenu=menu;
             foreach(Transform child in profileLayer)
             {
+                if(leavingGroup && child==leavingGroup.transform) continue;
                 child.gameObject.SetActive(false);
                 Destroy(child.gameObject);
             }
@@ -221,16 +226,14 @@ namespace GrowingStreet
             canvasPage=page;
             canvasSelection=selectionTime;
             // Match the scaler's logarithmic mean, including its first frame.
-            float unit=Mathf.Sqrt((Screen.width/1920f)*(Screen.height/1080f));
+            float unit=Mathf.Sqrt((Screen.width/1280f)*(Screen.height/720f));
             profileBounds=bounds;
             profileRTL=arabic;
             profileNew=profileRequired;
             profileGrade=pendingGrade;
             buttons.Clear();
             float h=Mathf.Min(bounds.height*.86f,bounds.width/1.35f);
-            float w=h*1.30f;
-            Rect card=new(bounds.center.x-w/2,bounds.center.y-h/2,w,h);
-            Rect BoxAt(float x,float y,float width,float height)=>Area(card,arabic?1-x-width:x,y,width,height);
+            Vector2 origin=Vector2.zero;
             Transform parent=profileLayer;
             RectTransform Node(string name,Rect r)
             {
@@ -239,7 +242,7 @@ namespace GrowingStreet
                 var t=(RectTransform)node.transform;
                 t.SetParent(parent,false);
                 t.anchorMin=t.anchorMax=t.pivot=Vector2.up;
-                t.anchoredPosition=new Vector2(r.x,-r.y)/unit;
+                t.anchoredPosition=new Vector2(r.x-origin.x,origin.y-r.y)/unit;
                 t.sizeDelta=r.size/unit;
                 return t;
             }
@@ -275,7 +278,7 @@ namespace GrowingStreet
                 line.alignment=TextAlignmentOptions.Center;
                 line.fontSize=h*scale/unit;
                 line.fontSizeMax=line.fontSize;
-                line.fontSizeMin=line.fontSize*.60f;
+                line.fontSizeMin=Mathf.Min(line.fontSize,Mathf.Max(line.fontSize*.60f,12*Screen.height/(720f*unit)));
                 line.enableAutoSizing=true;
                 if(!bodyText) line.fontStyle=FontStyles.Bold;
                 line.textWrappingMode=TextWrappingModes.NoWrap;
@@ -428,7 +431,8 @@ namespace GrowingStreet
             }
             if(ChoiceScreen)
             {
-                Tile(Full,new Color(0,.045f,.056f,.72f),0);
+                Tile(Full,new Color(.05f,.14f,.15f,.42f),0);
+                Tile(Area(bounds,.023f,.17f,.954f,.803f),ColorOf("FCF7EC"),.054f);
                 var top=Area(bounds,.245f,.036f,.51f,.117f);
                 Tile(top,Panel,.035f);
                 Caption(Area(top,.03f,0,.94f,1),comparingNow?Local("What if?"):
@@ -470,11 +474,11 @@ namespace GrowingStreet
                     int slot=i;
                     bool selected=!comparingNow && selectedOption==slot;
                     bool service=comparingNow?i==0:i==(decision&1);
-                    var row=comparingNow?Place(.052f+.458f*i,.189f,.438f,.55f):
-                        Area(bounds,.057f,.182f+i*.304f,.886f,.275f);
+                    var row=Place(.052f+.458f*i,.204f,.438f,.532f);
                     Rect InRow(float x,float y,float w0,float h0)=>Area(row,arabic?1-x-w0:x,y,w0,h0);
-                    Tile(row,selected?Sand:Panel,.032f);
-                    Rect picture=comparingNow?InRow(.026f,.044f,.948f,.696f):InRow(.016f,.065f,.273f,.87f);
+                    Tile(row,selected?Sand:ColorOf("DFCEB0"),.032f);
+                    Tile(Inset(row,selected?h*.009f:h*.004f),ColorOf(service?"EBF7EE":"FFF5E6"),.03f);
+                    Rect picture=comparingNow?InRow(.026f,.044f,.948f,.696f):InRow(.026f,.044f,.948f,.696f);
                     var symbol=service?(decision==4?Glyph.Duo:decision==3?Glyph.Phone:Glyph.Dump):
                         Restoration.Film(decision) is 1 or 3?Glyph.River:Glyph.Road;
                     if(StillReady(i))
@@ -488,14 +492,14 @@ namespace GrowingStreet
                         raw.raycastTarget=false;
                         photo.gameObject.SetActive(true);
                     }
-                    else Mark(Around(picture.center,picture.height*.54f),symbol,selected?Ink:Ivory);
+                    else Mark(Around(picture.center,picture.height*.54f),symbol,Ink);
                     var disc=Around(InRow(.057f,comparingNow?.121f:.228f,0,0).center,bounds.height*.091f);
                     if(comparingNow)
                     {
                         Tile(disc,service?Mint:Sand,.06f);
                         if(service) Mark(Inset(disc,.16f*disc.width),Glyph.Check,Ink);
-                        else Caption(disc,"X",.067f,Ink,false);
-                        Caption(InRow(.026f,.758f,.948f,.195f),Local(OutcomeCaption(decision,service)),.054f,Ivory,arabic);
+                        else Caption(disc,"?",.067f,Ink,false);
+                        Caption(InRow(.026f,.758f,.948f,.195f),Local(OutcomeCaption(decision,service)),.054f,Ink,arabic);
                     }
                     else
                     {
@@ -504,9 +508,8 @@ namespace GrowingStreet
                             Tile(disc,Panel,.06f);
                             Mark(Inset(disc,.17f*disc.width),symbol,Ivory);
                         }
-                        Caption(InRow(.303f,.11f,selected?.328f:.66f,.78f),Local(Options[decision*2+i]),.052f,
-                            selected?Ink:Ivory,arabic);
-                        if(selected) Prediction(InRow(.648f,.055f,.337f,.89f),service);
+                        Caption(InRow(.034f,.755f,.932f,.193f),Local(Options[decision*2+i]),.048f,Ink,arabic);
+                        if(selected) Prediction(InRow(.36f,.28f,.616f,.456f),service);
                         Hit(row,40+i,()=>PreviewRoute(slot));
                     }
                 }
@@ -589,29 +592,29 @@ namespace GrowingStreet
             {
                 Tile(Full,new Color(0,.05f,.06f,.48f),0);
                 var book=Area(bounds,.145f,.035f,.71f,.93f);
-                Tile(book,Panel,.052f);
+                Tile(book,ColorOf("FCF7EC"),.052f);
                 BackButton(Home);
-                Caption(Area(book,.04f,.014f,.92f,.101f),Local(LevelNames[CurrentStation]),.056f,Ivory,arabic);
-                Caption(Area(book,.05f,.117f,.90f,.074f),Local("@Day="+savedDay+"|@Stops="+StationProgress+"/12"),.04f,Mint,arabic,true);
+                Caption(Area(book,.04f,.014f,.92f,.101f),Local(LevelNames[CurrentStation]),.056f,Ink,arabic);
+                Caption(Area(book,.05f,.117f,.90f,.074f),Local("@Day="+savedDay+"|@Stops="+StationProgress+"/12"),.04f,Pine,arabic,true);
                 for(int i=0;i<3;i++)
                 {
                     var cell=Area(book,.047f+(arabic?2-i:i)*.308f,.207f,.29f,.21f);
-                    Tile(cell,ColorOf("28514C"),.025f);
+                    Tile(cell,ColorOf("F2E8D4"),.025f);
                     var icon=Area(cell,.07f,.04f,.86f,.52f);
                     if(i==0) ToolImage(icon,Tool.Seed);
-                    else Mark(icon,i==1?Glyph.Basket:Glyph.Leaf,i==1?Sand:Mint);
+                    else Mark(icon,i==1?Glyph.Basket:Glyph.Leaf,i==1?Sand:Pine);
                     var value=i==0?"@Seeds="+savedSeeds:i==1?"@Picked="+savedHarvest:"@Herbs="+Mathf.Min(3,savedHarvest)+"/3";
-                    Caption(Area(cell,.04f,.57f,.92f,.38f),Local(value),.045f,Ivory,arabic);
+                    Caption(Area(cell,.04f,.57f,.92f,.38f),Local(value),.045f,Ink,arabic);
                 }
                 var result=Area(book,.04f,.425f,.92f,.088f);
                 bool both=story.NurseryResults && story.StreetResults;
                 if(story.NurseryResults)
-                    Caption(both?Area(result,arabic?.51f:0,0,.49f,1):result,Local("Recycled notebooks and pots at the nursery"),.037f,Ivory,arabic,true);
+                    Caption(both?Area(result,arabic?.51f:0,0,.49f,1):result,Local("Recycled notebooks and pots at the nursery"),.037f,Ink,arabic,true);
                 if(story.StreetResults)
-                    Caption(both?Area(result,arabic?0:.51f,0,.49f,1):result,Local("Clear drain. Tank collected safely."),.037f,Ivory,arabic,true);
+                    Caption(both?Area(result,arabic?0:.51f,0,.49f,1):result,Local("Clear drain. Tank collected safely."),.037f,Ink,arabic,true);
                 if(!story.NurseryResults && !story.StreetResults)
-                    Caption(result,Local(savedHarvest<3?"Every harvest adds a pot to the herb shelf.":"Your herb shelf is full!"),.043f,Ivory,arabic,true);
-                Caption(Area(book,.04f,.515f,.92f,.09f),Local("Check a plant each day"),.046f,Mint,arabic);
+                    Caption(result,Local(savedHarvest<3?"Every harvest adds a pot to the herb shelf.":"Your herb shelf is full!"),.043f,Ink,arabic,true);
+                Caption(Area(book,.04f,.515f,.92f,.09f),Local("Check a plant each day"),.046f,Pine,arabic);
                 for(int i=0;i<7;i++)
                 {
                     int day=i;
@@ -792,7 +795,7 @@ namespace GrowingStreet
             }
             if(MapControls)
             {
-                // IMGUI draws over ScreenSpaceOverlay. Tint the map before its controls.
+                // Tint the map before its controls.
                 if(district) Tile(Full,new Color(.97f,.89f,.72f,.22f),0);
                 stationUnit=unit;
                 var links=Node("Station routes",bounds);
@@ -858,6 +861,227 @@ namespace GrowingStreet
                 }
                 return;
             }
+            if(NewMenu)
+            {
+                menuUnit=unit;
+                if(!menuArt) menuArt=Resources.Load<Texture2D>("Menu");
+                var frame=Node("Menu "+menu,Full);
+                frame.anchorMin=Vector2.zero;
+                frame.anchorMax=Vector2.one;
+                frame.pivot=Vector2.one*.5f;
+                frame.sizeDelta=frame.anchoredPosition=Vector2.zero;
+                menuGroup=frame.gameObject.AddComponent<CanvasGroup>();
+                frame.gameObject.SetActive(true);
+                parent=frame;
+                float u=bounds.height/680;
+                var ceramic=ColorOf("FCF7EC");
+                var border=ColorOf("DFCEB0");
+                var teal=ColorOf("2E7D7B");
+                var shadow=new Color(.043f,.133f,.145f,.18f);
+                Rect Center(float x,float y,float width,float height)=>new(
+                    bounds.x+x*bounds.width-width*u/2,bounds.y+y*bounds.height-height*u/2,width*u,height*u);
+                void Art(Rect box,int slot)
+                {
+                    var art=Node("Illustration",Around(box.center,Mathf.Min(box.width,box.height)));
+                    var raw=art.gameObject.AddComponent<RawImage>();
+                    raw.texture=menuArt;
+                    raw.uvRect=new Rect(slot%4*.25f,(2-slot/4)/3f,.25f,1f/3);
+                    raw.raycastTarget=false;
+                    art.gameObject.SetActive(true);
+                }
+                void Raised(Rect r,Color fill,Color line,float radius,bool gold=false)
+                {
+                    float rounding=radius*u/h;
+                    Tile(Shift(r,6*u),shadow,rounding);
+                    Tile(Shift(r,gold?4*u:2*u),gold?ColorOf("B67D15"):border,rounding);
+                    Tile(r,line,rounding);
+                    Tile(Inset(r,2*u),Color.white,rounding);
+                    var inner=Inset(r,2*u);
+                    inner.yMin+=1.5f*u;
+                    Tile(inner,fill,rounding);
+                    if(gold) Tile(Area(inner,.09f,.065f,.82f,.32f),new Color(1,.89f,.61f,.21f),.018f);
+                }
+                RectTransform ControlRoot(Rect r,int id,System.Action action,float delay=-1)
+                {
+                    if(action!=null) Hit(r,id,action);
+                    var target=Node("Tap "+id,r);
+                    target.pivot=Vector2.one*.5f;
+                    target.anchoredPosition=new Vector2(r.center.x,-r.center.y)/unit;
+                    var opacity=target.gameObject.AddComponent<CanvasGroup>();
+                    controls.Add(new MenuControl{root=target,opacity=opacity,position=target.anchoredPosition,
+                        id=id,delay=delay,from=1,pressStart=-1});
+                    target.gameObject.SetActive(true);
+                    parent=target;
+                    origin=r.position;
+                    return target;
+                }
+                void EndControl() { parent=frame; origin=Vector2.zero; }
+                void Primary(Rect r,int id,string text,System.Action action,bool play=false)
+                {
+                    ControlRoot(r,id,action);
+                    bool ready=action!=null;
+                    Raised(r,ready?Sand:ColorOf("D8D3C8"),ready?ColorOf("FFE4A1"):border,34,ready);
+                    if(play) Art(Area(r,.75f,.31f,.15f,.38f),10);
+                    else Mark(Area(r,arabic?.1f:.79f,.32f,.12f,.36f),Glyph.Back,Ink,!arabic);
+                    Caption(Area(r,play || !arabic?.065f:.21f,0,.725f,1),text,.046f,ready?Ink:ColorOf("466164"),arabic);
+                    EndControl();
+                }
+                var corner=Place(.008f,.01f,0,0).center;
+                float edge=arabic?-1:1;
+                var gear=Around(corner+new Vector2(edge*31*u,31*u),60*u);
+                if(menu is MenuStep.Title or MenuStep.Hub)
+                {
+                    ControlRoot(gear,2,()=>{ settingsReturn=menu; SetMenu(MenuStep.Settings); });
+                    Raised(gear,ceramic,border,31);
+                    Art(Inset(gear,11*u),7);
+                    EndControl();
+                    if(menu==MenuStep.Title)
+                    {
+                        var brand=Center(.237f,.418f,325,158);
+                        Raised(brand,ceramic,border,46);
+                        Art(Center(.237f,.292f,90,90),9);
+                        Caption(Area(brand,.04f,.115f,.92f,.635f),Local("Wordmark"),.142f,Ink,arabic);
+                        Caption(Area(brand,.035f,.714f,.93f,.206f),Local("StreetTag"),.035f,teal,arabic,true);
+                        Primary(Center(.237f,.632f,236,64),990,Local("Play"),()=>
+                        {
+                            settingsReturn=MenuStep.Title;
+                            SetMenu(profileRequired?MenuStep.Language:MenuStep.Hub);
+                        },true);
+                        return;
+                    }
+                    var badge=Around(new Vector2(bounds.center.x*2-gear.center.x-edge*48*u,gear.center.y),54*u);
+                    badge.xMin-=48*u; badge.xMax+=48*u;
+                    Raised(badge,ceramic,border,28);
+                    Art(Area(badge,.03f,.06f,.31f,.88f),9);
+                    Caption(Area(badge,.32f,.02f,.62f,.96f),Local("Wordmark"),.046f,Ink,arabic);
+                    Primary(Center(.5f,.93f,252,62),3,Local("ContinuePlay"),OpenCategory,true);
+                    if(showingRestore || showDecisionRecovery)
+                    {
+                        var note=Center(.5f,.075f,390,54);
+                        Tile(note,Glass,.055f);
+                        Caption(note,Local(showDecisionRecovery?"Interrupted. Tap Continue":"restored"),.034f,Ivory,arabic,true);
+                    }
+                    for(int i=0;i<3;i++)
+                    {
+                        int index=i;
+                        var r=Center(.5f,.5f,i==2?185:134,54);
+                        pins[i]=ControlRoot(r,991+i,()=>SelectPage(PinPages[index]));
+                        pins[i].gameObject.AddComponent<Canvas>();
+                        var dot=Around(new Vector2(r.center.x,r.yMax+18*u),19*u);
+                        var ring=Node("Pin halo",Around(dot.center,35*u));
+                        ring.pivot=Vector2.one*.5f;
+                        ring.anchoredPosition=new Vector2(r.width*.5f,-r.height-18*u)/unit;
+                        var image=ring.gameObject.AddComponent<Image>();
+                        image.sprite=profileTile;
+                        image.color=Sand;
+                        image.raycastTarget=false;
+                        ring.gameObject.AddComponent<CanvasGroup>();
+                        ring.gameObject.SetActive(true);
+                        halos[i]=ring;
+                        Tile(dot,ceramic,.024f);
+                        Tile(Inset(dot,4*u),Sand,.022f);
+                        Raised(r,ceramic,border,29);
+                        Mark(Area(r,arabic?.72f:.064f,.25f,.215f,.50f),PageIcons[(int)PinPages[i]],teal);
+                        string tag=i==0?Local("Map"):i==1?Local("BagPin"):Local("Stamps")+"  "+StationProgress+"/12";
+                        Caption(Area(r,arabic?.043f:.30f,.02f,.655f,.96f),tag,.034f,Ink,arabic);
+                        EndControl();
+                    }
+                    return;
+                }
+                if(menu==MenuStep.Settings)
+                {
+                    Tile(Full,new Color(.051f,.141f,.149f,.48f),0);
+                    var sheet=Center(.5f,.5f,744,396);
+                    Raised(sheet,ceramic,border,30);
+                    Caption(Area(sheet,.1f,.046f,.8f,.162f),Local("Settings"),.052f,Ink,arabic);
+                    void Row(int slot,int id,string title,System.Action click,bool enabled=false)
+                    {
+                        var row=Area(sheet,.052f+((slot%2==1)!=arabic?.46f:0),.263f+slot/2*.225f,.435f,.18f);
+                        ControlRoot(row,id,click);
+                        Raised(row,enabled?teal:ColorOf("F2E8D4"),enabled?teal:border,18);
+                        Caption(Area(row,.06f,0,.88f,1),Local(title),.038f,enabled?Ivory:Ink,arabic);
+                        if(enabled) Art(Area(row,.01f,.28f,.11f,.44f),11);
+                        EndControl();
+                    }
+                    Row(0,971,"LanguageGrade",()=>{ ChooseLanguage(); SetMenu(MenuStep.Language); });
+                    Row(1,972,"ReduceMotion",()=>SaveOption(true),reduceMotion);
+                    Row(2,973,"Battery",()=>SaveOption(false),batterySaver);
+                    if(!profileRequired) Row(3,974,"Challenge",()=>{SetMenu(MenuStep.Hub); SelectPage(LobbyPage.Challenge);});
+                    if(StreetProgress>=3 && !project.Visiting && !profileRequired)
+                        Row(4,979,"Free garden",()=>{ SetMenu(MenuStep.Hub); FreeGarden(); });
+                    var close=Area(sheet,.548f,.737f,.397f,.16f);
+                    Primary(close,970,Local("Back"),LeaveMenu);
+                    return;
+                }
+                var paper=Node("Linen",Full);
+                var surface=paper.gameObject.AddComponent<RawImage>();
+                surface.texture=PaperTexture();
+                surface.raycastTarget=false;
+                paper.gameObject.SetActive(true);
+                ControlRoot(gear,970,LeaveMenu);
+                Raised(gear,ceramic,border,31);
+                Mark(Inset(gear,16*u),Glyph.Back,Ink,arabic);
+                EndControl();
+                if(menu==MenuStep.Language)
+                {
+                    SetupNarration();
+                    var globe=Center(.5f,.224f,60,60);
+                    Raised(globe,ColorOf("E0F2EE"),ceramic,22);
+                    Mark(Inset(globe,14*u),Glyph.Language,teal);
+                    for(int i=0;i<2;i++)
+                    {
+                        bool ar=i==1,active=ar==arabic;
+                        var r=Center(.5f,.48f,282,206);
+                        r.x+=(ar?1:-1)*156*u;
+                        ControlRoot(r,961+i,()=>arabic=ar);
+                        Raised(r,active?ColorOf("FFF5E6"):ceramic,active?Sand:border,24);
+                        var seal=Around(Area(r,.5f,.337f,0,0).center,86*u);
+                        if(ar) Art(seal,6);
+                        else
+                        {
+                            Tile(Inset(seal,6*u),teal,.068f);
+                            Caption(seal,"EN",.04f,Ivory,false);
+                        }
+                        Caption(Area(r,.06f,.535f,.88f,.365f),ar?"عربي":"English",.061f,Ink,ar);
+                        if(active) Art(Area(r,.04f,.052f,.148f,.20f),11);
+                        EndControl();
+                    }
+                    Primary(Center(.5f,.75f,200,60),975,Local("NextStep"),()=>SetMenu(MenuStep.Grade));
+                    return;
+                }
+                var question=Center(.5f,.205f,436,68);
+                Caption(Area(question,arabic?.17f:0,0,.83f,1),Local("Your grade"),.055f,Ink,arabic);
+                var speaker=Around(Area(question,arabic?.08f:.92f,.5f,0,0).center,56*u);
+                ControlRoot(speaker,976,()=>SpeakGrade(Local("Your grade")));
+                Raised(speaker,ceramic,border,28);
+                Art(Inset(speaker,12*u),8);
+                EndControl();
+                float span=Mathf.Min(bounds.width-28*u,1140*u);
+                float width=(span-5*14*u)/6;
+                for(int i=0;i<6;i++)
+                {
+                    int grade=i+1;
+                    bool active=grade==pendingGrade;
+                    var r=new Rect(bounds.center.x-span/2+(arabic?5-i:i)*(width+14*u),
+                        bounds.y+.325f*bounds.height,width,246*u);
+                    string name=Local("Year"+grade);
+                    ControlRoot(r,962+grade,()=>{pendingGrade=grade;if(grade<=2) SpeakGrade(name);},i*.04f);
+                    Raised(r,active?ColorOf("E2F3EF"):ceramic,active?teal:border,21);
+                    Art(Area(r,.09f,.066f,.82f,.43f),i);
+                    if(grade<=2) Art(Around(Area(r,.165f,.104f,0,0).center,25*u),8);
+                    if(active) Art(Around(Area(r,.841f,.106f,0,0).center,31*u),11);
+                    Caption(Area(r,.04f,.51f,.92f,.294f),Numbers[i],.088f,active?teal:Ink,false);
+                    Caption(Area(r,.055f,.786f,.89f,.16f),name,.033f,Ink,arabic,true);
+                    EndControl();
+                }
+                Primary(Center(.5f,.823f,224,62),969,Local("StartGame"),pendingGrade>0?()=>
+                {
+                    menu=MenuStep.Hub;
+                    ConfirmProfile();
+                    SelectPage(LobbyPage.Play);
+                }:null);
+                return;
+            }
             if(Dashboard || MapPreview)
             {
                 if(MapPreview)
@@ -880,7 +1104,7 @@ namespace GrowingStreet
                         bounds.y+.095f*bounds.height),side);
                     Tile(globe,Glass,.065f);
                     Mark(Inset(globe,side*.19f),Glyph.Language,Ivory);
-                    Hit(globe,2,ChooseLanguage);
+                    Hit(globe,2,()=>{SelectPage(LobbyPage.Play);settingsReturn=MenuStep.Hub;SetMenu(MenuStep.Settings);});
                     var panel=Place(.643f,.20f,.345f,.482f);
                     Tile(panel,Glass,.034f);
                     bool journey=StreetProgress>=3 && !project.Visiting;
@@ -914,8 +1138,7 @@ namespace GrowingStreet
                     Hit(play,3,OpenCategory);
                     Mark(Area(play,arabic?.804f:.046f,.22f,.15f,.56f),PageIcons[(int)page],Ink);
                     Caption(Area(play,arabic?.04f:.21f,.04f,.75f,.92f),Local(action),.064f,Ink,arabic);
-                    if(page==LobbyPage.Play && journey)
-                        Option(Place(.66f,.696f,.31f,.115f),979,Local("Free garden"),false,FreeGarden,arabic);
+
                     if(showingRestore)
                     {
                         var note=Place(.014f,.26f,.355f,.118f);
@@ -923,62 +1146,14 @@ namespace GrowingStreet
                         Caption(Inset(note,h*.012f),Local("restored"),.036f,Mint,arabic,true);
                     }
                 }
-                var strip=CardStrip(bounds);
-                for(int i=0;i<PageNames.Length;i++)
-                {
-                    var slot=LobbyCard(strip,i);
-                    bool active=i==(int)page;
-                    Tile(slot,active?Pine:Glass,.026f);
-                    bool wide=slot.width>bounds.height*.29f;
-                    Mark(wide?Area(slot,arabic?.69f:.05f,.27f,.26f,.46f):Area(slot,.31f,.06f,.38f,.36f),
-                        PageIcons[i],active?Sand:Ivory);
-                    Caption(wide?Area(slot,arabic?.03f:.318f,.12f,.65f,.72f):Area(slot,.05f,.43f,.90f,.47f),
-                        Local(PageNames[i]),.044f,Ivory,arabic);
-                    if(active) Tile(Area(slot,.24f,.925f,.52f,.036f),Mint,.004f);
-                }
-                for(int i=0;i<2;i++)
-                {
-                    int delta=(i==0)!=arabic?StreetNavigation.Cards-1:1;
-                    var arrow=Around(new Vector2(bounds.x+bounds.width*(i==0?.038f:.962f),strip.center.y),
-                        Mathf.Min(bounds.height*.126f,bounds.width*.074f));
-                    Tile(arrow,Glass,.065f);
-                    Mark(Inset(arrow,arrow.width*.21f),Glyph.Back,Ivory,i==1);
-                    void MovePage()=>SelectPage((LobbyPage)(((int)page+delta)%StreetNavigation.Cards));
-                    if(MapPreview) OverlayHit(arrow,10+i,MovePage);
-                    else Hit(arrow,10+i,MovePage);
-                }
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
-                if(inspect==Inspection.Off && page==LobbyPage.Play)
-                    Option(Place(.365f,.014f,.27f,.098f),985,reportCaption,false,CopyPhoneReport,false);
-#endif
+                var back=Area(bounds,.377f,.862f,.246f,.103f);
+                Tile(back,Glass,.065f);
+                Mark(Area(back,arabic?.78f:.06f,.25f,.16f,.5f),Glyph.Back,Ivory,arabic);
+                Caption(Area(back,.2f,0,.6f,1),Local("Back"),.042f,Ivory,arabic);
+                void GoHome()=>SelectPage(LobbyPage.Play);
+                if(MapPreview) OverlayHit(back,990,GoHome);
+                else Hit(back,990,GoHome);
                 return;
-            }
-            Tile(Full,new Color(.01f,.07f,.075f,.53f),0);
-            var shade=card;
-            shade.y+=h*.013f;
-            Tile(shade,new Color(0,0,0,.28f),.062f);
-            Tile(card,ColorOf("103734"),.062f);
-            Caption(BoxAt(.18f,.034f,.64f,.105f),Local("LANGUAGE"),.056f,Ivory,arabic);
-            Option(BoxAt(.066f,.163f,.423f,.16f),961,Local("English"),!arabic,()=>arabic=false,arabic);
-            Option(BoxAt(.511f,.163f,.423f,.16f),962,Local("Arabic"),arabic,()=>arabic=true,arabic);
-            Caption(BoxAt(.05f,.355f,.90f,.106f),Local("Your grade"),.054f,Mint,arabic);
-            for(int i=0;i<6;i++)
-            {
-                int grade=i+1;
-                Option(BoxAt(.066f+i*.147f,.49f,.133f,.165f),962+grade,Numbers[i],
-                    grade==pendingGrade,()=>pendingGrade=grade,false);
-            }
-            var go=BoxAt(.18f,.726f,.64f,.155f);
-            bool ready=pendingGrade>=1 && pendingGrade<=6;
-            if(ready) Hit(go,969,ConfirmProfile);
-            Tile(go,ready?Sand:ColorOf("214642"),.065f);
-            Caption(go,Local("Continue"),.057f,ready?Ink:ColorOf("AAC2B9"),arabic);
-            Caption(BoxAt(.08f,.9f,.84f,.066f),BuildLabel(),.029f,Mint,false);
-            if(!profileRequired)
-            {
-                var back=BoxAt(.035f,.026f,.16f,.12f);
-                Hit(back,970,CancelProfile);
-                Caption(back,Local("Back"),.040f,Sand,arabic);
             }
         }
     }

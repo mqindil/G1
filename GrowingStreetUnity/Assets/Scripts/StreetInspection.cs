@@ -340,7 +340,8 @@ namespace GrowingStreet
                 else if(inspect==Inspection.MapReturn)
                 {
                     SelectPage(LobbyPage.Play);
-                    var card=LobbyCard(CardStrip(Layout),1).center;
+                    yield return new WaitForEndOfFrame();
+                    var card=buttons.Find(b=>b.Target==991).Rect.center;
                     void TapPoint(Vector2 point)
                     {
                         Pointer(703,point,TouchPhase.Began);
@@ -355,7 +356,7 @@ namespace GrowingStreet
                         onMission || body.enabled || JsonUtility.ToJson(story)!=initial)
                         throw new System.InvalidOperationException("Preview did not use the saved start");
                     yield return null;
-                    TapPoint(card);
+                    TapPoint(buttons.Find(b=>b.Target==4).Rect.center);
                     yield return new WaitForEndOfFrame();
                     if(mode!=ScreenMode.Map || !LiveMap || !view.orthographic || !buttons.Exists(b=>b.Target==1))
                         throw new System.InvalidOperationException("Full map or Back missing");
