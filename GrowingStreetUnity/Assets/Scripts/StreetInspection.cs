@@ -93,36 +93,6 @@ namespace GrowingStreet
         }
 #endif
 
-        // Only shadows PlayerPrefs inside GardenGame in development. Choose the store
-        // before language migration, legacy reads, story deserialization or autosave.
-        static class PlayerPrefs
-        {
-            static Dictionary<string,int> numbers;
-            static Dictionary<string,string> records;
-            public static void Begin(bool isolated)
-            {
-                numbers=isolated?new():null;
-                records=isolated?new():null;
-            }
-            public static int GetInt(string key,int fallback=0)=>numbers==null?
-                UnityEngine.PlayerPrefs.GetInt(key,fallback):numbers.TryGetValue(key,out var n)?n:fallback;
-            public static string GetString(string key)=>records==null?
-                UnityEngine.PlayerPrefs.GetString(key):records.TryGetValue(key,out var s)?s:string.Empty;
-            public static bool HasKey(string key)=>records==null?
-                UnityEngine.PlayerPrefs.HasKey(key):records.ContainsKey(key)||numbers.ContainsKey(key);
-            public static void SetInt(string key,int value)
-            {
-                if(numbers==null) UnityEngine.PlayerPrefs.SetInt(key,value);
-                else numbers[key]=value;
-            }
-            public static void SetString(string key,string value)
-            {
-                if(records==null) UnityEngine.PlayerPrefs.SetString(key,value);
-                else records[key]=value;
-            }
-            public static void Save() { if(records==null) UnityEngine.PlayerPrefs.Save(); }
-        }
-
         void PrepareInspection()
         {
             string name=null;

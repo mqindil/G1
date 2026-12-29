@@ -79,6 +79,65 @@ namespace GrowingStreet
             new GameObject("Growing Street Game").AddComponent<GardenGame>();
         }
 
+        bool isWhatIfPreview;
+
+        // Inspection profiles stay memory-only. WebGL retains its existing browser store.
+        static class PlayerPrefs
+        {
+            static SaveSystem store;
+            static bool isolated;
+            static GardenGame owner;
+            static bool Preview()=>owner && owner.isWhatIfPreview;
+
+            public static void Begin(bool inspection)
+            {
+                owner=null;
+                isolated=inspection;
+                store=inspection?new SaveSystem("",Preview):null;
+            }
+
+            public static void Attach(GardenGame game)
+            {
+                owner=game;
+                if(isolated || Application.platform==RuntimePlatform.WebGLPlayer) return;
+                var candidate=new SaveSystem(Application.persistentDataPath,Preview);
+                try
+                {
+                    candidate.Open(UnityEngine.PlayerPrefs.HasKey,k=>UnityEngine.PlayerPrefs.GetInt(k),
+                        k=>UnityEngine.PlayerPrefs.GetString(k));
+                    store=candidate;
+                    if(store.Recovered) Debug.LogWarning("Zar3a restored a previous save.");
+                }
+                catch(System.Exception e)
+                {
+                    // Do not replace an unreadable save with an empty session.
+                    Debug.LogWarning("Save storage unavailable: "+e.GetType().Name);
+                }
+            }
+
+            public static bool HasKey(string k)=>store?.HasKey(k)??UnityEngine.PlayerPrefs.HasKey(k);
+            public static int GetInt(string k,int fallback=0)=>store?.GetInt(k,fallback)??UnityEngine.PlayerPrefs.GetInt(k,fallback);
+            public static string GetString(string k)=>store?.GetString(k)??UnityEngine.PlayerPrefs.GetString(k);
+            public static void SetInt(string k,int n)
+            {
+                if(Preview()) return;
+                if(store!=null) store.SetInt(k,n);
+                else UnityEngine.PlayerPrefs.SetInt(k,n);
+            }
+            public static void SetString(string k,string s)
+            {
+                if(Preview()) return;
+                if(store!=null) store.SetString(k,s);
+                else UnityEngine.PlayerPrefs.SetString(k,s);
+            }
+            public static void Save()
+            {
+                if(isolated || Preview()) return;
+                if(store==null) UnityEngine.PlayerPrefs.Save();
+                else store.Save();
+            }
+        }
+
         void Awake()
         {
             if(owner && owner!=this)
@@ -102,7 +161,10 @@ namespace GrowingStreet
             view.farClipPlane = 125;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             PrepareInspection();
+#else
+            PlayerPrefs.Begin(false);
 #endif
+            PlayerPrefs.Attach(this);
             LoadAdventure();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 #if UNITY_EDITOR
