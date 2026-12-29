@@ -19,8 +19,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: player-proof
-          path: incoming/52572172896
-          run-id: 52572172896
+          path: incoming/52593717377
+          run-id: 52593717377
           github-token: ${{ github.token }}
 
       - name: Copy only reviewed PNGs and short measurement files
@@ -30,7 +30,7 @@ jobs:
           from pathlib import Path
           import shutil
           reviewed = {
-              "52572172896": ['ArPrompt1280.png', 'EnPrompt1280.png', 'ArToolHint1280.png', 'EnToolHint1280.png', 'ArGuide41280.png', 'EnGuide41280.png', 'ArGuide31280.png', 'EnGuide31280.png', 'EnToolReady1280.png'],
+              "52593717377": ['ArGrabberBag1280.png', 'EnGrabberBag1280.png', 'ArGrabberReady1280.png', 'EnGrabberReady1280.png', 'ArSaplingBag1280.png', 'EnSaplingBag1280.png', 'ArSaplingReady1280.png', 'EnSaplingReady1280.png', 'ArCanBag1280.png', 'EnCanBag1280.png', 'ArCanReady1280.png', 'EnCanReady1280.png', 'ArCleaningDemoStep41280.png', 'EnCleaningDemoStep41280.png', 'ArPlantingDemoStep21280.png', 'EnPlantingDemoStep21280.png', 'ArPumpDemoStep11280.png', 'EnPumpDemoStep11280.png', 'ArPumpDemoStep21280.png', 'EnPumpDemoStep21280.png', 'ArWasteDemoStep01280.png', 'EnWasteDemoStep01280.png', 'ArWasteDemoStep11280.png', 'EnWasteDemoStep11280.png', 'ArBeanDemoStep41280.png', 'EnBeanDemoStep41280.png', 'ArHarvestDemoStep11280.png', 'EnHarvestDemoStep11280.png', 'ArLunchDemoStep11280.png', 'EnLunchDemoStep11280.png', 'PausedPlantingDemo1280.png', 'ReviewCleaningDemo1280.png', 'ResultPlantingDemo1280.png'],
           }
           for run, names in reviewed.items():
               source=Path('incoming',run)
