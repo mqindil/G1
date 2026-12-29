@@ -205,9 +205,10 @@ namespace GrowingStreet
             {
                 for(int frame=0;;frame++)
                 {
+                    object wait;
                     try
                     {
-                        if(!child.Next(0,false,out _)) break;
+                        if(!child.Next(0,false,out wait)) break;
                         if(delta==null)
                         {
                             if(frame>=4) throw new TimeoutException("Comparison thumbnail stalled");
@@ -216,7 +217,10 @@ namespace GrowingStreet
                             throw new TimeoutException("Voluntary replay stalled");
                     }
                     catch(Exception error) { failure=error; break; }
-                    yield return null;
+                    // A restored review may start in Awake. Preserve the still's
+                    // end-of-frame fence so the camera renders before disposal.
+                    // Replay keeps its independent frame-by-frame time budget.
+                    yield return delta==null ? wait : null;
                 }
             }
             finally
