@@ -1,6 +1,6 @@
 # Zar3a / Our Growing Street · 29 Dec 2026
 
-**Current — MS-01, GATE-01 not passed.** V4 + Appendix A are the design reference. [Execution scope](MS-01_EXECUTION_PROMPT.md). Isolated branch `feature/zar3a-ms01`, from `feature/maadi-restoration` at `cee0158fc052a02f033a9d3f21c1a40628a273e0`. [Read-only baseline audit](docs/ms-01-baseline.md). [Report and 16 reviewed images](docs/ms-01-report.md). Unity, Blender, Arabic TMP, Linux player and diagnostic APK verified in CI with temporary fixes. Confirm owner phone result and visual acceptance. Production tree unchanged. Keep MS-02 closed.
+**Current — MS-02, GATE-02 open.** Owner confirmed the MS-01 APK opens and requested progression. [GATE-01 accepted](docs/ms-01-report.md). [Storage batch, tests and remaining device checks](docs/ms-02-save.md). Branch feature/zar3a-ms02 from bf33c6b, draft PR 2. No new APK. The installed MS-01 build excludes these changes. V4 and Appendix A govern the next steps.
 
 ## Prior status (historical)
 

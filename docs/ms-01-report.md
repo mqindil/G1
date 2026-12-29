@@ -91,11 +91,11 @@ All 16 published PNGs matched the downloaded output byte for byte at e92a534. Un
 |5|Blender|PASS|52436935842 Blender job, cube only|
 |6|TMP|PASS|52437849682, isolated|
 |7|Compilation and unhandled exceptions|PASS|Final Editor tests, player and Android build logs in tested scope|
-|8|Phone|PENDING OWNER|Owner said “شغال” after APK delivery. Confirm this was the diagnostic APK and approve the gallery.|
+|8|Phone|PASS|Owner confirmed “شغالة اللي بعده” after receiving the APK link and requested progression.|
 |9|Scope|PASS|No tracked GrowingStreetUnity differences against f2801bf|
 |10|Secrets|PASS|Scoped secrets, restricted outputs, no credential files observed|
 
-Live MCP is N/A on the free route. GATE-01 remains open. No MS-02 work or merge.
+Live MCP is N/A on the free route. GATE-01 accepted after owner phone confirmation. The PR stays unmerged.
 
 ## 6. Files changed
 
@@ -103,7 +103,7 @@ Live MCP is N/A on the free route. GATE-01 remains open. No MS-02 work or merge.
 
 ## 7. Remaining decisions and visual findings
 
-- Confirm launch of Zar3a-b9497843dba8.apk and gallery review before any progression. On a new profile select Arabic, a grade, then Play. Inspect garden, map and stairs. Report crashes, clipped labels or freezes with the screen name. Keep existing saves.
+- Launch confirmed for the diagnostic build. Further phone checks remain useful. On a new profile select Arabic, a grade, then Play. Inspect garden, map and stairs. Report crashes, clipped labels or freezes with the screen name. Keep existing saves.
 - Keep the existing project. The lobby, home, garden and map render. The ground path and floating arrow can suggest different targets at the bins. In the bedroom the route disappears behind the foreground bed. The garden puddle reads as a flat patch, the disc under the tree is exposed and fine foliage edges shimmer-prone. The map crowds several markers around the house. Review these in a separately approved visual pass. No riverbank close-up, WebGL, device FPS or full campaign verification here.
 - A production correction needs separate review. In the disposable Editor, Linux and final Android copies only, ci/ms01/editor-guard.py guards a missing collider in CourtyardArt.BakeBlocks and imports CommonMaterial.hlsl before Shadows.hlsl in Family.shader. The unmodified source still has the original risks. Test staging adds ImageConversion for PNG capture. No production UI migration.
 
