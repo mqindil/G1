@@ -19,8 +19,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: player-proof
-          path: incoming/52540096087
-          run-id: 52540096087
+          path: incoming/52546955694
+          run-id: 52546955694
           github-token: ${{ github.token }}
 
       - name: Copy only reviewed PNGs and short measurement files
@@ -30,7 +30,7 @@ jobs:
           from pathlib import Path
           import shutil
           reviewed = {
-              "52540096087": ['ArPreview1280.png', 'EnPreview1280.png', 'ArMap1280.png', 'EnMap1280.png', 'ArLocked1280.png', 'EnLocked1280.png', 'ArDistrict1280.png', 'EnDistrict1280.png', 'ArReady1280.png', 'EnReady1280.png', 'ArHud1280.png', 'EnHud1280.png', 'ArRoute1280.png', 'EnRoute1280.png', 'ArRestore1280.png', 'EnRestore1280.png', 'stairs.mp4'],
+              "52546955694": ['ArBedroom1280.png', 'EnBedroom1280.png', 'ArKitchen1280.png', 'EnKitchen1280.png', 'ArFarCurb1280.png', 'EnFarCurb1280.png', 'ArHud1280.png', 'EnHud1280.png', 'stairs.mp4'],
           }
           for run, names in reviewed.items():
               source=Path('incoming',run)
