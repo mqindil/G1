@@ -278,7 +278,7 @@
     },
     {
       "key": "Find the bin",
-      "value": "روح لصندوق الباقي"
+      "value": "روح لسلة القمامة"
     },
     {
       "key": "Go to the corner",
@@ -710,7 +710,7 @@
     },
     {
       "key": "Bin",
-      "value": "سلة الزبالة"
+      "value": "سلة القمامة"
     },
     {
       "key": "Bring the tank",
@@ -834,7 +834,7 @@
     },
     {
       "key": "Residual bin",
-      "value": "سلة البواقي"
+      "value": "سلة القمامة"
     },
     {
       "key": "Resume",
@@ -915,6 +915,94 @@
     {
       "key": "Try another tray",
       "value": "جرّب سلة تانية"
+    },
+    {
+      "key": "Bottles",
+      "value": "إزازات بلاستيك"
+    },
+    {
+      "key": "Wrappers",
+      "value": "أغلفة"
+    },
+    {
+      "key": "Collected water",
+      "value": "الميّه المتجمعة"
+    },
+    {
+      "key": "Paper collection",
+      "value": "مركز تدوير الورق"
+    },
+    {
+      "key": "Leave outside",
+      "value": "سيبه برّه"
+    },
+    {
+      "key": "Leave by the Nile",
+      "value": "سيبها جنب النيل"
+    },
+    {
+      "key": "Plastic collection",
+      "value": "مركز تدوير البلاستيك"
+    },
+    {
+      "key": "Local waste bin",
+      "value": "سلة القمامة"
+    },
+    {
+      "key": "Leave in the street",
+      "value": "سيبها في الشارع"
+    },
+    {
+      "key": "By the Nile",
+      "value": "جنب النيل"
+    },
+    {
+      "key": "Call water service",
+      "value": "اطلب خدمة نقل الميّه"
+    },
+    {
+      "key": "Ask an adult",
+      "value": "اطلب مساعدة حدّ كبير"
+    },
+    {
+      "key": "Take to the river",
+      "value": "خدها للنيل"
+    },
+    {
+      "key": "Go",
+      "value": "يلا"
+    },
+    {
+      "key": "Paper collected",
+      "value": "الورق اتجمع"
+    },
+    {
+      "key": "Bottles collected",
+      "value": "الإزازات اتجمعت"
+    },
+    {
+      "key": "Clear drain",
+      "value": "البالوعة سالكة"
+    },
+    {
+      "key": "Tank collected",
+      "value": "الخزّان اتنقل"
+    },
+    {
+      "key": "Smoke",
+      "value": "دخان"
+    },
+    {
+      "key": "Plastic in water",
+      "value": "بلاستيك في الميّه"
+    },
+    {
+      "key": "Blocked drain",
+      "value": "البالوعة مسدودة"
+    },
+    {
+      "key": "Choose first",
+      "value": "اختار مكان الأول"
     }
   ]
 }

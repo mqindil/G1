@@ -458,6 +458,91 @@ namespace GrowingStreet
                 if(LoadStory().guide!=7 || Step!=TaskId.Door) throw new InvalidOperationException("Wrong guide checkpoint");
                 Debug.Log("[MS02] Guide 1-7, backpack restart and bilingual controls passed");
             }
+            else if(inspect is Inspection.DisposalCards or Inspection.PumpChoice)
+            {
+                for(int i=0;i<100 && mode!=ScreenMode.Decision;i++) yield return frame;
+                for(int i=0;i<8;i++) yield return frame;
+                int id=DecisionId;
+                if(mode!=ScreenMode.Decision || !choiceState.active || selectedOption!=-1 ||
+                    buttons.Exists(b=>b.Target==42) || id!=(inspect==Inspection.PumpChoice?4:inspectStep-1))
+                    throw new InvalidOperationException("Non-neutral decision "+id);
+                string original=JsonUtility.ToJson(story);
+                string saved=JsonUtility.ToJson(LoadStory());
+                Snap("Neutral"+id);
+                foreach(bool rtl in new[]{true,false})
+                {
+                    arabic=rtl;
+                    for(int i=0;i<4;i++) yield return frame;
+                    for(int slot=0;slot<2;slot++)
+                    {
+                        Tap(40+slot);
+                        for(int i=0;i<6;i++) yield return frame;
+                        Check(rtl,2);
+                        if(selectedOption!=slot || animateChoice==null || !choiceState.active ||
+                            buttons.FindAll(b=>b.Target==42).Count!=1 || JsonUtility.ToJson(story)!=original ||
+                            JsonUtility.ToJson(LoadStory())!=saved)
+                            throw new InvalidOperationException("Preview changed progress "+id);
+                        if(!StillReady(0) || !StillReady(1)) throw new InvalidOperationException("Missing choice image");
+                        Snap((rtl?"Ar":"En")+"Choice"+id+"Slot"+slot);
+                    }
+                }
+                // Keep Go pressed while a different finger switches the card.
+                var old=buttons.Find(b=>b.Target==42).Rect.center;
+                Pointer(91,old,TouchPhase.Began);
+                Tap(40);
+                for(int i=0;i<4;i++) yield return frame;
+                Pointer(91,old,TouchPhase.Ended);
+                if(mode!=ScreenMode.Decision || selectedOption!=0 || JsonUtility.ToJson(LoadStory())!=saved)
+                    throw new InvalidOperationException("Stale confirmation accepted");
+                if(id==2)
+                {
+                    Tap(44);
+                    for(int i=0;i<4;i++) yield return frame;
+                    if(mode!=ScreenMode.Play || JsonUtility.ToJson(LoadStory())!=saved)
+                        throw new InvalidOperationException("Returning changed the checkpoint");
+                    UseStory();
+                    for(int i=0;i<8;i++) yield return frame;
+                    if(mode!=ScreenMode.Decision || selectedOption!=-1 || buttons.Exists(b=>b.Target==42))
+                        throw new InvalidOperationException("Choice did not reset");
+                }
+                int route=id&1;
+                arabic=true;
+                Tap(40+route);
+                for(int i=0;i<5;i++) yield return frame;
+                Tap(42);
+                for(int i=0;i<5;i++) yield return frame;
+                var committed=LoadStory();
+                if(mode!=ScreenMode.Play || (id==4?committed.waterPlan!=1:
+                    committed.task!=TaskId.Travel || committed.choice!=route) || committed.Points!=story.Points)
+                    throw new InvalidOperationException("Decision not committed "+id);
+                Snap("ArRouteChoice"+id);
+                Debug.Log("[MS02] Decision "+id+" photos, previews, stale touch and commit passed");
+            }
+            else if(inspect==Inspection.FinalReview)
+            {
+                for(int i=0;i<420 && !review.Waiting;i++) yield return frame;
+                if(!review.Waiting || comparing!=3) throw new InvalidOperationException("Outcome not open");
+                foreach(bool rtl in new[]{false,true})
+                {
+                    arabic=rtl;
+                    for(int i=0;i<5;i++) yield return frame;
+                    Check(rtl,2);
+                    if(!choiceState.comparing || buttons.Count!=2 ||
+                        (buttons.Find(b=>b.Target==890).Rect.center.x>buttons.Find(b=>b.Target==891).Rect.center.x)!=rtl)
+                        throw new InvalidOperationException("Review controls not mirrored");
+                    Snap((rtl?"Ar":"En")+"Outcomes");
+                }
+                var at=buttons.Find(b=>b.Target==891).Rect.center;
+                Pointer(92,at,TouchPhase.Began);
+                Pointer(93,at,TouchPhase.Began);
+                Pointer(92,at,TouchPhase.Ended);
+                Pointer(93,at,TouchPhase.Ended);
+                for(int i=0;i<60 && busy;i++) yield return frame;
+                var after=LoadStory();
+                if(busy || !after.ReadyForNextLevel || after.Points!=110 || after.pendingReview!=0 || !inLobby)
+                    throw new InvalidOperationException("Review not closed cleanly");
+                Debug.Log("[MS02] Bilingual outcome double release and return passed");
+            }
             else if(inspect==Inspection.Sorting)
             {
                 for(int i=0;i<64;i++) yield return frame;

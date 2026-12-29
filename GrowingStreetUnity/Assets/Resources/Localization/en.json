@@ -915,6 +915,94 @@
     {
       "key": "Try another tray",
       "value": "Try another tray"
+    },
+    {
+      "key": "Bottles",
+      "value": "Bottles"
+    },
+    {
+      "key": "Wrappers",
+      "value": "Wrappers"
+    },
+    {
+      "key": "Collected water",
+      "value": "Collected water"
+    },
+    {
+      "key": "Paper collection",
+      "value": "Paper collection"
+    },
+    {
+      "key": "Leave outside",
+      "value": "Leave outside"
+    },
+    {
+      "key": "Leave by the Nile",
+      "value": "Leave by the Nile"
+    },
+    {
+      "key": "Plastic collection",
+      "value": "Plastic collection"
+    },
+    {
+      "key": "Local waste bin",
+      "value": "Local waste bin"
+    },
+    {
+      "key": "Leave in the street",
+      "value": "Leave in the street"
+    },
+    {
+      "key": "By the Nile",
+      "value": "By the Nile"
+    },
+    {
+      "key": "Call water service",
+      "value": "Call water service"
+    },
+    {
+      "key": "Ask an adult",
+      "value": "Ask an adult"
+    },
+    {
+      "key": "Take to the river",
+      "value": "Take to the river"
+    },
+    {
+      "key": "Go",
+      "value": "Go"
+    },
+    {
+      "key": "Paper collected",
+      "value": "Paper collected"
+    },
+    {
+      "key": "Bottles collected",
+      "value": "Bottles collected"
+    },
+    {
+      "key": "Clear drain",
+      "value": "Clear drain"
+    },
+    {
+      "key": "Tank collected",
+      "value": "Tank collected"
+    },
+    {
+      "key": "Smoke",
+      "value": "Smoke"
+    },
+    {
+      "key": "Plastic in water",
+      "value": "Plastic in water"
+    },
+    {
+      "key": "Blocked drain",
+      "value": "Blocked drain"
+    },
+    {
+      "key": "Choose first",
+      "value": "Choose an option"
     }
   ]
 }

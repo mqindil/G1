@@ -36,6 +36,10 @@ for file, start, stop in [
     ("StoryHud", "string[] Goals=", "};"),
     ("StreetDecisions", "string[] WaterGoals=", "};"),
     ("WasteJourney", "string[] Destinations=", "};"),
+    ("WasteJourney", "string[] Options=", "};"),
+    ("StreetDecisions", "string[] Healthy=", "};"),
+    ("StreetDecisions", "string[] Risks=", "};"),
+    ("RecoveryYard", "string[] Materials=", "};"),
     ("MaadiLobby", "string[] PageNames =", "};"),
     ("LessonSequence", "public string Prompt=>", "_=>null"),
     ("MaadiLobby", "void LobbyContent(", "void DrawLobby("),
@@ -55,6 +59,8 @@ needed.update(re.findall(r'"([^"]+)"',section("StreetGuidance","string[] FamilyN
 needed.update(re.findall(r'new\(Clip\.\w+,"([^"]+)"', (scripts/"LessonSequence.cs").read_text()))
 needed.update(re.findall(r'"([^"]+)"',section("StoryLessons","void DrawLesson(", "void ReviewLesson(")))
 needed.update(re.findall(r'"([^"]+)"',section("ProfileCanvas","void Control(float", "if(guide)")))
+for key in ("Bin","Residual bin","Local waste bin"):
+    if ar[key]!="سلة القمامة": raise ValueError("Inconsistent bin label "+key)
 missing = needed - en.keys()
 if missing:
     raise ValueError("Untranslated lobby states " + str(missing))

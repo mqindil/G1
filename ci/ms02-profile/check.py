@@ -4,8 +4,15 @@ from PIL import Image
 out=Path("player-proof")
 out.mkdir(exist_ok=True)
 errors=[]
-for scene,w,h in [('FirstProfile',1280,720),('Sorting',960,720),('Sorting',1280,720),('Sorting',1600,720),('FigPractice',1280,720),('Cleaning',1280,720),('FigView',1280,720),('Fill',1280,720),('CleaningDemo',1280,720),('PlantingDemo',1280,720),('PumpDemo',1280,720),('WasteDemo',1280,720),('BeanDemo',1280,720),('HarvestDemo',1280,720),('LunchDemo',1280,720),('FirstProfile',960,720),('FirstProfile',1600,720),('MapReturn',1280,720),('Onboarding',1280,720),('MeetOmar',960,720),('MeetOmar',1280,720),('MeetOmar',1600,720),('FirstWalk',1280,720),('FullInventory',1280,720),('Dig',1280,720),('Bedroom',960,720),('Bedroom',1280,720),('Kitchen',1280,720),('FarCurb',1600,720),('FarCurb',1280,720),('Staircase',1280,720),('StairRun',768,432)]:
-    name=scene+str(w)
+standard=[('FirstProfile',1280,720),('Sorting',960,720),('Sorting',1280,720),('Sorting',1600,720),('FigPractice',1280,720),('Cleaning',1280,720),('FigView',1280,720),('Fill',1280,720),('CleaningDemo',1280,720),('PlantingDemo',1280,720),('PumpDemo',1280,720),('WasteDemo',1280,720),('BeanDemo',1280,720),('HarvestDemo',1280,720),('LunchDemo',1280,720),('FirstProfile',960,720),('FirstProfile',1600,720),('MapReturn',1280,720),('Onboarding',1280,720),('MeetOmar',960,720),('MeetOmar',1280,720),('MeetOmar',1600,720),('FirstWalk',1280,720),('FullInventory',1280,720),('Dig',1280,720),('Bedroom',960,720),('Bedroom',1280,720),('Kitchen',1280,720),('FarCurb',1600,720),('FarCurb',1280,720),('Staircase',1280,720),('StairRun',768,432)]
+decisions=[('DisposalCards',1280,720,n) for n in range(1,5)]
+decisions.extend([('PumpChoice',960,720,1),('FinalReview',1600,720,1)])
+existing=[(scene,w,h,[960,1280,1600].index(w)+1 if scene=='Sorting' else 1)
+          for scene,w,h in standard]
+if os.environ.get('DECISIONS_ONLY')=='true':
+    existing=[s for s in existing if s[0]=='WasteDemo' or (s[0]=='Sorting' and s[3]==3)]
+for scene,w,h,step in decisions+existing:
+    name=f'{scene}{w}-{step}'
     home=Path("profiles",name).resolve()
     home.mkdir(parents=True)
     (home/'.asoundrc').write_text('pcm.!default { type pulse }\nctl.!default { type pulse }\n')
@@ -13,7 +20,7 @@ for scene,w,h in [('FirstProfile',1280,720),('Sorting',960,720),('Sorting',1280,
     env=dict(os.environ,HOME=str(home),XDG_CONFIG_HOME=str(home/'.config'),CAPTURE_DIR=str(home),LIBGL_ALWAYS_SOFTWARE='1')
     try:
         proc=subprocess.run(['./player/Street.x86_64','-screen-fullscreen','0','-screen-width',str(w),
-            '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep',str([960,1280,1600].index(w)+1) if scene=='Sorting' else '1'],
+            '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep',str(step)],
             env=env,timeout=450 if scene in ('StairRun','FigPractice','WasteDemo') else 185)
         if proc.returncode: errors.append(name+' exit '+str(proc.returncode))
     except subprocess.TimeoutExpired: errors.append(name+' timeout')

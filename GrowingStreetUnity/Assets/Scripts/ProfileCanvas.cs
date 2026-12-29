@@ -27,7 +27,10 @@ namespace GrowingStreet
         Tool canvasTool;
         int canvasChecks;
         (int item,bool wrong,bool hint) sortState;
-        bool CanvasScreen=>mode==ScreenMode.Sorting || mode is ScreenMode.Language or ScreenMode.Inventory or ScreenMode.Journal || Dashboard;
+        (bool active,bool comparing,int id,int selection,bool replay,bool left,bool right) choiceState;
+        System.Action animateChoice;
+        bool ChoiceScreen=>mode==ScreenMode.Decision || review.Waiting;
+        bool CanvasScreen=>ChoiceScreen || mode==ScreenMode.Sorting || mode is ScreenMode.Language or ScreenMode.Inventory or ScreenMode.Journal || Dashboard;
         bool Dashboard=>mode==ScreenMode.Home && (page==LobbyPage.Play ||
             page==LobbyPage.Inventory || page==LobbyPage.Progress || page==LobbyPage.Challenge);
         string Local(string key)=>LobbyText.Resolve(arabic,key);
@@ -113,6 +116,10 @@ namespace GrowingStreet
 
         void SyncProfile()
         {
+            bool comparingNow=review.Waiting;
+            int decision=comparingNow?comparing:mode==ScreenMode.Decision?DecisionId:-1;
+            var choiceNow=ChoiceScreen?(true,comparingNow,decision,selectedOption,
+                !comparingNow && story.CanReplayChoice(decision),StillReady(0),StillReady(1)):default;
             var sortNow=mode==ScreenMode.Sorting?(story.carried%3,feedback,
                 project.Grade==1 || (feedback && Time.unscaledTime<sortHintUntil)):default;
             var demo=demonstration;
@@ -142,12 +149,13 @@ namespace GrowingStreet
             var mapNow=map?(selectedStage,district,mapZoom>1,StationProgress,CanEnterStation,story.pendingReview):default;
             var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed,tool):default;
             if(profileLayer && profileLayer.gameObject.activeSelf && selection==canvasTool &&
-                sortState==sortNow && lessonState==lessonNow && mapState==mapNow && missionState==missionNow &&
+                choiceState==choiceNow && sortState==sortNow && lessonState==lessonNow && mapState==mapNow && missionState==missionNow &&
                 canvasChecks==careChecks && bounds==profileBounds &&
                 showingRestore==(Time.unscaledTime<restoredUntil) && (buttons.Count>0 || (guide && Guide==1)) && canvasMode==mode && canvasGuide==Guide && canvasPage==page && canvasSelection==selectionTime &&
                 profileRTL==arabic && profileGrade==pendingGrade && profileNew==profileRequired &&
                 (!drawRadar || (radarGraphic && level==radarLevel)))
             {
+                animateChoice?.Invoke();
                 if(lessonProgress && demo!=null) lessonProgress.fillAmount=demo.MotionTime;
                 if(drawRadar) radarGraphic.SetVerticesDirty();
                 return;
@@ -196,6 +204,8 @@ namespace GrowingStreet
             }
             showingRestore=Time.unscaledTime<restoredUntil;
             lessonProgress=null;
+            animateChoice=null;
+            choiceState=choiceNow;
             sortState=sortNow;
             lessonState=lessonNow;
             guideRoot=guideBadge=null;
@@ -415,6 +425,113 @@ namespace GrowingStreet
                 Caption(Area(box,.04f,.567f,.92f,.09f),Local(Uses[(int)bagChoice]),.047f,Ivory,arabic);
                 Caption(Area(box,.04f,.669f,.92f,.086f),Local("@Seeds="+seeds+"|@Water left="+water+"/3|@Picked="+harvest),.04f,Mint,arabic,true);
                 Option(Area(box,.29f,.787f,.42f,.156f),2,Local("Equip"),true,EquipFromBag,arabic);
+            }
+            if(ChoiceScreen)
+            {
+                Tile(Full,new Color(0,.045f,.056f,.72f),0);
+                var top=Area(bounds,.245f,.036f,.51f,.117f);
+                Tile(top,Panel,.035f);
+                Caption(Area(top,.03f,0,.94f,1),comparingNow?Local("What if?"):
+                    decision==4?Local("Dirty water"):Local(Materials[decision]),.061f,Ivory,arabic);
+
+                // Only the geometric prediction moves. Keep its TMP labels, photos
+                // and hit targets alive while the original animation clock runs.
+                void Prediction(Rect area,bool service)
+                {
+                    Tile(area,Ink,.025f);
+                    Caption(Area(area,.04f,.005f,.92f,.23f),Local("What if?"),.040f,Sand,arabic);
+                    Caption(Area(area,.02f,.735f,.96f,.26f),Local(OutcomeCaption(decision,service)),.046f,Ivory,arabic);
+                    var parts=new System.Collections.Generic.List<RectTransform>(12);
+                    int cursor=0;
+                    void ShapeAt(Rect rect,Color tint,float radius)
+                    {
+                        if(cursor==parts.Count)
+                        {
+                            var part=Node("Prediction",rect);
+                            var image=part.gameObject.AddComponent<Image>();
+                            image.raycastTarget=false;
+                            image.color=tint;
+                            image.sprite=profileTile;
+                            image.type=Image.Type.Sliced;
+                            image.pixelsPerUnitMultiplier=23*unit/Mathf.Max(1,radius);
+                            parts.Add(part);
+                            part.gameObject.SetActive(true);
+                        }
+                        var target=parts[cursor++];
+                        target.anchoredPosition=new Vector2(rect.x,-rect.y)/unit;
+                        target.sizeDelta=rect.size/unit;
+                    }
+                    System.Action<Rect,Color,float> draw=ShapeAt;
+                    animateChoice=()=>{cursor=0; DrawPrediction(area,decision,service,draw);};
+                    animateChoice();
+                }
+                for(int i=0;i<2;i++)
+                {
+                    int slot=i;
+                    bool selected=!comparingNow && selectedOption==slot;
+                    bool service=comparingNow?i==0:i==(decision&1);
+                    var row=comparingNow?Place(.052f+.458f*i,.189f,.438f,.55f):
+                        Area(bounds,.057f,.182f+i*.304f,.886f,.275f);
+                    Rect InRow(float x,float y,float w0,float h0)=>Area(row,arabic?1-x-w0:x,y,w0,h0);
+                    Tile(row,selected?Sand:Panel,.032f);
+                    Rect picture=comparingNow?InRow(.026f,.044f,.948f,.696f):InRow(.016f,.065f,.273f,.87f);
+                    var symbol=service?(decision==4?Glyph.Duo:decision==3?Glyph.Phone:Glyph.Dump):
+                        Restoration.Film(decision) is 1 or 3?Glyph.River:Glyph.Road;
+                    if(StillReady(i))
+                    {
+                        // Keep render textures unmirrored, with their original aspect.
+                        float fit=Mathf.Min(picture.width/384f,picture.height/240f);
+                        var size=new Vector2(384,240)*fit;
+                        var photo=Node("Destination photo",new Rect(picture.center-size*.5f,size));
+                        var raw=photo.gameObject.AddComponent<RawImage>();
+                        raw.texture=cards[i];
+                        raw.raycastTarget=false;
+                        photo.gameObject.SetActive(true);
+                    }
+                    else Mark(Around(picture.center,picture.height*.54f),symbol,selected?Ink:Ivory);
+                    var disc=Around(InRow(.057f,comparingNow?.121f:.228f,0,0).center,bounds.height*.091f);
+                    if(comparingNow)
+                    {
+                        Tile(disc,service?Mint:Sand,.06f);
+                        if(service) Mark(Inset(disc,.16f*disc.width),Glyph.Check,Ink);
+                        else Caption(disc,"X",.067f,Ink,false);
+                        Caption(InRow(.026f,.758f,.948f,.195f),Local(OutcomeCaption(decision,service)),.054f,Ivory,arabic);
+                    }
+                    else
+                    {
+                        if(StillReady(i))
+                        {
+                            Tile(disc,Panel,.06f);
+                            Mark(Inset(disc,.17f*disc.width),symbol,Ivory);
+                        }
+                        Caption(InRow(.303f,.11f,selected?.328f:.66f,.78f),Local(Options[decision*2+i]),.052f,
+                            selected?Ink:Ivory,arabic);
+                        if(selected) Prediction(InRow(.648f,.055f,.337f,.89f),service);
+                        Hit(row,40+i,()=>PreviewRoute(slot));
+                    }
+                }
+                if(comparingNow)
+                {
+                    Option(Place(.173f,.794f,.301f,.146f),890,Local("Replay"),false,()=>AnswerReview(true),arabic);
+                    Option(Place(.526f,.794f,.301f,.146f),891,Local("Continue"),true,()=>AnswerReview(false),arabic);
+                }
+                else
+                {
+                    var back=Around(Place(.056f,.094f,0,0).center,.113f*bounds.height);
+                    Tile(back,Glass,.073f);
+                    Mark(Inset(back,.19f*back.width),Glyph.Back,Ivory,arabic);
+                    Hit(back,44,Resume);
+                    if(choiceState.replay) Option(Place(.057f,.794f,.245f,.146f),893,Local("Replay"),false,ReplayChoice,arabic);
+                    var confirmRoute=Area(bounds,.34f,.794f,.32f,.146f);
+                    int selectionIndex=selectedOption;
+                    if(selectionIndex>=0) Option(confirmRoute,42,Local("Go"),true,()=>ChooseRoute(selectionIndex),arabic);
+                    else
+                    {
+                        Tile(confirmRoute,Panel,.032f);
+                        Caption(confirmRoute,Local("Choose first"),.047f,Mint,arabic);
+                    }
+                }
+                return;
             }
             if(mode==ScreenMode.Sorting)
             {

@@ -14,6 +14,8 @@ jobs:
     if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/feature/zar3a-ms02'
     runs-on: ubuntu-latest
     timeout-minutes: 55
+    env:
+      DECISIONS_ONLY: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[decisions-only]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -55,7 +57,12 @@ jobs:
           sudo chmod +x player/Street.x86_64
           xvfb-run -a -s '-screen 0 1920x1080x24' /usr/bin/python3 ci/ms02-profile/check.py
       - if: always() && hashFiles('player-proof/*.png') != ''
-        run: /usr/bin/python3 ci/ms01/metrics.py player-proof English1280 Arabic1280 Selected1280 Lobby1280 Staircase1280 Stairs4
+        run: |
+          if [[ "$DECISIONS_ONLY" == true ]]; then
+            /usr/bin/python3 ci/ms01/metrics.py player-proof ArChoice2Slot01280 EnChoice2Slot11280 ArChoice4Slot0960 ArOutcomes1600 ArSort21600 ArWasteDemoStep21280
+          else
+            /usr/bin/python3 ci/ms01/metrics.py player-proof English1280 Arabic1280 Selected1280 Lobby1280 Staircase1280 Stairs4
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

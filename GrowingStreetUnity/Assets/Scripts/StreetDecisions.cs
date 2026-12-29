@@ -149,19 +149,26 @@ namespace GrowingStreet
         }
 
         // Draw only in the card. No world changes, film playback or checkpoint.
-        void DrawPrediction(Rect picture,int decision,bool service)
+        void DrawPrediction(Rect picture,int decision,bool service,System.Action<Rect,Color,float> paint=null)
         {
             float h=picture.height;
-            Fill(picture,Ink,.05f*h);
-            DrawText(Area(picture,.03f,0,.94f,.23f),null,"What if?",.17f*h,Sand,true);
-            DrawText(Area(picture,.02f,.73f,.96f,.26f),null,OutcomeCaption(decision,service),.19f*h,Ivory,true);
+            if(paint==null)
+            {
+                Fill(picture,Ink,.05f*h);
+                DrawText(Area(picture,.03f,0,.94f,.23f),null,"What if?",.17f*h,Sand,true);
+                DrawText(Area(picture,.02f,.73f,.96f,.26f),null,OutcomeCaption(decision,service),.19f*h,Ivory,true);
+            }
 
             Rect scene=Around(picture.center,.51f*h);
             float wave=.5f+.5f*Mathf.Sin(Time.unscaledTime*3f);
             Color water=new(.25f,.74f,.96f);
             Color mud=new(.72f,.49f,.29f);
             void Box(float x,float y,float w,float height,Color color,float radius=.04f)
-                =>Fill(Area(scene,x,y,w,height),color,radius*scene.height);
+            {
+                var rect=Area(scene,x,y,w,height);
+                if(paint==null) Fill(rect,color,radius*scene.height);
+                else paint(rect,color,radius*scene.height);
+            }
             void Bottle(float x,float y)
             {
                 Box(x+.08f,y,.14f,.13f,Sand);

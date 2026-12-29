@@ -45,3 +45,13 @@ patch('StreetInspection.cs',[
     ('carried=task==TaskId.Sort?1:-1','carried=task==TaskId.Sort?inspectStep-1:-1'),
     ('demonstration.Tick(20);\n                        LessonInput(1);','// ProfileProof drives each of the three water steps.'),
     ('Time.captureDeltaTime=1f/60;', 'Time.captureDeltaTime=inspect==Inspection.FigPractice?1f/30:1f/60;')])
+
+# Simulate the four legal collection checkpoints in separate player processes.
+patch('StreetInspection.cs',[
+    ('if(inspect==Inspection.PendingReview) seed.pendingReview=seed.delivered=1;',
+    '''if(inspect==Inspection.DisposalCards)
+            {
+                seed.delivered=inspectStep-1;
+                seed.seen=(1<<seed.delivered)-1;
+            }
+            if(inspect==Inspection.PendingReview) seed.pendingReview=seed.delivered=1;''')])
