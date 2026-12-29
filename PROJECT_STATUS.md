@@ -1,3 +1,9 @@
+# Zar3a / Our Growing Street · 29 Dec 2026
+
+**Current — MS-01, GATE-01 not passed.** V4 + Appendix A are the design reference. [Execution scope](MS-01_EXECUTION_PROMPT.md). Isolated branch `feature/zar3a-ms01`, from `feature/maadi-restoration` at `cee0158fc052a02f033a9d3f21c1a40628a273e0`. [Read-only baseline audit](docs/ms-01-baseline.md). First action is a secret-presence-only preflight; actual activation, Unity tests, APK, Unity/Arabic screenshots, CI Blender and owner phone check are unverified. No production content or settings changed. Do not start MS-02.
+
+## Prior status (historical)
+
 # Our Growing Street · 18 ديسمبر 2026
 
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** اتعدّل توزيع أوضة الولاد ومدخل السوق ومسار الورشة واتربط طول حمزة بالصف. تجربة الموبايل لسه مطلوبة.

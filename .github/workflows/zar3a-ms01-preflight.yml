@@ -1,0 +1,34 @@
+name: Zar3a MS-01 secret presence (no build)
+on:
+  push:
+    branches: [feature/zar3a-ms01]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: zar3a-ms01-preflight-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/feature/zar3a-ms01'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check required secret presence only
+        shell: bash
+        env:
+          HAS_UNITY_EMAIL: ${{ secrets.UNITY_EMAIL != '' }}
+          HAS_UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD != '' }}
+        run: |
+          for name in UNITY_EMAIL UNITY_PASSWORD; do
+            flag="HAS_${name}"
+            if [[ "${!flag}" == "true" ]]; then
+              printf '%s: set\n' "$name"
+            else
+              printf '%s: missing\n' "$name"
+            fi
+          done
+          if [[ "$HAS_UNITY_EMAIL" != "true" || "$HAS_UNITY_PASSWORD" != "true" ]]; then
+            echo "MS-01 blocked: repository owner must configure the missing Actions secrets."
+            exit 1
+          fi
+          echo "Presence only: Unity activation is not verified."
