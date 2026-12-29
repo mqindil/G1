@@ -493,12 +493,21 @@ namespace GrowingStreet
             {
                 for(int i=0;i<800 && demonstration==null;i++) yield return frame;
                 var d=demonstration??throw new InvalidOperationException("Missing demo "+inspect);
-                for(int i=0;i<6;i++) yield return frame;
+                // A scene that opens immediately may already be paused by initial focus loss.
+                for(int i=0;i<15;i++) yield return frame;
+                if(d.Paused)
+                {
+                    Debug.Log("[MS02] Resuming lesson paused on launch "+inspect);
+                    Tap(823);
+                    for(int i=0;i<4;i++) yield return frame;
+                    if(d.Paused) throw new InvalidOperationException("Initial resume failed");
+                }
                 Tap(823);
                 float paused=d.Phase;
                 d.Tick(1);
                 for(int i=0;i<4;i++) yield return frame;
                 if(!d.Paused || d.Phase!=paused) throw new InvalidOperationException("Pause failed");
+                Snap("Paused"+inspect);
                 Tap(823);
                 if(d.Paused) throw new InvalidOperationException("Resume failed");
                 Tap(821);

@@ -43,7 +43,7 @@ for script,arrays in {
 required.update(re.findall(r'new\(Clip\.\w+,"([^"]+)"',read("LessonSequence")))
 for script in ("StreetOutcomes","WasteJourney"):
     required.update(re.findall(r'outcomeLabel="([^"]+)"',read(script)))
-required.update(re.findall(r'"([^"]+)"',read("StoryLessons").split("void LessonFocus")[1].split("void ReviewLesson")[0]))
+required.update(re.findall(r'"([^"]+)"',read("StoryLessons").split("LessonFocus(LessonStep step,")[1].split("void ReviewLesson")[0]))
 required.update({"What you did","Who will get this envelope?","Room to plant","Our next crop is beans","Omar's envelope"})
 for ratio in (16/9,20/9):
     for height in (320,360,720):

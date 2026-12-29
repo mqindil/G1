@@ -44,7 +44,7 @@ namespace GrowingStreet
             !completionOpen && !projectOpen && (MapPreview || MapControls || MissionBanner || GuideCanvas || demonstration!=null);
         readonly System.Collections.Generic.List<HitArea> overlayTargets=new();
         (int stage,bool district,bool zoomed,int progress,bool allowed,int review) mapState;
-        (string goal,int points,int deposits,int delivered,bool restored,Tool needed) missionState;
+        (string goal,int points,int deposits,int delivered,bool restored,Tool needed,Tool equipped) missionState;
         RectTransform guideRoot,guideBadge;
         readonly RectTransform[] guideLines=new RectTransform[6];
         Rect guideRadar;
@@ -137,7 +137,7 @@ namespace GrowingStreet
             Rect radar=drawRadar?RadarBounds(bounds,bannerRect,false,out level):default;
             Tool selection=inLobby?inspected:bagChoice;
             var mapNow=map?(selectedStage,district,mapZoom>1,StationProgress,CanEnterStation,story.pendingReview):default;
-            var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed):default;
+            var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed,tool):default;
             if(profileLayer && profileLayer.gameObject.activeSelf && selection==canvasTool &&
                 lessonState==lessonNow && mapState==mapNow && missionState==missionNow &&
                 canvasChecks==careChecks && bounds==profileBounds &&
