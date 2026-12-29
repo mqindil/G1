@@ -1,0 +1,26 @@
+name: MS-02 Android backup rules and legacy checkpoint checks
+on:
+  push:
+    branches: [feature/zar3a-ms02]
+    paths: ['.github/workflows/zar3a-backup.yml','ci/ms02-android/BackupTest.cs','GrowingStreetUnity/Assets/Editor/Zar3aBackup.cs','GrowingStreetUnity/Assets/Scripts/StoryJourney.cs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Exercise generated Android resources without signing or uploading an APK
+        run: |
+          work=$(mktemp -d)
+          cp ci/ms02-android/BackupTest.cs GrowingStreetUnity/Assets/Editor/Zar3aBackup.cs "$work/"
+          cd "$work"
+          echo '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>' > Test.csproj
+          dotnet run
+      - name: Legacy save regression
+        working-directory: GrowingStreetUnity
+        run: python3 ArtSource/Checks/SaveProbe.py
