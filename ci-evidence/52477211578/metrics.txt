@@ -1,0 +1,9 @@
+FirstProfile 1280x720 black=0.003% dominant=9.397% mean=59.04 OK
+LobbyPlay 1280x720 black=0.000% dominant=3.694% mean=100.58 OK
+Arrival 1280x720 black=0.000% dominant=2.459% mean=111.48 OK
+Bedroom 1280x720 black=0.000% dominant=2.662% mean=122.46 OK
+FullMap 1280x720 black=0.000% dominant=11.553% mean=145.38 OK
+MeetOmar 1280x720 black=0.000% dominant=2.921% mean=97.24 OK
+Hall 1280x720 black=0.000% dominant=8.536% mean=123.70 OK
+ArabicProfile 1280x720 black=0.003% dominant=9.397% mean=59.14 OK
+NileWalk 1280x720 black=0.000% dominant=2.782% mean=97.37 OK

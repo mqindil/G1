@@ -1,0 +1,4 @@
+RTL 1440x640 black=0.000% dominant=97.746% mean=29.58
+Arabic ink=7652 span=832
+English ink=5581 span=892
+OK
