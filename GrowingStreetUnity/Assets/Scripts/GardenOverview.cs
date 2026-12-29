@@ -103,7 +103,7 @@ namespace GrowingStreet
                 DrawText(mark,null,"X",h*.053f,Ink,true);
             }
             DrawHeading(playerAt,d*.31f);
-            if(MapPreview) return;
+            if(MapPreview || (OverlayVisible && !game)) return;
             RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,game?Resume:Home);
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Plus,ZoomIn);
             RoundButton(new Rect(r.xMax-d,r.y+d*1.12f,d,d),3,Glyph.Minus,ZoomOut);

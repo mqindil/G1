@@ -591,6 +591,34 @@
     {
       "key": "To the garden",
       "value": "To the garden"
+    },
+    {
+      "key": "MAADI",
+      "value": "Maadi"
+    },
+    {
+      "key": "All 12 stops",
+      "value": "All 12 stops"
+    },
+    {
+      "key": "View",
+      "value": "View"
+    },
+    {
+      "key": "Complete",
+      "value": "Complete"
+    },
+    {
+      "key": "Locked",
+      "value": "Locked"
+    },
+    {
+      "key": "Go downstairs",
+      "value": "Go downstairs"
+    },
+    {
+      "key": "Mission 01",
+      "value": "Mission 01"
     }
   ]
 }

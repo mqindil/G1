@@ -29,9 +29,21 @@ namespace GrowingStreet
             page==LobbyPage.Inventory || page==LobbyPage.Progress || page==LobbyPage.Challenge);
         string Local(string key)=>LobbyText.Resolve(arabic,key);
 
+        // Keep world-space pins, the stick and the moving route in their existing
+        // renderer. Static Canvas controls share the same input dispatch.
+        bool MissionBanner=>mode==ScreenMode.Play && onMission && !busy && !Introducing &&
+            Guide is not (1 or 2 or 4 or 5 or 6);
+        bool MapControls=>mode==ScreenMode.Map && (LiveMap || district);
+        bool OverlayVisible=>profileLayer && profileLayer.gameObject.activeSelf && canvasMode==mode &&
+            !completionOpen && !projectOpen && (MapPreview || MapControls || MissionBanner);
+        readonly System.Collections.Generic.List<HitArea> overlayTargets=new();
+        (int stage,bool district,bool zoomed,int progress,bool allowed,int review) mapState;
+        (string goal,int points,int deposits,int delivered,bool restored,Tool needed) missionState;
         void SyncProfile()
         {
-            if(!CanvasScreen || completionOpen || projectOpen)
+            bool map=MapPreview || MapControls;
+            bool banner=MissionBanner;
+            if((!CanvasScreen && !map && !banner) || completionOpen || projectOpen)
             {
                 if(profileLayer && profileLayer.gameObject.activeSelf)
                 {
@@ -43,7 +55,10 @@ namespace GrowingStreet
             if(profileUnavailable) return;
             var bounds=Layout;
             Tool selection=inLobby?inspected:bagChoice;
+            var mapNow=map?(selectedStage,district,mapZoom>1,StationProgress,CanEnterStation,story.pendingReview):default;
+            var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed):default;
             if(profileLayer && profileLayer.gameObject.activeSelf && selection==canvasTool &&
+                mapState==mapNow && missionState==missionNow &&
                 canvasChecks==careChecks && bounds==profileBounds &&
                 showingRestore==(Time.unscaledTime<restoredUntil) && buttons.Count>0 && canvasMode==mode && canvasPage==page && canvasSelection==selectionTime &&
                 profileRTL==arabic && profileGrade==pendingGrade && profileNew==profileRequired) return;
@@ -90,6 +105,9 @@ namespace GrowingStreet
                 Destroy(child.gameObject);
             }
             showingRestore=Time.unscaledTime<restoredUntil;
+            overlayTargets.Clear();
+            mapState=mapNow;
+            missionState=missionNow;
             canvasMode=mode;
             canvasTool=selection;
             canvasChecks=careChecks;
@@ -333,9 +351,91 @@ namespace GrowingStreet
                 Option(Area(book,.23f,.793f,.54f,.15f),2,Local("To the garden"),true,StreetProgress>=3?FreeGarden:ContinueStory,arabic);
                 return;
             }
-            if(Dashboard)
+            void OverlayHit(Rect rect,int target,System.Action action)
+                =>overlayTargets.Add(new HitArea{Rect=rect,Target=target,Action=action});
+            void MapButton(Rect rect,int target,string title,Glyph glyph,bool hot,System.Action action)
             {
-                if(page==LobbyPage.Inventory) Kit(false);
+                var color=hot?Ink:Ivory;
+                Tile(rect,hot?Sand:Glass,.034f);
+                Mark(Area(rect,arabic?.807f:.035f,.20f,.158f,.60f),glyph,hot?Ink:Mint);
+                Caption(Area(rect,arabic?.025f:.203f,.04f,.772f,.92f),title,.046f,color,arabic);
+                if(action!=null) OverlayHit(rect,target,action);
+            }
+            if(banner)
+            {
+                var title=Area(bounds,.339f,0,.421f,.142f);
+                Tile(title,Panel,.024f);
+                var cue=Area(title,arabic?.82f:.014f,.20f,.163f,.60f);
+                if(Needed==Tool.Hand) Mark(cue,WaterChoice?Glyph.Duo:Glyph.Map,Sand);
+                else ToolImage(cue,Needed);
+                var words=Area(title,arabic?.02f:.18f,.01f,.80f,.98f);
+                string heading=story.Restored?story.delivered+" / 4":
+                    Step is TaskId.Pickup or TaskId.Sort?story.Deposits+" / 6":Local("Mission 01");
+                if(bounds.height>=340)
+                    Caption(Area(words,0,.012f,1,.39f),heading,.037f,Mint,arabic);
+                Caption(bounds.height<340?words:Area(words,0,.38f,1,.60f),Local(missionState.goal),.052f,Ivory,arabic);
+                float hh=bounds.height;
+                var score=new Rect(bounds.xMax-.161f*hh,bounds.y+.125f*hh,.161f*hh,.063f*hh);
+                Tile(score,Panel,.018f);
+                Mark(Area(score,.06f,.145f,.286f,.71f),Glyph.Leaf,Sand);
+                Caption(Area(score,.354f,0,.56f,1),story.Points.ToString(),.040f,Ivory,false);
+                return;
+            }
+            if(MapControls)
+            {
+                float d=bounds.height*(district?.122f:.109f);
+                void Control(Rect box,int id,Glyph glyph,System.Action action)
+                {
+                    Tile(box,Panel,.08f);
+                    Mark(Inset(box,d*.225f),glyph,Ivory,glyph==Glyph.Back && arabic);
+                    OverlayHit(box,id,action);
+                }
+                Control(new Rect(bounds.x,bounds.y,d,d),1,Glyph.Back,Home);
+                Control(new Rect(bounds.xMax-d,bounds.y,d,d),2,Glyph.Plus,ZoomIn);
+                Control(new Rect(bounds.xMax-d,bounds.y+d*1.12f,d,d),3,Glyph.Minus,ZoomOut);
+                if(!district)
+                {
+                    // Keep the map oriented north-up in both languages.
+                    var center=new Rect(bounds.xMax-d,bounds.yMax-d,d,d);
+                    Tile(center,Panel,.08f);
+                    Tile(Inset(center,d*.24f),Mint,.06f);
+                    Tile(Inset(center,d*.295f),Ink,.06f);
+                    Tile(Inset(center,d*.413f),Sand,.06f);
+                    OverlayHit(center,4,Recenter);
+                    MapButton(Area(bounds,.01f,.866f,.234f,.122f),8,Local("All 12 stops"),Glyph.Map,false,ToggleDistrict);
+                    bool review=story.pendingReview!=0 && selectedStage==0;
+                    bool allowed=review || CanEnterStation;
+                    MapButton(Area(bounds,.277f,.866f,.446f,.122f),5,Local(review?"What if?":LevelNames[selectedStage]),
+                        allowed?Glyph.Play:Glyph.Lock,allowed,allowed?MapAction:ToggleDistrict);
+                }
+                else
+                {
+                    if(mapZoom>1) Control(new Rect(bounds.xMax-d,bounds.y+d*2.24f,d,d),4,Glyph.Map,ResetMap);
+                    Tile(Area(bounds,0,.849f,1,.151f),Panel,.024f);
+                    Caption(Place(.012f,.861f,.211f,.066f),Local("MAADI"),.051f,Ivory,arabic);
+                    Caption(Place(.012f,.924f,.211f,.06f),StationProgress+" / 12",.041f,Mint,false);
+                    Caption(Place(.231f,.865f,.483f,.12f),Local(LevelNames[selectedStage]),.051f,Ivory,arabic);
+                    var action=Place(.736f,.863f,.249f,.122f);
+                    if(CanEnterStation)
+                        MapButton(action,5,Local(selectedStage>=3 || selectedStage==2 && StreetProgress>=3?"Continue":"View"),Glyph.Map,true,MapAction);
+                    else
+                    {
+                        bool done=selectedStage<StationProgress;
+                        MapButton(action,5,Local(done?"Complete":"Locked"),done?Glyph.Check:Glyph.Lock,false,null);
+                    }
+                }
+                return;
+            }
+            if(Dashboard || MapPreview)
+            {
+                if(MapPreview)
+                {
+                    var tag=Place(.017f,.022f,.304f,.105f);
+                    Tile(tag,Glass,.027f);
+                    Caption(tag,Local("@MAADI="+StationProgress+"/12"),.046f,Ivory,arabic);
+                    MapButton(Place(.755f,.02f,.23f,.118f),4,Local("Open map"),Glyph.Map,true,OpenCategory);
+                }
+                else if(page==LobbyPage.Inventory) Kit(false);
                 else
                 {
                     var header=Place(.012f,.02f,.295f,.176f);
@@ -411,7 +511,9 @@ namespace GrowingStreet
                         Mathf.Min(bounds.height*.126f,bounds.width*.074f));
                     Tile(arrow,Glass,.065f);
                     Mark(Inset(arrow,arrow.width*.21f),Glyph.Back,Ivory,i==1);
-                    Hit(arrow,10+i,()=>SelectPage((LobbyPage)(((int)page+delta)%StreetNavigation.Cards)));
+                    void MovePage()=>SelectPage((LobbyPage)(((int)page+delta)%StreetNavigation.Cards));
+                    if(MapPreview) OverlayHit(arrow,10+i,MovePage);
+                    else Hit(arrow,10+i,MovePage);
                 }
 #if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
                 if(inspect==Inspection.Off && page==LobbyPage.Play)

@@ -239,6 +239,7 @@ namespace GrowingStreet
             float h=r.height;
             Rect board=Board;
             DrawDistrict(board,r);
+            if(OverlayVisible) return;
             float d=h*.122f;
             RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,Home);
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Plus,ZoomIn);

@@ -591,6 +591,34 @@
     {
       "key": "To the garden",
       "value": "يلا عالجنينة"
+    },
+    {
+      "key": "MAADI",
+      "value": "المعادي"
+    },
+    {
+      "key": "All 12 stops",
+      "value": "كل المحطات"
+    },
+    {
+      "key": "View",
+      "value": "اعرض"
+    },
+    {
+      "key": "Complete",
+      "value": "خلصت"
+    },
+    {
+      "key": "Locked",
+      "value": "مقفولة"
+    },
+    {
+      "key": "Go downstairs",
+      "value": "انزل السلم"
+    },
+    {
+      "key": "Mission 01",
+      "value": "المهمة الأولى"
     }
   ]
 }

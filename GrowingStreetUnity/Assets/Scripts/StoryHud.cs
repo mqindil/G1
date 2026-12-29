@@ -189,6 +189,7 @@ namespace GrowingStreet
 
         int lastTask=-1,lastCount=-1,lastPoints=-1,lastMetres=-1;
         string storyHeading,rangeLabel;
+        string MissionGoal()=>Guide==7 && hero.position.y>.31f?"Go downstairs":WaterChoice?WaterGoals[story.waterPlan]:Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)];
         void DrawStory(Rect r)
         {
             float h=r.height,d=h*.112f;
@@ -201,7 +202,7 @@ namespace GrowingStreet
             bool teaching=!full && Guide is 5 or 6;
             if(!teaching) RoundButton(new Rect(r.x,r.y,d,d),1,full?Glyph.Back:Glyph.Menu,full?Resume:Pause);
             var title=Area(r,full?.67f:.339f,0,full?.33f:.421f,.142f);
-            if(!teaching)
+            if(!teaching && !OverlayVisible)
             {
             Plate(title,Panel,Edge,.019f*h);
             if(lastTask!=(int)Step || lastCount!=story.Deposits || lastPoints!=story.Points)
@@ -219,7 +220,7 @@ namespace GrowingStreet
             var words=Area(title,arabic?.02f:.18f,.01f,.80f,.98f);
             bool compact=h<340;
             if(!compact) DrawText(Area(words,0,0,1,.395f),null,storyHeading,h*.033f,Mint,true);
-            DrawText(compact?words:Area(words,0,.37f,1,.61f),null,Guide==7 && hero.position.y>.31f?"Go downstairs":WaterChoice?WaterGoals[story.waterPlan]:Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)],h*.046f,Ivory,true);
+            DrawText(compact?words:Area(words,0,.37f,1,.61f),null,MissionGoal(),h*.046f,Ivory,true);
             if(!full)
             {
                 var score=new Rect(r.xMax-.161f*h,r.y+.125f*h,.161f*h,.063f*h);

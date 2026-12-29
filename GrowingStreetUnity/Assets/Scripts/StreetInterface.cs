@@ -367,9 +367,10 @@ namespace GrowingStreet
             buttons.Clear();
             if (lastMode != mode) { entered=Time.unscaledTime; lastMode=mode; }
             Rect r = Layout;
+            if(OverlayVisible) buttons.AddRange(overlayTargets);
             if(completionOpen) DrawCompletion(r);
             else if(projectOpen) DrawProject(r);
-            else if(mode==ScreenMode.GardenMap) DrawVillage(r);
+            else if(mode==ScreenMode.GardenMap || (MapPreview && OverlayVisible)) DrawVillage(r);
             else if(onMission && mode is ScreenMode.Play or ScreenMode.Inventory or ScreenMode.Sorting or ScreenMode.Decision) DrawStory(r);
             else switch(mode)
             {

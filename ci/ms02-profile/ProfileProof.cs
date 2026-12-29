@@ -135,6 +135,54 @@ namespace GrowingStreet
                 {
                     arabic=rtl;
                     string prefix=rtl?"Ar":"En";
+                    if(page!=LobbyPage.Play) Tab(LobbyPage.Play);
+                    restoredUntil=Time.unscaledTime+15;
+                    for(int i=0;i<5;i++) yield return frame;
+                    Check(rtl,3);
+                    if(!showingRestore) throw new InvalidOperationException("No restore notice");
+                    Snap(prefix+"Restore");
+                    restoredUntil=0;
+                    Tab(LobbyPage.Map);
+                    for(int i=0;i<6;i++) yield return frame;
+                    Check(rtl,3);
+                    if(!MapPreview || !OverlayVisible || showingRestore) throw new InvalidOperationException("Preview not active");
+                    Snap(prefix+"Preview");
+                    Tap(4);
+                    for(int i=0;i<5;i++) yield return frame;
+                    Check(rtl,3);
+                    if(mode!=ScreenMode.Map || !LiveMap) throw new InvalidOperationException("Open map failed");
+                    Snap(prefix+"Map");
+                    void SelectStop(int index)
+                    {
+                        if(buttons.FindAll(b=>b.Target==100+index).Count!=1)
+                            throw new InvalidOperationException("Bad pin count "+index+" district="+district);
+                        Tap(100+index);
+                        if(selectedStage!=index || mode!=ScreenMode.Map)
+                            throw new InvalidOperationException("Missed stop "+index);
+                    }
+                    for(int i=0;i<12;i++) SelectStop(i);
+                    for(int i=0;i<4;i++) yield return frame;
+                    Check(rtl,3);
+                    Snap(prefix+"Locked");
+                    Tap(8);
+                    for(int i=0;i<5;i++) yield return frame;
+                    Check(rtl,3);
+                    if(!district || buttons.Exists(b=>b.Target==5)) throw new InvalidOperationException("Locked station can start");
+                    Snap(prefix+"District");
+                    for(int i=11;i>=0;i--) SelectStop(i);
+                    for(int i=0;i<4;i++) yield return frame;
+                    if(!buttons.Exists(b=>b.Target==5)) throw new InvalidOperationException("Station one blocked");
+                    Snap(prefix+"Ready");
+                    Tap(2);
+                    for(int i=0;i<4;i++) yield return frame;
+                    if(mapZoom<=1) throw new InvalidOperationException("No zoom");
+                    Tap(4);
+                    for(int i=0;i<4;i++) yield return frame;
+                    if(mapZoom!=1) throw new InvalidOperationException("No zoom reset");
+                    Tap(1);
+                    for(int i=0;i<5;i++) yield return frame;
+                    if(!MapPreview || original!=JsonUtility.ToJson(story)) throw new InvalidOperationException("Return changed story");
+                    Debug.Log("[MS02] 12 live and 12 district pins, lock, zoom, reset and return passed RTL="+rtl);
                     Tab(LobbyPage.Inventory);
                     for(int i=0;i<5;i++) yield return frame;
                     Check(rtl,3);
@@ -186,6 +234,24 @@ namespace GrowingStreet
                     if(lobbyChoice!=Tool.Trowel || page!=LobbyPage.Play) throw new InvalidOperationException("Tool not equipped");
                     StartGarden();
                     for(int i=0;i<5;i++) yield return frame;
+                }
+                if(mission)
+                {
+                    foreach(bool rtl in new[]{true,false})
+                    {
+                        arabic=rtl;
+                        for(int i=0;i<4;i++) yield return frame;
+                        Check(rtl,2);
+                        if(!MissionBanner || !OverlayVisible) throw new InvalidOperationException("No task panel");
+                        Snap(rtl?"ArHud":"EnHud");
+                        Tap(4);
+                        for(int i=0;i<4;i++) yield return frame;
+                        if(mode!=ScreenMode.GardenMap) throw new InvalidOperationException("Minimap failed");
+                        Snap(rtl?"ArRoute":"EnRoute");
+                        Tap(1);
+                        for(int i=0;i<4;i++) yield return frame;
+                        if(!MissionBanner || mode!=ScreenMode.Play) throw new InvalidOperationException("Resume failed");
+                    }
                 }
                 OpenInventory();
                 for(int i=0;i<5;i++) yield return frame;
