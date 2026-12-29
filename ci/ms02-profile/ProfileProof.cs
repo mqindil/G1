@@ -54,7 +54,7 @@ namespace GrowingStreet
                     throw new InvalidOperationException("Profile selection mismatch");
                 foreach(var text in profileLayer.GetComponentsInChildren<TextMeshProUGUI>())
                     if(text.isTextOverflowing || text.textInfo.characterCount==0)
-                        throw new InvalidOperationException("Profile text layout "+text.text);
+                        throw new InvalidOperationException("Profile text layout "+text.text+" count="+text.textInfo.characterCount+" overflow="+text.isTextOverflowing+" box="+text.rectTransform.rect.size+" needed="+text.preferredHeight);
             }
 
             if(inspect==Inspection.FirstProfile)
@@ -65,12 +65,12 @@ namespace GrowingStreet
                 Snap("English");
                 Tap(962);
                 for(int i=0;i<4;i++) yield return frame;
-                Check(true,0);
                 Snap("Arabic");
+                Check(true,0);
                 Tap(965);
                 for(int i=0;i<4;i++) yield return frame;
-                Check(true,3);
                 Snap("Selected");
+                Check(true,3);
                 Tap(961);
                 for(int i=0;i<4;i++) yield return frame;
                 Check(false,3);

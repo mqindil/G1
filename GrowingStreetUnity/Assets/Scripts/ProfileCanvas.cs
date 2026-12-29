@@ -102,6 +102,14 @@ namespace GrowingStreet
             }
             void Caption(Rect r,string value,float scale,Color color,bool rtl)
             {
+                // Kufi's ascenders and descenders need more vertical space than
+                // Latin capitals. Expand the line symmetrically, never the hit rect.
+                if(rtl)
+                {
+                    float room=Mathf.Max(r.height,h*scale*2.55f);
+                    r.y-=(room-r.height)*.5f;
+                    r.height=room;
+                }
                 var t=Node("Profile label",r);
                 TextMeshProUGUI line=rtl?t.gameObject.AddComponent<RTLTextMeshPro>():t.gameObject.AddComponent<TextMeshProUGUI>();
                 line.font=rtl?profileKufi:profileLatin;
