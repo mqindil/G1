@@ -16,4 +16,4 @@ The phone owner confirmed that the [MS-01 diagnostic build](https://github.com/m
 
 ## Remaining checks
 
-Physical Android storage replacement, final merged manifest, UI recovery notice, the bilingual uGUI screens and the 30-second touch stair recording are still open. Do not interpret the previous APK as an MS-02 build. Keep the installed copy and its data. A future device check should confirm grade, language and a completed task after a full process restart. Never corrupt the owner's real files to simulate a crash.
+The recovery notice is implemented and still needs a visual check after an actual fallback. [Bilingual profile, lobby and 30-second stair recording](ms-02-profile.md) use simulated input on Linux. Physical Android storage replacement, merged manifest inspection and device touch remain open. Do not interpret the previous APK as an MS-02 build. Keep the installed copy and its data. A future device check should confirm grade, language and a completed task after a full process restart. Never corrupt the owner's real files to simulate a crash.

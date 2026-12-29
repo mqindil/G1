@@ -1,5 +1,9 @@
 # نقطة الاستكمال
 
+**زرعة · MS-02** راجع [صور الواجهة وفيديو السلم](docs/ms-02-profile.md). كمّل نقل واجهات اللعب والخريطة والشنطة واختبر إشعار استرجاع الحفظ. نسخة الموبايل الحالية MS-01. بناء Android مؤجّل بطلب المالك. لا تبدأ MS-03 قبل قبول GATE-02.
+
+## ملاحظات سابقة
+
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Verify the envelope insert, six sizes, work poses and gate on the next authorized player. Compare remaining cast and stations when the new references arrive.
 
 **18 Dec · Next check** In pinned Unity, capture Play and Progress in both languages, inspect the three porch arches from the path, the shared bedroom hanging and two neighbouring balconies by day and night. Check the C03 meal checkpoint, Continue, Close and Free garden at C04, then return through C12. Confirm one visitor and one Grandma. Check mobile draw calls and camera clearance before wider rollout. No cloud job.
