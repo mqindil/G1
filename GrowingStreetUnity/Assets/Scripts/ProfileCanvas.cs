@@ -358,7 +358,7 @@ namespace GrowingStreet
                 var color=hot?Ink:Ivory;
                 Tile(rect,hot?Sand:Glass,.034f);
                 Mark(Area(rect,arabic?.807f:.035f,.20f,.158f,.60f),glyph,hot?Ink:Mint);
-                Caption(Area(rect,arabic?.025f:.203f,.04f,.772f,.92f),title,.046f,color,arabic);
+                Caption(Area(rect,arabic?.04f:.223f,.04f,.737f,.92f),title,.046f,color,arabic);
                 if(action!=null) OverlayHit(rect,target,action);
             }
             if(banner)
@@ -383,6 +383,8 @@ namespace GrowingStreet
             }
             if(MapControls)
             {
+                // IMGUI draws over ScreenSpaceOverlay. Tint the map before its controls.
+                if(district) Tile(Full,new Color(.97f,.89f,.72f,.22f),0);
                 float d=bounds.height*(district?.122f:.109f);
                 void Control(Rect box,int id,Glyph glyph,System.Action action)
                 {
@@ -402,7 +404,7 @@ namespace GrowingStreet
                     Tile(Inset(center,d*.295f),Ink,.06f);
                     Tile(Inset(center,d*.413f),Sand,.06f);
                     OverlayHit(center,4,Recenter);
-                    MapButton(Area(bounds,.01f,.866f,.234f,.122f),8,Local("All 12 stops"),Glyph.Map,false,ToggleDistrict);
+                    MapButton(Area(bounds,.01f,.866f,.25f,.122f),8,Local("All 12 stops"),Glyph.Map,false,ToggleDistrict);
                     bool review=story.pendingReview!=0 && selectedStage==0;
                     bool allowed=review || CanEnterStation;
                     MapButton(Area(bounds,.277f,.866f,.446f,.122f),5,Local(review?"What if?":LevelNames[selectedStage]),
@@ -433,7 +435,7 @@ namespace GrowingStreet
                     var tag=Place(.017f,.022f,.304f,.105f);
                     Tile(tag,Glass,.027f);
                     Caption(tag,Local("@MAADI="+StationProgress+"/12"),.046f,Ivory,arabic);
-                    MapButton(Place(.755f,.02f,.23f,.118f),4,Local("Open map"),Glyph.Map,true,OpenCategory);
+                    MapButton(Place(.713f,.02f,.272f,.118f),4,Local("Open map"),Glyph.Map,true,OpenCategory);
                 }
                 else if(page==LobbyPage.Inventory) Kit(false);
                 else

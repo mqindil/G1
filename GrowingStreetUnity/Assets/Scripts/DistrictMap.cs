@@ -181,7 +181,7 @@ namespace GrowingStreet
         void DrawDistrict(Rect board,Rect r)
         {
             float h=r.height;
-            Fill(Full,new Color(.97f,.89f,.72f,.37f));
+            if(!OverlayVisible) Fill(Full,new Color(.97f,.89f,.72f,.37f));
             foreach(var leg in legs)
             {
                 var a=ProjectMap(leg.a);

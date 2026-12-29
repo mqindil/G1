@@ -51,6 +51,26 @@ namespace GrowingStreet
             }
         }
 
+        // Offset only the number. The leader still ends at the real station.
+        static Vector2 PreviewNumber(Rect field,Vector2 site,Vector2 player,Vector2 goal,float d)
+        {
+            float Clearance(Vector2 p)=>Mathf.Min((p-player).sqrMagnitude,(p-goal).sqrMagnitude);
+            float gap=d*.90f;
+            if(Clearance(site)>=gap*gap) return site;
+            Vector2 best=site;
+            float score=0;
+            for(int i=0;i<8;i++)
+            {
+                float angle=i*Mathf.PI*.25f;
+                var point=site+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(1.34f*d);
+                if(!field.Contains(point)) continue;
+                float space=Clearance(point);
+                if(space>score) { score=space; best=point; }
+                if(space>=gap*gap) break;
+            }
+            return best;
+        }
+
         void DrawVillage(Rect r)
         {
             bool game=mode==ScreenMode.GardenMap;
@@ -86,7 +106,14 @@ namespace GrowingStreet
                 if(MapPreview)
                 {
                     // Keep the carousel a preview. The open map owns all twelve targets.
-                    var pin=Around(EdgePin(StationSite(CurrentStation)),d*.72f);
+                    var site=EdgePin(StationSite(CurrentStation));
+                    var number=PreviewNumber(field,site,playerAt,mission?EdgePin(target):playerAt,d);
+                    if(number!=site)
+                    {
+                        Stroke(site,number,h*.011f,Ink);
+                        Stroke(site,number,h*.005f,Sand);
+                    }
+                    var pin=Around(number,d*.72f);
                     Plate(pin,Sand,Ink,d*.36f);
                     DrawText(pin,null,Numbers[CurrentStation],d*.44f,Ink,true);
                 }
@@ -98,9 +125,19 @@ namespace GrowingStreet
             }
             if(mission || game)
             {
-                Rect mark=Around(EdgePin(target),h*.067f);
-                Plate(mark,Sand,Ink,mark.width*.5f);
-                DrawText(mark,null,"X",h*.053f,Ink,true);
+                var destinationAt=EdgePin(target);
+                bool arrived=(hero.position-target).sqrMagnitude<1f && (destinationAt-playerAt).sqrMagnitude<h*h*.0036f;
+                if(arrived)
+                {
+                    // Avoid drawing an X behind the arrow when already on the target.
+                    Plate(Around(destinationAt,h*.094f),Mint,Ink,h*.047f);
+                }
+                else
+                {
+                    Rect mark=Around(destinationAt,h*.067f);
+                    Plate(mark,Sand,Ink,mark.width*.5f);
+                    DrawText(mark,null,"X",h*.053f,Ink,true);
+                }
             }
             DrawHeading(playerAt,d*.31f);
             if(MapPreview || (OverlayVisible && !game)) return;

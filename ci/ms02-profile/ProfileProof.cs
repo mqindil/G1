@@ -146,6 +146,15 @@ namespace GrowingStreet
                     for(int i=0;i<6;i++) yield return frame;
                     Check(rtl,3);
                     if(!MapPreview || !OverlayVisible || showingRestore) throw new InvalidOperationException("Preview not active");
+                    var field=Inset(Area(Layout,0,.12f,1,.69f),Layout.height*.045f);
+                    float diameter=Layout.height*.109f;
+                    foreach(var site in new[]{field.center,field.min,field.max})
+                    {
+                        var goal=site+Vector2.right*diameter*.35f;
+                        var number=PreviewNumber(field,site,site,goal,diameter);
+                        if(!field.Contains(number) || Mathf.Min((number-site).magnitude,(number-goal).magnitude)<diameter*.89f)
+                            throw new InvalidOperationException("Preview number covered");
+                    }
                     Snap(prefix+"Preview");
                     Tap(4);
                     for(int i=0;i<5;i++) yield return frame;
