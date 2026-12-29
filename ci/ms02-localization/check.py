@@ -52,6 +52,9 @@ needed.update({"Ground floor","Upstairs","Outside","Locked","Complete","View","W
 needed.update(re.findall(r'"([^"]*)"',section("StreetGuidance","string[] GuideNames=", "};"))[1:3])
 needed.update(re.findall(r'"([^"]*)"',section("StreetGuidance","string[] GuideNames=", "};"))[4:7])
 needed.update(re.findall(r'"([^"]+)"',section("StreetGuidance","string[] FamilyNames=", "};")))
+needed.update(re.findall(r'new\(Clip\.\w+,"([^"]+)"', (scripts/"LessonSequence.cs").read_text()))
+needed.update(re.findall(r'"([^"]+)"',section("StoryLessons","void DrawLesson(", "void ReviewLesson(")))
+needed.update(re.findall(r'"([^"]+)"',section("ProfileCanvas","void Control(float", "if(guide)")))
 missing = needed - en.keys()
 if missing:
     raise ValueError("Untranslated lobby states " + str(missing))

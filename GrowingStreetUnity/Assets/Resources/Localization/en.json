@@ -699,6 +699,214 @@
     {
       "key": "Tap the watering can",
       "value": "Tap the watering can"
+    },
+    {
+      "key": "Basket",
+      "value": "Basket"
+    },
+    {
+      "key": "Bean",
+      "value": "Bean"
+    },
+    {
+      "key": "Bin",
+      "value": "Bin"
+    },
+    {
+      "key": "Bring the tank",
+      "value": "Bring the tank"
+    },
+    {
+      "key": "Clean ground",
+      "value": "Clean ground"
+    },
+    {
+      "key": "Clean water",
+      "value": "Clean water"
+    },
+    {
+      "key": "Collected",
+      "value": "Collected"
+    },
+    {
+      "key": "Cover",
+      "value": "Cover"
+    },
+    {
+      "key": "Cover roots",
+      "value": "Cover roots"
+    },
+    {
+      "key": "Cup",
+      "value": "Cup"
+    },
+    {
+      "key": "Day 1",
+      "value": "Day 1"
+    },
+    {
+      "key": "Day 2",
+      "value": "Day 2"
+    },
+    {
+      "key": "Dig",
+      "value": "Dig"
+    },
+    {
+      "key": "Dirty water",
+      "value": "Dirty water"
+    },
+    {
+      "key": "Dispose safely",
+      "value": "Dispose safely"
+    },
+    {
+      "key": "Fill at clean tap",
+      "value": "Fill at clean tap"
+    },
+    {
+      "key": "Gloves",
+      "value": "Gloves"
+    },
+    {
+      "key": "Keep separate",
+      "value": "Keep separate"
+    },
+    {
+      "key": "Moist soil",
+      "value": "Moist soil"
+    },
+    {
+      "key": "Pack",
+      "value": "Pack"
+    },
+    {
+      "key": "Paper",
+      "value": "Paper"
+    },
+    {
+      "key": "Paper bin",
+      "value": "Paper bin"
+    },
+    {
+      "key": "Pause",
+      "value": "Pause"
+    },
+    {
+      "key": "Pick a ripe bean",
+      "value": "Pick a ripe bean"
+    },
+    {
+      "key": "Pick up",
+      "value": "Pick up"
+    },
+    {
+      "key": "Plant a bean",
+      "value": "Plant a bean"
+    },
+    {
+      "key": "Plant the fig",
+      "value": "Plant the fig"
+    },
+    {
+      "key": "Plastic bin",
+      "value": "Plastic bin"
+    },
+    {
+      "key": "Plastic bottle",
+      "value": "Plastic bottle"
+    },
+    {
+      "key": "Previous",
+      "value": "Previous"
+    },
+    {
+      "key": "Pump",
+      "value": "Pump"
+    },
+    {
+      "key": "Recycle",
+      "value": "Recycle"
+    },
+    {
+      "key": "Replay",
+      "value": "Replay"
+    },
+    {
+      "key": "Residual bin",
+      "value": "Residual bin"
+    },
+    {
+      "key": "Resume",
+      "value": "Resume"
+    },
+    {
+      "key": "Reuse",
+      "value": "Reuse"
+    },
+    {
+      "key": "Review",
+      "value": "Review"
+    },
+    {
+      "key": "Ripe bean",
+      "value": "Ripe bean"
+    },
+    {
+      "key": "Roots",
+      "value": "Roots"
+    },
+    {
+      "key": "Sealed tank",
+      "value": "Sealed tank"
+    },
+    {
+      "key": "Soil",
+      "value": "Soil"
+    },
+    {
+      "key": "Start Task",
+      "value": "Start Task"
+    },
+    {
+      "key": "Stay back",
+      "value": "Stay back"
+    },
+    {
+      "key": "Take two",
+      "value": "Take two"
+    },
+    {
+      "key": "Tank",
+      "value": "Tank"
+    },
+    {
+      "key": "Tin",
+      "value": "Tin"
+    },
+    {
+      "key": "Two mornings",
+      "value": "Two mornings"
+    },
+    {
+      "key": "Use again",
+      "value": "Use again"
+    },
+    {
+      "key": "Watch the adult",
+      "value": "Watch the adult"
+    },
+    {
+      "key": "Water once",
+      "value": "Water once"
+    },
+    {
+      "key": "Water, then stop",
+      "value": "Water, then stop"
+    },
+    {
+      "key": "Wrapper",
+      "value": "Wrapper"
     }
   ]
 }

@@ -32,3 +32,9 @@ patch('StreetInspection.cs',[
     ('float sign=pass==0?1:-1;', 'float sign=pass%2==0?1:-1;'),
     ('(pass==0?Bedroom.Origin.y:Bedroom.Upstairs.y)','(pass%2==0?Bedroom.Origin.y:Bedroom.Upstairs.y)'),
     ('t<.55f && n<samples.Length','t<1.48f && n<samples.Length')])
+
+# The proof advances the real lesson clock explicitly between taps. Keep the
+# short cleaning introduction so the full-review control is exercised too.
+patch('StoryLessons.cs',[
+    ('if(capturePending) brief=false;', 'if(capturePending) brief=inspect==Inspection.CleaningDemo;'),
+    ('if(capturePending) continue;', 'if(!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("CAPTURE_DIR"))) continue;')])

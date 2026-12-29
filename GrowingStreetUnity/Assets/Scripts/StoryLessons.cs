@@ -11,6 +11,7 @@ namespace GrowingStreet
 
         void DrawLesson(Rect r)
         {
+            if(OverlayVisible) return;
             var d=demonstration;
             float h=r.height;
             var title=Area(r,.224f,.012f,.552f,.15f);
@@ -30,7 +31,11 @@ namespace GrowingStreet
                 Icon(Area(day,.035f,.1f,.25f,.8f),Glyph.Sun,Sand);
                 DrawText(Area(day,.29f,0,.66f,1),null,d.MotionTime<.5f?"Day 1":"Day 2",h*.049f,Ivory,true);
             }
-            if(!d.Recapping) LessonFocus(r,d.Current,d.MotionTime);
+            if(!d.Recapping)
+            {
+                var focus=LessonFocus(d.Current,d.MotionTime);
+                if(focus.label!=null) Identify(r,focus.point,focus.label);
+            }
             else
             {
                 var recap=Area(r,.035f,.036f,.144f,.083f);
@@ -61,9 +66,10 @@ namespace GrowingStreet
 
         static readonly string[] ScrapNames={"Paper","Plastic bottle","Wrapper"};
         static readonly string[] TrayNames={"Paper bin","Plastic bin","Residual bin"};
-        void LessonFocus(Rect lessonArea,LessonStep step,float t)
+        (Vector3 point,string label) LessonFocus(LessonStep step,float t)
         {
-            void Point(Vector3 at,string label)=>Identify(lessonArea,at,label);
+            (Vector3 point,string label) focus=default;
+            void Point(Vector3 at,string label)=>focus=(at,label);
             switch(step.motion)
             {
                 case Clip.Gloves:
@@ -98,6 +104,7 @@ namespace GrowingStreet
                 case Clip.Recycle: Point(tin.position+Vector3.up*.12f,"Tin"); break;
                 case Clip.Dispose: Point(binDemo.position+Vector3.up*.22f,"Bin"); break;
             }
+            return focus;
         }
 
         void ReviewLesson()

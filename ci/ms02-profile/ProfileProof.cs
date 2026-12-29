@@ -458,6 +458,93 @@ namespace GrowingStreet
                 if(LoadStory().guide!=7 || Step!=TaskId.Door) throw new InvalidOperationException("Wrong guide checkpoint");
                 Debug.Log("[MS02] Guide 1-7, backpack restart and bilingual controls passed");
             }
+            else if(inspect is Inspection.Cleaning or Inspection.FigView or Inspection.Fill)
+            {
+                for(int i=0;i<60;i++) yield return frame;
+                if(first) ToggleCamera();
+                var expected=inspect==Inspection.Cleaning?Tool.Grabber:inspect==Inspection.FigView?Tool.Sapling:Tool.Can;
+                int slot=expected==Tool.Grabber?11:expected==Tool.Sapling?13:14;
+                if(Needed!=expected) throw new InvalidOperationException("Incorrect mission "+Step);
+                var snapshot=JsonUtility.ToJson(story);
+                foreach(bool rtl in new[]{false,true})
+                {
+                    string prefix=(rtl?"Ar":"En")+expected;
+                    arabic=rtl;
+                    Equip(Tool.Hand);
+                    for(int i=0;i<6;i++) yield return frame;
+                    Tap(7);
+                    for(int i=0;i<5;i++) yield return frame;
+                    Check(rtl,2);
+                    if(mode!=ScreenMode.Inventory || buttons.FindAll(b=>b.Target==slot).Count!=1)
+                        throw new InvalidOperationException("Missing tool "+expected);
+                    Snap(prefix+"Bag");
+                    Tap(slot);
+                    for(int i=0;i<150 && busy;i++) yield return frame;
+                    for(int i=0;i<6;i++) yield return frame;
+                    if(busy || mode!=ScreenMode.Play || tool!=expected || buttons.Exists(b=>b.Target==7) ||
+                        snapshot!=JsonUtility.ToJson(story))
+                        throw new InvalidOperationException("Equip failed "+expected);
+                    Snap(prefix+"Ready");
+                }
+                Debug.Log("[MS02] Bilingual bag and equip passed "+expected);
+            }
+            else if(inspect is Inspection.CleaningDemo or Inspection.PlantingDemo or Inspection.PumpDemo
+                or Inspection.WasteDemo or Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo)
+            {
+                for(int i=0;i<800 && demonstration==null;i++) yield return frame;
+                var d=demonstration??throw new InvalidOperationException("Missing demo "+inspect);
+                for(int i=0;i<6;i++) yield return frame;
+                Tap(823);
+                float paused=d.Phase;
+                d.Tick(1);
+                for(int i=0;i<4;i++) yield return frame;
+                if(!d.Paused || d.Phase!=paused) throw new InvalidOperationException("Pause failed");
+                Tap(823);
+                if(d.Paused) throw new InvalidOperationException("Resume failed");
+                Tap(821);
+                if(d.Phase!=0) throw new InvalidOperationException("Replay failed");
+                int steps=0;
+                bool previous=false,reviewed=false;
+                while(!d.Finished && steps++<16)
+                {
+                    d.Tick(d.Duration*.60f);
+                    foreach(bool rtl in new[]{true,false})
+                    {
+                        arabic=rtl;
+                        for(int i=0;i<4;i++) yield return frame;
+                        Check(rtl,2);
+                        if(!OverlayVisible || !lessonProgress || Mathf.Abs(lessonProgress.fillAmount-d.MotionTime)>.002f ||
+                            buttons.Exists(b=>b.Target==822) || !buttons.Exists(b=>b.Target==823))
+                            throw new InvalidOperationException("Invalid controls "+inspect+" "+d.Index);
+                        if(!previous || d.Index!=0 || reviewed)
+                            Snap((rtl?"Ar":"En")+inspect+(d.Short?"Brief":"Step")+d.Index);
+                    }
+                    if(d.Index==1 && !previous)
+                    {
+                        Tap(820);
+                        if(d.Index!=0 || d.Phase!=0) throw new InvalidOperationException("Previous failed");
+                        previous=true;
+                        continue;
+                    }
+                    d.Tick(60);
+                    for(int i=0;i<5;i++) yield return frame;
+                    if(d.CanReview)
+                    {
+                        Snap("Review"+inspect);
+                        Tap(824);
+                        if(d.Short || d.Index!=0) throw new InvalidOperationException("Full review failed");
+                        reviewed=true;
+                        continue;
+                    }
+                    if(d.Result) Snap("Result"+inspect);
+                    Tap(822);
+                }
+                for(int i=0;i<5;i++) yield return frame;
+                if(!previous || !d.Finished || demonstration!=null || buttons.Exists(b=>b.Target>=820 && b.Target<=824)
+                    || (inspect==Inspection.CleaningDemo && !reviewed))
+                    throw new InvalidOperationException("Lesson did not close "+inspect);
+                Debug.Log("[MS02] Lesson taps and both languages passed "+inspect+" steps="+steps);
+            }
             else if(inspect==Inspection.StairRun)
             {
                 int n=0;

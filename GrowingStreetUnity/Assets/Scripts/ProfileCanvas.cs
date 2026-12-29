@@ -31,6 +31,9 @@ namespace GrowingStreet
             page==LobbyPage.Inventory || page==LobbyPage.Progress || page==LobbyPage.Challenge);
         string Local(string key)=>LobbyText.Resolve(arabic,key);
 
+        (LessonSequence lesson,int index,int shot,bool paused,bool ready,bool secondDay,string focus,int count) lessonState;
+        Vector3 focusPoint;
+        Image lessonProgress;
         int canvasGuide;
         bool GuideCanvas=>mode==ScreenMode.Play && onMission && !busy &&
             (Guide is 1 or 2 or 4 or 5 or 6 || Introducing);
@@ -38,7 +41,7 @@ namespace GrowingStreet
             Guide is not (1 or 2 or 4 or 5 or 6);
         bool MapControls=>mode==ScreenMode.Map && (LiveMap || district);
         bool OverlayVisible=>profileLayer && profileLayer.gameObject.activeSelf && canvasMode==mode &&
-            !completionOpen && !projectOpen && (MapPreview || MapControls || MissionBanner || GuideCanvas);
+            !completionOpen && !projectOpen && (MapPreview || MapControls || MissionBanner || GuideCanvas || demonstration!=null);
         readonly System.Collections.Generic.List<HitArea> overlayTargets=new();
         (int stage,bool district,bool zoomed,int progress,bool allowed,int review) mapState;
         (string goal,int points,int deposits,int delivered,bool restored,Tool needed) missionState;
@@ -60,10 +63,10 @@ namespace GrowingStreet
             Rect r=profileBounds;
             float h=r.height;
             Vector2 from,to;
-            if(Introducing || Guide==4)
+            if(demonstration!=null || Introducing || Guide==4)
             {
-                if(!Introducing && (!destination || !destination.gameObject.activeSelf)) return false;
-                Vector3 point=Introducing?residents[Guide-8].Head.position+Vector3.up*.045f:
+                if(demonstration==null && !Introducing && (!destination || !destination.gameObject.activeSelf)) return false;
+                Vector3 point=demonstration!=null?focusPoint:Introducing?residents[Guide-8].Head.position+Vector3.up*.045f:
                     destination.position+Vector3.up*.12f;
                 if(!ProjectBadge(r,point,out var badge,out from,out to)) return false;
                 // The door already carries a large world arrow. End the leader short of its outline.
@@ -109,11 +112,16 @@ namespace GrowingStreet
 
         void SyncProfile()
         {
+            var demo=demonstration;
+            var focus=demo!=null && !demo.Recapping?LessonFocus(demo.Current,demo.MotionTime):default;
+            focusPoint=focus.point;
+            var lessonNow=demo==null?default:(demo,demo.Index,demo.ShotIndex,demo.Paused,demo.Phase>=1,
+                demo.Current.motion==Clip.Mornings && demo.MotionTime>=.5f,focus.label,demo.Count);
             bool map=MapPreview || MapControls;
             bool banner=MissionBanner;
             bool guide=GuideCanvas;
             bool drawRadar=banner || (guide && Guide is 5 or 6);
-            if((!CanvasScreen && !map && !banner && !guide) || completionOpen || projectOpen)
+            if((demo==null && !CanvasScreen && !map && !banner && !guide) || completionOpen || projectOpen)
             {
                 if(profileLayer && profileLayer.gameObject.activeSelf)
                 {
@@ -131,12 +139,13 @@ namespace GrowingStreet
             var mapNow=map?(selectedStage,district,mapZoom>1,StationProgress,CanEnterStation,story.pendingReview):default;
             var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed):default;
             if(profileLayer && profileLayer.gameObject.activeSelf && selection==canvasTool &&
-                mapState==mapNow && missionState==missionNow &&
+                lessonState==lessonNow && mapState==mapNow && missionState==missionNow &&
                 canvasChecks==careChecks && bounds==profileBounds &&
                 showingRestore==(Time.unscaledTime<restoredUntil) && (buttons.Count>0 || (guide && Guide==1)) && canvasMode==mode && canvasGuide==Guide && canvasPage==page && canvasSelection==selectionTime &&
                 profileRTL==arabic && profileGrade==pendingGrade && profileNew==profileRequired &&
                 (!drawRadar || (radarGraphic && level==radarLevel)))
             {
+                if(lessonProgress && demo!=null) lessonProgress.fillAmount=demo.MotionTime;
                 if(drawRadar) radarGraphic.SetVerticesDirty();
                 return;
             }
@@ -183,6 +192,8 @@ namespace GrowingStreet
                 Destroy(child.gameObject);
             }
             showingRestore=Time.unscaledTime<restoredUntil;
+            lessonProgress=null;
+            lessonState=lessonNow;
             guideRoot=guideBadge=null;
             radarGraphic=null;
             stationLinks=null;
@@ -471,7 +482,7 @@ namespace GrowingStreet
                 Caption(Area(ribbon,.03f,0,.70f,1),Local(level==1?"Upstairs":level==0?"Ground floor":"Outside"),.034f,Mint,arabic);
                 Caption(Area(ribbon,.76f,0,.21f,1),Local("North"),.033f,Ivory,arabic);
             }
-            if((guide && Guide!=1) || (banner && Guide==7))
+            if(focus.label!=null || (guide && Guide!=1) || (banner && Guide==7))
             {
                 guideUnit=unit;
                 guideRadar=radar;
@@ -486,17 +497,72 @@ namespace GrowingStreet
                     image.color=i<3?Ink:Sand;
                     line.gameObject.SetActive(true);
                 }
-                if(Introducing || Guide==4)
+                if(focus.label!=null || Introducing || Guide==4)
                 {
                     Rect box=new(0,0,bounds.height*(Introducing?.292f:.33f),bounds.height*.084f);
                     guideBadge=Node("Guide name",box);
                     parent=guideBadge;
                     Tile(box,Sand,.021f);
                     Tile(Inset(box,.004f*bounds.height),Panel,.018f);
-                    Caption(Inset(box,.007f*bounds.height),Introducing?Local(FamilyNames[Guide-8]):Local("Door"),.052f,Ivory,arabic);
+                    Caption(Inset(box,.007f*bounds.height),focus.label!=null?Local(focus.label):Introducing?Local(FamilyNames[Guide-8]):Local("Door"),.052f,Ivory,arabic);
                     guideBadge.gameObject.SetActive(true);
                 }
                 parent=profileLayer;
+            }
+            if(demo!=null)
+            {
+                bool result=demo.Result && !demo.Recapping;
+                int index=demo.ShotIndex;
+                var title=Area(bounds,.218f,.016f,.564f,.146f);
+                Tile(title,Panel,.033f);
+                float size=.085f*bounds.height;
+                var number=Around(Area(title,arabic?.91f:.09f,.39f,0,0).center,size);
+                Tile(number,result?Mint:Sand,.06f);
+                if(result) Mark(Inset(number,.19f*size),Glyph.Check,Ink);
+                else Caption(number,Numbers[index],.060f,Ink,false);
+                Caption(Area(title,arabic?.026f:.176f,.02f,.798f,.72f),Local(demo.Current.label),.055f,Ivory,arabic);
+                float slot=.9f/demo.Count;
+                for(int i=0;i<demo.Count;i++)
+                {
+                    int column=arabic?demo.Count-1-i:i;
+                    var bar=Area(title,.05f+slot*(column+.04f),.784f,slot*.92f,.091f);
+                    Tile(bar,i<index?Mint:Edge,0);
+                    if(i!=index) continue;
+                    var fill=Node("Lesson progress",bar);
+                    lessonProgress=fill.gameObject.AddComponent<Image>();
+                    lessonProgress.sprite=profileTile;
+                    lessonProgress.color=Sand;
+                    lessonProgress.raycastTarget=false;
+                    lessonProgress.type=Image.Type.Filled;
+                    lessonProgress.fillMethod=Image.FillMethod.Horizontal;
+                    lessonProgress.fillOrigin=arabic?1:0;
+                    lessonProgress.fillAmount=demo.MotionTime;
+                    fill.gameObject.SetActive(true);
+                }
+                if(demo.Recapping || demo.Current.motion==Clip.Mornings)
+                {
+                    var tag=Area(bounds,arabic?.81f:.02f,.035f,.17f,.097f);
+                    Tile(tag,Panel,.024f);
+                    Caption(tag,Local(demo.Recapping?"Review":lessonState.secondDay?"Day 2":"Day 1"),.045f,Mint,arabic);
+                }
+                void Control(float x,float width,int id,string key,Glyph glyph,System.Action click)
+                {
+                    var box=Area(bounds,arabic?1-x-width:x,.834f,width,.144f);
+                    bool hot=id==822 && click!=null;
+                    Tile(box,hot?Sand:Panel,.04f);
+                    var color=hot?Ink:click==null?new Color(.68f,.76f,.72f):Ivory;
+                    Mark(Area(box,arabic?.744f:.054f,.265f,.202f,.47f),glyph,color,
+                        arabic && (glyph==Glyph.Next || glyph==Glyph.Back));
+                    Caption(Area(box,arabic?.03f:.268f,.07f,.702f,.86f),Local(key),.046f,color,arabic);
+                    if(click!=null) OverlayHit(box,id,click);
+                }
+                if(demo.Index>0) Control(.027f,.218f,820,"Previous",Glyph.Back,()=>LessonInput(-1));
+                Control(.26f,.205f,821,"Replay",Glyph.Replay,()=>LessonInput(0));
+                if(demo.Phase<1) Control(.48f,.20f,823,demo.Paused?"Resume":"Pause",demo.Paused?Glyph.Play:Glyph.Pause,demo.TogglePause);
+                if(demo.CanReview) Control(.48f,.20f,824,"Review",Glyph.Replay,ReviewLesson);
+                Control(.695f,.278f,822,result?"Start Task":"Next",result?Glyph.Play:Glyph.Next,
+                    demo.Phase>=1?()=>LessonInput(1):null);
+                return;
             }
             if(guide)
             {

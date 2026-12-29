@@ -699,6 +699,214 @@
     {
       "key": "Tap the watering can",
       "value": "دوس على رشّاشة الميّه"
+    },
+    {
+      "key": "Basket",
+      "value": "السلة"
+    },
+    {
+      "key": "Bean",
+      "value": "حبّة فول"
+    },
+    {
+      "key": "Bin",
+      "value": "سلة الزبالة"
+    },
+    {
+      "key": "Bring the tank",
+      "value": "قرّب الخزّان"
+    },
+    {
+      "key": "Clean ground",
+      "value": "الأرض نضفت"
+    },
+    {
+      "key": "Clean water",
+      "value": "ميّه نضيفة"
+    },
+    {
+      "key": "Collected",
+      "value": "جمعنا المحصول"
+    },
+    {
+      "key": "Cover",
+      "value": "غطّي الحبّة"
+    },
+    {
+      "key": "Cover roots",
+      "value": "غطّي الجذور"
+    },
+    {
+      "key": "Cup",
+      "value": "كوباية"
+    },
+    {
+      "key": "Day 1",
+      "value": "أول يوم"
+    },
+    {
+      "key": "Day 2",
+      "value": "تاني يوم"
+    },
+    {
+      "key": "Dig",
+      "value": "احفر"
+    },
+    {
+      "key": "Dirty water",
+      "value": "ميّه ملوّثة"
+    },
+    {
+      "key": "Dispose safely",
+      "value": "ارميها بأمان"
+    },
+    {
+      "key": "Fill at clean tap",
+      "value": "املأ من الحنفية النضيفة"
+    },
+    {
+      "key": "Gloves",
+      "value": "جوانتي"
+    },
+    {
+      "key": "Keep separate",
+      "value": "خلّي كل نوع لوحده"
+    },
+    {
+      "key": "Moist soil",
+      "value": "تربة رطبة"
+    },
+    {
+      "key": "Pack",
+      "value": "حطّ الأكل في العلبة"
+    },
+    {
+      "key": "Paper",
+      "value": "ورق"
+    },
+    {
+      "key": "Paper bin",
+      "value": "سلة الورق"
+    },
+    {
+      "key": "Pause",
+      "value": "وقّف"
+    },
+    {
+      "key": "Pick a ripe bean",
+      "value": "اقطف قرن فول مستوي"
+    },
+    {
+      "key": "Pick up",
+      "value": "لقّط بالملقاط"
+    },
+    {
+      "key": "Plant a bean",
+      "value": "ازرع حبّة فول"
+    },
+    {
+      "key": "Plant the fig",
+      "value": "ازرع شتلة التين"
+    },
+    {
+      "key": "Plastic bin",
+      "value": "سلة البلاستيك"
+    },
+    {
+      "key": "Plastic bottle",
+      "value": "إزازة بلاستيك"
+    },
+    {
+      "key": "Previous",
+      "value": "السابق"
+    },
+    {
+      "key": "Pump",
+      "value": "طلمبة"
+    },
+    {
+      "key": "Recycle",
+      "value": "إعادة التدوير"
+    },
+    {
+      "key": "Replay",
+      "value": "عيدها"
+    },
+    {
+      "key": "Residual bin",
+      "value": "سلة البواقي"
+    },
+    {
+      "key": "Resume",
+      "value": "كمّل العرض"
+    },
+    {
+      "key": "Reuse",
+      "value": "استخدمها تاني"
+    },
+    {
+      "key": "Review",
+      "value": "راجع"
+    },
+    {
+      "key": "Ripe bean",
+      "value": "فول مستوي"
+    },
+    {
+      "key": "Roots",
+      "value": "الجذور"
+    },
+    {
+      "key": "Sealed tank",
+      "value": "خزّان مقفول"
+    },
+    {
+      "key": "Soil",
+      "value": "التربة"
+    },
+    {
+      "key": "Start Task",
+      "value": "ابدأ المهمة"
+    },
+    {
+      "key": "Stay back",
+      "value": "خليك بعيد"
+    },
+    {
+      "key": "Take two",
+      "value": "خد اتنين"
+    },
+    {
+      "key": "Tank",
+      "value": "خزّان"
+    },
+    {
+      "key": "Tin",
+      "value": "علبة صفيح"
+    },
+    {
+      "key": "Two mornings",
+      "value": "صباح يومين ورا بعض"
+    },
+    {
+      "key": "Use again",
+      "value": "استعملها تاني"
+    },
+    {
+      "key": "Watch the adult",
+      "value": "شوف جدو بيعمل إيه"
+    },
+    {
+      "key": "Water once",
+      "value": "اسقي مرّة"
+    },
+    {
+      "key": "Water, then stop",
+      "value": "اسقي وبعدين وقّف"
+    },
+    {
+      "key": "Wrapper",
+      "value": "غلاف"
     }
   ]
 }
