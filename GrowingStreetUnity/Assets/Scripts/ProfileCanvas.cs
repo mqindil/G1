@@ -42,6 +42,69 @@ namespace GrowingStreet
         readonly System.Collections.Generic.List<HitArea> overlayTargets=new();
         (int stage,bool district,bool zoomed,int progress,bool allowed,int review) mapState;
         (string goal,int points,int deposits,int delivered,bool restored,Tool needed) missionState;
+        RectTransform guideRoot,guideBadge;
+        readonly RectTransform[] guideLines=new RectTransform[6];
+        Rect guideRadar;
+        float guideUnit;
+
+        // Refresh after the camera pose. Reuse the arrow strokes across frames.
+        void AlignGuide()
+        {
+            if(!guideRoot || !OverlayVisible || canvasGuide!=Guide) return;
+            if(PlacePointer()!=guideRoot.gameObject.activeSelf)
+                guideRoot.gameObject.SetActive(!guideRoot.gameObject.activeSelf);
+        }
+
+        bool PlacePointer()
+        {
+            Rect r=profileBounds;
+            float h=r.height;
+            Vector2 from,to;
+            if(Introducing || Guide==4)
+            {
+                if(!Introducing && (!destination || !destination.gameObject.activeSelf)) return false;
+                Vector3 point=Introducing?residents[Guide-8].Head.position+Vector3.up*.045f:
+                    destination.position+Vector3.up*.12f;
+                if(!ProjectBadge(r,point,out var badge,out from,out to)) return false;
+                guideBadge.anchoredPosition=new Vector2(badge.x,-badge.y)/guideUnit;
+            }
+            else
+            {
+                Vector2 at;
+                if(Guide==2 || Guide==5)
+                {
+                    Rect target=Guide==2?GuideBag(r):guideRadar;
+                    at=new(target.center.x,target.yMax);
+                }
+                else if(Guide==6 && course.Count>1)
+                {
+                    var q=view.WorldToScreenPoint(PavedPoint(Vector3.MoveTowards(hero.position,course[1],1.12f)));
+                    at=new(q.x,Screen.height-q.y);
+                    if(q.z<=0 || !r.Contains(at)) return false;
+                }
+                else if(Guide==7 && AtGoal) at=Area(r,.872f,.81f,0,0).center;
+                else return false;
+                Vector2 shift=Vector2.up*(Guide is 2 or 5?h:-h);
+                from=at+shift*(.104f+.007f*Mathf.Sin(Time.unscaledTime*4));
+                to=at+shift*.012f;
+            }
+            Vector2 v=(to-from).normalized;
+            Vector2 wing=new(-v.y,v.x);
+            float head=Mathf.Min(.028f*h,Vector2.Distance(to,from)*.35f);
+            for(int i=0;i<6;i++)
+            {
+                float weight=Mathf.Max(1.75f,(i<3?.0115f:.006f)*h);
+                Vector2 a=i%3==0?from:to;
+                Vector2 delta=i%3==0?to-from:(-v+wing*(i%3==1?.76f:-.76f))*head;
+                Vector2 mid=a+delta*.5f;
+                var line=guideLines[i];
+                line.anchoredPosition=new Vector2(mid.x,-mid.y)/guideUnit;
+                line.sizeDelta=new Vector2(delta.magnitude+weight,weight)/guideUnit;
+                line.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(-delta.y,delta.x)*Mathf.Rad2Deg);
+            }
+            return true;
+        }
+
         void SyncProfile()
         {
             bool map=MapPreview || MapControls;
@@ -118,6 +181,7 @@ namespace GrowingStreet
                 Destroy(child.gameObject);
             }
             showingRestore=Time.unscaledTime<restoredUntil;
+            guideRoot=guideBadge=null;
             radarGraphic=null;
             stationLinks=null;
             canvasGuide=Guide;
@@ -397,6 +461,33 @@ namespace GrowingStreet
                 var ribbon=new Rect(radar.x,radar.y,radar.width,bar);
                 Caption(Area(ribbon,.03f,0,.70f,1),Local(level==1?"Upstairs":level==0?"Ground floor":"Outside"),.034f,Mint,arabic);
                 Caption(Area(ribbon,.76f,0,.21f,1),Local("North"),.033f,Ivory,arabic);
+            }
+            if((guide && Guide!=1) || (banner && Guide==7))
+            {
+                guideUnit=unit;
+                guideRadar=radar;
+                guideRoot=Node("Guide pointer",default);
+                parent=guideRoot;
+                for(int i=0;i<6;i++)
+                {
+                    var line=guideLines[i]=Node("Stroke",default);
+                    line.pivot=Vector2.one*.5f;
+                    var image=line.gameObject.AddComponent<Image>();
+                    image.raycastTarget=false;
+                    image.color=i<3?Ink:Sand;
+                    line.gameObject.SetActive(true);
+                }
+                if(Introducing || Guide==4)
+                {
+                    Rect box=new(0,0,bounds.height*(Introducing?.292f:.33f),bounds.height*.084f);
+                    guideBadge=Node("Guide name",box);
+                    parent=guideBadge;
+                    Tile(box,Sand,.021f);
+                    Tile(Inset(box,.004f*bounds.height),Panel,.018f);
+                    Caption(Inset(box,.007f*bounds.height),Introducing?Local(FamilyNames[Guide-8]):Local("Door"),.052f,Ivory,arabic);
+                    guideBadge.gameObject.SetActive(true);
+                }
+                parent=profileLayer;
             }
             if(guide)
             {

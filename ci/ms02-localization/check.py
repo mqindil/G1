@@ -51,6 +51,7 @@ needed.update(re.findall(r'"([^"]+)"',section("ProfileCanvas","string help=", "C
 needed.update({"Ground floor","Upstairs","Outside","Locked","Complete","View","What if?", "Go downstairs"})
 needed.update(re.findall(r'"([^"]*)"',section("StreetGuidance","string[] GuideNames=", "};"))[1:3])
 needed.update(re.findall(r'"([^"]*)"',section("StreetGuidance","string[] GuideNames=", "};"))[4:7])
+needed.update(re.findall(r'"([^"]+)"',section("StreetGuidance","string[] FamilyNames=", "};")))
 missing = needed - en.keys()
 if missing:
     raise ValueError("Untranslated lobby states " + str(missing))

@@ -357,6 +357,35 @@ namespace GrowingStreet
                 }
                 Debug.Log("[MS02] Radar geometry, route, resume and both languages passed "+inspect);
             }
+            else if(inspect==Inspection.MeetOmar)
+            {
+                for(int stage=8;stage<=10;stage++)
+                {
+                    for(int i=0;i<15;i++) yield return frame;
+                    foreach(bool rtl in new[]{false,true})
+                    {
+                        arabic=rtl;
+                        for(int i=0;i<6;i++) yield return frame;
+                        Check(rtl,2);
+                        if(Guide!=stage || !guideBadge || !guideBadge.gameObject.activeInHierarchy ||
+                            buttons.FindAll(b=>b.Target==883).Count!=1)
+                            throw new InvalidOperationException("Missing introduction "+stage);
+                        var corners=new Vector3[4];
+                        guideBadge.GetWorldCorners(corners);
+                        foreach(var c in corners)
+                            if(!Layout.Contains(new Vector2(c.x,Screen.height-c.y)))
+                                throw new InvalidOperationException("Clipped family badge "+stage);
+                        foreach(var g in guideRoot.GetComponentsInChildren<UnityEngine.UI.Graphic>())
+                            if(g.raycastTarget) throw new InvalidOperationException("Pointer intercepts input");
+                        Snap((rtl?"Ar":"En")+"Guide"+stage);
+                    }
+                    Tap(883);
+                }
+                for(int i=0;i<8;i++) yield return frame;
+                if(Guide!=11 || guideRoot || LoadStory().guide!=11)
+                    throw new InvalidOperationException("Introduction did not close");
+                Debug.Log("[MS02] Family badges, safe bounds and checkpoint passed");
+            }
             else if(inspect==Inspection.Onboarding)
             {
                 driveTest=true;
@@ -373,6 +402,8 @@ namespace GrowingStreet
                         Check(rtl,2);
                         if(stage is 5 or 6 && (!radarGraphic || radarGraphic.vertexCount<50 || buttons.Exists(b=>b.Target==4)))
                             throw new InvalidOperationException("Guided map blocked or interactive");
+                        if(stage is 2 or 4 or 5 && (!guideRoot || !guideRoot.gameObject.activeInHierarchy))
+                            throw new InvalidOperationException("Invisible guide pointer "+stage);
                         Snap((rtl?"Ar":"En")+"Guide"+stage);
                     }
                     if(stage==1)

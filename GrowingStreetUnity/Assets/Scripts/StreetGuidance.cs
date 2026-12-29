@@ -86,9 +86,20 @@ namespace GrowingStreet
         // centre of the viewport. Suppress labels for off-camera objects.
         void Identify(Rect r,Vector3 point,string name)
         {
+            if(!ProjectBadge(r,point,out var badge,out var from,out var to)) return;
+            float h=r.height;
+            Callout(from,to,h);
+            Plate(badge,Panel,Sand,.016f*h);
+            DrawText(Inset(badge,.005f*h),null,name,.043f*h,Ivory,true);
+        }
+
+        bool ProjectBadge(Rect r,Vector3 point,out Rect badge,out Vector2 from,out Vector2 to)
+        {
+            badge=default;
+            from=to=default;
             var q=view.WorldToScreenPoint(point);
             Vector2 at=new(q.x,Screen.height-q.y);
-            if(q.z<=0 || !r.Contains(at)) return;
+            if(q.z<=0 || !r.Contains(at)) return false;
             float h=r.height;
             // Keep the caption to the side of the projected model. The arrow
             // stops short of the contact point and never passes through the text.
@@ -98,12 +109,10 @@ namespace GrowingStreet
             float line=at.y<r.y+.362f*h?.137f:-.142f;
             float y=Mathf.Clamp(at.y+line*h,r.y+.231f*h,r.yMax-.246f*h);
             float x=Mathf.Clamp(at.x+side*(gap+width*.5f),r.x+width*.5f,r.xMax-width*.5f);
-            var badge=new Rect(x-width*.5f,y-.042f*h,width,.084f*h);
-            Vector2 from=new(x-side*(width*.5f+.008f*h),y);
-            Vector2 to=at+(from-at).normalized*(Introducing?.088f:.008f)*h;
-            Callout(from,to,h);
-            Plate(badge,Panel,Sand,.016f*h);
-            DrawText(Inset(badge,.005f*h),null,name,.043f*h,Ivory,true);
+            badge=new Rect(x-width*.5f,y-.042f*h,width,.084f*h);
+            from=new(x-side*(width*.5f+.008f*h),y);
+            to=at+(from-at).normalized*(Introducing?.088f:.008f)*h;
+            return true;
         }
 
         static void Stroke(Vector2 a,Vector2 b,float width,Color color)
@@ -146,7 +155,7 @@ namespace GrowingStreet
             var badge=Area(r,.32f,.022f,.36f,.107f);
             if(Introducing)
             {
-                Identify(r,residents[stage-8].Head.position+Vector3.up*.045f,FamilyNames[stage-8]);
+                if(!OverlayVisible) Identify(r,residents[stage-8].Head.position+Vector3.up*.045f,FamilyNames[stage-8]);
             }
             else if(!OverlayVisible)
             {
@@ -172,10 +181,10 @@ namespace GrowingStreet
             {
                 Rect bag=GuideBag(r);
                 if(!OverlayVisible) RoundButton(bag,3,Glyph.Bag,OpenInventory);
-                Pointer(new(bag.center.x,bag.yMax),h,1);
+                if(!OverlayVisible) Pointer(new(bag.center.x,bag.yMax),h,1);
             }
 
-            if(stage==4 && destination && destination.gameObject.activeSelf) Identify(r,destination.position+Vector3.up*.12f,"Door");
+            if(!OverlayVisible && stage==4 && destination && destination.gameObject.activeSelf) Identify(r,destination.position+Vector3.up*.12f,"Door");
             if(stage>=4 && !OverlayVisible)
                 Button(Area(r,.73f,.805f,.24f,.148f),883,null,"Next",ForwardGuide,true,Glyph.Next);
         }

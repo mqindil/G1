@@ -315,6 +315,7 @@ namespace GrowingStreet
             if(teaching)
             {
                 DrawGuide(r);
+                if(OverlayVisible) return;
                 if(Guide==5) Pointer(new(map.center.x,map.yMax),h,1);
                 else if(course.Count>1)
                 {
@@ -348,7 +349,7 @@ namespace GrowingStreet
                 Button(Area(r,.756f,.819f,.232f,.144f),884,null,"Dump",UseStory,true,Glyph.Dump);
             else if(AtGoal || NearbyScrap()>=0) Button(Area(r,.756f,.819f,.232f,.144f),8,null,WaterChoice?WaterActions[story.waterPlan]:Step==TaskId.Travel && !story.ServiceRoute?"Look":Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
             else WalkRange(new Rect(r.xMax-.27f*h,r.yMax-.115f*h,.27f*h,.115f*h));
-            if(Guide==7 && AtGoal) Pointer(Area(r,.872f,.81f,0,0).center,h);
+            if(!OverlayVisible && Guide==7 && AtGoal) Pointer(Area(r,.872f,.81f,0,0).center,h);
             DrawStick();
         }
 

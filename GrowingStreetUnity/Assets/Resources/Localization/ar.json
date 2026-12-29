@@ -663,6 +663,22 @@
     {
       "key": "Next",
       "value": "كمّل"
+    },
+    {
+      "key": "Door",
+      "value": "الباب"
+    },
+    {
+      "key": "Omar",
+      "value": "عمر"
+    },
+    {
+      "key": "Grandma",
+      "value": "تيتة"
+    },
+    {
+      "key": "Grandpa",
+      "value": "جدو"
     }
   ]
 }
