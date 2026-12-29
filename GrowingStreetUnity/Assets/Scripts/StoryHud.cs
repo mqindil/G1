@@ -11,7 +11,7 @@ namespace GrowingStreet
         internal int floorIndex;
         internal int vertexCount;
         internal Vector2 player,goal;
-        internal bool combined;
+        internal bool combined,stationMap;
         UnityEngine.UI.VertexHelper mesh;
         float factor;
 
@@ -22,7 +22,8 @@ namespace GrowingStreet
             if(!owner || !canvas) return;
             factor=1f/canvas.scaleFactor;
             mesh=vh;
-            owner.PaintMinimap(this);
+            if(stationMap) owner.PaintStationLinks(this);
+            else owner.PaintMinimap(this);
             vertexCount=vh.currentVertCount;
             mesh=null;
         }
@@ -303,7 +304,7 @@ namespace GrowingStreet
             }
             Rect map=RadarBounds(r,title,full,out int level);
             if(!teaching && !full) Hit(map,4,OpenPlan);
-            if(!OverlayVisible || !radarGraphic || teaching || full)
+            if(!OverlayVisible || !radarGraphic || full)
                 PaintRadar(map,level,h,full,null);
             if(full)
             {

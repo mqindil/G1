@@ -178,9 +178,88 @@ namespace GrowingStreet
                 }
         }
 
+        readonly RectTransform[] stationLabels=new RectTransform[12];
+        readonly Vector2[] stationCenters=new Vector2[12];
+        StreetRadar stationLinks;
+        float stationUnit;
+        bool CanvasPins=>MapControls && OverlayVisible && stationLinks;
+
+        // Align after the camera has applied the current pan and zoom. Both the
+        // label and its touch region use this same pixel position.
+        void AlignStationPins()
+        {
+            if(!CanvasPins) return;
+            var r=profileBounds;
+            float h=r.height,size=h*.099f;
+            var centre=district?Board.center:ProjectMap(new Vector3(-9,0,-4.25f));
+            float spacing=district?Board.height:h*Mathf.Max(1,mapZoom);
+            for(int i=0;i<stationLabels.Length;i++)
+            {
+                var point=centre+Callouts[i]*spacing;
+                stationCenters[i]=point;
+                var hit=Around(point,size*1.20f);
+                bool visible=hit.xMin>=r.x && hit.xMax<=r.xMax && hit.yMin>=r.y && point.y<=r.y+h*.785f;
+                for(int j=0;visible && j<overlayTargets.Count;j++)
+                    if(hit.Overlaps(overlayTargets[j].Rect)) visible=false;
+                var label=stationLabels[i];
+                if(label.gameObject.activeSelf!=visible) label.gameObject.SetActive(visible);
+                if(visible) label.anchoredPosition=new Vector2(point.x,-point.y)/stationUnit;
+            }
+            stationLinks.SetVerticesDirty();
+        }
+
+        internal void PaintStationLinks(StreetRadar surface)
+        {
+            float h=surface.chart.height;
+            if(district)
+            {
+                foreach(var leg in legs)
+                {
+                    var a=ProjectMap(leg.a);
+                    var b=ProjectMap(leg.b);
+                    surface.Line(a,b,h*.015f,Ink);
+                    surface.Line(a,b,h*.008f,leg.stop<=StationProgress?Sand:Ivory);
+                }
+            }
+            else if(routeVisible && (onMission || (inLobby && !story.Complete && story.pendingReview==0)))
+            {
+                var a=ProjectMap(hero.position);
+                foreach(var waypoint in course)
+                {
+                    var b=ProjectMap(waypoint);
+                    if((b-a).sqrMagnitude>1)
+                    {
+                        surface.Line(a,b,.010f*h,Ink);
+                        surface.Line(a,b,.0058f*h,Sand);
+                    }
+                    a=b;
+                }
+            }
+            for(int i=0;i<stationLabels.Length;i++)
+            {
+                if(!stationLabels[i].gameObject.activeSelf) continue;
+                var at=ProjectMap(StationSite(i));
+                surface.Line(at,stationCenters[i],h*.004f,Ink);
+                surface.Disk(at,h*.012f,Ink);
+                surface.Disk(at,h*.008f,Sand);
+            }
+            float size=.099f*h;
+            for(int i=0;i<stationLabels.Length;i++)
+            {
+                if(!stationLabels[i].gameObject.activeSelf) continue;
+                bool selected=i==selectedStage,done=i<StationProgress,available=i<=StationProgress;
+                var point=stationCenters[i];
+                if(selected) surface.Disk(point,size*(.648f+.032f*Mathf.Sin(Time.unscaledTime*4)),new Color(1,.78f,.38f,.58f));
+                surface.Disk(point,size*.51f,selected?Ivory:Ink);
+                surface.Disk(point,size*.472f,selected?Sand:done?Mint:available?Ivory:Panel);
+                if(!available || done) surface.Disk(point+Vector2.one*(.34f*size),size*.21f,Ink);
+            }
+        }
+
         void DrawDistrict(Rect board,Rect r)
         {
             float h=r.height;
+            if(CanvasPins) { DrawStationPins(r,board.center,board.height); return; }
             if(!OverlayVisible) Fill(Full,new Color(.97f,.89f,.72f,.37f));
             foreach(var leg in legs)
             {
@@ -198,6 +277,16 @@ namespace GrowingStreet
         void DrawStationPins(Rect r,Vector2 centre,float spacing)
         {
             float h=r.height,size=.099f*h;
+            if(CanvasPins)
+            {
+                for(int i=0;i<stationLabels.Length;i++)
+                {
+                    if(!stationLabels[i].gameObject.activeSelf) continue;
+                    int stop=i;
+                    Hit(Around(stationCenters[i],size*1.20f),100+i,()=>selectedStage=stop);
+                }
+                return;
+            }
             Vector2 Point(int i)=>centre+Callouts[i]*spacing;
             bool Visible(Vector2 p)=>p.x>=r.x+size*.60f && p.x<=r.xMax-size*.60f &&
                 p.y>=r.y+size*.60f && p.y<=r.y+h*.785f;

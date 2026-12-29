@@ -635,6 +635,34 @@
     {
       "key": "Outside",
       "value": "برّه"
+    },
+    {
+      "key": "Swipe to move",
+      "value": "اسحب عشان تتحرّك"
+    },
+    {
+      "key": "Open the bag",
+      "value": "افتح الشنطة"
+    },
+    {
+      "key": "Find the door",
+      "value": "دوّر على الباب"
+    },
+    {
+      "key": "Check the map",
+      "value": "بصّ على الخريطة"
+    },
+    {
+      "key": "Follow the path",
+      "value": "امشي على الخط الأصفر"
+    },
+    {
+      "key": "Who will get this envelope?",
+      "value": "يا ترى الظرف ده لمين؟"
+    },
+    {
+      "key": "Next",
+      "value": "كمّل"
     }
   ]
 }

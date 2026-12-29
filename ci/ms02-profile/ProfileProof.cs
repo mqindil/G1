@@ -177,6 +177,24 @@ namespace GrowingStreet
                     for(int i=0;i<5;i++) yield return frame;
                     Check(rtl,3);
                     if(mode!=ScreenMode.Map || !LiveMap) throw new InvalidOperationException("Open map failed");
+                    void CheckPinsOnCanvas()
+                    {
+                        if(!CanvasPins || stationLinks.vertexCount<20) throw new InvalidOperationException("No pin mesh");
+                        for(int k=0;k<stationLabels.Length;k++)
+                        {
+                            var root=stationLabels[k];
+                            var target=buttons.Find(b=>b.Target==100+k);
+                            if((target.Action!=null)!=root.gameObject.activeInHierarchy)
+                                throw new InvalidOperationException("Hidden pin has a button "+k);
+                            if(!root.gameObject.activeInHierarchy) continue;
+                            var text=root.GetComponentInChildren<TextMeshProUGUI>();
+                            Vector2 point=text.rectTransform.TransformPoint(text.rectTransform.rect.center);
+                            point.y=Screen.height-point.y;
+                            if(text.text!=Numbers[k] || Vector2.Distance(point,target.Rect.center)>1.1f)
+                                throw new InvalidOperationException("Label drift "+k+" at "+point+" hit "+target.Rect.center);
+                        }
+                    }
+                    CheckPinsOnCanvas();
                     Snap(prefix+"Map");
                     void SelectStop(int index)
                     {
@@ -194,6 +212,7 @@ namespace GrowingStreet
                     for(int i=0;i<5;i++) yield return frame;
                     Check(rtl,3);
                     if(!district || buttons.Exists(b=>b.Target==5)) throw new InvalidOperationException("Locked station can start");
+                    CheckPinsOnCanvas();
                     Snap(prefix+"District");
                     for(int i=11;i>=0;i--) SelectStop(i);
                     for(int i=0;i<4;i++) yield return frame;
@@ -202,6 +221,8 @@ namespace GrowingStreet
                     Tap(2);
                     for(int i=0;i<4;i++) yield return frame;
                     if(mapZoom<=1) throw new InvalidOperationException("No zoom");
+                    CheckPinsOnCanvas();
+                    Snap(prefix+"Zoom");
                     Tap(4);
                     for(int i=0;i<4;i++) yield return frame;
                     if(mapZoom!=1) throw new InvalidOperationException("No zoom reset");
@@ -335,6 +356,45 @@ namespace GrowingStreet
                         throw new InvalidOperationException("Map changed progress or settings");
                 }
                 Debug.Log("[MS02] Radar geometry, route, resume and both languages passed "+inspect);
+            }
+            else if(inspect==Inspection.Onboarding)
+            {
+                driveTest=true;
+                for(int i=0;i<10;i++) yield return frame;
+                for(int stage=1;stage<=7;stage++)
+                {
+                    for(int i=0;i<8;i++) yield return frame;
+                    if(Guide!=stage || (stage==3)!=(mode==ScreenMode.Inventory))
+                        throw new InvalidOperationException("Guide expected "+stage+" got "+Guide+" mode "+mode);
+                    foreach(bool rtl in new[]{false,true})
+                    {
+                        arabic=rtl;
+                        for(int i=0;i<4;i++) yield return frame;
+                        Check(rtl,2);
+                        if(stage is 5 or 6 && (!radarGraphic || radarGraphic.vertexCount<50 || buttons.Exists(b=>b.Target==4)))
+                            throw new InvalidOperationException("Guided map blocked or interactive");
+                        Snap((rtl?"Ar":"En")+"Guide"+stage);
+                    }
+                    if(stage==1)
+                    {
+                        testStick=Vector2.up*.72f;
+                        for(int n=0;n<180 && Guide==1;n++) yield return frame;
+                        testStick=Vector2.zero;
+                    }
+                    else if(stage==2)
+                    {
+                        Tap(3);
+                        if(Guide!=3 || mode!=ScreenMode.Inventory) throw new InvalidOperationException("Guide bag failed");
+                        Home();
+                        story=LoadStory();
+                        StartStory();
+                    }
+                    else if(stage==3) Tap(10);
+                    else if(stage<7) Tap(883);
+                }
+                driveTest=false;
+                if(LoadStory().guide!=7 || Step!=TaskId.Door) throw new InvalidOperationException("Wrong guide checkpoint");
+                Debug.Log("[MS02] Guide 1-7, backpack restart and bilingual controls passed");
             }
             else if(inspect==Inspection.StairRun)
             {

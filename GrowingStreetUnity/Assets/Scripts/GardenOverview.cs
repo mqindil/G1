@@ -91,7 +91,7 @@ namespace GrowingStreet
             Vector3 target=game?(marketTrip?StreetDetails.Stand:GardenPin):Plot;
             bool mission=onMission || (inLobby && !story.Complete && story.pendingReview==0);
             if(mission) target=Step==TaskId.Pickup && piece<0?Plot:MarkerAnchor;
-            if((mission || (game && GardenRouting)) && routeVisible)
+            if(!CanvasPins && (mission || (game && GardenRouting)) && routeVisible)
             {
                 var from=ProjectMap(hero.position);
                 for(int i=0;i<course.Count;i++)

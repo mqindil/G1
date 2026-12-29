@@ -31,13 +31,14 @@ namespace GrowingStreet
             page==LobbyPage.Inventory || page==LobbyPage.Progress || page==LobbyPage.Challenge);
         string Local(string key)=>LobbyText.Resolve(arabic,key);
 
-        // Keep world-space pins, the stick and the moving route in their existing
-        // renderer. Static Canvas controls share the same input dispatch.
+        int canvasGuide;
+        bool GuideCanvas=>mode==ScreenMode.Play && onMission && !busy &&
+            (Guide is 1 or 2 or 4 or 5 or 6 || Introducing);
         bool MissionBanner=>mode==ScreenMode.Play && onMission && !busy && !Introducing &&
             Guide is not (1 or 2 or 4 or 5 or 6);
         bool MapControls=>mode==ScreenMode.Map && (LiveMap || district);
         bool OverlayVisible=>profileLayer && profileLayer.gameObject.activeSelf && canvasMode==mode &&
-            !completionOpen && !projectOpen && (MapPreview || MapControls || MissionBanner);
+            !completionOpen && !projectOpen && (MapPreview || MapControls || MissionBanner || GuideCanvas);
         readonly System.Collections.Generic.List<HitArea> overlayTargets=new();
         (int stage,bool district,bool zoomed,int progress,bool allowed,int review) mapState;
         (string goal,int points,int deposits,int delivered,bool restored,Tool needed) missionState;
@@ -45,7 +46,9 @@ namespace GrowingStreet
         {
             bool map=MapPreview || MapControls;
             bool banner=MissionBanner;
-            if((!CanvasScreen && !map && !banner) || completionOpen || projectOpen)
+            bool guide=GuideCanvas;
+            bool drawRadar=banner || (guide && Guide is 5 or 6);
+            if((!CanvasScreen && !map && !banner && !guide) || completionOpen || projectOpen)
             {
                 if(profileLayer && profileLayer.gameObject.activeSelf)
                 {
@@ -58,18 +61,18 @@ namespace GrowingStreet
             var bounds=Layout;
             var bannerRect=Area(bounds,.339f,0,.421f,.142f);
             int level=-1;
-            Rect radar=banner?RadarBounds(bounds,bannerRect,false,out level):default;
+            Rect radar=drawRadar?RadarBounds(bounds,bannerRect,false,out level):default;
             Tool selection=inLobby?inspected:bagChoice;
             var mapNow=map?(selectedStage,district,mapZoom>1,StationProgress,CanEnterStation,story.pendingReview):default;
             var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed):default;
             if(profileLayer && profileLayer.gameObject.activeSelf && selection==canvasTool &&
                 mapState==mapNow && missionState==missionNow &&
                 canvasChecks==careChecks && bounds==profileBounds &&
-                showingRestore==(Time.unscaledTime<restoredUntil) && buttons.Count>0 && canvasMode==mode && canvasPage==page && canvasSelection==selectionTime &&
+                showingRestore==(Time.unscaledTime<restoredUntil) && (buttons.Count>0 || (guide && Guide==1)) && canvasMode==mode && canvasGuide==Guide && canvasPage==page && canvasSelection==selectionTime &&
                 profileRTL==arabic && profileGrade==pendingGrade && profileNew==profileRequired &&
-                (!banner || (radarGraphic && level==radarLevel)))
+                (!drawRadar || (radarGraphic && level==radarLevel)))
             {
-                if(banner) radarGraphic.SetVerticesDirty();
+                if(drawRadar) radarGraphic.SetVerticesDirty();
                 return;
             }
             if(!profileLayer)
@@ -116,6 +119,8 @@ namespace GrowingStreet
             }
             showingRestore=Time.unscaledTime<restoredUntil;
             radarGraphic=null;
+            stationLinks=null;
+            canvasGuide=Guide;
             overlayTargets.Clear();
             mapState=mapNow;
             missionState=missionNow;
@@ -135,12 +140,13 @@ namespace GrowingStreet
             float w=h*1.30f;
             Rect card=new(bounds.center.x-w/2,bounds.center.y-h/2,w,h);
             Rect BoxAt(float x,float y,float width,float height)=>Area(card,arabic?1-x-width:x,y,width,height);
+            Transform parent=profileLayer;
             RectTransform Node(string name,Rect r)
             {
                 var node=new GameObject(name,typeof(RectTransform));
                 node.SetActive(false);
                 var t=(RectTransform)node.transform;
-                t.SetParent(profileLayer,false);
+                t.SetParent(parent,false);
                 t.anchorMin=t.anchorMax=t.pivot=Vector2.up;
                 t.anchoredPosition=new Vector2(r.x,-r.y)/unit;
                 t.sizeDelta=r.size/unit;
@@ -372,7 +378,7 @@ namespace GrowingStreet
                 Caption(Area(rect,arabic?.04f:.223f,.04f,.737f,.92f),title,.046f,color,arabic);
                 if(action!=null) OverlayHit(rect,target,action);
             }
-            if(banner)
+            if(drawRadar)
             {
                 radarLevel=level;
                 float margin=.006f*bounds.height;
@@ -391,6 +397,40 @@ namespace GrowingStreet
                 var ribbon=new Rect(radar.x,radar.y,radar.width,bar);
                 Caption(Area(ribbon,.03f,0,.70f,1),Local(level==1?"Upstairs":level==0?"Ground floor":"Outside"),.034f,Mint,arabic);
                 Caption(Area(ribbon,.76f,0,.21f,1),Local("North"),.033f,Ivory,arabic);
+            }
+            if(guide)
+            {
+                if(!Introducing)
+                {
+                    var badge=Area(bounds,.32f,.022f,.36f,.107f);
+                    Tile(badge,Panel,.028f);
+                    Caption(Area(badge,.035f,0,.93f,1),Local(GuideNames[Guide]),.057f,Ivory,arabic);
+                }
+                if(Guide==1)
+                {
+                    var letter=Area(bounds,.27f,.815f,.51f,.141f);
+                    Tile(letter,Panel,.034f);
+                    Caption(Area(letter,arabic?.02f:.18f,.02f,.80f,.96f),Local("Who will get this envelope?"),.049f,Ivory,arabic);
+                }
+                if(Guide==2)
+                {
+                    var bag=GuideBag(bounds);
+                    Tile(bag,Sand,.08f);
+                    Mark(Inset(bag,bag.width*.22f),Glyph.Bag,Ink);
+                    OverlayHit(bag,3,OpenInventory);
+                }
+                if(Guide>=4)
+                {
+                    var next=Area(bounds,.73f,.805f,.24f,.148f);
+                    Tile(next,Sand,.041f);
+                    Caption(Area(next,arabic?.21f:.04f,.05f,.75f,.90f),Local("Next"),.057f,Ink,arabic);
+                    Mark(Area(next,arabic?.055f:.775f,.25f,.17f,.50f),Glyph.Back,Ink,!arabic);
+                    OverlayHit(next,883,ForwardGuide);
+                }
+                return;
+            }
+            if(banner)
+            {
                 var title=bannerRect;
                 Tile(title,Panel,.024f);
                 var cue=Area(title,arabic?.82f:.014f,.20f,.163f,.60f);
@@ -413,6 +453,27 @@ namespace GrowingStreet
             {
                 // IMGUI draws over ScreenSpaceOverlay. Tint the map before its controls.
                 if(district) Tile(Full,new Color(.97f,.89f,.72f,.22f),0);
+                stationUnit=unit;
+                var links=Node("Station routes",bounds);
+                stationLinks=links.gameObject.AddComponent<StreetRadar>();
+                stationLinks.owner=this;
+                stationLinks.chart=bounds;
+                stationLinks.stationMap=true;
+                stationLinks.raycastTarget=false;
+                links.gameObject.SetActive(true);
+                float pinSize=bounds.height*.099f;
+                for(int i=0;i<stationLabels.Length;i++)
+                {
+                    var group=Node("Station "+Numbers[i],new Rect(0,0,0,0));
+                    stationLabels[i]=group;
+                    parent=group;
+                    bool done=i<StationProgress,available=i<=StationProgress;
+                    Caption(Around(Vector2.zero,pinSize),Numbers[i],.060f,
+                        available || i==selectedStage?Ink:Ivory,false);
+                    if(done || !available)
+                        Mark(Around(Vector2.one*(pinSize*.34f),pinSize*.302f),done?Glyph.Check:Glyph.Lock,done?Mint:Ivory);
+                    parent=profileLayer;
+                }
                 float d=bounds.height*(district?.122f:.109f);
                 void Control(Rect box,int id,Glyph glyph,System.Action action)
                 {

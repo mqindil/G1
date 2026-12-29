@@ -635,6 +635,34 @@
     {
       "key": "Outside",
       "value": "Outside"
+    },
+    {
+      "key": "Swipe to move",
+      "value": "Swipe to move"
+    },
+    {
+      "key": "Open the bag",
+      "value": "Open the bag"
+    },
+    {
+      "key": "Find the door",
+      "value": "Find the door"
+    },
+    {
+      "key": "Check the map",
+      "value": "Check the map"
+    },
+    {
+      "key": "Follow the path",
+      "value": "Follow the path"
+    },
+    {
+      "key": "Who will get this envelope?",
+      "value": "Who will get this envelope?"
+    },
+    {
+      "key": "Next",
+      "value": "Next"
     }
   ]
 }

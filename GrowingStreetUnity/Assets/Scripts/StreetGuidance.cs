@@ -137,6 +137,8 @@ namespace GrowingStreet
             Callout(at+shift*(.104f+.007f*Mathf.Sin(Time.unscaledTime*4)),at+shift*.012f,h);
         }
 
+        static Rect GuideBag(Rect r)=>new(r.xMax-.2352f*r.height,r.y,r.height*.112f,r.height*.112f);
+
         void DrawGuide(Rect r)
         {
             int stage=Guide;
@@ -146,7 +148,7 @@ namespace GrowingStreet
             {
                 Identify(r,residents[stage-8].Head.position+Vector3.up*.045f,FamilyNames[stage-8]);
             }
-            else
+            else if(!OverlayVisible)
             {
                 Plate(badge,Panel,Edge,h*.024f);
                 DrawText(badge,null,GuideNames[stage],h*.055f,Ivory,true);
@@ -154,9 +156,9 @@ namespace GrowingStreet
             if(stage==1)
             {
                 var letter=Area(r,.27f,.815f,.51f,.141f);
-                Plate(letter,Panel,Edge,h*.025f);
+                if(!OverlayVisible) Plate(letter,Panel,Edge,h*.025f);
                 Envelope(Area(letter,arabic?.835f:.03f,.22f,.133f,.56f),false);
-                DrawText(Area(letter,arabic?.02f:.18f,.02f,.80f,.96f),null,
+                if(!OverlayVisible) DrawText(Area(letter,arabic?.02f:.18f,.02f,.80f,.96f),null,
                     "Who will get this envelope?",h*.044f,Ivory,true);
                 var centre=Area(r,.20f,.68f,0,0).center;
                 if(moveFinger<0)
@@ -168,13 +170,13 @@ namespace GrowingStreet
             }
             if(stage==2)
             {
-                Rect bag=new(r.xMax-.2352f*h,r.y,h*.112f,h*.112f);
-                RoundButton(bag,3,Glyph.Bag,OpenInventory);
+                Rect bag=GuideBag(r);
+                if(!OverlayVisible) RoundButton(bag,3,Glyph.Bag,OpenInventory);
                 Pointer(new(bag.center.x,bag.yMax),h,1);
             }
 
             if(stage==4 && destination && destination.gameObject.activeSelf) Identify(r,destination.position+Vector3.up*.12f,"Door");
-            if(stage>=4)
+            if(stage>=4 && !OverlayVisible)
                 Button(Area(r,.73f,.805f,.24f,.148f),883,null,"Next",ForwardGuide,true,Glyph.Next);
         }
 

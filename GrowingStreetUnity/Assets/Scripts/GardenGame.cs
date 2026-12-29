@@ -758,6 +758,7 @@ namespace GrowingStreet
             {
                 hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
                 PositionOverview();
+                AlignStationPins();
                 hamza.GroundShade();
                 UpdateWorldMood();
                 return;
