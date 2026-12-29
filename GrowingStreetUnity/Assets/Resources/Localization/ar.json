@@ -619,6 +619,22 @@
     {
       "key": "Mission 01",
       "value": "المهمة الأولى"
+    },
+    {
+      "key": "North",
+      "value": "ش"
+    },
+    {
+      "key": "Upstairs",
+      "value": "فوق"
+    },
+    {
+      "key": "Ground floor",
+      "value": "الدور الأرضي"
+    },
+    {
+      "key": "Outside",
+      "value": "برّه"
     }
   ]
 }

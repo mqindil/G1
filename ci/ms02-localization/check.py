@@ -48,7 +48,7 @@ needed.update(re.findall(r'Local\("([^"@]+)"\)', screen))
 needed.update(re.findall(r'@([A-Za-z ]+)=', screen))
 needed.update({"Trowel", "Seeds", "Water left", "Herbs"})
 needed.update(re.findall(r'"([^"]+)"',section("ProfileCanvas","string help=", "Caption(Area(box")))
-needed.update({"Locked","Complete","View","What if?", "Go downstairs"})
+needed.update({"Ground floor","Upstairs","Outside","Locked","Complete","View","What if?", "Go downstairs"})
 missing = needed - en.keys()
 if missing:
     raise ValueError("Untranslated lobby states " + str(missing))

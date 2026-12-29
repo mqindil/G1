@@ -619,6 +619,22 @@
     {
       "key": "Mission 01",
       "value": "Mission 01"
+    },
+    {
+      "key": "North",
+      "value": "N"
+    },
+    {
+      "key": "Upstairs",
+      "value": "Upstairs"
+    },
+    {
+      "key": "Ground floor",
+      "value": "Ground floor"
+    },
+    {
+      "key": "Outside",
+      "value": "Outside"
     }
   ]
 }

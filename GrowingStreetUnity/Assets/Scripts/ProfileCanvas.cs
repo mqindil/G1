@@ -22,6 +22,8 @@ namespace GrowingStreet
         float canvasSelection;
         float restoredUntil;
         bool showingRestore;
+        StreetRadar radarGraphic;
+        int radarLevel;
         Tool canvasTool;
         int canvasChecks;
         bool CanvasScreen=>mode is ScreenMode.Language or ScreenMode.Inventory or ScreenMode.Journal || Dashboard;
@@ -54,6 +56,9 @@ namespace GrowingStreet
             }
             if(profileUnavailable) return;
             var bounds=Layout;
+            var bannerRect=Area(bounds,.339f,0,.421f,.142f);
+            int level=-1;
+            Rect radar=banner?RadarBounds(bounds,bannerRect,false,out level):default;
             Tool selection=inLobby?inspected:bagChoice;
             var mapNow=map?(selectedStage,district,mapZoom>1,StationProgress,CanEnterStation,story.pendingReview):default;
             var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed):default;
@@ -61,7 +66,12 @@ namespace GrowingStreet
                 mapState==mapNow && missionState==missionNow &&
                 canvasChecks==careChecks && bounds==profileBounds &&
                 showingRestore==(Time.unscaledTime<restoredUntil) && buttons.Count>0 && canvasMode==mode && canvasPage==page && canvasSelection==selectionTime &&
-                profileRTL==arabic && profileGrade==pendingGrade && profileNew==profileRequired) return;
+                profileRTL==arabic && profileGrade==pendingGrade && profileNew==profileRequired &&
+                (!banner || (radarGraphic && level==radarLevel)))
+            {
+                if(banner) radarGraphic.SetVerticesDirty();
+                return;
+            }
             if(!profileLayer)
             {
                 var latin=Resources.Load<Font>("Baloo2");
@@ -105,6 +115,7 @@ namespace GrowingStreet
                 Destroy(child.gameObject);
             }
             showingRestore=Time.unscaledTime<restoredUntil;
+            radarGraphic=null;
             overlayTargets.Clear();
             mapState=mapNow;
             missionState=missionNow;
@@ -363,7 +374,24 @@ namespace GrowingStreet
             }
             if(banner)
             {
-                var title=Area(bounds,.339f,0,.421f,.142f);
+                radarLevel=level;
+                float margin=.006f*bounds.height;
+                Tile(radar,Ink,.021f);
+                float bar=.047f*bounds.height;
+                var chart=Inset(radar,margin);
+                chart.yMin=radar.y+bar;
+                Tile(chart,ColorOf("174341"),.012f);
+                var layer=Node("Live minimap",chart);
+                radarGraphic=layer.gameObject.AddComponent<StreetRadar>();
+                radarGraphic.owner=this;
+                radarGraphic.floorIndex=level;
+                radarGraphic.chart=chart;
+                radarGraphic.raycastTarget=false;
+                layer.gameObject.SetActive(true);
+                var ribbon=new Rect(radar.x,radar.y,radar.width,bar);
+                Caption(Area(ribbon,.03f,0,.70f,1),Local(level==1?"Upstairs":level==0?"Ground floor":"Outside"),.034f,Mint,arabic);
+                Caption(Area(ribbon,.76f,0,.21f,1),Local("North"),.033f,Ivory,arabic);
+                var title=bannerRect;
                 Tile(title,Panel,.024f);
                 var cue=Area(title,arabic?.82f:.014f,.20f,.163f,.60f);
                 if(Needed==Tool.Hand) Mark(cue,WaterChoice?Glyph.Duo:Glyph.Map,Sand);

@@ -2,6 +2,78 @@ using UnityEngine;
 
 namespace GrowingStreet
 {
+    // Runtime-only uGUI geometry. One mesh for the floor, route and moving
+    // markers. Coordinates are the same top-left pixels as the touch handler.
+    internal sealed class StreetRadar : UnityEngine.UI.Graphic
+    {
+        internal GardenGame owner;
+        internal Rect chart;
+        internal int floorIndex;
+        internal int vertexCount;
+        internal Vector2 player,goal;
+        internal bool combined;
+        UnityEngine.UI.VertexHelper mesh;
+        float factor;
+
+        protected override void OnPopulateMesh(UnityEngine.UI.VertexHelper vh)
+        {
+            vh.Clear();
+            vertexCount=0;
+            if(!owner || !canvas) return;
+            factor=1f/canvas.scaleFactor;
+            mesh=vh;
+            owner.PaintMinimap(this);
+            vertexCount=vh.currentVertCount;
+            mesh=null;
+        }
+
+        void Vertex(Vector2 p,Color tint)
+        {
+            var q=(p-chart.position)*factor;
+            mesh.AddVert(new Vector3(q.x,-q.y,0),tint,Vector2.zero);
+        }
+        void Quad(Vector2 a,Vector2 b,Vector2 c,Vector2 d,Color tint)
+        {
+            int n=mesh.currentVertCount;
+            Vertex(a,tint); Vertex(b,tint); Vertex(c,tint); Vertex(d,tint);
+            mesh.AddTriangle(n,n+1,n+2);
+            mesh.AddTriangle(n,n+2,n+3);
+        }
+        internal void RectFill(Rect r,Color tint)
+        {
+            Quad(r.min,new Vector2(r.xMax,r.yMin),r.max,new Vector2(r.xMin,r.yMax),tint);
+        }
+        internal void Line(Vector2 a,Vector2 b,float width,Color tint)
+        {
+            var v=b-a;
+            if(v.sqrMagnitude<.01f) return;
+            v=v.normalized*(width*.5f);
+            Vector2 side=new(-v.y,v.x);
+            Quad(a-v-side,b+v-side,b+v+side,a-v+side,tint);
+        }
+        internal void Disk(Vector2 center,float radius,Color tint)
+        {
+            int first=mesh.currentVertCount;
+            Vertex(center,tint);
+            const int count=20;
+            for(int i=0;i<count;i++)
+            {
+                float t=i*(Mathf.PI*2/count);
+                Vertex(center+new Vector2(Mathf.Cos(t),Mathf.Sin(t))*radius,tint);
+                if(i>0) mesh.AddTriangle(first,first+i,first+i+1);
+            }
+            mesh.AddTriangle(first,first+count,first+1);
+        }
+        internal void Arrow(Vector2 at,Vector3 facing,float size,Color tint)
+        {
+            Vector2 f=new Vector2(facing.x,-facing.z).normalized;
+            Vector2 right=new(-f.y,f.x);
+            var basePoint=at-f*(size*.71f);
+            Quad(at+f*size,basePoint+right*(size*.72f),at-f*(size*.36f),
+                basePoint-right*(size*.72f),tint);
+        }
+    }
+
     public sealed partial class GardenGame
     {
         readonly MissionLedger recap=new();
@@ -229,11 +301,64 @@ namespace GrowingStreet
                 DrawText(Area(score,.354f,0,.56f,1),null,story.Points.ToString(),h*.039f,Ivory,true);
             }
             }
+            Rect map=RadarBounds(r,title,full,out int level);
+            if(!teaching && !full) Hit(map,4,OpenPlan);
+            if(!OverlayVisible || !radarGraphic || teaching || full)
+                PaintRadar(map,level,h,full,null);
+            if(full)
+            {
+                var hint=Area(r,.70f,.77f,.28f,.124f);
+                Button(hint,6,"resume_adventure","Resume",Resume,true,Glyph.Play);
+                return;
+            }
+            if(teaching)
+            {
+                DrawGuide(r);
+                if(Guide==5) Pointer(new(map.center.x,map.yMax),h,1);
+                else if(course.Count>1)
+                {
+                    var q=view.WorldToScreenPoint(PavedPoint(Vector3.MoveTowards(hero.position,course[1],1.12f)));
+                    if(q.z>0 && r.Contains(new Vector2(q.x,Screen.height-q.y))) Pointer(new(q.x,Screen.height-q.y),h);
+                }
+                return;
+            }
+            GuidanceSwitch(new Rect(r.x,r.y+d*1.105f,d,d));
+            RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
+            RoundButton(new Rect(r.xMax-d*2.1f,r.y,d,d),3,Glyph.Bag,OpenInventory);
+            Hit(title,5,PointRoute);
+            if(Step==TaskId.Pool || Step==TaskId.Collection)
+            {
+                var strip=Area(r,.345f,.153f,.386f,.091f);
+                Plate(strip,Panel,Edge,h*.023f);
+                Envelope(Area(strip,.033f,.21f,.122f,.58f),true);
+                DrawText(Area(strip,.17f,0,.812f,1),null,
+                    Step==TaskId.Pool?"Room to plant":"Omar's envelope",h*.041f,Mint,true);
+            }
+            if(Needed!=Tool.Hand && Needed!=tool)
+            {
+                Button(Area(r,.346f,.835f,.308f,.145f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
+                if(AtGoal || NearbyScrap()>=0) { DrawStick(); return; }
+            }
+            int metres=WalkMetres();
+            if(metres!=lastMetres) { lastMetres=metres; rangeLabel=metres<=5?"Near":"Far"; }
+            if(WaterChoice && story.waterPlan==3 && AtGoal && !AdultReady)
+                DrawText(Area(r,.756f,.819f,.232f,.144f),null,"Wait for Grandpa",.046f*h,Sand,true);
+            else if(story.AtRiverBranch && AtGoal)
+                Button(Area(r,.756f,.819f,.232f,.144f),884,null,"Dump",UseStory,true,Glyph.Dump);
+            else if(AtGoal || NearbyScrap()>=0) Button(Area(r,.756f,.819f,.232f,.144f),8,null,WaterChoice?WaterActions[story.waterPlan]:Step==TaskId.Travel && !story.ServiceRoute?"Look":Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
+            else WalkRange(new Rect(r.xMax-.27f*h,r.yMax-.115f*h,.27f*h,.115f*h));
+            if(Guide==7 && AtGoal) Pointer(Area(r,.872f,.81f,0,0).center,h);
+            DrawStick();
+        }
+
+        Rect RadarBounds(Rect r,Rect title,bool full,out int level)
+        {
+            float h=r.height,d=h*.112f;
             Vector3 local=hero.position-Bedroom.Origin;
             bool upper=local.y>Bedroom.Rise*.5f;
             bool indoors=Mathf.Abs(local.x)<4.12f && local.z>=-2.96f &&
                 local.z<(upper?5.86f:2.18f);
-            bool floorPlan=indoors || !full;
+            level=indoors?(upper?1:0):-1;
             float size=Mathf.Min(h*.316f,r.width*.329f-d*1.11f);
             Rect map=new(r.x+d*1.10f,r.y,size,size);
             if(indoors)
@@ -241,6 +366,27 @@ namespace GrowingStreet
                 if(full) map=Around(Area(r,.35f,.502f,0,0).center,Mathf.Min(.925f*h,r.width*.55f));
                 map.width=Mathf.Min(map.width*(upper?.986f:1.16f),title.x-map.x-.012f*h);
                 if(!upper) map.height*=.78f;
+            }
+            return map;
+        }
+
+        internal void PaintMinimap(StreetRadar surface)
+            =>PaintRadar(surface.chart,surface.floorIndex,profileBounds.height,false,surface);
+
+        void PaintRadar(Rect map,int level,float h,bool full,StreetRadar surface)
+        {
+            bool indoors=level>=0,upper=level==1,floorPlan=indoors || !full;
+            // Keep the teaching overlay and the fallback on the same projection.
+            void Fill(Rect box,Color tint,float radius)
+            {
+                if(!surface) GardenGame.Fill(box,tint,radius);
+                else if(Mathf.Abs(box.width-box.height)<.01f && radius>=box.width*.45f) surface.Disk(box.center,box.width*.5f,tint);
+                else surface.RectFill(box,tint);
+            }
+            void Stroke(Vector2 a,Vector2 b,float width,Color tint)
+            {
+                if(surface) surface.Line(a,b,width,tint);
+                else GardenGame.Stroke(a,b,width,tint);
             }
             var o=Bedroom.Origin;
             var centre=indoors?new Vector2(o.x,o.z+(upper?1.37f:-.28f)):new Vector2(Mathf.Clamp(hero.position.x,-13,3),Mathf.Clamp(hero.position.z,-10,6));
@@ -252,15 +398,14 @@ namespace GrowingStreet
             {
                 if(!floorPlan) return ProjectMap(v);
                 var q=Project(v.x,v.z);
-                float gutter=dot*4.7f;
+                float gutter=dot*(surface?5.6f:4.7f);
                 var ray=q-map.center;
                 return map.center+ray*StreetNavigation.EdgeFraction(0,0,ray.x,ray.y,
                     map.width*.5f-gutter,map.height*.5f-gutter);
             }
             if(floorPlan)
             {
-                Plate(map,Panel,Edge,.022f*h);
-                if(!teaching && !full) Hit(map,4,OpenPlan);
+                if(!surface) Plate(map,Panel,Edge,.022f*h);
                 // Clip the two ends independently so a large footprint at
                 // the chart edge cannot extend beyond the rounded plate.
                 void Block(float x,float z,float w,float depth,Color tone)
@@ -386,7 +531,7 @@ namespace GrowingStreet
             }
             // A long clear run can span the doorway. Clip it at the
             // threshold instead of labelling its indoor start as stairs.
-            Vector2 exit=Project(o.x,o.z+1.92f);
+            Vector2 exit=Radar(o+Vector3.forward*1.92f);
             if(Guide==6 || (Guide!=5 && routeVisible))
             {
                 Vector2 previous=Radar(hero.position);
@@ -400,7 +545,7 @@ namespace GrowingStreet
                         var delta=raw-previous;
                         var origin=previous-map.center;
                         end=previous+delta*StreetNavigation.EdgeFraction(origin.x,origin.y,delta.x,delta.y,
-                            map.width*.5f-dot*4.7f,map.height*.5f-dot*4.7f);
+                            map.width*.5f-dot*(surface?5.6f:4.7f),map.height*.5f-dot*(surface?5.6f:4.7f));
                     }
                     Stroke(previous,end,dot*2.08f,Ink);
                     Stroke(previous,end,dot*1.27f,Sand);
@@ -422,8 +567,24 @@ namespace GrowingStreet
             var p=Radar(hero.position);
             bool transfer=visibleCount>0 && visibleCount<course.Count;
             var target=Around(exitsHome?exit:Radar(transfer?course[visibleCount-1]:MarkerAnchor),dot*7.16f);
-            Plate(target,Sand,Ink,target.width/2);
-            if(transfer && !exitsHome)
+            if(surface)
+            {
+                surface.player=p;
+                surface.goal=target.center;
+                surface.combined=(p-target.center).sqrMagnitude<dot*dot*100;
+                if(surface.combined)
+                {
+                    surface.Disk(p,dot*5.4f,Ink);
+                    surface.Disk(p,dot*4.87f,Sand);
+                }
+                else
+                {
+                    surface.Disk(target.center,dot*4.36f,Ink);
+                    surface.Disk(target.center,dot*3.75f,Sand);
+                }
+            }
+            else Plate(target,Sand,Ink,target.width/2);
+            if((!surface || !surface.combined) && transfer && !exitsHome)
             {
                 Vector2 start=target.center-new Vector2(dot*1.67f,-dot);
                 for(int i=0;i<3;i++)
@@ -434,8 +595,15 @@ namespace GrowingStreet
                     Stroke(corner,start,dot*.62f,Ink);
                 }
             }
-            else DrawText(target,null,"X",target.height*.88f,Ink,true);
-            if(floorPlan)
+            else if(surface && !surface.combined)
+            {
+                var cross=new Vector2(dot*1.45f,dot*1.45f);
+                Stroke(target.center-cross,target.center+cross,dot*.94f,Ink);
+                cross.x=-cross.x;
+                Stroke(target.center-cross,target.center+cross,dot*.94f,Ink);
+            }
+            else if(!surface) DrawText(target,null,"X",target.height*.88f,Ink,true);
+            if(!surface && floorPlan)
             {
                 float unit=(full?.051f:.035f)*h;
                 var north=new Rect(map.xMax-unit*1.22f,map.y+unit*.18f,unit,unit);
@@ -448,51 +616,13 @@ namespace GrowingStreet
                     DrawText(floor,null,upper?"UP":"G",unit*.75f,Mint,true);
                 }
             }
-            DrawHeading(p,dot*4.16f);
-            if(full)
+            if(surface)
             {
-                var hint=Area(r,.70f,.77f,.28f,.124f);
-                Button(hint,6,"resume_adventure","Resume",Resume,true,Glyph.Play);
-                return;
+                surface.Arrow(p,hero.forward,dot*4.35f,Ink);
+                surface.Arrow(p,hero.forward,dot*3.42f,Ivory);
+                surface.Arrow(p,hero.forward,dot*2.45f,new Color(.02f,.76f,.72f));
             }
-            if(teaching)
-            {
-                DrawGuide(r);
-                if(Guide==5) Pointer(new(map.center.x,map.yMax),h,1);
-                else if(course.Count>1)
-                {
-                    var q=view.WorldToScreenPoint(PavedPoint(Vector3.MoveTowards(hero.position,course[1],1.12f)));
-                    if(q.z>0 && r.Contains(new Vector2(q.x,Screen.height-q.y))) Pointer(new(q.x,Screen.height-q.y),h);
-                }
-                return;
-            }
-            GuidanceSwitch(new Rect(r.x,r.y+d*1.105f,d,d));
-            RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
-            RoundButton(new Rect(r.xMax-d*2.1f,r.y,d,d),3,Glyph.Bag,OpenInventory);
-            Hit(title,5,PointRoute);
-            if(Step==TaskId.Pool || Step==TaskId.Collection)
-            {
-                var strip=Area(r,.345f,.153f,.386f,.091f);
-                Plate(strip,Panel,Edge,h*.023f);
-                Envelope(Area(strip,.033f,.21f,.122f,.58f),true);
-                DrawText(Area(strip,.17f,0,.812f,1),null,
-                    Step==TaskId.Pool?"Room to plant":"Omar's envelope",h*.041f,Mint,true);
-            }
-            if(Needed!=Tool.Hand && Needed!=tool)
-            {
-                Button(Area(r,.346f,.835f,.308f,.145f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
-                if(AtGoal || NearbyScrap()>=0) { DrawStick(); return; }
-            }
-            int metres=WalkMetres();
-            if(metres!=lastMetres) { lastMetres=metres; rangeLabel=metres<=5?"Near":"Far"; }
-            if(WaterChoice && story.waterPlan==3 && AtGoal && !AdultReady)
-                DrawText(Area(r,.756f,.819f,.232f,.144f),null,"Wait for Grandpa",.046f*h,Sand,true);
-            else if(story.AtRiverBranch && AtGoal)
-                Button(Area(r,.756f,.819f,.232f,.144f),884,null,"Dump",UseStory,true,Glyph.Dump);
-            else if(AtGoal || NearbyScrap()>=0) Button(Area(r,.756f,.819f,.232f,.144f),8,null,WaterChoice?WaterActions[story.waterPlan]:Step==TaskId.Travel && !story.ServiceRoute?"Look":Step==TaskId.Travel && story.ServiceRoute?(story.delivered==3?"Call":"Deliver"):Actions[(int)Step],UseStory,true);
-            else WalkRange(new Rect(r.xMax-.27f*h,r.yMax-.115f*h,.27f*h,.115f*h));
-            if(Guide==7 && AtGoal) Pointer(Area(r,.872f,.81f,0,0).center,h);
-            DrawStick();
+            else DrawHeading(p,dot*4.16f);
         }
 
         void PointRoute()=>RouteToGoal(true);

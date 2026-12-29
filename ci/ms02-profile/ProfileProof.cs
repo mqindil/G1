@@ -48,6 +48,18 @@ namespace GrowingStreet
                 Pointer(80,hit.Rect.center,TouchPhase.Began);
                 Pointer(80,hit.Rect.center,TouchPhase.Ended);
             }
+            void CheckRadar(int floor)
+            {
+                var radar=radarGraphic;
+                if(!radar || !radar.isActiveAndEnabled || radar.floorIndex!=floor ||
+                    radar.vertexCount<50 || radar.vertexCount>=64000 || radar.raycastTarget ||
+                    !radar.chart.Contains(radar.player) || !radar.chart.Contains(radar.goal))
+                    throw new InvalidOperationException("Radar bounds, geometry or floor failed "+inspect);
+                var hit=buttons.Find(b=>b.Target==4);
+                if(hit.Action==null || !hit.Rect.Contains(radar.chart.center) ||
+                    buttons.FindAll(b=>b.Target==4).Count!=1)
+                    throw new InvalidOperationException("Radar hit mismatch");
+            }
             void Check(bool rtl,int grade)
             {
                 if(!profileLayer || !profileLayer.gameObject.activeSelf || arabic!=rtl || pendingGrade!=grade)
@@ -257,6 +269,8 @@ namespace GrowingStreet
                         for(int i=0;i<4;i++) yield return frame;
                         Check(rtl,2);
                         if(!MissionBanner || !OverlayVisible) throw new InvalidOperationException("No task panel");
+                        CheckRadar(-1);
+                        if(!radarGraphic.combined) throw new InvalidOperationException("Overlapping goal not merged");
                         Snap(rtl?"ArHud":"EnHud");
                         Tap(4);
                         for(int i=0;i<4;i++) yield return frame;
@@ -290,6 +304,37 @@ namespace GrowingStreet
                 if(mode!=ScreenMode.Play || tool!=(mission?Tool.Hand:Tool.Seed))
                     throw new InvalidOperationException("Wrong equipped tool "+tool);
                 Debug.Log("[MS02] Equip and resume passed "+label);
+            }
+            else if(inspect is Inspection.Bedroom or Inspection.Kitchen or Inspection.NileWalk)
+            {
+                for(int i=0;i<24;i++) yield return frame;
+                string original=JsonUtility.ToJson(story);
+                int floor=inspect==Inspection.Bedroom?1:inspect==Inspection.Kitchen?0:-1;
+                foreach(bool rtl in new[]{false,true})
+                {
+                    arabic=rtl;
+                    for(int i=0;i<5;i++) yield return frame;
+                    Check(rtl,2);
+                    CheckRadar(floor);
+                    var radar=radarGraphic;
+                    Snap((rtl?"Ar":"En")+inspect);
+                    bool before=routeVisible;
+                    Tap(885);
+                    for(int i=0;i<3;i++) yield return frame;
+                    if(routeVisible==before || radarGraphic!=radar) throw new InvalidOperationException("Radar route toggle");
+                    CheckRadar(floor);
+                    Tap(885);
+                    for(int i=0;i<3;i++) yield return frame;
+                    Tap(4);
+                    for(int i=0;i<4;i++) yield return frame;
+                    if(mode!=ScreenMode.GardenMap || profileLayer.gameObject.activeSelf) throw new InvalidOperationException("Radar did not close");
+                    Tap(1);
+                    for(int i=0;i<5;i++) yield return frame;
+                    CheckRadar(floor);
+                    if(mode!=ScreenMode.Play || routeVisible!=before || original!=JsonUtility.ToJson(story))
+                        throw new InvalidOperationException("Map changed progress or settings");
+                }
+                Debug.Log("[MS02] Radar geometry, route, resume and both languages passed "+inspect);
             }
             else if(inspect==Inspection.StairRun)
             {
