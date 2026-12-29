@@ -679,6 +679,26 @@
     {
       "key": "Grandpa",
       "value": "Grandpa"
+    },
+    {
+      "key": "Tap the hand",
+      "value": "Tap the hand"
+    },
+    {
+      "key": "Tap the grabber",
+      "value": "Tap the grabber"
+    },
+    {
+      "key": "Tap the trowel",
+      "value": "Tap the trowel"
+    },
+    {
+      "key": "Tap the fig sapling",
+      "value": "Tap the fig sapling"
+    },
+    {
+      "key": "Tap the watering can",
+      "value": "Tap the watering can"
     }
   ]
 }

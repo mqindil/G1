@@ -324,6 +324,34 @@ namespace GrowingStreet
                 yield return frame;
                 if(mode!=ScreenMode.Play || tool!=(mission?Tool.Hand:Tool.Seed))
                     throw new InvalidOperationException("Wrong equipped tool "+tool);
+                if(mission)
+                {
+                    var before=JsonUtility.ToJson(story);
+                    foreach(bool rtl in new[]{true,false})
+                    {
+                        arabic=rtl;
+                        for(int i=0;i<5;i++) yield return frame;
+                        Check(rtl,2);
+                        if(Needed!=Tool.Trowel || !OverlayVisible || buttons.FindAll(b=>b.Target==7).Count!=1 ||
+                            !overlayTargets.Exists(b=>b.Target==7))
+                            throw new InvalidOperationException("Expected one backpack prompt");
+                        Snap(rtl?"ArPrompt":"EnPrompt");
+                        Tap(7);
+                        for(int i=0;i<5;i++) yield return frame;
+                        Check(rtl,2);
+                        if(mode!=ScreenMode.Inventory || buttons.FindAll(b=>b.Target==12).Count!=1)
+                            throw new InvalidOperationException("Missing trowel in mission bag");
+                        Snap(rtl?"ArToolHint":"EnToolHint");
+                        Tap(rtl?1:12);
+                        for(int i=0;i<100 && busy;i++) yield return frame;
+                        for(int i=0;i<4;i++) yield return frame;
+                        if(mode!=ScreenMode.Play || tool!=(rtl?Tool.Hand:Tool.Trowel) ||
+                            buttons.Exists(b=>b.Target==7)!=rtl || before!=JsonUtility.ToJson(story))
+                            throw new InvalidOperationException("Stale prompt, wrong tool or changed mission");
+                    }
+                    Snap("EnToolReady");
+                    Debug.Log("[MS02] Bilingual tool hint, back, equip and prompt removal passed");
+                }
                 Debug.Log("[MS02] Equip and resume passed "+label);
             }
             else if(inspect is Inspection.Bedroom or Inspection.Kitchen or Inspection.FarCurb)

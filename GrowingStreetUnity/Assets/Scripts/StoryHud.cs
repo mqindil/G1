@@ -338,7 +338,7 @@ namespace GrowingStreet
             }
             if(Needed!=Tool.Hand && Needed!=tool)
             {
-                Button(Area(r,.346f,.835f,.308f,.145f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
+                if(!OverlayVisible) Button(Area(r,.346f,.835f,.308f,.145f),7,null,"Open the bag",OpenInventory,true,Glyph.Bag);
                 if(AtGoal || NearbyScrap()>=0) { DrawStick(); return; }
             }
             int metres=WalkMetres();

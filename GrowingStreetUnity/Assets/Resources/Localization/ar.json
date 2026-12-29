@@ -679,6 +679,26 @@
     {
       "key": "Grandpa",
       "value": "جدو"
+    },
+    {
+      "key": "Tap the hand",
+      "value": "دوس على الإيد"
+    },
+    {
+      "key": "Tap the grabber",
+      "value": "دوس على الملقاط"
+    },
+    {
+      "key": "Tap the trowel",
+      "value": "دوس على الجاروف"
+    },
+    {
+      "key": "Tap the fig sapling",
+      "value": "دوس على شتلة التين"
+    },
+    {
+      "key": "Tap the watering can",
+      "value": "دوس على رشّاشة الميّه"
     }
   ]
 }

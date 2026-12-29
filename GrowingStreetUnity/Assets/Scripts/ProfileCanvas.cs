@@ -66,6 +66,8 @@ namespace GrowingStreet
                 Vector3 point=Introducing?residents[Guide-8].Head.position+Vector3.up*.045f:
                     destination.position+Vector3.up*.12f;
                 if(!ProjectBadge(r,point,out var badge,out from,out to)) return false;
+                // The door already carries a large world arrow. End the leader short of its outline.
+                if(Guide==4) to=Vector2.MoveTowards(to,from,Mathf.Min(.082f*h,Vector2.Distance(from,to)*.48f));
                 guideBadge.anchoredPosition=new Vector2(badge.x,-badge.y)/guideUnit;
             }
             else
@@ -377,7 +379,14 @@ namespace GrowingStreet
                 }
                 if(onMission)
                 {
-                    string help=Guide==3?"Tap a tool":!story.HasGrabber?"Collect tools at the nursery":
+                    string help=Guide==3?"Tap the hand":Needed!=tool && CanEquip(Needed) && Needed!=Tool.Hand?
+                        Needed switch
+                        {
+                            Tool.Grabber=>"Tap the grabber",
+                            Tool.Trowel=>"Tap the trowel",
+                            Tool.Sapling=>"Tap the fig sapling",
+                            _=>"Tap the watering can"
+                        }:!story.HasGrabber?"Collect tools at the nursery":
                         Step<=TaskId.Sort?"Gloves on":Step==TaskId.Irrigate?"Clean water 1/1":"Clean water 0/1";
                     Caption(Area(box,.04f,.768f,.92f,.16f),Local(help),.051f,Mint,arabic);
                     return;
@@ -522,6 +531,8 @@ namespace GrowingStreet
             }
             if(banner)
             {
+                if(Needed!=Tool.Hand && Needed!=tool)
+                    MapButton(Area(bounds,.346f,.835f,.308f,.145f),7,Local("Open the bag"),Glyph.Bag,true,OpenInventory);
                 var title=bannerRect;
                 Tile(title,Panel,.024f);
                 var cue=Area(title,arabic?.82f:.014f,.20f,.163f,.60f);
