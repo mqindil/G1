@@ -305,7 +305,7 @@ namespace GrowingStreet
                     throw new InvalidOperationException("Wrong equipped tool "+tool);
                 Debug.Log("[MS02] Equip and resume passed "+label);
             }
-            else if(inspect is Inspection.Bedroom or Inspection.Kitchen or Inspection.NileWalk)
+            else if(inspect is Inspection.Bedroom or Inspection.Kitchen or Inspection.FarCurb)
             {
                 for(int i=0;i<24;i++) yield return frame;
                 string original=JsonUtility.ToJson(story);

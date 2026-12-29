@@ -4,7 +4,7 @@ from PIL import Image
 out=Path("player-proof")
 out.mkdir(exist_ok=True)
 errors=[]
-for scene,w,h in [('FirstProfile',1280,720),('FirstProfile',960,720),('FirstProfile',1600,720),('MapReturn',1280,720),('FullInventory',1280,720),('Dig',1280,720),('Bedroom',960,720),('Bedroom',1280,720),('Kitchen',1280,720),('NileWalk',1600,720),('NileWalk',1280,720),('Staircase',1280,720),('StairRun',768,432)]:
+for scene,w,h in [('FirstProfile',1280,720),('FirstProfile',960,720),('FirstProfile',1600,720),('MapReturn',1280,720),('FullInventory',1280,720),('Dig',1280,720),('Bedroom',960,720),('Bedroom',1280,720),('Kitchen',1280,720),('FarCurb',1600,720),('FarCurb',1280,720),('Staircase',1280,720),('StairRun',768,432)]:
     name=scene+str(w)
     home=Path("profiles",name).resolve()
     home.mkdir(parents=True)
