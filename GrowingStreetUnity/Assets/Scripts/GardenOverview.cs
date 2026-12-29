@@ -59,11 +59,15 @@ namespace GrowingStreet
             if(Clearance(site)>=gap*gap) return site;
             Vector2 best=site;
             float score=0;
-            for(int i=0;i<8;i++)
+            // Near a corner two nearby markers can block every inward direction
+            // on the first ring. Try two more distances before taking the widest gap.
+            for(int i=0;i<24;i++)
             {
-                float angle=i*Mathf.PI*.25f;
-                var point=site+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(1.34f*d);
-                if(!field.Contains(point)) continue;
+                float angle=(i%8)*Mathf.PI*.25f;
+                float radius=d*(1.34f+.87f*(i/8));
+                var point=site+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius;
+                point.x=Mathf.Clamp(point.x,field.xMin+1,field.xMax-1);
+                point.y=Mathf.Clamp(point.y,field.yMin+1,field.yMax-1);
                 float space=Clearance(point);
                 if(space>score) { score=space; best=point; }
                 if(space>=gap*gap) break;

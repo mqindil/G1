@@ -155,6 +155,11 @@ namespace GrowingStreet
                         if(!field.Contains(number) || Mathf.Min((number-site).magnitude,(number-goal).magnitude)<diameter*.89f)
                             throw new InvalidOperationException("Preview number covered");
                     }
+                    var corner=field.max;
+                    var obstacle=corner-Vector2.one*(diameter*.95f);
+                    var moved=PreviewNumber(field,corner,corner,obstacle,diameter);
+                    if(!field.Contains(moved) || Mathf.Min((moved-obstacle).magnitude,(moved-corner).magnitude)<diameter*.89f)
+                        throw new InvalidOperationException("Corner marker covered");
                     Snap(prefix+"Preview");
                     Tap(4);
                     for(int i=0;i<5;i++) yield return frame;
