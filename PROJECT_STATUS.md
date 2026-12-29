@@ -1,6 +1,6 @@
 # Zar3a / Our Growing Street · 29 Dec 2026
 
-**Current — MS-02, GATE-02 open.** Owner confirmed the MS-01 APK opens and requested progression. [GATE-01 accepted](docs/ms-01-report.md). [Storage batch, tests and remaining device checks](docs/ms-02-save.md). [Profile, lobby and stair footage](docs/ms-02-profile.md) from the Linux player with synthetic input. [Draft PR 2](https://github.com/mqindil/G1/pull/2) on feature/zar3a-ms02 from bf33c6b. [Inventory and journal](docs/ms-02-inventory.md) now use bilingual uGUI. Map and HUD migration, Android verification and owner acceptance remain open. No new APK. The installed MS-01 build excludes these changes. V4 and Appendix A govern the next steps.
+**Current — MS-02, GATE-02 open.** Owner confirmed the MS-01 APK opens and requested progression. [GATE-01 accepted](docs/ms-01-report.md). [Storage batch, tests and remaining device checks](docs/ms-02-save.md). [Profile, lobby and stair footage](docs/ms-02-profile.md) from the Linux player with synthetic input. [Draft PR 2](https://github.com/mqindil/G1/pull/2) on feature/zar3a-ms02 from bf33c6b. [Inventory and journal](docs/ms-02-inventory.md) now use bilingual uGUI. [Map controls and mission banner](docs/ms-02-map.md) now use uGUI. Dynamic route, pins, minimap and some gameplay panels still use IMGUI. Android verification and owner acceptance remain open. No new APK. The installed MS-01 build excludes these changes. V4 and Appendix A govern the next steps.
 
 ## Prior status (historical)
 
