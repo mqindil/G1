@@ -359,6 +359,8 @@ namespace GrowingStreet
             }
             else if(inspect==Inspection.MeetOmar)
             {
+                // Still inspection freezes Update. Let GuideUpdate frame each new resident after Tap.
+                driveTest=true;
                 for(int stage=8;stage<=10;stage++)
                 {
                     for(int i=0;i<15;i++) yield return frame;
@@ -369,7 +371,7 @@ namespace GrowingStreet
                         Check(rtl,2);
                         if(Guide!=stage || !guideBadge || !guideBadge.gameObject.activeInHierarchy ||
                             buttons.FindAll(b=>b.Target==883).Count!=1)
-                            throw new InvalidOperationException("Missing introduction "+stage);
+                            throw new InvalidOperationException("Missing introduction "+stage+" guide="+Guide+" framed="+framedGuide+" visible="+(guideBadge && guideBadge.gameObject.activeInHierarchy));
                         var corners=new Vector3[4];
                         guideBadge.GetWorldCorners(corners);
                         foreach(var c in corners)
@@ -384,6 +386,7 @@ namespace GrowingStreet
                 for(int i=0;i<8;i++) yield return frame;
                 if(Guide!=11 || guideRoot || LoadStory().guide!=11)
                     throw new InvalidOperationException("Introduction did not close");
+                driveTest=false;
                 Debug.Log("[MS02] Family badges, safe bounds and checkpoint passed");
             }
             else if(inspect==Inspection.Onboarding)
