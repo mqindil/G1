@@ -322,6 +322,7 @@ namespace GrowingStreet
             hamza.FitPupil(fittedGrade);
             float height=PupilHeight+.04f;
             body.height=height;
+            body.stepOffset=Mathf.Min(.14f,height*.25f);
             body.center=Vector3.up*(height*.5f);
         }
 
@@ -337,7 +338,8 @@ namespace GrowingStreet
             body = hero.gameObject.AddComponent<CharacterController>();
             body.radius = GardenReach.ControllerRadius;
             body.skinWidth = .032f;
-            body.stepOffset = .12f;
+            body.stepOffset = .14f;
+            body.slopeLimit = 45f;
             body.minMoveDistance = 0;
             BuildAmbience();
             hamza = new FamilyRig(hero, "Hamza");
@@ -731,6 +733,7 @@ namespace GrowingStreet
         static readonly int SightLine=Shader.PropertyToID("_StreetSight");
         void LateUpdate()
         {
+            SyncProfile();
             Shader.SetGlobalVector(SightLine,Vector4.zero);
             if(!gardenReady) return;
 #if UNITY_EDITOR
@@ -806,6 +809,7 @@ namespace GrowingStreet
                 -2.68f-.32f*cameraLead+.30f*skyView+.01f*shot);
             if(!first)
             {
+                offset=InteriorCameraRig.StairArm(hero.position,offset,rotation,busy || timeLapse);
                 offset=ClearBoom(target,offset);
                 if(!busy && !timeLapse && cameraReach>1.5f)
                     Shader.SetGlobalVector(SightLine,new Vector4(target.x,target.y,target.z,1));

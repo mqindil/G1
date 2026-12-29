@@ -1,0 +1,65 @@
+name: MS-02 bilingual profile and stairs
+on:
+  push:
+    branches: [feature/zar3a-ms02]
+    paths: ['ci/ms02-profile/**','.github/workflows/zar3a-profile.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ms02-player-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  player:
+    if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/feature/zar3a-ms02'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          cp ci/player/StreetLinux.cs GrowingStreetUnity/Assets/Editor/
+          cp ci/ms02-profile/ProfileProof.cs GrowingStreetUnity/Assets/
+          sed -i '/^            LoadAdventure();/a\            Application.runInBackground=true; StartCoroutine(ProfileProof());' GrowingStreetUnity/Assets/Scripts/GardenGame.cs
+          sed -i '/IEnumerator WalkProbe(bool flight)/,/driveTest=true/s/Time.captureDeltaTime=previousDelta;/Time.captureDeltaTime=.05f;/' GrowingStreetUnity/Assets/Scripts/StreetInspection.cs
+          python3 ci/ms01/editor-guard.py
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('GrowingStreetUnity/Packages/manifest.json')
+          data=json.loads(p.read_text())
+          data['dependencies']['com.unity.modules.imageconversion']='1.0.0'
+          p.write_text(json.dumps(data))
+          PY
+      - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: GrowingStreetUnity
+          targetPlatform: StandaloneLinux64
+          cliVersion: v0.1.86
+          buildMethod: StreetLinux.Build
+          versioning: None
+          allowDirtyBuild: true
+      - name: Render actual game with the built-in isolated profiles
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth x11-apps imagemagick libgl1-mesa-dri libglx-mesa0 python3-pil ffmpeg pulseaudio pulseaudio-utils libasound2-plugins
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=ms01
+          pactl set-default-sink ms01
+          export PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native"
+          export PULSE_COOKIE="$HOME/.config/pulse/cookie"
+          pactl info | grep 'Default Sink'
+          sudo chmod +x player/Street.x86_64
+          xvfb-run -a -s '-screen 0 1920x1080x24' /usr/bin/python3 ci/ms02-profile/check.py
+      - if: always()
+        run: /usr/bin/python3 ci/ms01/metrics.py player-proof English1280 Arabic1280 Selected1280 Lobby1280 Staircase1280 Stairs4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: player-proof
+          path: player-proof/
+          retention-days: 7

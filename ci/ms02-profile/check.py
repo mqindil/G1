@@ -1,0 +1,42 @@
+from pathlib import Path
+import os, subprocess, csv, shutil, sys
+from PIL import Image
+out=Path("player-proof")
+out.mkdir(exist_ok=True)
+errors=[]
+for scene,w,h in [('FirstProfile',1280,720),('FirstProfile',960,720),('FirstProfile',1600,720),('Staircase',1280,720),('StairRun',768,432)]:
+    name=scene+str(w)
+    home=Path("profiles",name).resolve()
+    home.mkdir(parents=True)
+    (home/'.asoundrc').write_text('pcm.!default { type pulse }\nctl.!default { type pulse }\n')
+    log=home/'player.log'
+    env=dict(os.environ,HOME=str(home),XDG_CONFIG_HOME=str(home/'.config'),CAPTURE_DIR=str(home),LIBGL_ALWAYS_SOFTWARE='1')
+    try:
+        proc=subprocess.run(['./player/Street.x86_64','-screen-fullscreen','0','-screen-width',str(w),
+            '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep','1'],
+            env=env,timeout=160 if scene=='StairRun' else 55)
+        if proc.returncode: errors.append(name+' exit '+str(proc.returncode))
+    except subprocess.TimeoutExpired: errors.append(name+' timeout')
+    lines=log.read_text(errors='replace').splitlines()
+    faults=[s[:180] for s in lines if any(k in s for k in ['Exception:', 'Shader error','FMOD failed','Profile fonts unavailable','was not found in the','Failed to initialize graphics'])]
+    if faults or not (home/'done').exists(): errors.append(name+' incomplete or errors')
+    print(name,[s[:170] for s in lines if '[MS02]' in s or 'live frames' in s],faults[:4],flush=True)
+    if scene=='StairRun':
+        frames=sorted(home.glob('step*.png'))
+        if frames:
+            for i in range(9): shutil.copy(frames[round((len(frames)-1)*i/8)],out/f'Stairs{i}.png')
+            subprocess.run(['ffmpeg','-loglevel','error','-framerate','20','-i',str(home/'step%04d.png'),'-pix_fmt','yuv420p','-c:v','libx264',str(out/'stairs.mp4')],check=True)
+        if (home/'StairRun.csv').exists():
+            shutil.copy(home/'StairRun.csv',out)
+            rows=list(csv.DictReader((home/'StairRun.csv').open()))
+            ys=[float(r["rootY"]) for r in rows]
+            print("Stairs",len(rows)//2,ys[0],min(ys),ys[-1])
+            if min(ys)>.16 or ys[-1]<2.77: errors.append('Incomplete flight')
+        else: errors.append('Missing trace')
+    else:
+        for p in home.glob('*.png'):
+            if Image.open(p).size!=(w,h): errors.append('wrong resolution '+name)
+            shutil.copy(p,out/(p.stem+str(w)+'.png'))
+    if faults and scene=='FirstProfile': break
+print(errors)
+sys.exit(int(bool(errors)))
