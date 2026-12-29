@@ -152,7 +152,8 @@ namespace GrowingStreet
             }
             owner=this;
             UnityEngine.Screen.orientation = ScreenOrientation.LandscapeLeft;
-            Application.targetFrameRate = Application.platform == RuntimePlatform.Android ? 30 : 60;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 30;
             Input.simulateMouseWithTouches = false;
             view = new GameObject("Follow camera").AddComponent<Camera>();
             view.gameObject.AddComponent<AudioListener>();

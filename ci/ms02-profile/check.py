@@ -3,6 +3,12 @@ import os, subprocess, csv, shutil, sys
 from PIL import Image
 out=Path("player-proof")
 out.mkdir(exist_ok=True)
+# Preserve just the editor-authored, deterministic renderer pair for review.
+render=Path('GrowingStreetUnity/Assets/Rendering')
+for asset in ('StreetRenderer.asset','StreetURP.asset'):
+    for suffix in ('','.meta'):
+        shutil.copyfile(render/(asset+suffix),out/(asset+suffix))
+shutil.copyfile(render.with_suffix('.meta'),out/'Rendering.meta')
 errors=[]
 standard=[('FirstProfile',1280,720),('Sorting',960,720),('Sorting',1280,720),('Sorting',1600,720),('FigPractice',1280,720),('Cleaning',1280,720),('FigView',1280,720),('Fill',1280,720),('CleaningDemo',1280,720),('PlantingDemo',1280,720),('PumpDemo',1280,720),('WasteDemo',1280,720),('BeanDemo',1280,720),('HarvestDemo',1280,720),('LunchDemo',1280,720),('FirstProfile',960,720),('FirstProfile',1600,720),('MapReturn',1280,720),('Onboarding',1280,720),('MeetOmar',960,720),('MeetOmar',1280,720),('MeetOmar',1600,720),('FirstWalk',1280,720),('FullInventory',1280,720),('Dig',1280,720),('Bedroom',960,720),('Bedroom',1280,720),('Kitchen',1280,720),('FarCurb',1600,720),('FarCurb',1280,720),('Staircase',1280,720),('StairRun',768,432)]
 decisions=[('DisposalCards',1280,720,n) for n in range(1,5)]

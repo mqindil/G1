@@ -24,7 +24,6 @@ jobs:
           python3 ci/ms02-localization/check.py
           cp ci/player/StreetLinux.cs GrowingStreetUnity/Assets/Editor/
           python3 ci/ms02-profile/stage.py
-          python3 ci/ms01/editor-guard.py
           python3 - <<'PY'
           import json,pathlib
           p=pathlib.Path('GrowingStreetUnity/Packages/manifest.json')

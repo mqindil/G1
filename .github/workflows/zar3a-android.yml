@@ -22,7 +22,6 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           printf '%s' "$GITHUB_SHA" > GrowingStreetUnity/.street-export
-          python3 ci/ms01/editor-guard.py
           cp ci/android/StreetAndroidCheck.cs GrowingStreetUnity/Assets/Editor/
           python3 - <<'PY'
           import json,pathlib

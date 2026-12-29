@@ -122,8 +122,7 @@ namespace GrowingStreet
             view.fieldOfView = 43;
             // Soft front-quarter light across Hamza and the shared family facade.
             // StartTurn restores the normal day/night arc through SyncStory.
-            RenderSettings.sun.transform.rotation=Quaternion.Euler(43,142,0);
-            Shader.SetGlobalVector(SunId,-RenderSettings.sun.transform.forward);
+            SetLightingPreset(MaadiTimeOfDay.Morning,0);
             cardFinger = turnFinger = -1;
             turnSpeed = 0;
             // The wheeled collection system is next to the stage camera.

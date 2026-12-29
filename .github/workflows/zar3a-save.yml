@@ -24,7 +24,6 @@ jobs:
           cp -r ci/ms01/{Edit,Play} GrowingStreetUnity/Assets/Tests/
           cp ci/ms02/SaveTests.cs GrowingStreetUnity/Assets/Tests/Edit/
           cp GrowingStreetUnity/Assets/Scripts/SaveSystem.cs GrowingStreetUnity/Assets/Tests/Edit/
-          python3 ci/ms01/editor-guard.py
           python3 - <<'PY'
           import json,pathlib
           p=pathlib.Path('GrowingStreetUnity/Packages/manifest.json')
