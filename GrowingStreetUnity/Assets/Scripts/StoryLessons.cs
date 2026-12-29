@@ -82,7 +82,7 @@ namespace GrowingStreet
                     break;
                 case Clip.Sort: Point(SortedSlot(step.item)+Vector3.up*.087f,TrayNames[step.item]); break;
                 case Clip.StandBack: Point(Pool,"Dirty water"); break;
-                case Clip.BringTank: Point(tank.position+Vector3.up*1.17f,"Tank"); break;
+                case Clip.BringTank: Point(tank.position+Vector3.up*.78f,"Tank"); break;
                 case Clip.Supervise: Point(t<.52f?SwitchPoint:Pool,t<.52f?"Pump":"Dirty water"); break;
                 case Clip.Sealed: Point(TankBase+Vector3.up*1.14f,"Sealed tank"); break;
                 case Clip.Site:
@@ -97,11 +97,11 @@ namespace GrowingStreet
                     break;
                 case Clip.Sow: Point(demoSeed.position,"Bean"); break;
                 case Clip.Fill: Point(TapOutlet,"Clean water"); break;
-                case Clip.Pour: Point(hand.position,"Watering can"); break;
+                case Clip.Pour: Point(held.TransformPoint(new Vector3(0,-.18f,.045f)),"Watering can"); break;
                 case Clip.Pick: Point(demoPod.position,"Ripe bean"); break;
                 case Clip.Basket: Point(collectionBasket.position,"Basket"); break;
                 case Clip.Reuse: Point(pot.position+Vector3.up*.14f,"Cup"); break;
-                case Clip.Recycle: Point(tin.position+Vector3.up*.12f,"Tin"); break;
+                case Clip.Recycle: Point(tin.TransformPoint(Vector3.up*.12f),"Tin"); break;
                 case Clip.Dispose: Point(binDemo.position+Vector3.up*.22f,"Bin"); break;
             }
             return focus;
@@ -310,7 +310,7 @@ namespace GrowingStreet
                 }
                 var centre=tank.position+Vector3.up*.73f;
                 Shot(centre+new Vector3(.31f+1.38f*advance,1.14f,-2.74f),
-                    centre+facing*Vector3.forward*.31f,52);
+                    centre+facing*Vector3.forward*.31f+Vector3.up*.42f,52);
                 return;
             }
             else
@@ -336,7 +336,7 @@ namespace GrowingStreet
             }
             else
                 Shot(TankBase+new Vector3(3.13f,1.99f,1.6f+.46f*t),
-                     Vector3.Lerp(TankBase+new Vector3(-.17f,.67f,.43f),Pool+new Vector3(0,.27f,-.94f),Ease(t,.28f,.58f)));
+                     Vector3.Lerp(TankBase+new Vector3(-.17f,.67f,.43f),Pool+new Vector3(0,.59f,-.94f),Ease(t,.28f,.58f)));
         }
 
         void ResetWaterShot()
@@ -434,7 +434,10 @@ namespace GrowingStreet
             lid.gameObject.SetActive(f>.52f);
             crumb.localPosition=new(.19f*(1-Ease(f,0,.49f)),.33f+.061f*press-.21f*Ease(f,.49f,1),0);
             var p=(all?samples:clip==Clip.Reuse?pot:clip==Clip.Recycle?tin:binDemo).position;
-            Shot(p+new Vector3(.13f,.51f,all?-.97f:-.69f),p+Vector3.up*(clip==Clip.Reuse?.33f:.195f));
+            // Keep the full sample between the lesson title and the bottom controls.
+            float height=clip==Clip.Reuse?.26f:clip==Clip.Recycle?.106f:.195f;
+            float distance=all?1.16f:clip==Clip.Reuse?1.06f:.79f;
+            Shot(p+new Vector3(.13f,.51f,-distance),p+Vector3.up*height);
         }
     }
 }

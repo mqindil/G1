@@ -13,7 +13,7 @@ jobs:
   player:
     if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/feature/zar3a-ms02'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
