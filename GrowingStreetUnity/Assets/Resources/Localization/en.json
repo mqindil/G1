@@ -463,6 +463,134 @@
     {
       "key": "restored",
       "value": "We restored your last working save"
+    },
+    {
+      "key": "Backpack",
+      "value": "Backpack"
+    },
+    {
+      "key": "Free hands",
+      "value": "Free hands"
+    },
+    {
+      "key": "Grabber",
+      "value": "Grabber"
+    },
+    {
+      "key": "Fig sapling",
+      "value": "Fig sapling"
+    },
+    {
+      "key": "Watering can",
+      "value": "Watering can"
+    },
+    {
+      "key": "Trowel",
+      "value": "Trowel"
+    },
+    {
+      "key": "Collect safe litter",
+      "value": "Collect safe litter"
+    },
+    {
+      "key": "Place the root ball",
+      "value": "Place the root ball"
+    },
+    {
+      "key": "Water left",
+      "value": "Water left"
+    },
+    {
+      "key": "One clean dose",
+      "value": "One clean dose"
+    },
+    {
+      "key": "Dig and cover",
+      "value": "Dig and cover"
+    },
+    {
+      "key": "Carry or harvest",
+      "value": "Carry or harvest"
+    },
+    {
+      "key": "Open backpack",
+      "value": "Open backpack"
+    },
+    {
+      "key": "Equip",
+      "value": "Equip"
+    },
+    {
+      "key": "Locked for this task",
+      "value": "Locked for this task"
+    },
+    {
+      "key": "Drag to rotate",
+      "value": "Drag to rotate"
+    },
+    {
+      "key": "Tap a tool",
+      "value": "Tap a tool"
+    },
+    {
+      "key": "Collect tools at the nursery",
+      "value": "Collect tools at the nursery"
+    },
+    {
+      "key": "Gloves on",
+      "value": "Gloves on"
+    },
+    {
+      "key": "Clean water 1/1",
+      "value": "Clean water 1/1"
+    },
+    {
+      "key": "Clean water 0/1",
+      "value": "Clean water 0/1"
+    },
+    {
+      "key": "Use the trowel",
+      "value": "Use the trowel"
+    },
+    {
+      "key": "Sow one bean",
+      "value": "Sow one bean"
+    },
+    {
+      "key": "Fill the watering can",
+      "value": "Fill the watering can"
+    },
+    {
+      "key": "Pick ripe beans",
+      "value": "Pick ripe beans"
+    },
+    {
+      "key": "Herbs",
+      "value": "Herbs"
+    },
+    {
+      "key": "Recycled notebooks and pots at the nursery",
+      "value": "Recycled notebooks and pots at the nursery"
+    },
+    {
+      "key": "Clear drain. Tank collected safely.",
+      "value": "Clear drain. Tank collected safely."
+    },
+    {
+      "key": "Every harvest adds a pot to the herb shelf.",
+      "value": "Every harvest adds a pot to the herb shelf."
+    },
+    {
+      "key": "Your herb shelf is full!",
+      "value": "Your herb shelf is full!"
+    },
+    {
+      "key": "Check a plant each day",
+      "value": "Check a plant each day"
+    },
+    {
+      "key": "To the garden",
+      "value": "To the garden"
     }
   ]
 }

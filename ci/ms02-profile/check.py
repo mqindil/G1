@@ -4,7 +4,7 @@ from PIL import Image
 out=Path("player-proof")
 out.mkdir(exist_ok=True)
 errors=[]
-for scene,w,h in [('FirstProfile',1280,720),('FirstProfile',960,720),('FirstProfile',1600,720),('Staircase',1280,720),('StairRun',768,432)]:
+for scene,w,h in [('FirstProfile',1280,720),('FirstProfile',960,720),('FirstProfile',1600,720),('FullInventory',1280,720),('Dig',1280,720),('Staircase',1280,720),('StairRun',768,432)]:
     name=scene+str(w)
     home=Path("profiles",name).resolve()
     home.mkdir(parents=True)
@@ -14,7 +14,7 @@ for scene,w,h in [('FirstProfile',1280,720),('FirstProfile',960,720),('FirstProf
     try:
         proc=subprocess.run(['./player/Street.x86_64','-screen-fullscreen','0','-screen-width',str(w),
             '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep','1'],
-            env=env,timeout=350 if scene=='StairRun' else 55)
+            env=env,timeout=350 if scene=='StairRun' else 135)
         if proc.returncode: errors.append(name+' exit '+str(proc.returncode))
     except subprocess.TimeoutExpired: errors.append(name+' timeout')
     lines=log.read_text(errors='replace').splitlines()

@@ -30,6 +30,8 @@ if en.keys() != ar.keys():
     raise ValueError("Language key mismatch " + str(en.keys() ^ ar.keys()))
 needed = set()
 for file, start, stop in [
+    ("MaadiLobby", "string[] Uses =", "};"),
+    ("MaadiLobby", "static string EquipmentName(", "void DrawKit("),
     ("StoryArabic", "string[] LevelNames=", "};"),
     ("StoryHud", "string[] Goals=", "};"),
     ("StreetDecisions", "string[] WaterGoals=", "};"),
@@ -44,6 +46,8 @@ for file, start, stop in [
 screen = (scripts / "ProfileCanvas.cs").read_text(encoding="utf-8")
 needed.update(re.findall(r'Local\("([^"@]+)"\)', screen))
 needed.update(re.findall(r'@([A-Za-z ]+)=', screen))
+needed.update({"Trowel", "Seeds", "Water left", "Herbs"})
+needed.update(re.findall(r'"([^"]+)"',section("ProfileCanvas","string help=", "Caption(Area(box")))
 missing = needed - en.keys()
 if missing:
     raise ValueError("Untranslated lobby states " + str(missing))

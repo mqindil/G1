@@ -130,7 +130,86 @@ namespace GrowingStreet
                     Check(false,3);
                     Snap(target.ToString());
                 }
+                string original=JsonUtility.ToJson(story);
+                foreach(bool rtl in new[]{false,true})
+                {
+                    arabic=rtl;
+                    string prefix=rtl?"Ar":"En";
+                    Tab(LobbyPage.Inventory);
+                    for(int i=0;i<5;i++) yield return frame;
+                    Check(rtl,3);
+                    Snap(prefix+"Kit");
+                    for(int i=0;i<StoryTools.Length;i++)
+                        if(buttons.Exists(b=>b.Target==20+i)!=CanEquip(StoryTools[i]))
+                            throw new InvalidOperationException("Incorrect lock for "+StoryTools[i]);
+                    Tap(5);
+                    for(int i=0;i<4;i++) yield return frame;
+                    if(mode!=ScreenMode.Inventory) throw new InvalidOperationException("Open kit failed");
+                    Check(rtl,3);
+                    Snap(prefix+"FullKit");
+                    Tap(1);
+                    for(int i=0;i<4;i++) yield return frame;
+                    Tab(LobbyPage.Progress);
+                    for(int i=0;i<4;i++) yield return frame;
+                    Tap(3);
+                    for(int i=0;i<4;i++) yield return frame;
+                    if(mode!=ScreenMode.Journal) throw new InvalidOperationException("Journal did not open");
+                    int initial=careChecks;
+                    Tap(81);
+                    for(int i=0;i<4;i++) yield return frame;
+                    if(careChecks!=(initial^1)) throw new InvalidOperationException("Journal day one");
+                    Check(rtl,3);
+                    Snap(prefix+"Journal");
+                    Tap(81);
+                    for(int i=0;i<4;i++) yield return frame;
+                    Tap(1);
+                    for(int i=0;i<4;i++) yield return frame;
+                    if(careChecks!=initial || original!=JsonUtility.ToJson(story))
+                        throw new InvalidOperationException("Progress changed in preview");
+                }
+                Debug.Log("[MS02] Journal toggle and equipment lock checks passed");
                 Debug.Log("[MS02] Profile taps, RTL, grade, confirm and cancel passed");
+            }
+            else if(inspect==Inspection.FullInventory || inspect==Inspection.Dig)
+            {
+                for(int i=0;i<24;i++) yield return frame;
+                bool mission=inspect==Inspection.Dig;
+                if(!mission)
+                {
+                    Tap(22);
+                    for(int i=0;i<5;i++) yield return frame;
+                    if(inspected!=Tool.Trowel) throw new InvalidOperationException("Tool preview failed");
+                    Check(false,2);
+                    Snap("Trowel");
+                    Tap(5);
+                    for(int i=0;i<5;i++) yield return frame;
+                    if(lobbyChoice!=Tool.Trowel || page!=LobbyPage.Play) throw new InvalidOperationException("Tool not equipped");
+                    StartGarden();
+                    for(int i=0;i<5;i++) yield return frame;
+                }
+                OpenInventory();
+                for(int i=0;i<5;i++) yield return frame;
+                if(mode!=ScreenMode.Inventory || onMission!=mission) throw new InvalidOperationException("Bag missing");
+                string label=mission?"MissionBag":"GardenBag";
+                Check(false,2);
+                Snap("En"+label);
+                arabic=true;
+                for(int i=0;i<5;i++) yield return frame;
+                Check(true,2);
+                Snap("Ar"+label);
+                Tap(mission?10:11);
+                for(int i=0;i<4;i++) yield return frame;
+                if(!mission)
+                {
+                    if(mode!=ScreenMode.Inventory || bagChoice!=Tool.Seed) throw new InvalidOperationException("Selection changed game");
+                    Snap("ArSeeds");
+                    Tap(2);
+                }
+                for(int i=0;i<100 && busy;i++) yield return frame;
+                yield return frame;
+                if(mode!=ScreenMode.Play || tool!=(mission?Tool.Hand:Tool.Seed))
+                    throw new InvalidOperationException("Wrong equipped tool "+tool);
+                Debug.Log("[MS02] Equip and resume passed "+label);
             }
             else if(inspect==Inspection.StairRun)
             {

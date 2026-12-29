@@ -470,6 +470,12 @@ namespace GrowingStreet
             Tool.Hand=>"Free hands",_=>ToolNames[(int)item]
         };
 
+        string KitHint()=>inspected switch
+            {
+                Tool.Grabber=>"Collect safe litter",Tool.Sapling=>"Place the root ball",Tool.Can=>story.ReadyForNextLevel?("@Water left="+savedWater+"/3"):Step==TaskId.Irrigate?"One clean dose":"Fill at the clean tap",
+                Tool.Seed=>("@Seeds="+savedSeeds),Tool.Trowel=>"Dig and cover",_=>"Carry or harvest"
+            };
+
         void DrawKit(Rect r,bool full)
         {
             float h=r.height;
@@ -496,11 +502,7 @@ namespace GrowingStreet
             Rect panel=Area(r,.71f,full?.27f:.20f,.275f,full?.525f:.439f);
             Plate(panel,Glass,Rim,h*.022f);
             DrawText(Area(panel,.05f,.05f,.9f,.24f),null,EquipmentName(inspected),.059f*h,Ivory,true);
-            string info=inspected switch
-            {
-                Tool.Grabber=>"Collect safe litter",Tool.Sapling=>"Place the root ball",Tool.Can=>story.ReadyForNextLevel?("@Water left="+savedWater+"/3"):Step==TaskId.Irrigate?"One clean dose":"Fill at the clean tap",
-                Tool.Seed=>("@Seeds="+savedSeeds),Tool.Trowel=>"Dig and cover",_=>"Carry or harvest"
-            };
+            string info=KitHint();
             DrawText(Area(panel,.05f,.32f,.9f,.167f),null,info,.039f*h,Mint);
             var action=Area(panel,.05f,.596f,.90f,.324f);
             if(!full) Button(action,5,"inventory","Open inventory",OpenCategory,true,Glyph.Bag);
