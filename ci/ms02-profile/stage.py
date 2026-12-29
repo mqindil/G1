@@ -38,3 +38,10 @@ patch('StreetInspection.cs',[
 patch('StoryLessons.cs',[
     ('if(capturePending) brief=false;', 'if(capturePending) brief=inspect==Inspection.CleaningDemo;'),
     ('if(capturePending) continue;', 'if(!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("CAPTURE_DIR"))) continue;')])
+
+# Only in this disposable player, select a real carried piece per fixture and
+# let the pointer probe operate the post-cover lesson instead of skipping it.
+patch('StreetInspection.cs',[
+    ('carried=task==TaskId.Sort?1:-1','carried=task==TaskId.Sort?inspectStep-1:-1'),
+    ('demonstration.Tick(20);\n                        LessonInput(1);','// ProfileProof drives each of the three water steps.'),
+    ('Time.captureDeltaTime=1f/60;', 'Time.captureDeltaTime=inspect==Inspection.FigPractice?1f/30:1f/60;')])

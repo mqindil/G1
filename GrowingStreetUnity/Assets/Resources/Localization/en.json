@@ -907,6 +907,14 @@
     {
       "key": "Wrapper",
       "value": "Wrapper"
+    },
+    {
+      "key": "Pick a tray",
+      "value": "Pick a tray"
+    },
+    {
+      "key": "Try another tray",
+      "value": "Try another tray"
     }
   ]
 }

@@ -907,6 +907,14 @@
     {
       "key": "Wrapper",
       "value": "غلاف"
+    },
+    {
+      "key": "Pick a tray",
+      "value": "اختار السلة المناسبة"
+    },
+    {
+      "key": "Try another tray",
+      "value": "جرّب سلة تانية"
     }
   ]
 }

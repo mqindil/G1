@@ -458,6 +458,42 @@ namespace GrowingStreet
                 if(LoadStory().guide!=7 || Step!=TaskId.Door) throw new InvalidOperationException("Wrong guide checkpoint");
                 Debug.Log("[MS02] Guide 1-7, backpack restart and bilingual controls passed");
             }
+            else if(inspect==Inspection.Sorting)
+            {
+                for(int i=0;i<64;i++) yield return frame;
+                int bin=story.carried%3;
+                if(mode!=ScreenMode.Sorting || bin!=inspectStep-1)
+                    throw new InvalidOperationException("Wrong carried piece");
+                string snapshot=JsonUtility.ToJson(story);
+                foreach(bool rtl in new[]{false,true})
+                {
+                    arabic=rtl;
+                    for(int i=0;i<4;i++) yield return frame;
+                    Check(rtl,2);
+                    if(buttons.Count!=3 || !buttons.Exists(b=>b.Target==20+bin) ||
+                        (buttons.Find(b=>b.Target==20).Rect.center.x>buttons.Find(b=>b.Target==22).Rect.center.x)!=rtl)
+                        throw new InvalidOperationException("Sort targets not mirrored");
+                    Snap((rtl?"Ar":"En")+"Sort"+bin);
+                }
+                Tap(20+(bin+1)%3);
+                for(int i=0;i<3;i++) yield return frame;
+                Check(true,2);
+                if(!sortState.wrong || !sortState.hint || JsonUtility.ToJson(story)!=snapshot || mode!=ScreenMode.Sorting)
+                    throw new InvalidOperationException("Wrong bin mutated progress or missed its hint");
+                Snap("Retry"+bin);
+                if(bin==1)
+                {
+                    arabic=false;
+                    for(int i=0;i<4;i++) yield return frame;
+                }
+                Tap(20+bin);
+                for(int i=0;i<180 && busy;i++) yield return frame;
+                for(int i=0;i<3;i++) yield return frame;
+                if(busy || mode!=ScreenMode.Play || Step!=TaskId.Pickup || story.carried!=-1 ||
+                    story.sorted!=(1<<bin) || LoadStory().sorted!=story.sorted)
+                    throw new InvalidOperationException("Deposit went to wrong bin");
+                Debug.Log("[MS02] Sorting mirrored, retry and persisted once "+bin);
+            }
             else if(inspect is Inspection.Cleaning or Inspection.FigView or Inspection.Fill)
             {
                 for(int i=0;i<60;i++) yield return frame;
@@ -489,9 +525,9 @@ namespace GrowingStreet
                 Debug.Log("[MS02] Bilingual bag and equip passed "+expected);
             }
             else if(inspect is Inspection.CleaningDemo or Inspection.PlantingDemo or Inspection.PumpDemo
-                or Inspection.WasteDemo or Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo)
+                or Inspection.FigPractice or Inspection.WasteDemo or Inspection.BeanDemo or Inspection.HarvestDemo or Inspection.LunchDemo)
             {
-                for(int i=0;i<800 && demonstration==null;i++) yield return frame;
+                for(int i=0;i<1800 && demonstration==null;i++) yield return frame;
                 var d=demonstration??throw new InvalidOperationException("Missing demo "+inspect);
                 // A scene that opens immediately may already be paused by initial focus loss.
                 for(int i=0;i<15;i++) yield return frame;
@@ -516,6 +552,32 @@ namespace GrowingStreet
                 bool previous=false,reviewed=false;
                 while(!d.Finished && steps++<16)
                 {
+                    if(inspect==Inspection.WasteDemo && previous && !d.Result)
+                    {
+                        // Sample one continuous pass, including first and last poses.
+                        arabic=true;
+                        int count=Mathf.RoundToInt(d.Duration*20);
+                        for(int i=0;i<=count;i++)
+                        {
+                            if(i>0) d.Tick(d.Duration/count);
+                            yield return frame;
+                            if(d.Index==0)
+                            {
+                                Vector3 root=pot.InverseTransformPoint(cuttingDemo.TransformPoint(new Vector3(0,-.1f,0)));
+                                if(root.y>CupSoilTop-.005f || root.y<.15f || new Vector2(root.x,root.z).magnitude>.07f)
+                                    throw new InvalidOperationException("Cutting root lost contact "+root);
+                            }
+                            if(d.Index==2)
+                            {
+                                Vector3 centre=crumb.localPosition;
+                                if(centre.y-.0325f<CounterRim && new Vector2(centre.x,centre.z).magnitude+.0585f>CounterOpening)
+                                    throw new InvalidOperationException("Sponge crossed rim");
+                            }
+                            if(i<count) Snap("motion"+d.Index+i.ToString("D3"));
+                        }
+                        d.Replay();
+                        Debug.Log("[MS02] Animated sample verified "+d.Index+" frames="+count);
+                    }
                     d.Tick(d.Duration*.60f);
                     foreach(bool rtl in new[]{true,false})
                     {
@@ -552,6 +614,13 @@ namespace GrowingStreet
                 if(!previous || !d.Finished || demonstration!=null || buttons.Exists(b=>b.Target>=820 && b.Target<=824)
                     || (inspect==Inspection.CleaningDemo && !reviewed))
                     throw new InvalidOperationException("Lesson did not close "+inspect);
+                if(inspect==Inspection.FigPractice)
+                {
+                    for(int i=0;i<1800 && capturePending;i++) yield return frame;
+                    if(capturePending || Step!=TaskId.Home || LoadStory().task!=Step || !moisture.gameObject.activeSelf)
+                        throw new InvalidOperationException("Post-cover irrigation did not persist "+Step);
+                    Snap("Watered");
+                }
                 Debug.Log("[MS02] Lesson taps and both languages passed "+inspect+" steps="+steps);
             }
             else if(inspect==Inspection.StairRun)

@@ -26,7 +26,8 @@ namespace GrowingStreet
         int radarLevel;
         Tool canvasTool;
         int canvasChecks;
-        bool CanvasScreen=>mode is ScreenMode.Language or ScreenMode.Inventory or ScreenMode.Journal || Dashboard;
+        (int item,bool wrong,bool hint) sortState;
+        bool CanvasScreen=>mode==ScreenMode.Sorting || mode is ScreenMode.Language or ScreenMode.Inventory or ScreenMode.Journal || Dashboard;
         bool Dashboard=>mode==ScreenMode.Home && (page==LobbyPage.Play ||
             page==LobbyPage.Inventory || page==LobbyPage.Progress || page==LobbyPage.Challenge);
         string Local(string key)=>LobbyText.Resolve(arabic,key);
@@ -112,6 +113,8 @@ namespace GrowingStreet
 
         void SyncProfile()
         {
+            var sortNow=mode==ScreenMode.Sorting?(story.carried%3,feedback,
+                project.Grade==1 || (feedback && Time.unscaledTime<sortHintUntil)):default;
             var demo=demonstration;
             var focus=demo!=null && !demo.Recapping?LessonFocus(demo.Current,demo.MotionTime):default;
             focusPoint=focus.point;
@@ -139,7 +142,7 @@ namespace GrowingStreet
             var mapNow=map?(selectedStage,district,mapZoom>1,StationProgress,CanEnterStation,story.pendingReview):default;
             var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed,tool):default;
             if(profileLayer && profileLayer.gameObject.activeSelf && selection==canvasTool &&
-                lessonState==lessonNow && mapState==mapNow && missionState==missionNow &&
+                sortState==sortNow && lessonState==lessonNow && mapState==mapNow && missionState==missionNow &&
                 canvasChecks==careChecks && bounds==profileBounds &&
                 showingRestore==(Time.unscaledTime<restoredUntil) && (buttons.Count>0 || (guide && Guide==1)) && canvasMode==mode && canvasGuide==Guide && canvasPage==page && canvasSelection==selectionTime &&
                 profileRTL==arabic && profileGrade==pendingGrade && profileNew==profileRequired &&
@@ -193,6 +196,7 @@ namespace GrowingStreet
             }
             showingRestore=Time.unscaledTime<restoredUntil;
             lessonProgress=null;
+            sortState=sortNow;
             lessonState=lessonNow;
             guideRoot=guideBadge=null;
             radarGraphic=null;
@@ -286,9 +290,15 @@ namespace GrowingStreet
                 Caption(r,title,rtl?.055f:.058f,selected?Ink:Ivory,rtl);
             }
 
-            void Mark(Rect box,Glyph glyph,Color tint,bool flip=false)
+            void Mark(Rect box,Glyph glyph,Color tint,bool flip=false,float angle=0)
             {
                 var t=Node("Symbol",Around(box.center,Mathf.Min(box.width,box.height)));
+                if(angle!=0)
+                {
+                    t.pivot=Vector2.one*.5f;
+                    t.anchoredPosition=new Vector2(box.center.x,-box.center.y)/unit;
+                    t.localRotation=Quaternion.Euler(0,0,angle);
+                }
                 var icon=t.gameObject.AddComponent<RawImage>();
                 icon.texture=symbols;
                 int n=(int)glyph;
@@ -405,6 +415,52 @@ namespace GrowingStreet
                 Caption(Area(box,.04f,.567f,.92f,.09f),Local(Uses[(int)bagChoice]),.047f,Ivory,arabic);
                 Caption(Area(box,.04f,.669f,.92f,.086f),Local("@Seeds="+seeds+"|@Water left="+water+"/3|@Picked="+harvest),.04f,Mint,arabic,true);
                 Option(Area(box,.29f,.787f,.42f,.156f),2,Local("Equip"),true,EquipFromBag,arabic);
+            }
+            if(mode==ScreenMode.Sorting)
+            {
+                Tile(Full,new Color(0,.05f,.06f,.48f),0);
+                var board=Area(bounds,.105f,.13f,.79f,.74f);
+                Tile(board,Panel,.055f);
+                void Scrap(Rect box,int kind)
+                {
+                    if(kind==0)
+                    {
+                        Tile(Area(box,.18f,.08f,.64f,.84f),Ivory,.009f);
+                        for(int line=0;line<4;line++)
+                            Tile(Area(box,.28f,.27f+line*.135f,line==3?.26f:.44f,.044f),Ink,0);
+                    }
+                    else if(kind==1)
+                    {
+                        Tile(Area(box,.405f,.05f,.19f,.24f),Mint,.004f);
+                        Tile(Area(box,.365f,.025f,.27f,.105f),Ivory,.005f);
+                        Tile(Area(box,.265f,.215f,.47f,.735f),BinPaintColor(1),.029f);
+                        Tile(Area(box,.265f,.455f,.47f,.21f),Ivory,0);
+                        Tile(Area(box,.348f,.495f,.304f,.13f),Mint,.005f);
+                    }
+                    else
+                    {
+                        Tile(Area(box,.19f,.08f,.62f,.84f),BinPaintColor(2),.013f);
+                        foreach(float y in new[]{.12f,.82f}) Tile(Area(box,.20f,y,.60f,.06f),Sand,0);
+                        Mark(Area(box,.31f,.31f,.38f,.38f),Glyph.Leaf,Ivory);
+                    }
+                }
+                Scrap(Around(Area(board,arabic?.705f:.295f,.164f,0,0).center,h*.156f),sortState.item);
+                Caption(Area(board,arabic?.165f:.355f,.04f,.48f,.24f),Local(ScrapNames[sortState.item]),.067f,Ivory,arabic);
+                for(int i=0;i<3;i++)
+                {
+                    int bin=i;
+                    var tray=Area(board,.048f+(arabic?2-i:i)*.307f,.316f,.29f,.46f);
+                    bool hint=sortState.hint && i==sortState.item;
+                    Tile(tray,hint?Sand:BinPaintColor(i),.037f);
+                    Tile(Inset(tray,h*(hint?.011f:.005f)),Ink,.032f);
+                    Scrap(Around(Area(tray,.5f,.35f,0,0).center,h*.197f),i);
+                    Caption(Area(tray,.035f,.655f,.93f,.29f),Local(TrayNames[i]),.047f,hint?Sand:Ivory,arabic);
+                    if(hint) Mark(Around(Area(tray,.5f,-.054f,0,0).center,h*.059f),Glyph.Next,Sand,false,-90);
+                    Hit(tray,20+i,()=>SortInto(bin));
+                }
+                Caption(Area(board,.055f,.799f,.89f,.163f),sortState.wrong?Local("Try another tray"):Local("Pick a tray"),
+                    .050f,sortState.wrong?Sand:Mint,arabic);
+                return;
             }
             if(mode==ScreenMode.Inventory)
             {
