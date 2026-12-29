@@ -33,6 +33,7 @@ jobs:
         run: |
           mkdir -p GrowingStreetUnity/Assets/Tests proof
           cp -r ci/ms01/{Edit,Play} GrowingStreetUnity/Assets/Tests/
+          python3 ci/ms01/editor-guard.py
           python3 - <<'PY'
           import json,pathlib
           p=pathlib.Path('GrowingStreetUnity/Packages/manifest.json')
