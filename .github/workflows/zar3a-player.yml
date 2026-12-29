@@ -1,0 +1,46 @@
+name: MS-01 real player with IMGUI
+on:
+  push:
+    branches: [feature/zar3a-ms01]
+    paths: ['ci/player/**','.github/workflows/zar3a-player.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ms01-player-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  player:
+    if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/feature/zar3a-ms01'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: cp ci/player/StreetLinux.cs GrowingStreetUnity/Assets/Editor/
+      - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: GrowingStreetUnity
+          targetPlatform: StandaloneLinux64
+          cliVersion: v0.1.86
+          buildMethod: StreetLinux.Build
+          versioning: None
+          allowDirtyBuild: true
+      - name: Render actual game with the built-in isolated profiles
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 python3-pil
+          sudo chmod +x player/Street.x86_64
+          xvfb-run -a -s '-screen 0 1280x720x24' /usr/bin/python3 ci/player/run.py FirstProfile LobbyPlay Arrival Bedroom FullMap MeetOmar Hall
+      - if: always()
+        run: /usr/bin/python3 ci/ms01/metrics.py player-proof FirstProfile LobbyPlay Arrival Bedroom FullMap MeetOmar Hall
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: player-proof
+          path: player-proof/
+          retention-days: 7
