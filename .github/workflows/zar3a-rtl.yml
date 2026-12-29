@@ -1,0 +1,45 @@
+name: MS-01 isolated Arabic and English TMP
+on:
+  push:
+    branches: [feature/zar3a-ms01]
+    paths: ['ci/rtl/**','.github/workflows/zar3a-rtl.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zar3a-rtl-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rtl:
+    if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/feature/zar3a-ms01'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: bash ci/rtl/stage.sh
+      - uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: ArabicCheck
+          unityVersion: 6000.0.58f2
+          cliVersion: v0.1.86
+          testMode: playmode
+          artifactsPath: rtl-results
+          githubToken: ''
+      - if: always()
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y python3-pil
+          /usr/bin/python3 ci/ms01/metrics.py rtl-proof RTL
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: arabic
+          path: |
+            rtl-proof/*.png
+            rtl-proof/*.txt
+            rtl-results/*-results.xml
+          retention-days: 7
