@@ -43,11 +43,18 @@ jobs:
       - name: Render actual game with the built-in isolated profiles
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y xvfb xauth x11-apps imagemagick libgl1-mesa-dri libglx-mesa0 python3-pil
+          sudo apt-get install -y xvfb xauth x11-apps imagemagick libgl1-mesa-dri libglx-mesa0 python3-pil pulseaudio pulseaudio-utils libasound2-plugins
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=ms01
+          pactl set-default-sink ms01
+          export PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native"
+          export PULSE_COOKIE="$HOME/.config/pulse/cookie"
+          pactl info | grep 'Default Sink'
           sudo chmod +x player/Street.x86_64
-          xvfb-run -a -s '-screen 0 1280x720x24' /usr/bin/python3 ci/player/run.py FirstProfile LobbyPlay Arrival Bedroom FullMap MeetOmar Hall
+          xvfb-run -a -s '-screen 0 1280x720x24' /usr/bin/python3 ci/player/run.py FirstProfile LobbyPlay Arrival Bedroom FullMap MeetOmar Hall ArabicProfile NileWalk
       - if: always()
-        run: /usr/bin/python3 ci/ms01/metrics.py player-proof FirstProfile LobbyPlay Arrival Bedroom FullMap MeetOmar Hall
+        run: /usr/bin/python3 ci/ms01/metrics.py player-proof FirstProfile LobbyPlay Arrival Bedroom FullMap MeetOmar Hall ArabicProfile NileWalk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
