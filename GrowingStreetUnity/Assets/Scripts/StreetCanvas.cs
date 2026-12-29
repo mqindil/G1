@@ -54,6 +54,9 @@ namespace GrowingStreet
                     if(layers[cursor])
                     {
                         layers[cursor].gameObject.SetActive(false);
+                        // Destroy runs at the end of the frame. Free the index now
+                        // so later replacements cannot slip behind retained panels.
+                        layers[cursor].transform.SetAsLastSibling();
                         Object.Destroy(layers[cursor].gameObject);
                     }
                     var node=new GameObject(typeof(T).Name,typeof(RectTransform));
