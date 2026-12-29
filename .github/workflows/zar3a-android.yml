@@ -22,6 +22,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           printf '%s' "$GITHUB_SHA" > GrowingStreetUnity/.street-export
+          python3 ci/ms01/editor-guard.py
           cp ci/android/StreetAndroidCheck.cs GrowingStreetUnity/Assets/Editor/
           python3 - <<'PY'
           import json,pathlib
@@ -45,13 +46,15 @@ jobs:
           versioning: None
           allowDirtyBuild: true
       - name: Verify the actual APK and scene receipt
-        run: python3 ci/android/check.py "$GITHUB_SHA"
+        run: |
+          mkdir -p verified-apk
+          python3 ci/android/check.py "$GITHUB_SHA"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: zar3a-diagnostic-apk
           path: |
-            phone/*.apk
-            phone/*.apk.receipt
-            phone/*.apk.sha256
+            verified-apk/*.apk
+            verified-apk/*.apk.receipt
+            verified-apk/*.apk.sha256
           if-no-files-found: error
           retention-days: 7
