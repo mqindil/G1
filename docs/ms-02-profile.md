@@ -27,8 +27,8 @@
 
 - [Unity Editor](https://github.com/mqindil/G1/actions/runs/52517281563) نجح في 10 اختبارات EditMode واختبار PlayMode. الفحصين المؤقتين بتوع Collider والظلال لسه بيتطبّقوا في نسخة الاختبار بس.
 - [تشغيل نسخة اللعبة](https://github.com/mqindil/G1/actions/runs/52517281552) مع لمس افتراضي. اختبارات الشاشة بتستخدم نفس دوال الضغط والإفلات. التقدّم في الاختبار معزول عن بيانات اللاعب.
-- [ملف العربي](../GrowingStreetUnity/Assets/Resources/Localization/ar.json) و[ملف الإنجليزي](../GrowingStreetUnity/Assets/Resources/Localization/en.json) فيهم 116 نص لكل لغة. Baloo 2 وBaloo Bhaijaan 2 للعناوين والأزرار وReadex Pro للنصوص، وNoto Kufi بديل للسطر العربي لو حروفه المتصلة مش متوفرة. الشاشة بتراعي المساحة الآمنة والقياس المرجعي 1920×1080.
-- تغيير التبويب مش بيغيّر المهمة المحفوظة. واجهات الخريطة والشنطة واللعب الداخلي لسه على IMGUI. نقل باقي الواجهة، اختبار الجهاز وقبول المالك لسه مطلوبين قبل MS-03.
+- [ملف العربي](../GrowingStreetUnity/Assets/Resources/Localization/ar.json) و[ملف الإنجليزي](../GrowingStreetUnity/Assets/Resources/Localization/en.json) كان فيهم وقت التصوير 116 نص لكل لغة. Baloo 2 وBaloo Bhaijaan 2 للعناوين والأزرار وReadex Pro للنصوص، وNoto Kufi بديل للسطر العربي لو حروفه المتصلة مش متوفرة. الشاشة بتراعي المساحة الآمنة والقياس المرجعي 1920×1080.
+- تغيير التبويب مش بيغيّر المهمة المحفوظة. الشنطة والسجل اتنقلوا في [الدفعة التالية](ms-02-inventory.md). الخريطة وواجهة اللعب الرئيسية لسه على IMGUI. نقل باقي الواجهة، اختبار الجهاز وقبول المالك لسه مطلوبين قبل MS-03.
 
 ## اختبار السلم
 
