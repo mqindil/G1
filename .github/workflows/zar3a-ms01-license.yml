@@ -37,7 +37,6 @@ jobs:
           unityVersion: 6000.0.58f2
           cliVersion: v0.1.86
           testMode: editmode
-          coverageEnabled: false
           artifactsPath: license-smoke-results
           githubToken: ''
       - name: Upload test XML only
