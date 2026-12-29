@@ -19,8 +19,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: player-proof
-          path: incoming/52593717377
-          run-id: 52593717377
+          path: incoming/52602310597
+          run-id: 52602310597
           github-token: ${{ github.token }}
 
       - name: Copy only reviewed PNGs and short measurement files
@@ -30,7 +30,7 @@ jobs:
           from pathlib import Path
           import shutil
           reviewed = {
-              "52593717377": ['ArGrabberBag1280.png', 'EnGrabberBag1280.png', 'ArGrabberReady1280.png', 'EnGrabberReady1280.png', 'ArSaplingBag1280.png', 'EnSaplingBag1280.png', 'ArSaplingReady1280.png', 'EnSaplingReady1280.png', 'ArCanBag1280.png', 'EnCanBag1280.png', 'ArCanReady1280.png', 'EnCanReady1280.png', 'ArCleaningDemoStep41280.png', 'EnCleaningDemoStep41280.png', 'ArPlantingDemoStep21280.png', 'EnPlantingDemoStep21280.png', 'ArPumpDemoStep11280.png', 'EnPumpDemoStep11280.png', 'ArPumpDemoStep21280.png', 'EnPumpDemoStep21280.png', 'ArWasteDemoStep01280.png', 'EnWasteDemoStep01280.png', 'ArWasteDemoStep11280.png', 'EnWasteDemoStep11280.png', 'ArBeanDemoStep41280.png', 'EnBeanDemoStep41280.png', 'ArHarvestDemoStep11280.png', 'EnHarvestDemoStep11280.png', 'ArLunchDemoStep11280.png', 'EnLunchDemoStep11280.png', 'PausedPlantingDemo1280.png', 'ReviewCleaningDemo1280.png', 'ResultPlantingDemo1280.png'],
+              "52602310597": ['reuse.mp4', 'ArWasteDemoStep01280.png', 'EnWasteDemoStep01280.png', 'ArWasteDemoStep11280.png', 'ArWasteDemoStep21280.png', 'EnWasteDemoStep21280.png', 'ResultWasteDemo1280.png', 'ArSort0960.png', 'EnSort0960.png', 'Retry0960.png', 'ArSort11280.png', 'EnSort11280.png', 'Retry11280.png', 'ArSort21600.png', 'EnSort21600.png', 'Retry21600.png', 'ArFigPracticeStep01280.png', 'EnFigPracticeStep01280.png', 'ArFigPracticeStep11280.png', 'EnFigPracticeStep11280.png', 'ArFigPracticeStep21280.png', 'EnFigPracticeStep21280.png', 'Watered1280.png'],
           }
           for run, names in reviewed.items():
               source=Path('incoming',run)
@@ -41,7 +41,7 @@ jobs:
                   assert p.is_file() and not p.is_symlink() and p.stat().st_size < 6000000
                   if p.suffix=='.png':
                       assert p.read_bytes().startswith(bytes.fromhex('89504e470d0a1a0a'))
-                  elif name=='stairs.mp4':
+                  elif name in ('stairs.mp4','reuse.mp4'):
                       assert p.read_bytes()[4:8]==b'ftyp'
                   else:
                       assert name in ['metrics.txt','version.txt','device.txt'] and p.stat().st_size<2048
