@@ -381,7 +381,7 @@ namespace GrowingStreet
                 if(clear.Intersects(face)) continue;
                 for(int k=0;k<3;k++) triangles[keep++]=triangles[i+k];
             }
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             Debug.Log($"Canopy triangles outside family envelope {keep/3}, pruned {(triangles.Count-keep)/3}");
 #endif
             triangles.RemoveRange(keep,triangles.Count-keep);

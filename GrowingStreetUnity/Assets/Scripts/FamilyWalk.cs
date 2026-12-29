@@ -13,7 +13,7 @@ namespace GrowingStreet
         Vector3 path;
         public float Sway { get; private set; }
         public float Pace => effort;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
         public Vector3 Joint(int index)=>joints[index].position;
         public bool Planted(int leg)=>planted[leg];
         public float Support(int leg)=>floors[leg];

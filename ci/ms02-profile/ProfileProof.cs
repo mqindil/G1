@@ -130,6 +130,15 @@ namespace GrowingStreet
                     throw new InvalidOperationException("Confirmation failed");
                 Snap("Lobby");
                 Check(true,3);
+                // Re-enter with saved choices. A single Play tap should now reach the hub.
+                StartMenu();
+                yield return Settle();
+                Check(true,3);
+                Snap("ArTitle");
+                Tap(990);
+                yield return Settle();
+                if(menu!=MenuStep.Hub || mode!=ScreenMode.Home)
+                    throw new InvalidOperationException("Returning player asked to repeat setup");
                 Tap(2);
                 yield return Settle();
                 Check(true,3);

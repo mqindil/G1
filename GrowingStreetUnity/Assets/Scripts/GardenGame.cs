@@ -164,14 +164,14 @@ namespace GrowingStreet
             view.allowMSAA = true;
             view.nearClipPlane = .065f;
             view.farClipPlane = 125;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             PrepareInspection();
 #else
             PlayerPrefs.Begin(false);
 #endif
             PlayerPrefs.Attach(this);
             LoadAdventure();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
 #if UNITY_EDITOR
             if(inspect==Inspection.PlasticPreview) BeginPlasticPreview();
             else
@@ -573,7 +573,7 @@ namespace GrowingStreet
 #if UNITY_EDITOR
             if(inspect==Inspection.PlasticPreview) return;
 #endif
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(inspect!=Inspection.Off && Input.GetKeyDown(KeyCode.F8))
             {
                 ReportInspection();
@@ -591,7 +591,7 @@ namespace GrowingStreet
             if(mode==ScreenMode.Play && !busy && onMission && GuideUpdate()) return;
             if (Input.GetKeyDown(KeyCode.Escape) && !busy) NavigateBack();
             if (mode != ScreenMode.Play || busy) return;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(driveTest) move=testStick;
             else
 #endif
@@ -851,7 +851,7 @@ namespace GrowingStreet
             CarryToken();
             FrameWrist();
             AlignGuide();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(driveTest && (inspect==Inspection.PatioSide || inspect==Inspection.PatioFront))
             {
                 var aim=hero.position+Vector3.up*.58f;

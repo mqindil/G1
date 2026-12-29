@@ -23,7 +23,7 @@ namespace GrowingStreet
             reduceMotion=PlayerPrefs.GetInt(MotionKey)==1;
             batterySaver=PlayerPrefs.GetInt(BatteryKey)==1;
             ApplyBatteryMode();
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEVELOPMENT_BUILD || UNITY_EDITOR || ZAR3A_CAPTURE
             if(inspect!=Inspection.Off && inspect!=Inspection.FirstProfile) return;
 #endif
             ChooseLanguage();
@@ -124,9 +124,17 @@ namespace GrowingStreet
             }
             var wings=new Transform[2];
             menuDove=Dove(desk,wings);
-            menuDove.localPosition=new(.268f,.774f,.155f);
+            menuDove.localPosition=new(.319f,.794f,.015f);
+            menuDove.localScale=Vector3.one*1.24f;
+            Ball(menuDove,"Eye",new(.13f,.084f,-.046f),Vector3.one*.022f,"172D34");
+            for(int i=-1;i<=1;i+=2)
+                Box(menuDove,"Foot",.03f,-.074f,.027f*i,.052f,.024f,.017f,"BF7845");
             menuDove.localRotation=Quaternion.Euler(0,16,0);
-            for(int i=0;i<2;i++) wings[i].localRotation=Quaternion.Euler(i==0?-73:73,0,0);
+            for(int i=0;i<2;i++)
+            {
+                wings[i].localScale=new Vector3(1,.64f,.34f);
+                wings[i].localRotation=Quaternion.Euler(i==0?-29:29,0,0);
+            }
         }
 
         void TrackCourtyard()
@@ -135,6 +143,13 @@ namespace GrowingStreet
             if(!InCourtyard) return;
             if(!props) BuildCourtyardMenu();
             if(!props.gameObject.activeSelf) props.gameObject.SetActive(true);
+            // Leave clear space behind the title and CTA even on a 4:3 tablet.
+            for(int j=0;j<2;j++)
+            {
+                var prop=anchors[j].parent.gameObject;
+                bool visible=menu!=MenuStep.Title;
+                if(prop.activeSelf!=visible) prop.SetActive(visible);
+            }
             float clock=reduceMotion?0:Time.unscaledTime;
             menuDove.localRotation=Quaternion.Euler(0,16,6*Mathf.Sin(clock*1.52f));
             if(menu!=MenuStep.Hub || mode!=ScreenMode.Home) return;

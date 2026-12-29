@@ -87,7 +87,7 @@ namespace GrowingStreet
 
         bool ReadCompletion()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(inspect!=Inspection.Off) return false;
 #endif
             if(!completionOpen)

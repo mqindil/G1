@@ -135,7 +135,7 @@ namespace GrowingStreet
             if(!texture) return false;
             Rect rtl=box;
             float h=Mathf.Min(Mathf.Min(rtl.height,rtl.width/ratio),em*Mathf.Max(size*1.06f,.034f*Screen.height));
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEVELOPMENT_BUILD || UNITY_EDITOR || ZAR3A_CAPTURE
             if(h/em+.5f<Screen.height*.034f && smallArabic.Count<96 && smallArabic.Add(english))
                 Debug.LogWarning("Check Arabic size on this viewport: "+english);
 #endif
@@ -180,7 +180,7 @@ namespace GrowingStreet
                 foreach(char ch in english)
                     if(char.IsLetter(ch))
                     {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEVELOPMENT_BUILD || UNITY_EDITOR || ZAR3A_CAPTURE
                         if(missingArabic.Count<96 && missingArabic.Add(english))
                             Debug.LogWarning("Missing Arabic UI label: "+english);
 #endif
@@ -196,7 +196,7 @@ namespace GrowingStreet
             Hud.Text(box,english,size,color,display?balooLatin:readex,align);
         }
 
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEVELOPMENT_BUILD || UNITY_EDITOR || ZAR3A_CAPTURE
         readonly System.Collections.Generic.HashSet<string> missingArabic=new(),smallArabic=new();
 #endif
 
@@ -229,7 +229,7 @@ namespace GrowingStreet
         {
             if(completionOpen && ScrollCompletion(id,point,phase)) return;
             if(!ButtonsActive) return;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(review.Waiting && (phase is TouchPhase.Began or TouchPhase.Ended or TouchPhase.Canceled))
                 TraceReview(phase.ToString(),comparing);
 #endif
@@ -364,8 +364,7 @@ namespace GrowingStreet
                 DrawText(warning,null,"Saving… Keep the game open",.041f*r.height,Sand,true);
             }
 #if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
-            if(!completionOpen && inspect==Inspection.Off && (mode==ScreenMode.Pause ||
-                (mode==ScreenMode.Home && page==LobbyPage.Play)))
+            if(!completionOpen && inspect==Inspection.Off && mode==ScreenMode.Pause && Debug.isDebugBuild)
                 Button(Area(r,.365f,.014f,.27f,.098f),985,null,reportCaption,CopyPhoneReport);
 #endif
         }

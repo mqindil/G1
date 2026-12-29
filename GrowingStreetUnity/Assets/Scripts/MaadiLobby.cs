@@ -169,7 +169,7 @@ namespace GrowingStreet
                 TurnAngle += turnSpeed*Time.unscaledDeltaTime;
                 turnSpeed *= Mathf.Exp(-7*Time.unscaledDeltaTime);
             }
-            hero.rotation = Quaternion.Euler(0,stageAngle,0);
+            hero.rotation = Quaternion.Euler(0,stageAngle+(InCourtyard?32:0),0);
             UpdateWorldMood();
             hamza.Present(time);
             // At the default three-quarter stance the camera is to Hamza's
@@ -223,7 +223,7 @@ namespace GrowingStreet
         void Turn(int id, Vector2 p, TouchPhase phase)
         {
             if (phase == TouchPhase.Began && cardFinger==-1 && turnFinger == -1 && !OverUI(p) &&
-                Area(Layout,.30f,0,.38f,mode==ScreenMode.Inventory?1:.79f).Contains(p))
+                Area(Layout,InCourtyard?.58f:.30f,0,.38f,mode==ScreenMode.Inventory?1:.79f).Contains(p))
             {
                 turnFinger = id;
                 turnX = p.x;

@@ -14,9 +14,9 @@ if os.environ.get('DECISIONS_ONLY')=='true':
 # Publish menu captures early enough to review while the full journey is running.
 matrix=decisions+existing
 if os.environ.get("MENU_PHASE")=="first":
-    matrix=[('FirstProfile',1280,720,1),('FirstProfile',1024,768,1),('FirstProfile',2400,1080,1)]
+    matrix=[('FirstProfile',1280,720,1),('FirstProfile',1024,768,1),('FirstProfile',2400,1080,1)] + decisions
 elif os.environ.get("MENU_PHASE")=="rest":
-    matrix=[s for s in matrix if s[:2]!=('FirstProfile',1280)]
+    matrix=[s for s in matrix if s[:2]!=('FirstProfile',1280) and (s not in decisions or os.environ.get('DECISIONS_ONLY')=='true')]
 for scene,w,h,step in matrix:
     name=f'{scene}{w}-{step}'
     home=Path("profiles",name).resolve()

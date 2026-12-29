@@ -33,7 +33,7 @@ namespace GrowingStreet
 #if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
             PhoneTrace(phase,decision);
 #endif
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             Debug.Log($"WhatIf {phase} frame={Time.frameCount} t={Time.realtimeSinceStartup:F3} id={decision} task={Step} water={story.waterPlan} delivered={story.delivered} seen={story.seen} pending={story.pendingReview} points={story.Points} waiting={review.Waiting} buttons={buttons.Count} presses={touchButtons.Count} held={filmHeld}");
 #endif
         }
@@ -43,7 +43,13 @@ namespace GrowingStreet
         {
             try
             {
-                if(!cards[slot]) cards[slot]=new RenderTexture(384,240,16){name="Destination "+slot};
+                if(!cards[slot])
+                {
+                    // Destination photos are opaque, including sky and fully shaded surfaces.
+                    var format=SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGB565)?
+                        RenderTextureFormat.RGB565:RenderTextureFormat.Default;
+                    cards[slot]=new RenderTexture(384,240,16,format){name="Destination "+slot};
+                }
                 return StillReady(slot) || cards[slot].Create();
             }
             catch(System.Exception error) { Debug.LogException(error); return false; }
@@ -76,6 +82,9 @@ namespace GrowingStreet
                     cameraObject.transform.SetParent(transform,false);
                     cam=cameraObject.AddComponent<Camera>();
                     cam.CopyFrom(view);
+                    cam.cullingMask=~0;
+                    cam.allowMSAA=false;
+                    cam.allowHDR=false;
                     cam.targetTexture=cards[slot];
                     cam.rect=new Rect(0,0,1,1);
                     cam.aspect=1.6f;
@@ -91,7 +100,9 @@ namespace GrowingStreet
                     if(cards[slot]) cards[slot].Release();
                     yield break;
                 }
-                yield return null;
+                // A choice can open in Awake before the first camera pass. Do not
+                // tear down the still camera on the first Update of the same frame.
+                yield return new WaitForEndOfFrame();
             }
             finally
             {
@@ -496,7 +507,7 @@ namespace GrowingStreet
 
         void OnDisable()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             EndCapture();
 #endif
             if(playback==null) return;

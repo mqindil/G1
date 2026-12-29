@@ -135,7 +135,7 @@ namespace GrowingStreet
             Quaternion facing=supervisor?supervisor.rotation:Quaternion.identity;
             var shadows=hamza.Skin.shadowCastingMode;
             bool brief=activity==Practice.Story;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(capturePending) brief=false;
 #endif
             var sequence=new LessonSequence(task,activity,brief);
@@ -144,7 +144,7 @@ namespace GrowingStreet
             bool waterEffects=fig || activity==Practice.Beans;
             buttons.Clear();
             touchButtons.Clear();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(capturePending && inspect!=Inspection.FigPractice) SetInspectionStep(sequence);
 #endif
             demonstration=sequence;
@@ -181,7 +181,7 @@ namespace GrowingStreet
                     lens=sequence.Current.fieldOfView+2.6f*(1-Ease(t,0,.27f));
                     hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
                     yield return null;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
                     if(capturePending) continue;
 #endif
                     sequence.Tick(FilmDelta);
