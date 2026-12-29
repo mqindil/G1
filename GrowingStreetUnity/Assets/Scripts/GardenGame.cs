@@ -106,7 +106,11 @@ namespace GrowingStreet
                     candidate.Open(UnityEngine.PlayerPrefs.HasKey,k=>UnityEngine.PlayerPrefs.GetInt(k),
                         k=>UnityEngine.PlayerPrefs.GetString(k));
                     store=candidate;
-                    if(store.Recovered) Debug.LogWarning("Zar3a restored a previous save.");
+                    if(store.Recovered)
+                    {
+                        game.restoredUntil=Time.unscaledTime+8;
+                        Debug.LogWarning("Zar3a restored a previous save.");
+                    }
                 }
                 catch(System.Exception e)
                 {

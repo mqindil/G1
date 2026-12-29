@@ -1,0 +1,468 @@
+{
+  "entries": [
+    {
+      "key": "LANGUAGE",
+      "value": "اللغة"
+    },
+    {
+      "key": "English",
+      "value": "إنجليزي"
+    },
+    {
+      "key": "Arabic",
+      "value": "عربي"
+    },
+    {
+      "key": "Your grade",
+      "value": "إنت في سنة كام؟"
+    },
+    {
+      "key": "Continue",
+      "value": "كمّل"
+    },
+    {
+      "key": "Back",
+      "value": "رجوع"
+    },
+    {
+      "key": "Play",
+      "value": "العب"
+    },
+    {
+      "key": "Map",
+      "value": "الخريطة"
+    },
+    {
+      "key": "Inventory",
+      "value": "الشنطة"
+    },
+    {
+      "key": "Progress",
+      "value": "تقدّمي"
+    },
+    {
+      "key": "Challenge",
+      "value": "التحدي"
+    },
+    {
+      "key": "Open map",
+      "value": "افتح الخريطة"
+    },
+    {
+      "key": "What if?",
+      "value": "ولو عملنا كده؟"
+    },
+    {
+      "key": "Compare outcomes",
+      "value": "قارن النتيجتين"
+    },
+    {
+      "key": "Our corner",
+      "value": "ركننا"
+    },
+    {
+      "key": "Visit the fruit market",
+      "value": "روح سوق الفاكهة"
+    },
+    {
+      "key": "Grow and harvest beans",
+      "value": "ازرع الفول واحصده"
+    },
+    {
+      "key": "Free garden",
+      "value": "الجنينة المفتوحة"
+    },
+    {
+      "key": "Interrupted. Tap Continue",
+      "value": "اضغط كمّل عشان نرجع"
+    },
+    {
+      "key": "Open journal",
+      "value": "افتح سجلك"
+    },
+    {
+      "key": "Local challenge",
+      "value": "تحدّي على نفس الموبايل"
+    },
+    {
+      "key": "Two players on this phone",
+      "value": "لاعبين على نفس الموبايل"
+    },
+    {
+      "key": "Take turns growing beans",
+      "value": "ازرعوا الفول بالدور"
+    },
+    {
+      "key": "How to play",
+      "value": "إزاي نلعب؟"
+    },
+    {
+      "key": "Day",
+      "value": "يوم"
+    },
+    {
+      "key": "Points",
+      "value": "النقط"
+    },
+    {
+      "key": "Stops",
+      "value": "المحطات"
+    },
+    {
+      "key": "Sort",
+      "value": "افرز"
+    },
+    {
+      "key": "DELIVERED",
+      "value": "وصلت"
+    },
+    {
+      "key": "Seeds",
+      "value": "بذور"
+    },
+    {
+      "key": "Picked",
+      "value": "الحصاد"
+    },
+    {
+      "key": "The family home and the planting corner",
+      "value": "بيت العيلة وركن الزرع"
+    },
+    {
+      "key": "The bean beds",
+      "value": "أحواض الفول"
+    },
+    {
+      "key": "A meal without waste",
+      "value": "وجبة من غير هدر"
+    },
+    {
+      "key": "The toolbox works again",
+      "value": "الصندوق يرجع يشتغل"
+    },
+    {
+      "key": "The drip and the light",
+      "value": "التنقيط والنور"
+    },
+    {
+      "key": "A bag only as big as the need",
+      "value": "شنطة على قد الحاجة"
+    },
+    {
+      "key": "The invitation board",
+      "value": "لوحة الدعوة"
+    },
+    {
+      "key": "The way for visitors",
+      "value": "الطريق للزوار"
+    },
+    {
+      "key": "From the pile to the air",
+      "value": "من الكومة للهوا"
+    },
+    {
+      "key": "A rest in the shade",
+      "value": "استراحة في الظل"
+    },
+    {
+      "key": "A note by the Nile",
+      "value": "ملاحظة عند النيل"
+    },
+    {
+      "key": "The seed swap table",
+      "value": "طاولة تبادل البذور"
+    },
+    {
+      "key": "Go to the Garden",
+      "value": "روح الجنينة"
+    },
+    {
+      "key": "Get cleaning tools",
+      "value": "خد القفازات والملقاط"
+    },
+    {
+      "key": "Collect litter",
+      "value": "لمّ المخلفات"
+    },
+    {
+      "key": "Sort at the station",
+      "value": "افرز عند نقطة التجميع"
+    },
+    {
+      "key": "Check the pool",
+      "value": "بص على الميّه الراكدة"
+    },
+    {
+      "key": "Watch Grandpa",
+      "value": "راقب جدّك من بعيد"
+    },
+    {
+      "key": "Get the planting kit",
+      "value": "خد أدوات الزراعة"
+    },
+    {
+      "key": "Dig here",
+      "value": "احفر في المكان المحدد"
+    },
+    {
+      "key": "Set the sapling",
+      "value": "حط الشتلة"
+    },
+    {
+      "key": "Cover the roots",
+      "value": "غطّي الجذور"
+    },
+    {
+      "key": "Fill at the clean tap",
+      "value": "املأ من الحنفية النظيفة"
+    },
+    {
+      "key": "Water the sapling",
+      "value": "اسقِ الشتلة"
+    },
+    {
+      "key": "Return Home",
+      "value": "ارجع البيت"
+    },
+    {
+      "key": "Go to bed",
+      "value": "روح للسرير"
+    },
+    {
+      "key": "Visit your tree",
+      "value": "اطمّن على شجرتك"
+    },
+    {
+      "key": "Go to the bins",
+      "value": "ارجع لنقطة التجميع"
+    },
+    {
+      "key": "Choose a place",
+      "value": "اختار المكان"
+    },
+    {
+      "key": "Follow your route",
+      "value": "اتبع المسار"
+    },
+    {
+      "key": "Level 1 complete",
+      "value": "خلّصت المستوى الأول"
+    },
+    {
+      "key": "Choose a route",
+      "value": "اختار هتروح فين"
+    },
+    {
+      "key": "Go to Grandpa",
+      "value": "روح لجدّو"
+    },
+    {
+      "key": "Go to the river",
+      "value": "روح لمطلّ النيل"
+    },
+    {
+      "key": "Follow Grandpa",
+      "value": "امشي ورا جدّو"
+    },
+    {
+      "key": "Find paper desk",
+      "value": "روح لشباك الورق"
+    },
+    {
+      "key": "Go to the lookout",
+      "value": "روح للمطلّ"
+    },
+    {
+      "key": "Find bottle desk",
+      "value": "روح لشباك البلاستيك"
+    },
+    {
+      "key": "Find the bin",
+      "value": "روح لصندوق الباقي"
+    },
+    {
+      "key": "Go to the corner",
+      "value": "روح للناصية"
+    },
+    {
+      "key": "Find the phone",
+      "value": "روح لنقطة الاتصال"
+    },
+    {
+      "key": "Ready",
+      "value": "جاهز"
+    },
+    {
+      "key": "Check the soil",
+      "value": "بص على التربة"
+    },
+    {
+      "key": "Water the dry soil",
+      "value": "اسقي التربة الناشفة"
+    },
+    {
+      "key": "Serve one per guest",
+      "value": "حط كفاية لكل ضيف"
+    },
+    {
+      "key": "Save food",
+      "value": "احفظ الأكل"
+    },
+    {
+      "key": "Sort the peel",
+      "value": "افصل القشر"
+    },
+    {
+      "key": "Grandma adds dry leaves",
+      "value": "تِيتة بتحط ورق ناشف"
+    },
+    {
+      "key": "Check the box",
+      "value": "افحص الصندوق"
+    },
+    {
+      "key": "Match the piece",
+      "value": "ركّب القطعة"
+    },
+    {
+      "key": "Ask for repair",
+      "value": "اطلب تصليحه"
+    },
+    {
+      "key": "Try a light load",
+      "value": "جرّب حاجة خفيفة"
+    },
+    {
+      "key": "Switch off",
+      "value": "اطفي النور"
+    },
+    {
+      "key": "Find the drip",
+      "value": "دور على التنقيط"
+    },
+    {
+      "key": "Report the leak",
+      "value": "بلّغ عن التنقيط"
+    },
+    {
+      "key": "Pack your bag",
+      "value": "جهّز شنطتك"
+    },
+    {
+      "key": "Carry, write, drink",
+      "value": "شيل، اكتب، اشرب"
+    },
+    {
+      "key": "Move the sign",
+      "value": "انقل اللوحة"
+    },
+    {
+      "key": "Test the sign",
+      "value": "جرّب اللوحة"
+    },
+    {
+      "key": "Meet Grandpa",
+      "value": "قابل جدّك"
+    },
+    {
+      "key": "Point the arrow",
+      "value": "وجّه السهم"
+    },
+    {
+      "key": "Follow the sign",
+      "value": "اتبع العلامة"
+    },
+    {
+      "key": "Compare the air",
+      "value": "قارن الهوا"
+    },
+    {
+      "key": "Match the bag",
+      "value": "طابِق الكيس"
+    },
+    {
+      "key": "Ask the collector",
+      "value": "اسأل العامل"
+    },
+    {
+      "key": "Choose a rest spot",
+      "value": "اختار مكان الراحة"
+    },
+    {
+      "key": "A cooler time",
+      "value": "الجو بقى ألطف"
+    },
+    {
+      "key": "Drink from your bottle",
+      "value": "اشرب من زجاجتك"
+    },
+    {
+      "key": "Watch from the rail",
+      "value": "راقب من ورا السور"
+    },
+    {
+      "key": "Watch for movement",
+      "value": "راقب الحركة"
+    },
+    {
+      "key": "Plant life",
+      "value": "نبات"
+    },
+    {
+      "key": "Choose dry seeds",
+      "value": "اختار البذور الجافة"
+    },
+    {
+      "key": "Add a label",
+      "value": "حطّ ملصق"
+    },
+    {
+      "key": "Keep some seeds",
+      "value": "سيب شوية للزرع"
+    },
+    {
+      "key": "Set up the stand",
+      "value": "جهّز الحامل"
+    },
+    {
+      "key": "Check the route",
+      "value": "راجع الطريق"
+    },
+    {
+      "key": "Give to the neighbour",
+      "value": "سلّم الظرف للجار"
+    },
+    {
+      "key": "Leave on the table",
+      "value": "سيب الظرف على الترابيزة"
+    },
+    {
+      "key": "Waiting for the neighbour",
+      "value": "مستنيين الجارة"
+    },
+    {
+      "key": "The same envelope!",
+      "value": "ده نفس الظرف!"
+    },
+    {
+      "key": "A few days later",
+      "value": "بعد كام يوم"
+    },
+    {
+      "key": "Go home",
+      "value": "ارجع البيت"
+    },
+    {
+      "key": "Another visit",
+      "value": "زيارة تانية"
+    },
+    {
+      "key": "brand",
+      "value": "زرعة"
+    },
+    {
+      "key": "restored",
+      "value": "رجّعنا آخر نسخة سليمة من لعبتك"
+    }
+  ]
+}

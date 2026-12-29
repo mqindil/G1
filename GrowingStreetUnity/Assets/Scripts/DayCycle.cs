@@ -169,7 +169,9 @@ namespace GrowingStreet
             if(owner!=this) return;
             owner=null;
             if(profileTile) { Destroy(profileTile.texture); Destroy(profileTile); }
-            if(profileLatin) Destroy(profileLatin);
+            if(balooLatin) Destroy(balooLatin);
+            if(balooArabic) Destroy(balooArabic);
+            if(readex) Destroy(readex);
             if(profileKufi) Destroy(profileKufi);
             if(pathMesh) Destroy(pathMesh);
             if(repairMesh) Destroy(repairMesh);

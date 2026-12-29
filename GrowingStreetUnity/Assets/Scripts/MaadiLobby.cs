@@ -364,6 +364,37 @@ namespace GrowingStreet
                 RoundButton(new Rect(card.x-.19f*h,card.y,.155f*h,.155f*h),970,Glyph.Back,CancelProfile);
         }
 
+        void LobbyContent(bool journey,out string title,out string detail,out string stat,out string action)
+        {
+            if(page==LobbyPage.Play)
+            {
+                title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
+                // A cold save restores the meal before the first station tick.
+                if(journey) detail=project.Number==2?"Serve one per guest":project.Prompt;
+                else if(project.Visiting) detail="Our corner";
+                else detail=story.pendingReview!=0 ? "Compare outcomes" : story.ReadyForNextLevel ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
+                    Step==TaskId.Pump ? WaterGoals[story.waterPlan] : Step==TaskId.Travel ? Destinations[story.delivered*2+story.choice] : Goals[(int)Step];
+                stat=journey?("@Seeds="+savedSeeds+"|@Picked="+savedHarvest):story.ReadyForNextLevel ? ("@Picked="+savedHarvest) : story.Restored ?
+                    ("@DELIVERED="+story.delivered+"/4") : ("@Sort="+story.Deposits+"/6");
+                action=journey?"Continue":project.Visiting?"Free garden":Step==TaskId.Door && story.guide<=1?"Play":"Continue";
+                if(showDecisionRecovery) detail="Interrupted. Tap Continue";
+            }
+            else if(page==LobbyPage.Progress)
+            {
+                title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
+                detail=("@Points="+story.Points);
+                stat="@Seeds="+savedSeeds+"|@Picked="+savedHarvest;
+                action="Open journal";
+            }
+            else
+            {
+                title="Local challenge";
+                detail="Two players on this phone";
+                stat="Take turns growing beans";
+                action="How to play";
+            }
+        }
+
         void DrawLobby(Rect r)
         {
             float h=r.height;
@@ -396,34 +427,7 @@ namespace GrowingStreet
                     DrawText(Area(steps,.04f,.04f,.92f,.54f),null,"@Stops="+StationProgress+"/12",.042f*h,Ivory,true);
                     StopStrip(Area(steps,.055f,.647f,.89f,.20f),StationProgress);
                 }
-                string title,detail,stat,action;
-                if(page==LobbyPage.Play)
-                {
-                    title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
-                    // A cold save restores the meal before the first station tick.
-                    if(journey) detail=project.Number==2?"Serve one per guest":project.Prompt;
-                    else if(project.Visiting) detail="Our corner";
-                    else detail=story.pendingReview!=0 ? "Compare outcomes" : story.ReadyForNextLevel ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
-                        Step==TaskId.Pump ? WaterGoals[story.waterPlan] : Step==TaskId.Travel ? Destinations[story.delivered*2+story.choice] : Goals[(int)Step];
-                    stat=journey?("@Seeds="+savedSeeds+"|@Picked="+savedHarvest):story.ReadyForNextLevel ? ("@Picked="+savedHarvest) : story.Restored ?
-                        ("@DELIVERED="+story.delivered+"/4") : ("@Sort="+story.Deposits+"/6");
-                    action=journey?"Continue":project.Visiting?"Free garden":Step==TaskId.Door && story.guide<=1?"Play":"Continue";
-                    if(showDecisionRecovery) detail="Interrupted. Tap Continue";
-                }
-                else if(page==LobbyPage.Progress)
-                {
-                    title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
-                    detail=("@Points="+story.Points);
-                    stat="@Seeds="+savedSeeds+"|@Picked="+savedHarvest;
-                    action="Open journal";
-                }
-                else
-                {
-                    title="Local challenge";
-                    detail="Two players on this phone";
-                    stat="Take turns growing beans";
-                    action="How to play";
-                }
+                LobbyContent(journey,out var title,out var detail,out var stat,out var action);
                 DrawText(Area(panel,.034f,.014f,.932f,.265f),null,title,h*.049f,Ivory,true);
                 bool recovering=page==LobbyPage.Play && showDecisionRecovery;
                 DrawText(Area(panel,.04f,.29f,.92f,.19f),recovering?"resume_adventure":"story",detail,.042f*h,recovering?Sand:Ivory);

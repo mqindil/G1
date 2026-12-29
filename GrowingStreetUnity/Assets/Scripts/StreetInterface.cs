@@ -361,7 +361,7 @@ namespace GrowingStreet
             if(PlasticPreviewReady) return;
 #endif
             if (Event.current.type != EventType.Repaint) return;
-            if(mode==ScreenMode.Language && profileLayer && profileLayer.gameObject.activeSelf) return;
+            if((mode==ScreenMode.Language || Dashboard) && profileLayer && profileLayer.gameObject.activeSelf) return;
             label ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Normal, wordWrap=false,
                 padding = new RectOffset(), clipping = TextClipping.Clip, richText=false };
             buttons.Clear();

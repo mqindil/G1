@@ -1,0 +1,468 @@
+{
+  "entries": [
+    {
+      "key": "LANGUAGE",
+      "value": "Language"
+    },
+    {
+      "key": "English",
+      "value": "English"
+    },
+    {
+      "key": "Arabic",
+      "value": "Arabic"
+    },
+    {
+      "key": "Your grade",
+      "value": "Your grade"
+    },
+    {
+      "key": "Continue",
+      "value": "Continue"
+    },
+    {
+      "key": "Back",
+      "value": "Back"
+    },
+    {
+      "key": "Play",
+      "value": "Play"
+    },
+    {
+      "key": "Map",
+      "value": "Map"
+    },
+    {
+      "key": "Inventory",
+      "value": "Inventory"
+    },
+    {
+      "key": "Progress",
+      "value": "Progress"
+    },
+    {
+      "key": "Challenge",
+      "value": "Challenge"
+    },
+    {
+      "key": "Open map",
+      "value": "Open map"
+    },
+    {
+      "key": "What if?",
+      "value": "What if?"
+    },
+    {
+      "key": "Compare outcomes",
+      "value": "Compare outcomes"
+    },
+    {
+      "key": "Our corner",
+      "value": "Our corner"
+    },
+    {
+      "key": "Visit the fruit market",
+      "value": "Visit the fruit market"
+    },
+    {
+      "key": "Grow and harvest beans",
+      "value": "Grow and harvest beans"
+    },
+    {
+      "key": "Free garden",
+      "value": "Free garden"
+    },
+    {
+      "key": "Interrupted. Tap Continue",
+      "value": "Interrupted. Tap Continue"
+    },
+    {
+      "key": "Open journal",
+      "value": "Open journal"
+    },
+    {
+      "key": "Local challenge",
+      "value": "Local challenge"
+    },
+    {
+      "key": "Two players on this phone",
+      "value": "Two players on this phone"
+    },
+    {
+      "key": "Take turns growing beans",
+      "value": "Take turns growing beans"
+    },
+    {
+      "key": "How to play",
+      "value": "How to play"
+    },
+    {
+      "key": "Day",
+      "value": "Day"
+    },
+    {
+      "key": "Points",
+      "value": "Points"
+    },
+    {
+      "key": "Stops",
+      "value": "Stops"
+    },
+    {
+      "key": "Sort",
+      "value": "Sort"
+    },
+    {
+      "key": "DELIVERED",
+      "value": "Delivered"
+    },
+    {
+      "key": "Seeds",
+      "value": "Seeds"
+    },
+    {
+      "key": "Picked",
+      "value": "Picked"
+    },
+    {
+      "key": "The family home and the planting corner",
+      "value": "The family home and the planting corner"
+    },
+    {
+      "key": "The bean beds",
+      "value": "The bean beds"
+    },
+    {
+      "key": "A meal without waste",
+      "value": "A meal without waste"
+    },
+    {
+      "key": "The toolbox works again",
+      "value": "The toolbox works again"
+    },
+    {
+      "key": "The drip and the light",
+      "value": "The drip and the light"
+    },
+    {
+      "key": "A bag only as big as the need",
+      "value": "A bag only as big as the need"
+    },
+    {
+      "key": "The invitation board",
+      "value": "The invitation board"
+    },
+    {
+      "key": "The way for visitors",
+      "value": "The way for visitors"
+    },
+    {
+      "key": "From the pile to the air",
+      "value": "From the pile to the air"
+    },
+    {
+      "key": "A rest in the shade",
+      "value": "A rest in the shade"
+    },
+    {
+      "key": "A note by the Nile",
+      "value": "A note by the Nile"
+    },
+    {
+      "key": "The seed swap table",
+      "value": "The seed swap table"
+    },
+    {
+      "key": "Go to the Garden",
+      "value": "Go to the garden"
+    },
+    {
+      "key": "Get cleaning tools",
+      "value": "Get cleaning tools"
+    },
+    {
+      "key": "Collect litter",
+      "value": "Collect litter"
+    },
+    {
+      "key": "Sort at the station",
+      "value": "Sort at the station"
+    },
+    {
+      "key": "Check the pool",
+      "value": "Check the pool"
+    },
+    {
+      "key": "Watch Grandpa",
+      "value": "Watch Grandpa"
+    },
+    {
+      "key": "Get the planting kit",
+      "value": "Get the planting kit"
+    },
+    {
+      "key": "Dig here",
+      "value": "Dig here"
+    },
+    {
+      "key": "Set the sapling",
+      "value": "Set the sapling"
+    },
+    {
+      "key": "Cover the roots",
+      "value": "Cover the roots"
+    },
+    {
+      "key": "Fill at the clean tap",
+      "value": "Fill at the clean tap"
+    },
+    {
+      "key": "Water the sapling",
+      "value": "Water the sapling"
+    },
+    {
+      "key": "Return Home",
+      "value": "Return Home"
+    },
+    {
+      "key": "Go to bed",
+      "value": "Go to bed"
+    },
+    {
+      "key": "Visit your tree",
+      "value": "Visit your tree"
+    },
+    {
+      "key": "Go to the bins",
+      "value": "Go to the bins"
+    },
+    {
+      "key": "Choose a place",
+      "value": "Choose a place"
+    },
+    {
+      "key": "Follow your route",
+      "value": "Follow your route"
+    },
+    {
+      "key": "Level 1 complete",
+      "value": "Level 1 complete"
+    },
+    {
+      "key": "Choose a route",
+      "value": "Choose a route"
+    },
+    {
+      "key": "Go to Grandpa",
+      "value": "Go to Grandpa"
+    },
+    {
+      "key": "Go to the river",
+      "value": "Go to the river"
+    },
+    {
+      "key": "Follow Grandpa",
+      "value": "Follow Grandpa"
+    },
+    {
+      "key": "Find paper desk",
+      "value": "Find paper desk"
+    },
+    {
+      "key": "Go to the lookout",
+      "value": "Go to the lookout"
+    },
+    {
+      "key": "Find bottle desk",
+      "value": "Find bottle desk"
+    },
+    {
+      "key": "Find the bin",
+      "value": "Find the bin"
+    },
+    {
+      "key": "Go to the corner",
+      "value": "Go to the corner"
+    },
+    {
+      "key": "Find the phone",
+      "value": "Find the phone"
+    },
+    {
+      "key": "Ready",
+      "value": "Ready"
+    },
+    {
+      "key": "Check the soil",
+      "value": "Check the soil"
+    },
+    {
+      "key": "Water the dry soil",
+      "value": "Water the dry soil"
+    },
+    {
+      "key": "Serve one per guest",
+      "value": "Serve one per guest"
+    },
+    {
+      "key": "Save food",
+      "value": "Save food"
+    },
+    {
+      "key": "Sort the peel",
+      "value": "Sort the peel"
+    },
+    {
+      "key": "Grandma adds dry leaves",
+      "value": "Grandma adds dry leaves"
+    },
+    {
+      "key": "Check the box",
+      "value": "Check the box"
+    },
+    {
+      "key": "Match the piece",
+      "value": "Match the piece"
+    },
+    {
+      "key": "Ask for repair",
+      "value": "Ask for repair"
+    },
+    {
+      "key": "Try a light load",
+      "value": "Try a light load"
+    },
+    {
+      "key": "Switch off",
+      "value": "Switch off"
+    },
+    {
+      "key": "Find the drip",
+      "value": "Find the drip"
+    },
+    {
+      "key": "Report the leak",
+      "value": "Report the leak"
+    },
+    {
+      "key": "Pack your bag",
+      "value": "Pack your bag"
+    },
+    {
+      "key": "Carry, write, drink",
+      "value": "Carry, write, drink"
+    },
+    {
+      "key": "Move the sign",
+      "value": "Move the sign"
+    },
+    {
+      "key": "Test the sign",
+      "value": "Test the sign"
+    },
+    {
+      "key": "Meet Grandpa",
+      "value": "Meet Grandpa"
+    },
+    {
+      "key": "Point the arrow",
+      "value": "Point the arrow"
+    },
+    {
+      "key": "Follow the sign",
+      "value": "Follow the sign"
+    },
+    {
+      "key": "Compare the air",
+      "value": "Compare the air"
+    },
+    {
+      "key": "Match the bag",
+      "value": "Match the bag"
+    },
+    {
+      "key": "Ask the collector",
+      "value": "Ask the collector"
+    },
+    {
+      "key": "Choose a rest spot",
+      "value": "Choose a rest spot"
+    },
+    {
+      "key": "A cooler time",
+      "value": "A cooler time"
+    },
+    {
+      "key": "Drink from your bottle",
+      "value": "Drink from your bottle"
+    },
+    {
+      "key": "Watch from the rail",
+      "value": "Watch from the rail"
+    },
+    {
+      "key": "Watch for movement",
+      "value": "Watch for movement"
+    },
+    {
+      "key": "Plant life",
+      "value": "Plant life"
+    },
+    {
+      "key": "Choose dry seeds",
+      "value": "Choose dry seeds"
+    },
+    {
+      "key": "Add a label",
+      "value": "Add a label"
+    },
+    {
+      "key": "Keep some seeds",
+      "value": "Keep some seeds"
+    },
+    {
+      "key": "Set up the stand",
+      "value": "Set up the stand"
+    },
+    {
+      "key": "Check the route",
+      "value": "Check the route"
+    },
+    {
+      "key": "Give to the neighbour",
+      "value": "Give to the neighbour"
+    },
+    {
+      "key": "Leave on the table",
+      "value": "Leave on the table"
+    },
+    {
+      "key": "Waiting for the neighbour",
+      "value": "Waiting for the neighbour"
+    },
+    {
+      "key": "The same envelope!",
+      "value": "The same envelope!"
+    },
+    {
+      "key": "A few days later",
+      "value": "A few days later"
+    },
+    {
+      "key": "Go home",
+      "value": "Go home"
+    },
+    {
+      "key": "Another visit",
+      "value": "Another visit"
+    },
+    {
+      "key": "brand",
+      "value": "Zar3a"
+    },
+    {
+      "key": "restored",
+      "value": "We restored your last working save"
+    }
+  ]
+}

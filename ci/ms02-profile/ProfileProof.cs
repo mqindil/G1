@@ -82,13 +82,37 @@ namespace GrowingStreet
                    PlayerPrefs.GetInt(GradeKey)!=3 || PlayerPrefs.GetInt(LanguageKey)!=1)
                     throw new InvalidOperationException("Confirmation failed");
                 Snap("Lobby");
-                ChooseLanguage();
+                Check(true,3);
+                Tap(2);
                 for(int i=0;i<4;i++) yield return frame;
                 Tap(961);
                 for(int i=0;i<4;i++) yield return frame;
                 Tap(970);
                 yield return frame;
                 if(!arabic || mode!=ScreenMode.Home) throw new InvalidOperationException("Cancel failed");
+                for(int i=0;i<4;i++) yield return frame;
+                Tap(2);
+                for(int i=0;i<4;i++) yield return frame;
+                Tap(961);
+                for(int i=0;i<4;i++) yield return frame;
+                Tap(969);
+                for(int i=0;i<6;i++) yield return frame;
+                Snap("EnglishLobby");
+                Check(false,3);
+                void Tab(LobbyPage target)
+                {
+                    var at=LobbyCard(CardStrip(Layout),(int)target).center;
+                    Pointer(88,at,TouchPhase.Began);
+                    Pointer(88,at,TouchPhase.Ended);
+                    if(page!=target) throw new InvalidOperationException("Switch failed "+target);
+                }
+                foreach(var target in new[]{LobbyPage.Progress,LobbyPage.Challenge,LobbyPage.Play})
+                {
+                    Tab(target);
+                    for(int i=0;i<5;i++) yield return frame;
+                    Check(false,3);
+                    Snap(target.ToString());
+                }
                 Debug.Log("[MS02] Profile taps, RTL, grade, confirm and cancel passed");
             }
             else if(inspect==Inspection.StairRun)
