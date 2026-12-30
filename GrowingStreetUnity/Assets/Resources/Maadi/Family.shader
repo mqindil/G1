@@ -23,12 +23,14 @@ Shader "GrowingStreet/Family"
             Tags { "LightMode"="UniversalForward" }
             HLSLPROGRAM
             #pragma vertex Vert
+            #pragma target 3.5
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "SliceLighting.hlsl"
 
             TEXTURE2D(_Cloth); SAMPLER(sampler_Cloth);
             TEXTURE2D(_Faces); SAMPLER(sampler_Faces);
@@ -120,6 +122,8 @@ Shader "GrowingStreet/Family"
                 #if defined(UNITY_COLORSPACE_GAMMA)
                     lighting=sqrt(max(lighting,.001h));
                 #endif
+                if(_SliceMode>.5 && InSlice(i.world)>.5)
+                    lighting*=.72h+.37h*BakedSlice(i.world);
                 color*=lighting;
                 return half4(MixFog(color,i.fog),1);
             }

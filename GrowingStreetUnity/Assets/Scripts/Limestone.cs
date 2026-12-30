@@ -13,7 +13,7 @@ namespace GrowingStreet
         static readonly Color[] tones={ColorOf("FDF4E9"),ColorOf("EBE5E0"),
             ColorOf("F6ECDC"),ColorOf("F0E8E4"),ColorOf("FBEFD9")};
         static readonly Color deepGrass=ColorOf("ADC6A4"),sunGrass=ColorOf("FFF1CB");
-        static readonly float[] samples={0,.011f,.5f,.989f,1};
+        static readonly float[] samples={0,.019f,.981f,1};
 
         public static void Footprints(Vector3 left,Vector3 right)
             => Shader.SetGlobalVector(StepsId,new Vector4(left.x,left.z,right.x,right.z));

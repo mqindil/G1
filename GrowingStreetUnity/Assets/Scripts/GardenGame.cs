@@ -206,6 +206,7 @@ namespace GrowingStreet
             BuildDestinations();
             SyncStory();
 
+            PrepareSliceVisibility();
             gardenReady=true;
             buildingGarden=false;
         }
@@ -748,6 +749,7 @@ namespace GrowingStreet
                 hamza.PupilDetail(confirmedGrade,distance>324f,mood);
             }
             RenderControls();
+            ApplySliceVisibility();
         }
 
         void UpdateView()

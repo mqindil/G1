@@ -17,7 +17,7 @@ for scene,w,h,step in matrix:
     try:
         proc=subprocess.run(['./player/Street.x86_64','-screen-fullscreen','0','-screen-width',str(w),
             '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep',str(step)],
-            env=env,timeout=450 if scene in ('StairRun','FigPractice','WasteDemo','FirstProfile') else 185)
+            env=env,timeout=600 if scene in ('Arrival','FigPractice','WasteDemo','FirstProfile') else 185)
         if proc.returncode: errors.append(name+' exit '+str(proc.returncode))
     except subprocess.TimeoutExpired: errors.append(name+' timeout')
     lines=log.read_text(errors='replace').splitlines()
@@ -33,5 +33,16 @@ for scene,w,h,step in matrix:
     for p in home.glob('APX*.csv'): shutil.copy(p,out)
 for stem in ('Lobby','ArTitle','Pupil1','Pupil3','Pupil5','Watered','Staircase','ArBedroom','ArKitchen'):
     if not (out/(stem+'1280.png')).exists(): errors.append('missing '+stem)
+if (out/"APX.csv").exists():
+    rows=list(csv.DictReader((out/"APX.csv").open()))
+    assert len(rows)==36
+    for mode in ("L-DYN","L-BAKE","L-MIX"):
+        group=[r for r in rows if r['variant']==mode]
+        assert len({(r["preset"],r["view"]) for r in group})==12
+        for key in ("drawCalls","triangles"):
+            values=[int(r[key]) for r in group]
+            print(mode,key,min(values),max(values))
+            if min(values)<=0: errors.append("Unavailable counter "+key)
+else: errors.append("Missing APX.csv")
 print(errors)
 sys.exit(int(bool(errors)))

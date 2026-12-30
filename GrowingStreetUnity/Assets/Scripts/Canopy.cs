@@ -18,13 +18,13 @@ namespace GrowingStreet
         {
             int start=positions.Count;
             float brightness=Range(.77f,1f)*(kind==1?1.08f:1f);
-            for(int j=0;j<4;j++)
+            for(int j=0;j<3;j++)
             {
-                float t=j/3f;
+                float t=j/2f;
                 float drop=bow*t*t;
-                for(int k=0;k<3;k++)
+                for(int k=0;k<2;k++)
                 {
-                    float u=k*.5f;
+                    float u=k;
                     Vector3 p=new((u-.5f)*width,t*height-drop*.35f,drop-.09f*width*Mathf.Abs(k-1));
                     positions.Add(origin+orientation*p);
                     float left=kind==3 ? .51f:kind==2 ? .003f:(kind%2)*.50f+.004f;
@@ -34,9 +34,9 @@ namespace GrowingStreet
                     colors.Add(new Color(brightness*(.74f+.26f*t)*crown,brightness*crown,
                         brightness*(.96f-.12f*t)*crown,t*t));
                     if(j==0 || k==0) continue;
-                    int b=start+j*3+k;
-                    triangles.Add(b-4);triangles.Add(b-1);triangles.Add(b);
-                    triangles.Add(b-4);triangles.Add(b);triangles.Add(b-3);
+                    int b=start+j*2+k;
+                    triangles.Add(b-3);triangles.Add(b-1);triangles.Add(b);
+                    triangles.Add(b-3);triangles.Add(b);triangles.Add(b-2);
                 }
             }
         }

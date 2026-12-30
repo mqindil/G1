@@ -14,12 +14,14 @@ Shader "GrowingStreet/Trim"
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "SliceLighting.hlsl"
         ENDHLSL
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
             HLSLPROGRAM
             #pragma vertex PaintVertex
+            #pragma target 3.5
             #pragma fragment Surface
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
@@ -65,6 +67,7 @@ Shader "GrowingStreet/Trim"
                 half3 indirect=half3(.63,.63,.68)+n.y*half3(.15,.13,.1);
                 half3 direct=sun.color*(.08+.71*saturate(dot(n,sun.direction)))*sun.shadowAttenuation;
                 half3 light=indirect*lerp(half3(1,1,1),half3(.35,.46,.65),_StreetNight)+direct;
+                light=StaticSlice(i.w,light,sun.color);
                 return half4(MixFog(ink*light,i.fog),1);
             }
             ENDHLSL

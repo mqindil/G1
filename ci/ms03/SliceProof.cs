@@ -59,18 +59,24 @@ namespace GrowingStreet
             var dir=System.Environment.GetEnvironmentVariable("CAPTURE_DIR");
             using var data=new System.IO.StreamWriter(System.IO.Path.Combine(dir,"APX.csv"));
             data.WriteLine("variant,preset,view,drawCalls,triangles");
-            foreach(var light in new[]{MaadiTimeOfDay.Afternoon,MaadiTimeOfDay.Sunset})
+            var stops=new Vector3[]{new(-2.87f,.03f,.12f),new(-2.87f,.03f,1.22f),new(-2.87f,.03f,2.27f)};
+            foreach(SliceLighting.Path scenario in Enum.GetValues(typeof(SliceLighting.Path)))
+            {
+            SliceLighting.Set(scenario);
+            string variant=scenario==SliceLighting.Path.Dynamic?"L-DYN":scenario==SliceLighting.Path.Baked?"L-BAKE":"L-MIX";
+            foreach(MaadiTimeOfDay light in Enum.GetValues(typeof(MaadiTimeOfDay)))
             {
                 SetLightingPreset(light,0);
                 for(int camera=0;camera<3;camera++)
                 {
+                    SetInspectionPose(stops[camera],0);
                     photo_eye=camera switch {0=>new(-.71f,2.09f,-.42f),1=>new(-2.12f,1.72f,2.93f),_=>Pool+new Vector3(.66f,1.38f,-1.44f)};
                     photo_focus=camera switch {0=>SoilCentre,1=>Bedroom.Origin+new Vector3(0,2.53f,3.63f),_=>Pool};
                     photo_lens=camera==2?49:55;
                     for(int settle=0;settle<6;settle++) yield return frame;
-                    data.WriteLine($"L-DYN,{light},{camera},{calls.LastValue},{tris.LastValue}");
-                    snap((camera==0?"Yard":camera==1?"House":"Pool")+light);
-                    if(light==MaadiTimeOfDay.Afternoon)
+                    data.WriteLine($"{variant},{light},{camera},{calls.LastValue},{tris.LastValue}");
+                    snap(variant+(camera==0?"Yard":camera==1?"House":"Pool")+light);
+                    if(scenario==SliceLighting.Path.Dynamic && light==MaadiTimeOfDay.Afternoon)
                     {
                         using var file=new System.IO.StreamWriter(System.IO.Path.Combine(dir,"APX-scene"+camera+".csv"));
                         file.WriteLine("mesh,host,triangles,material");
@@ -83,6 +89,8 @@ namespace GrowingStreet
                     }
                 }
             }
+            }
+            SliceLighting.Set(SliceLighting.Path.Dynamic);
         }
     }
 }

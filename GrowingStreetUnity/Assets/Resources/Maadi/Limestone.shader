@@ -10,12 +10,14 @@ Shader "GrowingStreet/Limestone"
             Tags { "LightMode"="UniversalForward" }
             HLSLPROGRAM
             #pragma vertex Vert
+            #pragma target 3.5
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "SliceLighting.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             TEXTURE2D(_Grass); SAMPLER(sampler_Grass);
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
@@ -65,6 +67,7 @@ Shader "GrowingStreet/Limestone"
                 stone*=lerp(half3(1,1,1),motif,inset);
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
                 half3 light=half3(.46,.53,.61)+sun.color*(.12h+.64h*sun.shadowAttenuation)*saturate(sun.direction.y);
+                light=StaticSlice(i.world,light,sun.color);
                 half2 l=(i.world.xz-_StreetSteps.xy)*3.3;
                 half2 r=(i.world.xz-_StreetSteps.zw)*3.3;
                 half weight=saturate(1-min(dot(l,l),dot(r,r)));

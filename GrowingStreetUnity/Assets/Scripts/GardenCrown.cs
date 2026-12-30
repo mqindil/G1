@@ -123,6 +123,7 @@ namespace GrowingStreet
             if(!bark) bark=new Material(Resources.Load<Shader>("Maadi/GardenCrown")) {enableInstancing=true};
             var tree=Group(root,purple?"Jacaranda":"Ficus",at);
             tree.localScale=Vector3.one*size;
+            if(at==Canopy.PatioTrees[0]) tree.localRotation=Quaternion.Euler(0,-125,0);
             var group=tree.gameObject.AddComponent<LODGroup>();
             var levels=new LOD[3];
             for(int i=0;i<3;i++)

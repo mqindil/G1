@@ -6,16 +6,25 @@ import subprocess, tempfile
 def portraits():
     svg = """<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">
     <defs>
+    <radialGradient id="nose"><stop stop-color="#ffce8f"/><stop offset="1" stop-color="#f5b171" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shade"><stop stop-color="#b76439"/><stop offset="1" stop-color="#cb7744" stop-opacity="0"/></radialGradient>
     <radialGradient id="blush"><stop stop-color="#df7351"/><stop offset="1" stop-color="#de9766" stop-opacity="0"/></radialGradient>
     <linearGradient id="iris" x2="0" y2="1"><stop stop-color="#281416"/><stop offset=".6" stop-color="#673524"/><stop offset="1" stop-color="#b7682f"/></linearGradient>
     <linearGradient id="tea" x2="0" y2="1"><stop stop-color="#b76a46"/><stop offset=".32" stop-color="#e09a64"/><stop offset=".78" stop-color="#e49e6c"/><stop offset="1" stop-color="#c47d53"/></linearGradient>
     </defs>"""
     for mood in range(4):
         svg+=f'<g transform="translate({256*(mood%2)} {256*(mood//2)})"><path fill="url(#tea)" d="M0 0H256V256H0Z"/>'
+        svg+="""<ellipse cx="128" cy="141" rx="38" ry="18" fill="url(#shade)"/>
+        <ellipse cx="128" cy="127" rx="19" ry="27" fill="url(#nose)"/>
+        <ellipse cx="128" cy="106" rx="11" ry="21" fill="url(#nose)" opacity=".64"/>
+        <path d="M117 145 q11 6 22 -1 q-9 10 -22 1" fill="#bc7046"/>
+        <ellipse cx="124" cy="127" rx="6" ry="4" fill="#ffd195" opacity=".79"/>"""
         for side in (0,1):
             lift=[0,-3,6 if side else -7,-5][mood]
             svg+=f"""<g transform="translate({256*side} 0) scale({1-2*side} 1)">
-            <ellipse cx="54" cy="133" rx="52" ry="40" fill="url(#blush)"/>
+            <ellipse cx="54" cy="133" rx="49" ry="35" opacity=".75" fill="url(#blush)"/>
+            <ellipse cx="65" cy="65" rx="55" ry="38" fill="url(#shade)" opacity=".82"/>
+            <ellipse cx="106" cy="113" rx="12" ry="32" fill="url(#shade)" opacity=".55"/>
             <path d="M23 47 Q49 12 98 {34+lift} Q110 {45+lift} 94 {47+lift} Q51 31 23 47" fill="#42241b"/>
             <path d="M26 68 Q58 40 93 66 Q61 48 26 68" fill="#b16841"/>
             <g transform="translate(0 {7 if mood==1 else 0})">
@@ -75,10 +84,16 @@ class Pupil(Model):
         for band,(y,rad,count) in enumerate([(.14,.085,16),(.185,.075,13),(.214,.043,8)]):
             for k in range(count):
                 a=TAU*(k+.28*band)/count
-                h=y+(.022*cos(a) if band==0 else 0)+self.rng.uniform(-.011,.009)
+                h=y+(.026*cos(a) if band==0 else 0)+self.rng.uniform(-.011,.009)
                 c=vec(rad*sin(a),h,-.018+rad*1.14*cos(a))
-                shade=("36221c","44291f","2e211d","503025")[(k+band)%4]
-                self.oval(HEAD,shade,c,(.032,.035,.031),5 if self.far else 7,3 if self.far else 5,tilt=.71)
+                shade=("39261e","44291e","37211c","543426")[(k+band)%4]
+                self.oval(HEAD,shade,c,(.031,.032,.032),5 if self.far else 7,3 if self.far else 5,tilt=.71)
+        if not self.far:
+            # S-shaped crescents of reflected amber on the visible curls.
+            for k in range(9):
+                a=(k-4)*.36
+                c=vec(.09*sin(a),.174+.009*cos(4*k),.095*cos(a)-.007)
+                self.cord(HEAD,"724934",[c+vec(.014*sin(f),.018*cos(f),.004*cos(f)) for f in (-1.7,-.6,.39,1.32)],[.0004,.003,.002,.0003],4)
         self.is_head=False
 
     def uniform(self):
@@ -122,6 +137,9 @@ class Pupil(Model):
                 self.pocket(hip,s*.117,.548,.092,.048,.058,trouser)
             if not g:
                 self.cord(CHEST,'72713a',[(s*.123,.793,-.116),(s*.141,.91,.072),(s*.123,1.1,.088),(s*.117,1.149,0),(s*.117,1.073,-.14)],.021,6)
+        if not self.far and g!=1:
+            for y in (1.038,.959,.883):
+                self.oval(CHEST,'d89536' if g==0 else 'a78356',(.002,y,.118 if y>1 else .113),(.008,.009,.006),5,3)
         if g==0:
             self.pocket(CHEST,0,.942,-.168,.142,.153,'68733f',-1)
             self.oval(CHEST,'e5bc61',(0,.962,-.229),(.047,.047,.005),10,4)
@@ -157,7 +175,7 @@ class Pupil(Model):
     def pocket(self,joint,x,y,z,w,h,ink,side=1):
         d=min(.054,w*.45)
         n=6 if self.far else 10
-        self.loft(joint,ink,[(y+h*k,w*f,d*f,z,x) for k,f in [(-1,.55),(-.87,.96),(.88,1),(1,.76),(1,.001)]],n)
+        self.loft(joint,ink,[(y+h*k,w*f,d*f,z,x) for k,f in [(-1,.001),(-1,.55),(-.87,.96),(.88,1),(1,.76),(1,.001)]],n)
         self.loft(joint,dye(ink,1.12),[(y+h*k,w*f,d*f,z+side*.009,x) for k,f in [(.24,.9),(.32,1),(.91,1),(1,.16)]],n)
         self.oval(joint,'e4b563',(x,y+.38*h,z+side*(d+.011)),(.01,.011,.005),6,3)
 
@@ -168,4 +186,5 @@ if __name__=='__main__':
             model=Pupil(g,far)
             print(name,far,len(model.faces))
             with gzip.GzipFile(str(OUT/(name+('Far' if far else '')+'.bytes')),'wb',mtime=0) as stream:
+                assert (3000<=len(model.faces)<=4200 if far else 6000<=len(model.faces)<=8500)
                 model.write(stream)
