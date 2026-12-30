@@ -11,6 +11,7 @@ namespace GrowingStreet
 
         void DrawLesson(Rect r)
         {
+            if(OverlayVisible) return;
             var d=demonstration;
             float h=r.height;
             var title=Area(r,.224f,.012f,.552f,.15f);
@@ -30,7 +31,11 @@ namespace GrowingStreet
                 Icon(Area(day,.035f,.1f,.25f,.8f),Glyph.Sun,Sand);
                 DrawText(Area(day,.29f,0,.66f,1),null,d.MotionTime<.5f?"Day 1":"Day 2",h*.049f,Ivory,true);
             }
-            if(!d.Recapping) LessonFocus(r,d.Current,d.MotionTime);
+            if(!d.Recapping)
+            {
+                var focus=LessonFocus(d.Current,d.MotionTime);
+                if(focus.label!=null) Identify(r,focus.point,focus.label);
+            }
             else
             {
                 var recap=Area(r,.035f,.036f,.144f,.083f);
@@ -61,9 +66,10 @@ namespace GrowingStreet
 
         static readonly string[] ScrapNames={"Paper","Plastic bottle","Wrapper"};
         static readonly string[] TrayNames={"Paper bin","Plastic bin","Residual bin"};
-        void LessonFocus(Rect lessonArea,LessonStep step,float t)
+        (Vector3 point,string label) LessonFocus(LessonStep step,float t)
         {
-            void Point(Vector3 at,string label)=>Identify(lessonArea,at,label);
+            (Vector3 point,string label) focus=default;
+            void Point(Vector3 at,string label)=>focus=(at,label);
             switch(step.motion)
             {
                 case Clip.Gloves:
@@ -76,7 +82,7 @@ namespace GrowingStreet
                     break;
                 case Clip.Sort: Point(SortedSlot(step.item)+Vector3.up*.087f,TrayNames[step.item]); break;
                 case Clip.StandBack: Point(Pool,"Dirty water"); break;
-                case Clip.BringTank: Point(tank.position+Vector3.up*1.17f,"Tank"); break;
+                case Clip.BringTank: Point(tank.position+Vector3.up*.78f,"Tank"); break;
                 case Clip.Supervise: Point(t<.52f?SwitchPoint:Pool,t<.52f?"Pump":"Dirty water"); break;
                 case Clip.Sealed: Point(TankBase+Vector3.up*1.14f,"Sealed tank"); break;
                 case Clip.Site:
@@ -91,13 +97,14 @@ namespace GrowingStreet
                     break;
                 case Clip.Sow: Point(demoSeed.position,"Bean"); break;
                 case Clip.Fill: Point(TapOutlet,"Clean water"); break;
-                case Clip.Pour: Point(hand.position,"Watering can"); break;
+                case Clip.Pour: Point(held.TransformPoint(new Vector3(0,-.18f,.045f)),"Watering can"); break;
                 case Clip.Pick: Point(demoPod.position,"Ripe bean"); break;
                 case Clip.Basket: Point(collectionBasket.position,"Basket"); break;
                 case Clip.Reuse: Point(pot.position+Vector3.up*.14f,"Cup"); break;
-                case Clip.Recycle: Point(tin.position+Vector3.up*.12f,"Tin"); break;
-                case Clip.Dispose: Point(binDemo.position+Vector3.up*.22f,"Bin"); break;
+                case Clip.Recycle: Point(tin.TransformPoint(Vector3.up*.12f),"Tin"); break;
+                case Clip.Dispose: Point(binDemo.position+Vector3.up*CounterRim,"Bin"); break;
             }
+            return focus;
         }
 
         void ReviewLesson()
@@ -128,7 +135,7 @@ namespace GrowingStreet
             Quaternion facing=supervisor?supervisor.rotation:Quaternion.identity;
             var shadows=hamza.Skin.shadowCastingMode;
             bool brief=activity==Practice.Story;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(capturePending) brief=false;
 #endif
             var sequence=new LessonSequence(task,activity,brief);
@@ -137,7 +144,7 @@ namespace GrowingStreet
             bool waterEffects=fig || activity==Practice.Beans;
             buttons.Clear();
             touchButtons.Clear();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(capturePending && inspect!=Inspection.FigPractice) SetInspectionStep(sequence);
 #endif
             demonstration=sequence;
@@ -174,7 +181,7 @@ namespace GrowingStreet
                     lens=sequence.Current.fieldOfView+2.6f*(1-Ease(t,0,.27f));
                     hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
                     yield return null;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
                     if(capturePending) continue;
 #endif
                     sequence.Tick(FilmDelta);
@@ -303,7 +310,7 @@ namespace GrowingStreet
                 }
                 var centre=tank.position+Vector3.up*.73f;
                 Shot(centre+new Vector3(.31f+1.38f*advance,1.14f,-2.74f),
-                    centre+facing*Vector3.forward*.31f,52);
+                    centre+facing*Vector3.forward*.31f+Vector3.up*.42f,52);
                 return;
             }
             else
@@ -329,7 +336,7 @@ namespace GrowingStreet
             }
             else
                 Shot(TankBase+new Vector3(3.13f,1.99f,1.6f+.46f*t),
-                     Vector3.Lerp(TankBase+new Vector3(-.17f,.67f,.43f),Pool+new Vector3(0,.27f,-.94f),Ease(t,.28f,.58f)));
+                     Vector3.Lerp(TankBase+new Vector3(-.17f,.67f,.43f),Pool+new Vector3(0,.59f,-.94f),Ease(t,.28f,.58f)));
         }
 
         void ResetWaterShot()
@@ -394,14 +401,38 @@ namespace GrowingStreet
         }
 
         // Neutral objects on the nursery counter, separate from the graded choices.
+        Mesh counterBinMesh;
+        const float CupSoilTop=.191f;
+        const float CounterRim=.222f, CounterOpening=.096f;
+
+        // A hollow shell lets the sponge pass through the mouth, not a solid cap.
+        Mesh CounterBin()
+        {
+            if(counterBinMesh) return counterBinMesh;
+            var shell=new StreetMesh();
+            Vector3 up=Vector3.up*CounterRim;
+            for(int i=0;i<32;i++)
+            {
+                Vector3 a=Quaternion.Euler(0,i*11.25f,0)*Vector3.forward;
+                Vector3 b=Quaternion.Euler(0,(i+1)*11.25f,0)*Vector3.forward;
+                Vector3 outer=a*.105f, next=b*.105f;
+                Vector3 inner=a*CounterOpening, inside=b*CounterOpening;
+                shell.Panel(outer,next,next+up,outer+up,ColorOf("384D5F"));
+                shell.Panel(inner,inner+up,inside+up,inside,ColorOf("16262B"));
+                shell.Panel(outer+up,next+up,inside+up,inner+up,ColorOf("85A3AA"));
+                shell.Triangle(Vector3.zero,inner,inside,ColorOf("142329"));
+            }
+            return counterBinMesh=OwnStationMesh(shell.Finish("Open counter bin"));
+        }
+
         void BuildSamples()
         {
             samples=Group(transform,"Sorting examples",kitRack.position+Vector3.left*.18f);
             pot=Group(samples,"Used cup",Vector3.left*.31f);
             Shape(pot,"Cup",PrimitiveType.Cylinder,new(0,.09f,0),new(.17f,.09f,.17f),"2A8D87");
             Shape(pot,"Lip",PrimitiveType.Cylinder,new(0,.179f,0),new(.18f,.009f,.18f),"E7B04C");
-            Shape(pot,"Soil",PrimitiveType.Cylinder,new(0,.188f,0),new(.16f,.003f,.16f),"694123");
-            cuttingDemo=StreetMesh.Place(pot,youngTree,Vector3.zero);
+            Shape(pot,"Soil",PrimitiveType.Cylinder,new(0,CupSoilTop-.003f,0),new(.16f,.003f,.16f),"694123");
+            cuttingDemo=StreetMesh.Place(pot,youngTree,Vector3.up*CupSoilTop);
             cuttingDemo.localScale=Vector3.one*.154f;
             tin=Group(samples,"Tin",Vector3.zero);
             Shape(tin,"Tin body",PrimitiveType.Cylinder,new(0,.105f,0),new(.147f,.105f,.147f),"ADB6BD");
@@ -409,8 +440,7 @@ namespace GrowingStreet
             foreach(float y in new[]{.012f,.207f})
                 Shape(tin,"Rolled edge",PrimitiveType.Cylinder,new(0,y,0),new(.156f,.008f,.156f),"E5EEF0");
             binDemo=Group(samples,"Counter bin",Vector3.right*.306f);
-            Shape(binDemo,"Bin",PrimitiveType.Cylinder,new(0,.111f,0),new(.21f,.111f,.21f),"384D5F");
-            Shape(binDemo,"Opening",PrimitiveType.Cylinder,new(0,SoilHeight,0),new(.194f,.003f,.194f),"16262B");
+            StreetMesh.Place(binDemo,CounterBin(),Vector3.zero);
             crumb=Ball(binDemo,"Used sponge",Vector3.zero,new(.117f,.065f,.086f),"EDB235");
         }
 
@@ -421,13 +451,20 @@ namespace GrowingStreet
             binDemo.gameObject.SetActive(all || clip==Clip.Dispose);
             tin.gameObject.SetActive(all || clip==Clip.Recycle);
             float f=all?1:Ease(t,.1f,.9f);
-            cuttingDemo.localPosition=Vector3.up*(.19f+.23f*(1-f));
+            // The cutting is already planted. Straighten it around the soil line
+            // and settle the stem without lifting the root out of the cup.
+            cuttingDemo.localPosition=Vector3.up*(CupSoilTop-.009f*f);
+            cuttingDemo.localRotation=Quaternion.Euler(0,0,-12f*(1-f)+1.5f*Mathf.Sin(2*Mathf.PI*f));
             float press=Mathf.Sin(f*Mathf.PI);
             tin.localScale=new(1+.31f*press,1-.92f*press,1+.31f*press);
             lid.gameObject.SetActive(f>.52f);
-            crumb.localPosition=new(.19f*(1-Ease(f,0,.49f)),.33f+.061f*press-.21f*Ease(f,.49f,1),0);
+            float drop=Ease(f,.42f,1);
+            crumb.localPosition=new(.17f*(1-Ease(f,0,.42f)),.32f+.042f*press-.2875f*drop,0);
             var p=(all?samples:clip==Clip.Reuse?pot:clip==Clip.Recycle?tin:binDemo).position;
-            Shot(p+new Vector3(.13f,.51f,all?-.97f:-.69f),p+Vector3.up*(clip==Clip.Reuse?.33f:.195f));
+            // Keep the full sample between the lesson title and the bottom controls.
+            float height=all || clip==Clip.Reuse?.236f:clip==Clip.Recycle?.106f:.171f;
+            float distance=all?1.31f:clip==Clip.Reuse?1.18f:.86f;
+            Shot(p+new Vector3(.13f,.51f,-distance),p+Vector3.up*height);
         }
     }
 }

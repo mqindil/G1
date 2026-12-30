@@ -8,6 +8,14 @@ Shader "GrowingStreet/Family"
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            float4 _Cloth_ST;
+            float4 _Faces_ST;
+        CBUFFER_END
+        ENDHLSL
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
@@ -17,7 +25,6 @@ Shader "GrowingStreet/Family"
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -101,23 +108,17 @@ Shader "GrowingStreet/Family"
                     color*=SAMPLE_TEXTURE2D(_Cloth,sampler_Cloth,i.uv.xy).rgb;
                 half3 normal=normalize(i.normal);
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
-                half wrap=saturate((dot(normal,sun.direction)+.26h)/1.26h);
-                half3 fill=lerp(half3(.38,.32,.30),half3(.64,.69,.75),normal.y*.5h+.5h);
-                half3 lighting=fill+sun.color*wrap*lerp(.19h,.69h,sun.shadowAttenuation);
-                half rim=1-saturate(dot(normal,GetWorldSpaceNormalizeViewDir(i.world)));
-                half face=step(1.5h,i.uv.z);
-                half textile=step(.5h,i.uv.z)-face;
-                half facing=1-rim;
-                // Softer bounced light on cheeks and a fine grazing sheen on woven cloth.
-                half3 bounce=half3(.79,.78,.79)+sun.color*wrap*(.18h+.22h*sun.shadowAttenuation);
-                bounce+=half3(.115,.064,.035)*(1-facing)*saturate(.85h+normal.y);
-                lighting+=textile*rim*rim*half3(.14,.12,.09)*(.42h+.58h*wrap);
-                lighting=lerp(lighting,bounce,.69h*face);
+                half ndl=dot(normal,sun.direction);
+                half wrap=saturate((ndl+.35h)/1.35h);
+                half3 fill=lerp(half3(.58h,.56h,.62h),half3(1,.96h,.92h),wrap*sun.shadowAttenuation);
+                half edge=1-saturate(dot(normal,GetWorldSpaceNormalizeViewDir(i.world)));
+                half rim=edge*edge*edge*.22h*saturate(ndl+.4h);
+                // Retain the cool ambient floor during the overnight sequence.
+                half3 lighting=(fill+rim)*sun.color+_StreetNight*half3(.18h,.20h,.27h);
                 #if defined(UNITY_COLORSPACE_GAMMA)
                     lighting=sqrt(max(lighting,.001h));
                 #endif
-                color*=(lighting+.14h*rim*rim*saturate(normal.y+.25h))
-                    *lerp(half3(1,1,1),half3(.31,.36,.51)+face*half3(.16,.10,.04),_StreetNight);
+                color*=lighting;
                 return half4(MixFog(color,i.fog),1);
             }
             ENDHLSL
@@ -130,7 +131,6 @@ Shader "GrowingStreet/Family"
             HLSLPROGRAM
             #pragma vertex Shadow
             #pragma fragment Depth
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection;
             float4 Shadow(float3 p : POSITION, float3 n : NORMAL) : SV_POSITION

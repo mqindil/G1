@@ -33,7 +33,7 @@ namespace GrowingStreet
 #if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
             PhoneTrace(phase,decision);
 #endif
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             Debug.Log($"WhatIf {phase} frame={Time.frameCount} t={Time.realtimeSinceStartup:F3} id={decision} task={Step} water={story.waterPlan} delivered={story.delivered} seen={story.seen} pending={story.pendingReview} points={story.Points} waiting={review.Waiting} buttons={buttons.Count} presses={touchButtons.Count} held={filmHeld}");
 #endif
         }
@@ -43,7 +43,13 @@ namespace GrowingStreet
         {
             try
             {
-                if(!cards[slot]) cards[slot]=new RenderTexture(384,240,16){name="Destination "+slot};
+                if(!cards[slot])
+                {
+                    // Destination photos are opaque, including sky and fully shaded surfaces.
+                    var format=SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGB565)?
+                        RenderTextureFormat.RGB565:RenderTextureFormat.Default;
+                    cards[slot]=new RenderTexture(384,240,16,format){name="Destination "+slot};
+                }
                 return StillReady(slot) || cards[slot].Create();
             }
             catch(System.Exception error) { Debug.LogException(error); return false; }
@@ -76,6 +82,9 @@ namespace GrowingStreet
                     cameraObject.transform.SetParent(transform,false);
                     cam=cameraObject.AddComponent<Camera>();
                     cam.CopyFrom(view);
+                    cam.cullingMask=~0;
+                    cam.allowMSAA=false;
+                    cam.allowHDR=false;
                     cam.targetTexture=cards[slot];
                     cam.rect=new Rect(0,0,1,1);
                     cam.aspect=1.6f;
@@ -91,7 +100,9 @@ namespace GrowingStreet
                     if(cards[slot]) cards[slot].Release();
                     yield break;
                 }
-                yield return null;
+                // A choice can open in Awake before the first camera pass. Do not
+                // tear down the still camera on the first Update of the same frame.
+                yield return new WaitForEndOfFrame();
             }
             finally
             {
@@ -149,19 +160,26 @@ namespace GrowingStreet
         }
 
         // Draw only in the card. No world changes, film playback or checkpoint.
-        void DrawPrediction(Rect picture,int decision,bool service)
+        void DrawPrediction(Rect picture,int decision,bool service,System.Action<Rect,Color,float> paint=null)
         {
             float h=picture.height;
-            Fill(picture,Ink,.05f*h);
-            DrawText(Area(picture,.03f,0,.94f,.23f),null,"What if?",.17f*h,Sand,true);
-            DrawText(Area(picture,.02f,.73f,.96f,.26f),null,OutcomeCaption(decision,service),.19f*h,Ivory,true);
+            if(paint==null)
+            {
+                Fill(picture,Ink,.05f*h);
+                DrawText(Area(picture,.03f,0,.94f,.23f),null,"What if?",.17f*h,Sand,true);
+                DrawText(Area(picture,.02f,.73f,.96f,.26f),null,OutcomeCaption(decision,service),.19f*h,Ivory,true);
+            }
 
             Rect scene=Around(picture.center,.51f*h);
             float wave=.5f+.5f*Mathf.Sin(Time.unscaledTime*3f);
             Color water=new(.25f,.74f,.96f);
             Color mud=new(.72f,.49f,.29f);
             void Box(float x,float y,float w,float height,Color color,float radius=.04f)
-                =>Fill(Area(scene,x,y,w,height),color,radius*scene.height);
+            {
+                var rect=Area(scene,x,y,w,height);
+                if(paint==null) Fill(rect,color,radius*scene.height);
+                else paint(rect,color,radius*scene.height);
+            }
             void Bottle(float x,float y)
             {
                 Box(x+.08f,y,.14f,.13f,Sand);
@@ -246,7 +264,7 @@ namespace GrowingStreet
                     Restoration.Film(decision) is 1 or 3?Glyph.River:Glyph.Road;
                 if(StillReady(i))
                 {
-                    GUI.DrawTexture(picture,cards[i],ScaleMode.ScaleToFit,false);
+                    Hud.Fit(picture,cards[i]);
                     if(!comparison)
                     {
                         var disc=new Rect(picture.x,picture.y,h*.103f,h*.103f);
@@ -489,7 +507,7 @@ namespace GrowingStreet
 
         void OnDisable()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             EndCapture();
 #endif
             if(playback==null) return;

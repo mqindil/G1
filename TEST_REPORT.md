@@ -1,5 +1,9 @@
 # Verification ledger
 
+**PR 2 review** [Stills, digit checks and the 27 earlier visual flags](docs/ms-02-review.md). The prior stair video belongs to the earlier source revision.
+
+**30 Dec · MS-02 + VP-01.** [Current screenshots, tests and remaining checks](docs/ms-02-vp-01.md). Work is on feature/zar3a-ms02, draft PR 2. No Android package or merge. Await owner review at GATE-02.
+
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Blender 4.3.2 export and bind review. Offline survey passed 93 footprints and 12,816 trips. Six ground reach runs of 606 samples each. Story, station, two-language, bench, mesh, review and save probes passed. Both external reference compiles passed. No engine play or build.
 
 **18 Dec · Street and lobby** Blender 4.3.2 exported six meshes. All 371,526 bytes of existing decompressed records match the parent. [Blender inspection](docs/validation/maadi-facades.jpg) uses simplified shells. Both external reference builds passed without warnings. PhoneUI passed 462 cells and 269 labels. StationUI passed 24 simulated paths including five tab positions, free exit and repeated Continue at C03–C12 with stubbed scene entry. Offline station, 12,816 trip, 129,600 shoe placement, preview and save probes passed. No Unity import, engine tests, GPU profile, device input or Android package.

@@ -230,6 +230,14 @@ namespace GrowingStreet
 
         IEnumerator Simulation(int kind,bool still=false)
         {
+            bool prior=isWhatIfPreview;
+            isWhatIfPreview=true;
+            try { yield return SimulateOutcome(kind,still); }
+            finally { isWhatIfPreview=prior; }
+        }
+
+        IEnumerator SimulateOutcome(int kind,bool still)
+        {
             outcomeLabel=null;
             filmKind=kind;
             bool river=kind==1 || kind==3;

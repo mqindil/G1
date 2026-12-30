@@ -105,7 +105,7 @@ namespace GrowingStreet
             return group;
         }
 
-        public const float DayIntensity=.94f;
+        public const float DayIntensity=1f;
 
         public static void Build(Transform root)
         {
@@ -129,7 +129,7 @@ namespace GrowingStreet
             light.shadowNormalBias = .30f;
             light.transform.rotation = Quaternion.Euler(44, -35, 0);
             QualitySettings.shadows = ShadowQuality.All;
-            QualitySettings.shadowDistance = 23;
+            QualitySettings.shadowDistance = 28;
             QualitySettings.shadowCascades = 2;
             QualitySettings.antiAliasing = 2;
 
@@ -175,7 +175,7 @@ namespace GrowingStreet
                 if(!blocks.TryGetValue(key,out var batch)) blocks[key]=batch=new List<CombineInstance>();
                 batch.Add(new CombineInstance { mesh=filter.sharedMesh, transform=local*filter.transform.localToWorldMatrix });
                 renderer.enabled=false;
-                if(filter.GetComponent<Collider>() is Collider solid && solid.enabled)
+                if(filter.TryGetComponent<Collider>(out var solid) && solid && solid.enabled)
                 {
                     Object.Destroy(renderer);
                     Object.Destroy(filter);

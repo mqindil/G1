@@ -51,6 +51,30 @@ namespace GrowingStreet
             }
         }
 
+        // Offset only the number. The leader still ends at the real station.
+        static Vector2 PreviewNumber(Rect field,Vector2 site,Vector2 player,Vector2 goal,float d)
+        {
+            float Clearance(Vector2 p)=>Mathf.Min((p-player).sqrMagnitude,(p-goal).sqrMagnitude);
+            float gap=d*.90f;
+            if(Clearance(site)>=gap*gap) return site;
+            Vector2 best=site;
+            float score=0;
+            // Near a corner two nearby markers can block every inward direction
+            // on the first ring. Try two more distances before taking the widest gap.
+            for(int i=0;i<24;i++)
+            {
+                float angle=(i%8)*Mathf.PI*.25f;
+                float radius=d*(1.34f+.87f*(i/8));
+                var point=site+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius;
+                point.x=Mathf.Clamp(point.x,field.xMin+1,field.xMax-1);
+                point.y=Mathf.Clamp(point.y,field.yMin+1,field.yMax-1);
+                float space=Clearance(point);
+                if(space>score) { score=space; best=point; }
+                if(space>=gap*gap) break;
+            }
+            return best;
+        }
+
         void DrawVillage(Rect r)
         {
             bool game=mode==ScreenMode.GardenMap;
@@ -67,7 +91,7 @@ namespace GrowingStreet
             Vector3 target=game?(marketTrip?StreetDetails.Stand:GardenPin):Plot;
             bool mission=onMission || (inLobby && !story.Complete && story.pendingReview==0);
             if(mission) target=Step==TaskId.Pickup && piece<0?Plot:MarkerAnchor;
-            if((mission || (game && GardenRouting)) && routeVisible)
+            if(!CanvasPins && (mission || (game && GardenRouting)) && routeVisible)
             {
                 var from=ProjectMap(hero.position);
                 for(int i=0;i<course.Count;i++)
@@ -86,7 +110,14 @@ namespace GrowingStreet
                 if(MapPreview)
                 {
                     // Keep the carousel a preview. The open map owns all twelve targets.
-                    var pin=Around(EdgePin(StationSite(CurrentStation)),d*.72f);
+                    var site=EdgePin(StationSite(CurrentStation));
+                    var number=PreviewNumber(field,site,playerAt,mission?EdgePin(target):playerAt,d);
+                    if(number!=site)
+                    {
+                        Stroke(site,number,h*.011f,Ink);
+                        Stroke(site,number,h*.005f,Sand);
+                    }
+                    var pin=Around(number,d*.72f);
                     Plate(pin,Sand,Ink,d*.36f);
                     DrawText(pin,null,Numbers[CurrentStation],d*.44f,Ink,true);
                 }
@@ -98,12 +129,22 @@ namespace GrowingStreet
             }
             if(mission || game)
             {
-                Rect mark=Around(EdgePin(target),h*.067f);
-                Plate(mark,Sand,Ink,mark.width*.5f);
-                DrawText(mark,null,"X",h*.053f,Ink,true);
+                var destinationAt=EdgePin(target);
+                bool arrived=(hero.position-target).sqrMagnitude<1f && (destinationAt-playerAt).sqrMagnitude<h*h*.0036f;
+                if(arrived)
+                {
+                    // Avoid drawing an X behind the arrow when already on the target.
+                    Plate(Around(destinationAt,h*.094f),Mint,Ink,h*.047f);
+                }
+                else
+                {
+                    Rect mark=Around(destinationAt,h*.067f);
+                    Plate(mark,Sand,Ink,mark.width*.5f);
+                    DrawText(mark,null,"X",h*.053f,Ink,true);
+                }
             }
             DrawHeading(playerAt,d*.31f);
-            if(MapPreview) return;
+            if(MapPreview || (OverlayVisible && !game)) return;
             RoundButton(new Rect(r.x,r.y,d,d),1,Glyph.Back,game?Resume:Home);
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Plus,ZoomIn);
             RoundButton(new Rect(r.xMax-d,r.y+d*1.12f,d,d),3,Glyph.Minus,ZoomOut);

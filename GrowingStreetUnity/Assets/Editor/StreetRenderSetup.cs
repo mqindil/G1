@@ -46,12 +46,31 @@ sealed class StreetRenderSetup : IPreprocessBuildWithReport
         if (!pipeline)
         {
             pipeline = UniversalRenderPipelineAsset.Create(renderer);
-            pipeline.supportsHDR = false;
-            pipeline.msaaSampleCount = 2;
-            pipeline.shadowDistance = 23f;
-            pipeline.shadowCascadeCount = 2;
             AssetDatabase.CreateAsset(pipeline, Folder + "/StreetURP.asset");
         }
+
+        // Reconcile existing assets as well as clean imports before URP collects variants.
+        var settings = new SerializedObject(pipeline);
+        void Set(string key, object value)
+        {
+            var field = settings.FindProperty(key);
+            if (field == null) throw new BuildFailedException("Missing URP setting " + key);
+            if (value is bool flag) field.boolValue = flag;
+            else if (value is float scalar) field.floatValue = scalar;
+            else field.intValue = (int)value;
+        }
+        Set("m_SupportsHDR", false);
+        Set("m_MSAA", 2);
+        Set("m_RenderScale", 1f);
+        Set("m_ShadowDistance", 28f);
+        Set("m_ShadowCascadeCount", 2);
+        Set("m_Cascade2Split", .35f);
+        Set("m_MainLightShadowsSupported", true);
+        Set("m_MainLightShadowmapResolution", 1024);
+        Set("m_UseSRPBatcher", true);
+        Set("m_RequireDepthTexture", false);
+        Set("m_RequireOpaqueTexture", false);
+        settings.ApplyModifiedPropertiesWithoutUndo();
 
         GraphicsSettings.defaultRenderPipeline = pipeline;
         EnsureUrpGlobalSettings();

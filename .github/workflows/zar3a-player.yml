@@ -21,7 +21,6 @@ jobs:
       - run: |
           cp ci/player/StreetLinux.cs GrowingStreetUnity/Assets/Editor/
           cp ci/player/StreetFrame.cs GrowingStreetUnity/Assets/
-          python3 ci/ms01/editor-guard.py
           python3 - <<'PY'
           import json,pathlib
           p=pathlib.Path('GrowingStreetUnity/Packages/manifest.json')

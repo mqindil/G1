@@ -1,4 +1,6 @@
-# Project state • 18 December 2026
+# Project state • 30 December 2026
+
+**30 Dec · MS-02 + VP-01** The owner accepted MS-01. The active branch is feature/zar3a-ms02, stacked on feature/zar3a-ms01 in draft PR 2. [Screen comparisons and tests](docs/ms-02-vp-01.md) cover the current player. The installed Android version still shows MS-01.
 
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** The accepted grade drives skeleton, eye and capsule height. Bedroom desk clue, garden survey, gate and repair aisle wired into active partials.
 **18 Dec 2026 · feature/maadi-restoration** Web provenance 45e1a6b and C01 garden a5295d7 followed by C12 arrival and deferred collection checks. See [handover](HANDOVER.md). Source only.

@@ -1,5 +1,7 @@
 # Change history
 
+**30 Dec · MS-02 + VP-01** Adapted the onboarding screens and live garden menu, moved the remaining interaction panels to uGUI and preserved the camera render wait on save recovery. Checked in URP assets, four Maadi lighting presets and the 30 FPS target. Fixed the character shader and collider access in source. [Evidence](docs/ms-02-vp-01.md).
+
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Shifted market arch and patrol, seller and repair approach. Rebuilt flowering arch, roof tanks and both brothers. Added envelope and rack shots.
 **18 Dec 2026 · feature/maadi-restoration** Web provenance 45e1a6b and C01 garden a5295d7 followed by C12 arrival and deferred collection checks. See [handover](HANDOVER.md). Source only.
 

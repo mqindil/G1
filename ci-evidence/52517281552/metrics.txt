@@ -1,0 +1,6 @@
+English1280 1280x720 black=0.000% dominant=29.705% mean=63.07 OK
+Arabic1280 1280x720 black=0.000% dominant=29.635% mean=63.21 OK
+Selected1280 1280x720 black=0.000% dominant=29.629% mean=71.12 OK
+Lobby1280 1280x720 black=0.000% dominant=3.455% mean=98.30 OK
+Staircase1280 1280x720 black=0.000% dominant=2.689% mean=120.05 OK
+Stairs4 768x432 black=0.000% dominant=9.286% mean=124.42 OK

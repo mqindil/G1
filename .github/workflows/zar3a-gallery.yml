@@ -1,0 +1,55 @@
+name: MS-02 reviewed frames
+on:
+  push:
+    branches: [feature/zar3a-ms02]
+    paths: ['.github/workflows/zar3a-gallery.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/feature/zar3a-ms02' && github.repository == 'mqindil/G1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: player-proof
+          path: incoming/52650171300
+          run-id: 52650171300
+          github-token: ${{ github.token }}
+
+      - name: Copy only reviewed PNGs and short measurement files
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          reviewed = {
+              "52650171300": ['ArTitle1280.png', 'Lobby1280.png', 'Title1280.png', 'EnglishLobby1280.png', 'Selected1280.png', 'EnglishGrade1280.png', 'ArMap1280.png', 'EnMap1280.png', 'ArHud1280.png', 'EnHud1280.png', 'ArJournal1280.png', 'EnJournal1280.png', 'ArTitle1024.png', 'ArTitle2400.png', 'Lobby1024.png', 'Lobby2400.png', 'ArBeanDemoStep21280.png', 'ArGardenBag1280.png', 'ArSeeds1280.png', 'Arabic1024.png', 'Arabic1280.png', 'Arabic1600.png', 'Arabic2400.png', 'Arabic960.png', 'EnBeanDemoStep21280.png', 'EnGardenBag1280.png', 'English1024.png', 'English1280.png', 'English1600.png', 'English2400.png', 'English960.png', 'EnglishGrade1024.png', 'EnglishGrade1600.png', 'EnglishGrade2400.png', 'EnglishGrade960.png', 'ResultBeanDemo1280.png', 'Selected1024.png', 'Selected1600.png', 'Selected2400.png', 'Selected960.png', 'Watered1280.png'],
+          }
+          for run, names in reviewed.items():
+              source=Path('incoming',run)
+              folder=Path('ci-evidence',run)
+              folder.mkdir(exist_ok=True,parents=True)
+              for name in names:
+                  [p]=source.rglob(name)
+                  assert p.is_file() and not p.is_symlink() and p.stat().st_size < 6000000
+                  if p.suffix=='.png':
+                      assert p.read_bytes().startswith(bytes.fromhex('89504e470d0a1a0a'))
+                  elif name in ('stairs.mp4','reuse.mp4'):
+                      assert p.read_bytes()[4:8]==b'ftyp'
+                  else:
+                      assert name in ['metrics.txt','version.txt','device.txt'] and p.stat().st_size<2048
+                  shutil.copyfile(p,folder/name)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- ci-evidence
+          git diff --cached --quiet && exit 0
+          git commit -m 'MS-02: preserve reviewed render evidence by run [skip ci]'
+          git push origin HEAD:refs/heads/feature/zar3a-ms02

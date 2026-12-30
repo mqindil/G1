@@ -1,0 +1,66 @@
+name: MS-02 save and Courtyard
+on:
+  push:
+    branches: [feature/zar3a-ms02]
+    paths: ['.github/workflows/zar3a-save.yml','ci/ms02/**','GrowingStreetUnity/Assets/Scripts/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ms02-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  courtyard:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/feature/zar3a-ms02' && github.repository == 'mqindil/G1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Stage tests in the temporary runner only
+        run: |
+          mkdir -p GrowingStreetUnity/Assets/Tests proof
+          cp -r ci/ms01/{Edit,Play} GrowingStreetUnity/Assets/Tests/
+          cp ci/ms02/SaveTests.cs GrowingStreetUnity/Assets/Tests/Edit/
+          cp GrowingStreetUnity/Assets/Scripts/SaveSystem.cs GrowingStreetUnity/Assets/Tests/Edit/
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('GrowingStreetUnity/Packages/manifest.json')
+          data=json.loads(p.read_text())
+          data['dependencies']['com.unity.test-framework']='1.4.6'
+          data['dependencies']['com.unity.modules.imageconversion']='1.0.0'
+          p.write_text(json.dumps(data))
+          PY
+      - name: Run EditMode and PlayMode on the real project
+        uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: GrowingStreetUnity
+          unityVersion: 6000.0.58f2
+          cliVersion: v0.1.86
+          testMode: all
+          artifactsPath: test-results
+          githubToken: ''
+      - name: Check images and test counts
+        if: always()
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y python3-pil
+          /usr/bin/python3 ci/ms01/metrics.py proof Arrival Close Bedroom LobbyPlay FullMap
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          for mode in ('editmode','playmode'):
+              root=ET.parse('test-results/'+mode+'-results.xml').getroot()
+              assert root.get('result')=='Passed' and int(root.get('passed'))>=(10 if mode=='editmode' else 1)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: courtyard
+          path: |
+            proof/*.png
+            proof/*.txt
+            test-results/*-results.xml
+          retention-days: 7

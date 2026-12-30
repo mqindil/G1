@@ -16,8 +16,8 @@ namespace GrowingStreet
         static readonly string[] PageNames = { "Play", "Map", "Inventory", "Progress", "Challenge" };
         static readonly Glyph[] PageIcons = { Glyph.Play, Glyph.Map, Glyph.Bag, Glyph.Leaf, Glyph.Duo };
         static readonly string[] PageKeys = { "begin_adventure", "level_map", "inventory", "collection", "duel" };
-        static readonly Color Pine = CourtyardArt.ColorOf("165253");
-        static readonly Color Glass = new(.035f,.16f,.17f,.94f), Rim = new(.85f,.96f,1,.26f);
+        static readonly Color Pine = CourtyardArt.ColorOf("2E7D7B");
+        static readonly Color Glass = CourtyardArt.ColorOf("0E2B2EE0"), Rim = new(.85f,.96f,1,.26f);
         float itemAngle;
         bool Inspecting => inLobby && page==LobbyPage.Inventory && tool!=Tool.Hand;
         float TurnAngle
@@ -122,8 +122,7 @@ namespace GrowingStreet
             view.fieldOfView = 43;
             // Soft front-quarter light across Hamza and the shared family facade.
             // StartTurn restores the normal day/night arc through SyncStory.
-            RenderSettings.sun.transform.rotation=Quaternion.Euler(43,142,0);
-            Shader.SetGlobalVector(SunId,-RenderSettings.sun.transform.forward);
+            SetLightingPreset(MaadiTimeOfDay.Morning,0);
             cardFinger = turnFinger = -1;
             turnSpeed = 0;
             // The wheeled collection system is next to the stage camera.
@@ -170,7 +169,7 @@ namespace GrowingStreet
                 TurnAngle += turnSpeed*Time.unscaledDeltaTime;
                 turnSpeed *= Mathf.Exp(-7*Time.unscaledDeltaTime);
             }
-            hero.rotation = Quaternion.Euler(0,stageAngle,0);
+            hero.rotation = Quaternion.Euler(0,stageAngle+(InCourtyard?32:0),0);
             UpdateWorldMood();
             hamza.Present(time);
             // At the default three-quarter stance the camera is to Hamza's
@@ -188,11 +187,18 @@ namespace GrowingStreet
             // Fit the full standing silhouette to the safe area, including wide phones.
             var safe = Layout;
             float stageHeight=2.245f*Screen.height/safe.height;
+            if(InCourtyard) stageHeight=Mathf.Max(stageHeight,3.58f*Screen.width/(safe.width*view.aspect));
             float distance=.5f*stageHeight/Mathf.Tan(.5f*view.fieldOfView*Mathf.Deg2Rad);
             var aim=hero.position+Vector3.up*.77f;
             var orbit=Quaternion.Euler(2.8f,205,0);
             float dx=(safe.center.x/Screen.width-.5f)*stageHeight*view.aspect;
             float dy=((safe.y+.419f*safe.height)/Screen.height-.5f)*stageHeight;
+            if(InCourtyard)
+            {
+                dx+=1.08f;
+                dy=(safe.center.y/Screen.height-.5f)*stageHeight;
+                if(!reduceMotion) distance+=.08f*Mathf.Sin(time*2*Mathf.PI/9);
+            }
             view.transform.SetPositionAndRotation(aim+orbit*new Vector3(-dx,dy,-distance),orbit);
             if(!Inspecting) return;
             // Keep the gameplay socket rigid. Vary projection distance, never tool scale.
@@ -217,7 +223,7 @@ namespace GrowingStreet
         void Turn(int id, Vector2 p, TouchPhase phase)
         {
             if (phase == TouchPhase.Began && cardFinger==-1 && turnFinger == -1 && !OverUI(p) &&
-                Area(Layout,.30f,0,.38f,mode==ScreenMode.Inventory?1:.79f).Contains(p))
+                Area(Layout,InCourtyard?.58f:.30f,0,.38f,mode==ScreenMode.Inventory?1:.79f).Contains(p))
             {
                 turnFinger = id;
                 turnX = p.x;
@@ -364,6 +370,37 @@ namespace GrowingStreet
                 RoundButton(new Rect(card.x-.19f*h,card.y,.155f*h,.155f*h),970,Glyph.Back,CancelProfile);
         }
 
+        void LobbyContent(bool journey,out string title,out string detail,out string stat,out string action)
+        {
+            if(page==LobbyPage.Play)
+            {
+                title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
+                // A cold save restores the meal before the first station tick.
+                if(journey) detail=project.Number==2?"Serve one per guest":project.Prompt;
+                else if(project.Visiting) detail="Our corner";
+                else detail=story.pendingReview!=0 ? "Compare outcomes" : story.ReadyForNextLevel ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
+                    Step==TaskId.Pump ? WaterGoals[story.waterPlan] : Step==TaskId.Travel ? Destinations[story.delivered*2+story.choice] : Goals[(int)Step];
+                stat=journey?("@Seeds="+savedSeeds+"|@Picked="+savedHarvest):story.ReadyForNextLevel ? ("@Picked="+savedHarvest) : story.Restored ?
+                    ("@DELIVERED="+story.delivered+"/4") : ("@Sort="+story.Deposits+"/6");
+                action=journey?"Continue":project.Visiting?"Free garden":Step==TaskId.Door && story.guide<=1?"Play":"Continue";
+                if(showDecisionRecovery) detail="Interrupted. Tap Continue";
+            }
+            else if(page==LobbyPage.Progress)
+            {
+                title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
+                detail=("@Points="+story.Points);
+                stat="@Seeds="+savedSeeds+"|@Picked="+savedHarvest;
+                action="Open journal";
+            }
+            else
+            {
+                title="Local challenge";
+                detail="Two players on this phone";
+                stat="Take turns growing beans";
+                action="How to play";
+            }
+        }
+
         void DrawLobby(Rect r)
         {
             float h=r.height;
@@ -396,34 +433,7 @@ namespace GrowingStreet
                     DrawText(Area(steps,.04f,.04f,.92f,.54f),null,"@Stops="+StationProgress+"/12",.042f*h,Ivory,true);
                     StopStrip(Area(steps,.055f,.647f,.89f,.20f),StationProgress);
                 }
-                string title,detail,stat,action;
-                if(page==LobbyPage.Play)
-                {
-                    title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
-                    // A cold save restores the meal before the first station tick.
-                    if(journey) detail=project.Number==2?"Serve one per guest":project.Prompt;
-                    else if(project.Visiting) detail="Our corner";
-                    else detail=story.pendingReview!=0 ? "Compare outcomes" : story.ReadyForNextLevel ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
-                        Step==TaskId.Pump ? WaterGoals[story.waterPlan] : Step==TaskId.Travel ? Destinations[story.delivered*2+story.choice] : Goals[(int)Step];
-                    stat=journey?("@Seeds="+savedSeeds+"|@Picked="+savedHarvest):story.ReadyForNextLevel ? ("@Picked="+savedHarvest) : story.Restored ?
-                        ("@DELIVERED="+story.delivered+"/4") : ("@Sort="+story.Deposits+"/6");
-                    action=journey?"Continue":project.Visiting?"Free garden":Step==TaskId.Door && story.guide<=1?"Play":"Continue";
-                    if(showDecisionRecovery) detail="Interrupted. Tap Continue";
-                }
-                else if(page==LobbyPage.Progress)
-                {
-                    title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
-                    detail=("@Points="+story.Points);
-                    stat="@Seeds="+savedSeeds+"|@Picked="+savedHarvest;
-                    action="Open journal";
-                }
-                else
-                {
-                    title="Local challenge";
-                    detail="Two players on this phone";
-                    stat="Take turns growing beans";
-                    action="How to play";
-                }
+                LobbyContent(journey,out var title,out var detail,out var stat,out var action);
                 DrawText(Area(panel,.034f,.014f,.932f,.265f),null,title,h*.049f,Ivory,true);
                 bool recovering=page==LobbyPage.Play && showDecisionRecovery;
                 DrawText(Area(panel,.04f,.29f,.92f,.19f),recovering?"resume_adventure":"story",detail,.042f*h,recovering?Sand:Ivory);
@@ -454,10 +464,10 @@ namespace GrowingStreet
             {
                 int move=(i==0)!=arabic?StreetNavigation.Cards-1:1;
                 var arrow=Around(new Vector2(r.x+r.width*(i==0?.038f:.962f),strip.center.y),Mathf.Min(h*.126f,r.width*.074f));
-                var matrix=GUI.matrix;
-                if(i==1) GUIUtility.RotateAroundPivot(180,arrow.center);
+                var matrix=Hud.matrix;
+                if(i==1) Hud.Rotate(180,arrow.center);
                 RoundButton(arrow,10+i,Glyph.Back,()=>SelectPage((LobbyPage)(((int)page+move)%StreetNavigation.Cards)));
-                GUI.matrix=matrix;
+                Hud.matrix=matrix;
             }
         }
 
@@ -465,6 +475,12 @@ namespace GrowingStreet
             Tool.Grabber=>"Grabber",Tool.Sapling=>"Fig sapling",Tool.Can=>"Watering can",
             Tool.Hand=>"Free hands",_=>ToolNames[(int)item]
         };
+
+        string KitHint()=>inspected switch
+            {
+                Tool.Grabber=>"Collect safe litter",Tool.Sapling=>"Place the root ball",Tool.Can=>story.ReadyForNextLevel?("@Water left="+savedWater+"/3"):Step==TaskId.Irrigate?"One clean dose":"Fill at the clean tap",
+                Tool.Seed=>("@Seeds="+savedSeeds),Tool.Trowel=>"Dig and cover",_=>"Carry or harvest"
+            };
 
         void DrawKit(Rect r,bool full)
         {
@@ -492,11 +508,7 @@ namespace GrowingStreet
             Rect panel=Area(r,.71f,full?.27f:.20f,.275f,full?.525f:.439f);
             Plate(panel,Glass,Rim,h*.022f);
             DrawText(Area(panel,.05f,.05f,.9f,.24f),null,EquipmentName(inspected),.059f*h,Ivory,true);
-            string info=inspected switch
-            {
-                Tool.Grabber=>"Collect safe litter",Tool.Sapling=>"Place the root ball",Tool.Can=>story.ReadyForNextLevel?("@Water left="+savedWater+"/3"):Step==TaskId.Irrigate?"One clean dose":"Fill at the clean tap",
-                Tool.Seed=>("@Seeds="+savedSeeds),Tool.Trowel=>"Dig and cover",_=>"Carry or harvest"
-            };
+            string info=KitHint();
             DrawText(Area(panel,.05f,.32f,.9f,.167f),null,info,.039f*h,Mint);
             var action=Area(panel,.05f,.596f,.90f,.324f);
             if(!full) Button(action,5,"inventory","Open inventory",OpenCategory,true,Glyph.Bag);
@@ -607,8 +619,6 @@ namespace GrowingStreet
             else if(mode==ScreenMode.Language)
             {
                 DrawProfile(card);
-                // Package version is an identifier, not a localized sentence.
-                DrawLatin(Area(card,.06f,.93f,.88f,.063f),BuildLabel(),.041f*h,Mint,false,TextAnchor.MiddleCenter);
             }
             else if(mode==ScreenMode.Pause)
             {
