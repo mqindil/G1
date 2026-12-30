@@ -137,26 +137,9 @@ namespace GrowingStreet
 
         void Ficus(Transform root,Vector3 at,float s)
         {
-            Vector3 fork=at+new Vector3(.17f,1.85f,.12f)*s;
-            Limb(root,at,fork,.33f*s);
+            GardenCrown.Plant(root,at,s,at==PatioTrees[2] || at==PatioTrees[3]);
             var collider=Group(root,"Ficus trunk",at).gameObject.AddComponent<CapsuleCollider>();
             collider.height=s*2.22f; collider.radius=.215f*s; collider.center=new Vector3(.10f,s*1.11f,.05f);
-            for(int i=0;i<6;i++)
-            {
-                float a=i*2.4f;
-                Vector3 dir=new(Mathf.Sin(a),0,Mathf.Cos(a));
-                Vector3 joint=fork+(dir*.66f+Vector3.up*Range(.40f,.94f))*s;
-                Vector3 tip=joint+(dir*.58f+Vector3.up*Range(.05f,.68f))*s;
-                // Maintain an air gap for both the cylinder radius and its end caps.
-                if(at==PatioTrees[0]) { joint.x=Mathf.Max(joint.x,-2.78f); tip.x=Mathf.Max(tip.x,-2.78f); }
-                if(at==PatioTrees[4]) { joint.z=Mathf.Max(joint.z,-2.76f); tip.z=Mathf.Max(tip.z,-2.76f); }
-                Limb(root,fork-Vector3.up*.16f,joint,.16f*s);
-                Limb(root,joint,tip,.088f*s);
-                Fan(0,tip-Vector3.up*.26f*s,1.73f*s,5,54);
-                Fan(0,joint,1.75f*s,3,26);
-                Limb(root,at+Vector3.up*.26f*s,at+dir*.51f*s,.105f*s);
-            }
-            Fan(0,fork+Vector3.up*s,2.25f*s,5,19);
         }
 
         // Date palm leaflets and trunk share the canopy batch. Negative U
@@ -310,18 +293,6 @@ namespace GrowingStreet
             Palm(root,new Vector3(8.45f,0,8.2f),6.65f);
 
             Flowers(root);
-            foreach(var tree in PatioTrees)
-            {
-                // Planting wells leave the paved walking lanes open.
-                Shape(root,"Tree well",PrimitiveType.Cylinder,tree+Vector3.up*.015f,
-                    new Vector3(1.04f,.016f,1.04f),"725540",false);
-                for(int i=0;i<6;i++)
-                {
-                    float a=i*Mathf.PI/3;
-                    var p=tree+new Vector3(.34f*Mathf.Sin(a),.026f,.34f*Mathf.Cos(a));
-                    Frond(3,p,Quaternion.Euler(38,i*60,0),.34f,.27f,.04f);
-                }
-            }
             for(int i=0;i<3;i++)
                 Fan(i%2==0?1:3,StreetDetails.MarketPlanter(i),.68f,4,21);
             for(int side=-1;side<=1;side+=2)

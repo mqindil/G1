@@ -292,7 +292,7 @@ namespace GrowingStreet
             mesh.UploadMeshData(true);
             var soil=Group(yard,"Unplanted soil",Vector3.zero).gameObject;
             soil.AddComponent<MeshFilter>().sharedMesh=mesh;
-            soil.AddComponent<MeshRenderer>().sharedMaterial=Finish("825E42","Loam");
+            soil.AddComponent<MeshRenderer>().sharedMaterial=Finish("6A4B35","Loam");
             dryRim=StreetMesh.Place(yard,OwnStationMesh(grass.Finish("Wild grass")),Vector3.zero);
             greenRim=StreetMesh.Place(yard,OwnStationMesh(green.Finish("New ground cover")),Vector3.zero);
             greenRim.gameObject.SetActive(false);
@@ -481,7 +481,8 @@ namespace GrowingStreet
             }
             puddle=Group(transform,"Standing water",Pool);
             Patch(puddle,"Damp bank",.0315f,.744f,.692f,.012f,"55462C","77603D");
-            var surface=Patch(puddle,"Silt and still water",.033f,.683f,.657f,.018f,"717B58","9D935F");
+            var surface=Patch(puddle,"Silt and still water",.033f,.683f,.657f,.018f,"000000","FFFFFF");
+            surface.GetComponent<MeshRenderer>().sharedMaterial=new Material(Resources.Load<Shader>("Maadi/Water_Maadi"));
             for(int i=0;i<9;i++)
             {
                 float x=.39f*Mathf.Sin(4*i+.46f);

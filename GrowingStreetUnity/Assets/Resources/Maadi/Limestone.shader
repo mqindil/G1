@@ -1,6 +1,7 @@
 Shader "GrowingStreet/Limestone"
 {
-    Properties { _Stone ("Limestone", 2D) = "white" {} }
+    Properties { _Grass ("Brushwork", 2D) = "white" {}
+         _Stone ("Limestone", 2D) = "white" {} }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
@@ -16,6 +17,7 @@ Shader "GrowingStreet/Limestone"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+            TEXTURE2D(_Grass); SAMPLER(sampler_Grass);
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
             float4 _StreetSteps;
             float _StreetNight;
@@ -43,8 +45,11 @@ Shader "GrowingStreet/Limestone"
             half4 Frag(Paving i):SV_Target
             {
                 half lawn=1-step(.1h,abs(i.color.a-.5h));
-                float2 groundUV=lerp(i.uv,i.world.xz*1.7,lawn);
-                half3 stone=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,groundUV).rgb*i.color.rgb;
+                float2 field=i.world.xz*.68;
+                half3 grass=SAMPLE_TEXTURE2D(_Grass,sampler_Grass,field).rgb;
+                half3 stone=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,i.uv).rgb;
+                half wash=sin(i.world.x*1.7+i.world.z*.7)*cos(i.world.z*1.3);
+                stone=lerp(stone*(1+wash*half3(.055,.012,-.044)),grass,lawn)*i.color.rgb;
                 // Fade the eased stone edge away at sub-pixel scale.
                 float2 rim=min(i.uv,1-i.uv);
                 half joint=min(rim.x,rim.y);

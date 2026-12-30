@@ -39,5 +39,39 @@ namespace GrowingStreet
                 snap("Portrait"+grade);
             }
         }
+        IEnumerator GardenProof(Action<string> snap)
+        {
+            exhibition=true;
+            var frame=new WaitForEndOfFrame();
+            using var calls=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Draw Calls Count");
+            using var tris=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Triangles Count");
+            var dir=System.Environment.GetEnvironmentVariable("CAPTURE_DIR");
+            using var data=new System.IO.StreamWriter(System.IO.Path.Combine(dir,"APX.csv"));
+            data.WriteLine("variant,preset,view,drawCalls,triangles");
+            foreach(var light in new[]{MaadiTimeOfDay.Afternoon,MaadiTimeOfDay.Sunset})
+            {
+                SetLightingPreset(light,0);
+                for(int camera=0;camera<3;camera++)
+                {
+                    photo_eye=camera switch {0=>new(-.71f,2.09f,-.42f),1=>new(-2.12f,1.72f,2.93f),_=>Pool+new Vector3(.66f,1.38f,-1.44f)};
+                    photo_focus=camera switch {0=>SoilCentre,1=>Bedroom.Origin+new Vector3(0,2.53f,3.63f),_=>Pool};
+                    photo_lens=camera==2?49:55;
+                    for(int settle=0;settle<6;settle++) yield return frame;
+                    data.WriteLine($"L-DYN,{light},{camera},{calls.LastValue},{tris.LastValue}");
+                    snap((camera==0?"Yard":camera==1?"House":"Pool")+light);
+                    if(light==MaadiTimeOfDay.Afternoon)
+                    {
+                        using var file=new System.IO.StreamWriter(System.IO.Path.Combine(dir,"APX-scene"+camera+".csv"));
+                        file.WriteLine("mesh,host,triangles,material");
+                        foreach(var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                        {
+                            if(!r.enabled || !r.isVisible || !r.sharedMaterial) continue;
+                            var m=r is SkinnedMeshRenderer skin?skin.sharedMesh:r.TryGetComponent<MeshFilter>(out var mf)?mf.sharedMesh:null;
+                            if(m) file.WriteLine($"{m.name},{r.name},{m.GetIndexCount(0)/3},{r.sharedMaterial.name}");
+                        }
+                    }
+                }
+            }
+        }
     }
 }

@@ -12,7 +12,7 @@ namespace GrowingStreet
         static readonly int StepsId=Shader.PropertyToID("_StreetSteps");
         static readonly Color[] tones={ColorOf("FDF4E9"),ColorOf("EBE5E0"),
             ColorOf("F6ECDC"),ColorOf("F0E8E4"),ColorOf("FBEFD9")};
-        static readonly Color deepGrass=ColorOf("79984D"),sunGrass=ColorOf("A2B964");
+        static readonly Color deepGrass=ColorOf("ADC6A4"),sunGrass=ColorOf("FFF1CB");
         static readonly float[] samples={0,.011f,.5f,.989f,1};
 
         public static void Footprints(Vector3 left,Vector3 right)
@@ -22,6 +22,7 @@ namespace GrowingStreet
         {
             var material=new Material(Resources.Load<Shader>("Maadi/Limestone"));
             material.SetTexture("_Stone",texture);
+            material.SetTexture("_Grass",Resources.Load<Texture2D>("Maadi/Meadow"));
             Surface(parent,material,24,16,.88f,.89f,-7.745f,.024f,false);
             Surface(parent,material,8,7,.78375f,5.79f/7,-18.535f,.032f,true);
         }
@@ -73,6 +74,13 @@ namespace GrowingStreet
             var colors=new List<Color32>(count);
             var triangles=new List<int>(cols*rows*(n-1)*(n-1)*6);
             var rng=new System.Random(633);
+            var fringe=new StreetMesh();
+            bool IsLawn(float centre,int j) => j>=0 && j<rows && !market && !(Mathf.Abs(centre)<.91f && j<9 ||
+                    j<=1 && centre< -5.25f && centre> -8.15f ||
+                    j==5 && centre> -7.15f && centre<6.3f || j==9 && Mathf.Abs(centre)<5.36f ||
+                    Mathf.Abs(Mathf.Abs(centre)-4.84f)<.65f && j>=5 ||
+                    j>=14 && centre< -1.8f);
+
             for(int j=0;j<rows;j++)
             for(int i=0;i<cols;i++)
             {
@@ -81,11 +89,26 @@ namespace GrowingStreet
                 // Trim it to the entry instead of drawing two equal-depth planes.
                 float start=!market && j==0 && centre< -2.89f && centre> -10.56f ?
                     StreetDetails.VillaZ+2.02f*1.09f:z0+j*d;
-                bool lawn=!market && !(Mathf.Abs(centre)<.91f && j<9 ||
-                    j<=1 && centre< -5.25f && centre> -8.15f ||
-                    j==5 && centre> -7.15f && centre<6.3f || j==9 && Mathf.Abs(centre)<5.36f ||
-                    Mathf.Abs(Mathf.Abs(centre)-4.84f)<.65f && j>=5 ||
-                    j>=14 && centre< -1.8f);
+                bool lawn=IsLawn(centre,j);
+                if(lawn)
+                {
+                    for(int side=0;side<4;side++)
+                    {
+                        int dx=side==0?1:side==1?-1:0, dz=side==2?1:side==3?-1:0;
+                        if(IsLawn(centre+w*dx,j+dz)) continue;
+                        for(int stamp=0;stamp<6;stamp++)
+                        {
+                            float q=(stamp+.45f)/6-.5f;
+                            Vector3 point=new(centre+w*(dx==0?q:dx*.45f),height-.005f,
+                                start+d*(.5f+(dz==0?q:dz*.45f)));
+                            float h=.033f+.017f*Mathf.Sin(stamp*8+j*12+i);
+                            var across=new Vector3(dz,0,-dx)*.013f;
+                            var lean=new Vector3(dx*.021f,h,dz*.021f);
+                            fringe.Triangle(point-across,point+lean,point+across,ColorOf("9BB14D"));
+                            fringe.Triangle(point,point+across*2,point+lean*.85f+across*3,ColorOf("B9BF55"));
+                        }
+                    }
+                }
                 int col=Mathf.Abs(2*i-cols+1);
                 Color tone=tones[rng.Next(tones.Length)];
                 int turn=rng.Next(4);
@@ -102,7 +125,7 @@ namespace GrowingStreet
                     // Alpha identifies the inlay and UV.xy remains tile-local.
                     tint.a=lawn?.5f:border?1:0;
                     int k=pos.Count;
-                    pos.Add(new Vector3(x,edge?height-.006f:height,z));
+                    pos.Add(new Vector3(x,edge && !lawn?height-.006f:height,z));
                     colors.Add(tint);
                     uv.Add(turn switch {0=>new(a,b),1=>new(1-b,a),2=>new(1-a,1-b),_=>new(b,1-a)});
                     if(v==0 || u==0) continue;
@@ -110,6 +133,7 @@ namespace GrowingStreet
                     triangles.Add(k-n-1); triangles.Add(k); triangles.Add(k-n);
                 }
             }
+            if(!market) StreetMesh.Place(root,fringe.Finish("Grass at the joints"),Vector3.zero);
             var mesh=new Mesh { name="Maadi limestone" };
             mesh.SetVertices(pos); mesh.SetUVs(0,uv); mesh.SetColors(colors);
             mesh.SetTriangles(triangles,0);

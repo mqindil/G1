@@ -14,3 +14,6 @@ patch('ProfileProof.cs','                Snap("ArTitle");','''                yi
                 File.WriteAllText(Path.Combine(folder,"done"),"OK");
                 Application.Quit(0);
                 yield break;''')
+patch('ProfileProof.cs','                Snap(inspect.ToString());','                if(inspect==Inspection.Arrival) yield return GardenProof(Snap);')
+builder=s.parent/'Editor/StreetLinux.cs'
+builder.write_text(builder.read_text().replace('options=BuildOptions.None','options=BuildOptions.Development'))

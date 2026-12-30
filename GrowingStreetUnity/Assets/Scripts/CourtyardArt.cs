@@ -39,8 +39,8 @@ namespace GrowingStreet
             Color color=ColorOf(hex);
             if(texture!=null)
             {
-                mat.SetTexture("_BaseMap",Surface(texture));
-                if (texture=="Loam") color=hex=="5D4939"?ColorOf("A5907F"):Color.white;
+                mat.SetTexture("_BaseMap",Surface(texture=="Loam"?"Sienna":texture));
+                if (texture=="Loam") color=hex=="5D4939"?ColorOf("815C53"):ColorOf("CDB799");
                 else color=Color.Lerp(color,Color.white,hex=="859564" ? .08f:texture=="Cedar" ? .52f:texture=="Plaster" ? .34f:.56f);
                 if(texture=="Plaster") mat.SetTextureScale("_BaseMap",new Vector2(3,3));
             }

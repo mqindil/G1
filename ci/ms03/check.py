@@ -4,7 +4,7 @@ from PIL import Image
 out=Path("player-proof")
 out.mkdir(exist_ok=True)
 errors=[]
-scenes=['FirstProfile','Dig','Bedroom','Kitchen','Staircase','FigPractice']
+scenes=['FirstProfile','Arrival','Dig','Bedroom','Kitchen','Staircase','FigPractice']
 matrix=[(scene,1280,720,1) for scene in scenes]
 stills=True
 for scene,w,h,step in matrix:
