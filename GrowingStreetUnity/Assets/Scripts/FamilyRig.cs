@@ -206,10 +206,15 @@ namespace GrowingStreet
             Object.Destroy(old);
         }
 
-        public void PupilDetail(int grade,bool distant,int mood)
+        public void PupilDetail(int grade,bool distant,int mood,bool emptyHand)
         {
             string key=grade<=2?"Junior":grade<=4?"Hamza":"Senior";
             DressPupil(distant?key+"Far":key);
+            if(Skin.sharedMesh.blendShapeCount!=0)
+            {
+                float target=emptyHand?100:0;
+                if(Skin.GetBlendShapeWeight(0)!=target) Skin.SetBlendShapeWeight(0,target);
+            }
             if(mood==expression) return;
             expression=mood;
             Skin.sharedMaterial.SetVector("_Expression",new Vector4(.5f*(mood%2),-.5f*(mood/2),0,0));
@@ -301,6 +306,18 @@ namespace GrowingStreet
             for (int i = 0; i < indices.Length; i++) indices[i] = reader.ReadUInt16();
             var mesh = new Mesh {name=name, vertices=positions, normals=normals, colors32=colors,
                 triangles=indices, bindposes=bind, boneWeights=weights};
+            if(name=="Hamza" && !asset.EndsWith("Far"))
+            {
+                var open=new Vector3[count];
+                for(int i=0;i<count;i++)
+                {
+                    var uv=uvs[i];
+                    if(weights[i].boneIndex0!=8 || uv.x<=0 || uv.y<=0) continue;
+                    open[i]=new Vector3(uv.x-positions[i].x,uv.y-positions[i].y,0);
+                    uvs[i]=Vector3.zero;
+                }
+                mesh.AddBlendShapeFrame("Rest fingers",100,open,null,null);
+            }
             mesh.SetUVs(0,uvs);
             // Keep both designed facial grids. Reuse the same rig, material and
             // contiguous cane range when switching without decoding per frame.

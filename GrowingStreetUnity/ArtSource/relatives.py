@@ -29,18 +29,22 @@ class Relative(Pupil):
                     rx,ry,z=[(.002,.002,-.142),(.091,.117,-.096),(.107,.145,-.017),(.097,.125,.047),(.085,.113,.061),(.076,.098,.063)][j+r]
                     self.vertex(vec(rx*sin(t),.086+ry*cos(t),z+.019*cos(t)**2),HEAD,dye(col,.91+.09*cos(5*t)))
                 self.grid(3 if r==0 else 2,16 if self.far else 26,lambda j,u,a:shawl(j+(1 if r else 0),u,a),flip=True)
+            for s in (-1,1):
+                self.oval(HEAD,'75645a',(.034*s,.155,.056),(.036,.016,.016),n,5,-s*.39)
             return
         if self.boy:
             self.oval(HEAD,'291e1c',(0,.167,-.037),(.098,.079,.1),n,6)
+            self.oval(HEAD,'40261f',(-.014,.194,.032),(.071,.043,.044),n,6,.14)
             for k in range(14 if self.far else 18):
                 a=TAU*k/(14 if self.far else 18)
                 self.oval(HEAD,('392420','4c3025','35231f')[k%3],(.075*sin(a),.149+.025*cos(a)+.013*sin(2*a),-.021+.078*cos(a)),(.029,.047,.036),5 if self.far else 7,4 if self.far else 6,-.56)
         else:
             # Silver temples, high hairline, parted moustache and a low sweep above the ear.
+            self.oval(HEAD,'baaca0',(0,.197,-.043),(.078,.032,.073),n,5)
             self.oval(HEAD,'938279',(0,.148,-.061),(.093,.075,.074),n,6)
             for s in [-1,1]:
-                self.oval(HEAD,'c9bbae',(.024*s,.052,.084),(.027,.011,.01),n,5,-.26*s)
-                self.oval(HEAD,'b6a598',(.08*s,.134,-.026),(.016,.043,.053),n,5,-.28*s)
+                self.oval(HEAD,'c9bbae',(.024*s,.052,.083),(.026,.009,.01),n,5,-.26*s)
+                self.oval(HEAD,'b6a598',(.078*s,.139,-.023),(.019,.051,.062),n,5,-.28*s)
                 if not self.far:
                     for k in range(4):
                         self.cord(HEAD,'e2d3be',[(s*.093,.131+k*.008,.007),(s*.097,.146+k*.008,-.026),(s*.077,.16+k*.008,-.074)],[.0004,.002,.0005],4)
@@ -62,7 +66,10 @@ class Relative(Pupil):
         rows=[(hem,.159,.118),(.714,.161,.108)] if self.boy else [
             (hem,.221,.164),(.194,.22,.163),(.384,.207,.153),(.578,.192,.142),(.712,.186,.142)]
         self.loft(trunk,ink,rows+[(.786,.169,.134),(.932,.165,.132),(1.048,.178,.127),(1.113,.189,.094),(1.15,.112,.083),(1.16,.048,.048)],n*2,folds=.036)
-        self.loft(CHEST,trim,[(1.14,.121,.094),(1.152,.105,.087),(1.166,.059,.063)],n)
+        self.loft(CHEST,trim,[(1.136,.125,.099),(1.153,.109,.089),(1.172,.06,.065)],2*n)
+        if self.id==3:
+            self.loft(CHEST,ink,[(1.142,.116,.09),(1.154,.079,.086),(1.19,.061,.06),(1.193,.053,.054)],n)
+
         if self.teta:
             self.loft(CHEST,'407e7e',[(1.015,.032,.031,.116),(1.095,.165,.121,.017),(1.145,.186,.128),(1.211,.106,.113,-.006),(1.262,.091,.092,-.012)],n*2,folds=.047)
             self.oval(CHEST,trim,(.049,1.1,.142),(.019,.021,.009),n,5)

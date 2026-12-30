@@ -21,6 +21,8 @@ for stem in [*ratios,"Omar","Grandma","Grandpa"]:
         assert max(x[0] for x in struct.iter_unpack("<H",raw[-2*indices:]))<vertices
         low,high=(3000,4200) if suffix else (6000,8500)
         if stem in ratios:
+            if not suffix:
+                assert sum(r[-3]==8 and r[6]>0 and r[7]>0 for r in rows)==269
             chin=min(r[1] for r in rows if r[-3]==2)
             assert abs(25000/(25000-chin)-ratios[stem])<.002
         else:
@@ -32,3 +34,14 @@ assert len(gzip.decompress((root/'SliceLight.bytes').read_bytes()))==160*160*5*4
 for name,fmt in [('Kin',48),('Pupil',48),('Meadow',50),('Sienna',50)]:
     assert struct.unpack_from(">II",(root/(name+".png")).read_bytes(),16)==(512,512)
     assert "textureFormat: "+str(fmt) in (root/(name+".png.meta")).read_text()
+
+assert struct.unpack_from(">II",(root/"LeafWash.png").read_bytes(),16)==(256,256)
+# The CI renderer already depends on Pillow. Check every half-atlas
+# separately so an opaque face in the wrong quadrant cannot pass.
+if __import__('sys').argv[1:]==['--portraits']:
+    from PIL import Image
+    with Image.open(root/'Kin.png') as atlas:
+        for x,y in [(256,0),(0,256),(256,256)]:
+            tile=atlas.crop((x,y,x+256,y+256)).convert('RGBA')
+            assert tile.getchannel('A').getextrema()==(255,255)
+            assert tile.convert('L').getextrema()[0]<75

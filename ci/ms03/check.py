@@ -1,6 +1,7 @@
 from pathlib import Path
 import os, subprocess, csv, shutil, sys
 from PIL import Image
+subprocess.run([sys.executable,"ci/ms03/assets.py","--portraits"],check=True)
 out=Path("player-proof")
 out.mkdir(exist_ok=True)
 errors=[]

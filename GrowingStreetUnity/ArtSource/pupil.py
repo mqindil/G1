@@ -16,7 +16,7 @@ def portraits(kin=False):
         start=len(svg)
         role=mood
         if kin: mood=int(role==1)
-        svg+=f'<g transform="translate({256*(mood%2)} {256*(mood//2)})"><path fill="url(#tea)" d="M0 0H256V256H0Z"/>'
+        svg+=f'<g transform="translate({256*(role%2)} {256*(role//2)})"><path fill="url(#tea)" d="M0 0H256V256H0Z"/>'
         svg+="""<ellipse cx="128" cy="141" rx="38" ry="18" fill="url(#shade)"/>
         <ellipse cx="128" cy="127" rx="19" ry="27" fill="url(#nose)"/>
         <ellipse cx="128" cy="106" rx="11" ry="21" fill="url(#nose)" opacity=".64"/>
@@ -109,7 +109,7 @@ class Pupil(Model):
                 h=y+(.026*cos(a) if band==0 else 0)+self.rng.uniform(-.011,.009)
                 c=vec(rad*sin(a),h,-.018+rad*1.14*cos(a))
                 shade=("39261e","44291e","37211c","543426")[(k+band)%4]
-                self.oval(HEAD,shade,c,(.0297,.0307,.0307),5 if self.far else 6,3 if self.far else 5,tilt=.71)
+                self.oval(HEAD,shade,c,(.0297,.0307,.0307),4 if self.far else 6,4 if self.far else 5,tilt=.71)
         if not self.far:
             # S-shaped crescents of reflected amber on the visible curls.
             for k in range(9):
@@ -184,6 +184,22 @@ class Pupil(Model):
         grip=Model(0)
         grip.skin=self.skin
         grip.clothes()
+        # Same winding and segment counts as the grasp. Store the relaxed
+        # finger x/y targets in the unused solid-colour UVs, in bind metres.
+        open_hand=Model(0)
+        for j in range(4):
+            z=.021+j*.018
+            y=(.622,.612,.606,.616)[j]
+            open_hand.cord(RH,self.skin,[(.221,.68,z),(.219,.658,z+.002),
+                (.217,.645,z+.004),(.213,y+.017,z+.005),(.207,y+.005,z+.005),
+                (.199,y,z+.004),(.193,y+.002,z+.003)],[.011,.010,.009,.009,.008,.006,.003],8)
+        open_hand.cord(RH,self.skin,[(.214,.708,.064),(.197,.697,.077),
+            (.189,.675,.073),(.183,.666,.060),(.18,.658,.054)],[.015,.014,.012,.01,.005],9)
+        fingers=[i for i,v in enumerate(grip.vertices) if v[1][0]==RH][14*9:]
+        assert len(fingers)==len(open_hand.vertices)
+        for i,(q,*_) in zip(fingers,open_hand.vertices):
+            point,bone,color,_=grip.vertices[i]
+            grip.vertices[i]=(point,bone,color,(q[0],q[1],0))
         ids={}
         for face in grip.faces:
             if all(grip.vertices[i][1][0] in (LH,RH) for i in face):

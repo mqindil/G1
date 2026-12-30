@@ -747,7 +747,7 @@ namespace GrowingStreet
             {
                 float distance=(view.transform.position-hero.position).sqrMagnitude;
                 int mood=mode==ScreenMode.Home?1:busy?2:message=="closer"?3:0;
-                hamza.PupilDetail(confirmedGrade,distance>324f,mood);
+                hamza.PupilDetail(confirmedGrade,distance>324f,mood,tool==Tool.Hand && !busy);
             }
             RenderControls();
             ApplySliceVisibility();
