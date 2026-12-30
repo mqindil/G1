@@ -113,19 +113,36 @@ namespace GrowingStreet
                 Color tone=tones[rng.Next(tones.Length)];
                 int turn=rng.Next(4);
                 bool border=market?col==7:(col==5 && (j<6 || j>=11));
+                // Stagger only internal stone joints. Boundary vertices stay
+                // on the lawn, doorstep and trim lines of the original course.
+                float Shift(int boundary)
+                {
+                    if(lawn || market || j%2==0 || boundary==0 || boundary==cols || j==0) return 0;
+                    float left=(boundary-cols*.5f-.5f)*w;
+                    if(IsLawn(left,j) || IsLawn(left+w,j)) return 0;
+                    return .29f*w;
+                }
+                float leftEdge=(i-cols*.5f)*w+Shift(i);
+                float rightEdge=(i+1-cols*.5f)*w+Shift(i+1);
+                float inset=.021f+.005f*Mathf.Sin(i*13+j*7);
                 for(int v=0;v<n;v++)
                 for(int u=0;u<n;u++)
                 {
                     float a=samples[u], b=samples[v];
-                    float x=(i-cols*.5f+a)*w, z=Mathf.Lerp(start,z0+(j+1)*d,b);
+                    if(!lawn)
+                    {
+                        a=u==1?inset:u==2?1-inset:a;
+                        b=v==1?inset:v==2?1-inset:b;
+                    }
+                    float x=Mathf.Lerp(leftEdge,rightEdge,a), z=Mathf.Lerp(start,z0+(j+1)*d,b);
                     bool edge=u==0 || v==0 || u==n-1 || v==n-1;
                     if(lawn) tone=Color.Lerp(deepGrass,sunGrass,
                         .5f+.26f*Mathf.Sin(1.1f*x+.84f*z)+.21f*Mathf.Cos(2.2f*z-x));
-                    Color tint=tone*Shade(x,z,market)*(edge && !lawn?.56f:1);
+                    Color tint=tone*Shade(x,z,market)*(edge && !lawn?.63f:1);
                     // Alpha identifies the inlay and UV.xy remains tile-local.
                     tint.a=lawn?.5f:border?1:0;
                     int k=pos.Count;
-                    pos.Add(new Vector3(x,edge && !lawn?height-.006f:height,z));
+                    pos.Add(new Vector3(x,edge && !lawn?height-.013f:height,z));
                     colors.Add(tint);
                     uv.Add(turn switch {0=>new(a,b),1=>new(1-b,a),2=>new(1-a,1-b),_=>new(b,1-a)});
                     if(v==0 || u==0) continue;

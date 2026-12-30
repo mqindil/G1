@@ -1,5 +1,6 @@
 Shader "GrowingStreet/GardenCrown"
 {
+    Properties { _Wash ("Dappled leaves",2D)="gray"{} }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
@@ -32,6 +33,7 @@ Shader "GrowingStreet/GardenCrown"
             #pragma fragment Paint
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            TEXTURE2D(_Wash); SAMPLER(sampler_Wash);
             float _StreetNight;
             half4 Paint(V i):SV_Target
             {
@@ -41,6 +43,15 @@ Shader "GrowingStreet/GardenCrown"
                 half3 fill=half3(.39,.48,.55)*lerp(1,.35,_StreetNight);
                 half3 scatter=back*.25h*half3(.784,.902,.42)*i.c.a;
                 half3 c=i.c.rgb*(fill+(wrap+scatter)*sun.color*sun.shadowAttenuation);
+                float2 uv=float2(i.w.x+.61*i.w.z,i.w.y-.57*i.w.z);
+                half3 dab=SAMPLE_TEXTURE2D(_Wash,sampler_Wash,uv*.86).rgb;
+                half stipple=SAMPLE_TEXTURE2D(_Wash,sampler_Wash,i.w.zy*1.23).g;
+                #if defined(UNITY_COLORSPACE_GAMMA)
+                    dab*=dab;
+                    stipple*=stipple;
+                #endif
+                half3 leaf=.48h+1.33h*dab+stipple*.39h;
+                c*=lerp(half3(1,1,1),leaf,i.c.a);
                 return half4(MixFog(c,i.fog),1);
             }
             ENDHLSL

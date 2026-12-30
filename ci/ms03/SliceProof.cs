@@ -116,6 +116,11 @@ namespace GrowingStreet
             photo_lens=38;
             for(int j=0;j<5;j++) yield return frame;
             snap("Bench");
+            photo_focus=new Vector3(-1.38f,2.52f,StreetDetails.GateZ+.4f);
+            photo_eye=photo_focus+new Vector3(.52f,.22f,2.32f);
+            photo_lens=43;
+            for(int j=0;j<5;j++) yield return frame;
+            snap("Bracts");
             for(int i=0;i<residents.Count;i++)
             {
                 Transform actor=neighbours[i];

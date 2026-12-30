@@ -56,7 +56,15 @@ Shader "GrowingStreet/Limestone"
                 float2 rim=min(i.uv,1-i.uv);
                 half joint=min(rim.x,rim.y);
                 half fade=1-saturate(12*max(fwidth(i.uv.x),fwidth(i.uv.y)));
-                stone*=1-(1-lawn)*fade*.18h*(1-smoothstep(.001h,.018h,joint));
+                // Honey-coloured broken arris, recessed lime pointing and
+                // a directional highlight on the sunward edge of each slab.
+                Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
+                float3 normal=normalize(cross(ddy(i.world),ddx(i.world)));
+                half bevel=dot(normal.xz*sign(normal.y),sun.direction.xz)*1.7h;
+                half seam=1-smoothstep(.002h,.011h,joint);
+                half3 facing=stone*(1+.25h*bevel)+half3(.075,.052,.025)*abs(bevel);
+                facing=lerp(facing,stone*half3(.58,.52,.49),seam);
+                stone=lerp(stone,facing,(1-lawn)*fade);
                 // Brass and blue-green diamonds at the entrance and on the market edge.
                 half2 q=abs(i.uv-.5);
                 half diamond=q.x+q.y;
@@ -65,7 +73,6 @@ Shader "GrowingStreet/Limestone"
                 half3 motif=lerp(half3(.12,.50,.57),half3(1,.76,.31),
                     1-smoothstep(.084h-aa,.084h+aa,diamond));
                 stone*=lerp(half3(1,1,1),motif,inset);
-                Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
                 half3 light=half3(.46,.53,.61)+sun.color*(.12h+.64h*sun.shadowAttenuation)*saturate(sun.direction.y);
                 light=StaticSlice(i.world,light,sun.color);
                 half2 l=(i.world.xz-_StreetSteps.xy)*3.3;

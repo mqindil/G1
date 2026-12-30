@@ -311,20 +311,13 @@ namespace GrowingStreet
             string[] clay = { "D2936E", "C78763", "DCA17D" };
             for (int row = 0; row < 4; row++)
                 for (int col = -3; col <= 3; col++)
-                    Box(path, "Terracotta paver", col * .46f, .011f, row * .66f, .435f, .026f, .63f,
-                        clay[(row + col + 3) % clay.Length]);
-
+                    GardenJoinery.Piece(path,new Vector3(col*.46f,.009f,row*.66f),new Vector3(.45f,.03f,.648f),
+                        clay[(row+col+3)%clay.Length],"Stone");
             var footing=path.gameObject.AddComponent<BoxCollider>();
             footing.center=new Vector3(0,.012f,.99f);
             footing.size=new Vector3(3.22f,.024f,2.64f);
             var bench = Group(root, "Garden bench", new Vector3(5.55f, .024f, 5.66f));
-            Box(bench, "Seat", 0, .51f, 0, 2.0f, .15f, .60f, "AB7950", true);
-            Box(bench, "Backrest", 0, .85f, .29f, 2.0f, .31f, .085f, "B5845B", true);
-            foreach (int side in new[] { -1, 1 })
-                Box(bench, "Stone bench support", side * .75f, .25f, .015f, .25f, .5f, .51f, "D4B49C", true);
-
-            foreach(int side in new[]{-1,1})
-                Box(bench,"Back support",.76f*side,.655f,.29f,.069f,.345f,.065f,"906D4A");
+            GardenJoinery.Bench(bench);
             var hose = Group(root, "Coiled irrigation hose", StreetDetails.WaterPoint+new Vector3(.10f,.022f,-.92f));
             var line = hose.gameObject.AddComponent<LineRenderer>();
             line.useWorldSpace = false;
