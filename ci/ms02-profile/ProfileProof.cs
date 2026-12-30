@@ -111,6 +111,8 @@ namespace GrowingStreet
                 }
                 yield return Settle();
                 Check(false,0);
+                if(Face(VisualCopy("زرعة",true),true,true)!=balooArabic)
+                    throw new InvalidOperationException("Arabic wordmark lost contextual glyphs");
                 if(menu!=MenuStep.Title || buttons.Count!=2) throw new InvalidOperationException("Title actions");
                 Snap("Title");
                 Tap(990);

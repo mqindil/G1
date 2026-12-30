@@ -34,7 +34,7 @@ for scene,w,h,step in matrix:
         if proc.returncode: errors.append(name+' exit '+str(proc.returncode))
     except subprocess.TimeoutExpired: errors.append(name+' timeout')
     lines=log.read_text(errors='replace').splitlines()
-    faults=[s[:180] for s in lines if any(k in s for k in ['Exception:', 'Shader error','FMOD failed','Profile fonts unavailable','was not found in the','Failed to initialize graphics'])]
+    faults=[s[:180] for s in lines if any(k in s for k in ['Exception:', 'Shader error','FMOD failed','Profile fonts unavailable','Missing Arabic UI label:','was not found in the','Failed to initialize graphics'])]
     if faults or not (home/'done').exists():
         errors.append(name+' incomplete or errors')
         for i,line in enumerate(lines):

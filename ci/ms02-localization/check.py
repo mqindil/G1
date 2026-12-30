@@ -65,3 +65,11 @@ missing = needed - en.keys()
 if missing:
     raise ValueError("Untranslated lobby states " + str(missing))
 print(f"Checked {len(en)} paired strings, {len(needed)} reachable keys and both UI languages.")
+
+# Arabic image labels are retained for rollback only. The live UI reads TMP copy.
+for script in scripts.rglob("*.cs"):
+    if re.search(r'"(?:Maadi/(?:StoryAR|MarketAR)|Arabic/)',script.read_text(encoding="utf-8")):
+        raise ValueError("Retired Arabic text texture in " + str(script))
+for face in ("Zar3aDisplay", "Zar3aReading", "Zar3aKufi"):
+    if not (assets / "Resources" / (face + ".ttf")).is_file():
+        raise ValueError("Missing TMP face " + face)

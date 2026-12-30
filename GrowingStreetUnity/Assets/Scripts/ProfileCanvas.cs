@@ -20,7 +20,6 @@ namespace GrowingStreet
         ScreenMode canvasMode;
         LobbyPage canvasPage;
         TMP_FontAsset balooLatin,balooArabic,readex;
-        readonly Material[] titleInk=new Material[2],tagInk=new Material[2];
         float canvasSelection;
         float restoredUntil;
         bool showingRestore;
@@ -132,6 +131,7 @@ namespace GrowingStreet
             if(!rtl) return heading?balooLatin:readex;
             var face=heading?balooArabic:readex;
             // Keep a full connected run in the same typeface.
+            if(string.IsNullOrEmpty(value)) return face;
             foreach(char c in value)
                 if(!char.IsWhiteSpace(c) && !face.HasCharacter(c,false,true)) return profileKufi;
             return face;
@@ -309,7 +309,7 @@ namespace GrowingStreet
                 }
                 t.gameObject.SetActive(true);
             }
-            TextMeshProUGUI Caption(Rect r,string value,float scale,Color color,bool rtl,bool bodyText=false)
+            void Caption(Rect r,string value,float scale,Color color,bool rtl,bool bodyText=false)
             {
                 // Kufi's ascenders and descenders need more vertical space than
                 // Latin capitals. Expand the line symmetrically, never the hit rect.
@@ -322,7 +322,10 @@ namespace GrowingStreet
                 var t=Node("Profile label",r);
                 var line=t.gameObject.AddComponent<TextMeshProUGUI>();
                 var visible=VisualCopy(value,rtl || arabic);
-                bool eastern=arabic && visible!=null && System.Array.Exists(visible.ToCharArray(),c=>c>='٠' && c<='٩');
+                bool eastern=false;
+                if(arabic && visible!=null)
+                    foreach(char c in visible)
+                        if(c>='٠' && c<='٩') { eastern=true; break; }
                 bool approved=NewMenu && (menu==MenuStep.Grade || menu==MenuStep.Language);
                 line.font=approved && rtl && !eastern?profileKufi:Face(visible,rtl || eastern,!bodyText);
                 line.color=color;
@@ -337,7 +340,6 @@ namespace GrowingStreet
                 line.richText=false;
                 line.text=visible;
                 t.gameObject.SetActive(true);
-                return line;
             }
             void Option(Rect r,int id,string title,bool selected,System.Action choose,bool rtl)
             {
@@ -941,6 +943,12 @@ namespace GrowingStreet
                     raw.texture=menuArt;
                     raw.uvRect=new Rect(slot%4*.25f,(2-slot/4)/3f,.25f,1f/3);
                     raw.raycastTarget=false;
+                    if(slot==9 && menu==MenuStep.Title)
+                    {
+                        var edgeLine=art.gameObject.AddComponent<UnityEngine.UI.Outline>();
+                        edgeLine.effectColor=Ivory;
+                        edgeLine.effectDistance=new Vector2(2.5f,-2.5f);
+                    }
                     art.gameObject.SetActive(true);
                 }
                 void Raised(Rect r,Color fill,Color line,float radius,bool gold=false)
@@ -994,31 +1002,29 @@ namespace GrowingStreet
                     if(menu==MenuStep.Title)
                     {
                         var brand=Center(.237f,.418f,325,158);
-                        // Outline and soft underlay follow the glyph contours.
-                        // The scene remains visible around the sprout and counter spaces.
-                        void Emblem(Rect area,string key,float scale,Color face,bool small)
+                        // Shared TMP material keeps the outline in the normal UI
+                        // batch even when the build strips SDF outline variants.
+                        void Emblem(Rect area,string key,float scale,bool small)
                         {
-                            var mark=Caption(area,Local(key),scale,face,arabic);
-                            var ink=small?tagInk:titleInk;
-                            int slot=arabic?1:0;
-                            if(!ink[slot])
+                            string text=Local(key);
+                            float radius=(small?2.6f:5f)*u;
+                            Color dark=ColorOf("103F37");
+                            void Ring(float spread,float drop,Color tone)
                             {
-                                var mat=ink[slot]=new Material(mark.fontSharedMaterial);
-                                mat.EnableKeyword("OUTLINE_ON");
-                                mat.SetColor("_OutlineColor",ColorOf("103D37"));
-                                mat.SetFloat("_OutlineWidth",small?.29f:.32f);
-                                mat.EnableKeyword("UNDERLAY_ON");
-                                mat.SetColor("_UnderlayColor",new Color(.04f,.11f,.09f,.84f));
-                                mat.SetFloat("_UnderlayOffsetY",-.82f);
-                                mat.SetFloat("_UnderlayDilate",.33f);
-                                mat.SetFloat("_UnderlaySoftness",.56f);
+                                for(int i=0;i<8;i++)
+                                {
+                                    float a=i*Mathf.PI*.25f;
+                                    Rect layer=area;
+                                    layer.position+=new Vector2(spread*Mathf.Cos(a),drop+spread*Mathf.Sin(a));
+                                    Caption(layer,text,scale,tone,arabic);
+                                }
                             }
-                            mark.fontSharedMaterial=ink[slot];
-                            mark.extraPadding=true;
-                            mark.UpdateMeshPadding();
+                            Ring(radius*1.44f,radius*1.25f,new Color(.04f,.105f,.08f,.125f));
+                            Ring(radius,0,small?dark:Ivory);
+                            Caption(area,text,scale,small?ColorOf("FFECB1"):dark,arabic);
                         }
-                        Emblem(Area(brand,-.015f,.065f,1.03f,.69f),"Wordmark",arabic?.171f:.146f,Ivory,false);
-                        Emblem(Area(brand,.01f,.76f,.98f,.23f),"StreetTag",.043f,ColorOf("FFDB79"),true);
+                        Emblem(Area(brand,-.015f,.065f,1.03f,.69f),"Wordmark",arabic?.171f:.146f,false);
+                        Emblem(Area(brand,.01f,.775f,.98f,.23f),"StreetTag",.044f,true);
                         Art(Center(.237f,.273f,104,104),9);
                         Primary(Center(.237f,.632f,236,64),990,Local("Play"),()=>
                         {

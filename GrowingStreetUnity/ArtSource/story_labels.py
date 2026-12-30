@@ -287,7 +287,7 @@ Cup|كوب
 Tin|علبة معدن
 Bin|سلة القمامة
 """.splitlines()
-# Pack the bilingual station vocabulary once, keeping all legacy cells intact.
+# Keep the original station ids when multiple screens use the same caption.
 station_rows="""What you did|كل اللي عملته
 Who will get this envelope?|الظرف ده هيروح لمين؟
 Room to plant|بقى فيه مكان نزرع
