@@ -69,8 +69,8 @@ namespace GrowingStreet
                 Leaf(centre+v*size,parent,v.normalized,pigment,j==0?.78f:.98f);
             }
             int peak=points.Count;
-            Leaf(centre+new Vector3(.19f,.68f,-.14f)*size,parent,Vector3.up,pigment,1.04f);
-            Leaf(centre+new Vector3(-.2f,-.55f,.06f)*size,parent,Vector3.down,pigment,.74f);
+            Leaf(centre+new Vector3(.11f,.51f,-.12f)*size,parent,Vector3.up,pigment,1.04f);
+            Leaf(centre+new Vector3(-.11f,-.45f,.06f)*size,parent,Vector3.down,pigment,.74f);
             for(int i=0;i<sides;i++)
             {
                 int a=first+i,b=first+(i+1)%sides;
@@ -79,19 +79,19 @@ namespace GrowingStreet
                 faces.Add(b); faces.Add(a); faces.Add(peak+1);
             }
             if(!tip) return;
-            for(int k=0;k<(level==0?4:2);k++)
+            for(int k=0;k<(level==0?3:2);k++)
             {
-                float a=phase+2.4f*k;
-                Vector3 dir=new(Mathf.Sin(a),.29f*Mathf.Cos(id+k*7)-.13f,Mathf.Cos(a));
-                Vector3 width=Vector3.Cross(Vector3.up,dir)*(.175f*size);
-                Vector3 start=centre+.64f*size*dir;
-                Vector3 mid=start+.43f*size*dir;
+                float a=phase+2.094f*k;
+                Vector3 dir=new(Mathf.Sin(a),.21f*Mathf.Cos(id+k*7)-.04f,Mathf.Cos(a));
+                Vector3 width=(Vector3.Cross(Vector3.up,dir)*.24f+Vector3.up*(.14f*Mathf.Sin(k*4+phase)))*size;
+                Vector3 start=centre+.22f*size*dir;
+                Vector3 mid=start+.58f*size*dir;
                 int v=points.Count;
                 Leaf(start,parent,dir,pigment,.79f);
                 Leaf(mid+width,parent,dir,pigment,.93f);
                 Leaf(mid+Vector3.up*(size*.13f),parent,dir,pigment,1.14f);
                 Leaf(mid-width,parent,dir,pigment,1.03f);
-                Leaf(mid+size*(dir*.46f-Vector3.up*.19f),parent,dir,pigment,1.12f);
+                Leaf(mid+size*(dir*(.31f+.08f*Mathf.Sin(id+8*k))-Vector3.up*.19f),parent,dir,pigment,1.12f);
                 Join(v,v+1,v+2,v+4);
                 Join(v,v+2,v+3,v+4);
             }
@@ -101,15 +101,15 @@ namespace GrowingStreet
         {
             Cluster(head,head,radius*(level==2?1:.76f),i);
             if(level==2) return;
-            for(int t=0;t<(level==0?7:3);t++)
+            for(int t=0;t<(level==0?8:3);t++)
             {
-                int seed=i*7+t;
+                int seed=i*8+t;
                 float a=t*2.4f+i*1.35f;
-                float lift=.42f*Mathf.Sin(seed*5)+.13f;
+                float lift=.35f*Mathf.Sin(seed*5)+.09f;
                 Vector3 side=new(Mathf.Cos(a),0,Mathf.Sin(a));
-                Vector3 at=head+radius*(side*(.72f+.19f*Mathf.Cos(seed*3))+Vector3.up*lift);
+                Vector3 at=head+radius*(side*(.66f+.135f*Mathf.Cos(seed*3))+Vector3.up*lift);
                 if(level==0 && t%3==0) Branch(head-Vector3.up*.18f,at,.042f,.012f,4,"896443");
-                Cluster(at,head,radius*((level==0?.413f:.56f)+.09f*Mathf.Sin(seed*8)),seed,true);
+                Cluster(at,head,radius*((level==0?.437f:.56f)+.068f*Mathf.Sin(seed*8)),seed,true);
             }
         }
 

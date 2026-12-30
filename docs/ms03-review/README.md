@@ -21,7 +21,15 @@ The new adult and sibling meshes keep the facial UV grid in the distant versions
 
 ## Courtyard
 
-The gate packet now uses folded triangular bracts. It drops from 9,728 to 8,696 triangles. The other 13 sections of the unpacked packet are byte-identical. Tree geometry uses transferred normals, opaque leaf fans and a repeating 256 px wash. The three tree meshes use 2,688, 924 and 216 triangles respectively. The 1,440-triangle cedar and stone bench joins the existing trim batch. Its four collider volumes are unchanged. Paving follows the existing lawn boundary with offset internal joints, a bevel and directional edge lighting.
+The gate packet now uses folded triangular bracts. It drops from 9,728 to 8,696 triangles. The other 13 sections of the unpacked packet are byte-identical. Tree geometry uses transferred normals, opaque leaf fans and a repeating 256 px wash. The three tree meshes use 2,744, 924 and 216 triangles respectively. The 1,440-triangle cedar and stone bench joins the existing trim batch. Its four collider volumes are unchanged. Paving follows the existing lawn boundary with offset internal joints, a bevel and directional edge lighting.
+
+### Prop studies in Blender
+
+These are isolated shape studies under the same studio lighting. They use the original and revised gate packets, with a reconstruction of the bench and ficus sections from their runtime dimensions. They omit the masonry supports, paving, tree kerb and in-game shaders. For the complete courtyard, use the Unity captures.
+
+![Before, gate and courtyard props](details-before.jpg)
+
+![After, gate and courtyard props](details-after.jpg)
 
 ## Reproduction
 
