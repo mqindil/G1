@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using UnityEngine;
 using static GrowingStreet.CourtyardArt;
 
@@ -38,78 +40,50 @@ namespace GrowingStreet
             }
         }
 
-        void Leaf(Vector3 p,Vector3 centre,Vector3 local,Color pigment,float wash)
+        // Original closed sprays from ArtSource/crown_mesh.py. Each LOD stores
+        // positions, transferred normals and both paint palettes in one packet.
+        static byte[] sprays;
+        void Leaves()
         {
-            Vector3 transfer=(p-centre).normalized;
-            points.Add(p);
-            normals.Add((transfer*.72f+local*.28f).normalized);
-            Color tint=pigment*(wash+.12f*transfer.y+.07f*local.y);
-            tint.a=Mathf.Clamp01(.48f+p.y*.13f);
-            colours.Add(tint);
+            if(sprays==null)
+            {
+                using var source=new MemoryStream(Resources.Load<TextAsset>("Maadi/CrownSprays").bytes);
+                using var zip=new GZipStream(source,CompressionMode.Decompress);
+                using var decoded=new MemoryStream();
+                zip.CopyTo(decoded);
+                sprays=decoded.ToArray();
+            }
+            using var input=new MemoryStream(sprays);
+            using var reader=new BinaryReader(input);
+            if(reader.ReadUInt32()!=0x31464C5A) throw new InvalidDataException("Unknown crown packet");
+            for(int i=0;i<level;i++)
+            {
+                int skip=15*reader.ReadUInt16()+6*reader.ReadUInt16();
+                input.Seek(skip,SeekOrigin.Current);
+            }
+            int count=reader.ReadUInt16(),triangles=reader.ReadUInt16();
+            int start=points.Count;
+            for(int i=0;i<count;i++)
+            {
+                Vector3 p=new Vector3(reader.ReadInt16(),reader.ReadInt16(),reader.ReadInt16())*.00025f;
+                points.Add(p);
+                normals.Add(new Vector3(reader.ReadSByte(),reader.ReadSByte(),reader.ReadSByte()).normalized);
+                byte sway=(byte)Mathf.Clamp(122+33*p.y,0,255);
+                Color32 green=new(reader.ReadByte(),reader.ReadByte(),reader.ReadByte(),sway);
+                Color32 lilac=new(reader.ReadByte(),reader.ReadByte(),reader.ReadByte(),sway);
+                colours.Add(blossom?lilac:green);
+            }
+            for(int i=0;i<3*triangles;i++) faces.Add(start+reader.ReadUInt16());
         }
 
-        // A ridged, asymmetric mass around a branch fork, with a broken
-        // fringe of opaque folded leaves. No discarded pixels in either pass.
-        void Cluster(Vector3 centre,Vector3 parent,float size,int id,bool tip=false)
+        void Fork(Vector3 head,int i)
         {
-            int sides=tip?(level==0?6:4):level==0?9:6;
-            Color pigment=ColorOf(blossom && tip && id%3!=0 ?
-                (id%2==0?"AC83C3":"CBA1D7"):tip?
-                (id%3==0?"A4BA4F":id%3==1?"58934C":"78A343"):"497C48");
-            int first=points.Count;
-            float phase=id*2.398f;
-            for(int j=0;j<2;j++)
-            for(int i=0;i<sides;i++)
+            int count=level==0?2:level==1?1:0;
+            for(int j=0;j<count;j++)
             {
-                float a=phase+(i+.32f*j)*2*Mathf.PI/sides;
-                Vector3 axis=new(Mathf.Sin(a),0,Mathf.Cos(a));
-                float rough=.88f+.17f*Mathf.Sin(id+4*i+j*8);
-                Vector3 v=axis*(rough*(j==0?.85f:1))+
-                    Vector3.up*((j==0?-.29f:.19f)+.14f*Mathf.Sin(3*a+id));
-                Leaf(centre+v*size,parent,v.normalized,pigment,j==0?.78f:.98f);
-            }
-            int peak=points.Count;
-            Leaf(centre+new Vector3(.11f,.51f,-.12f)*size,parent,Vector3.up,pigment,1.04f);
-            Leaf(centre+new Vector3(-.11f,-.45f,.06f)*size,parent,Vector3.down,pigment,.74f);
-            for(int i=0;i<sides;i++)
-            {
-                int a=first+i,b=first+(i+1)%sides;
-                Join(a,b,a+sides,b+sides);
-                faces.Add(a+sides); faces.Add(b+sides); faces.Add(peak);
-                faces.Add(b); faces.Add(a); faces.Add(peak+1);
-            }
-            if(!tip) return;
-            for(int k=0;k<(level==0?3:2);k++)
-            {
-                float a=phase+2.094f*k;
-                Vector3 dir=new(Mathf.Sin(a),.21f*Mathf.Cos(id+k*7)-.04f,Mathf.Cos(a));
-                Vector3 width=(Vector3.Cross(Vector3.up,dir)*.24f+Vector3.up*(.14f*Mathf.Sin(k*4+phase)))*size;
-                Vector3 start=centre+.22f*size*dir;
-                Vector3 mid=start+.58f*size*dir;
-                int v=points.Count;
-                Leaf(start,parent,dir,pigment,.79f);
-                Leaf(mid+width,parent,dir,pigment,.93f);
-                Leaf(mid+Vector3.up*(size*.13f),parent,dir,pigment,1.14f);
-                Leaf(mid-width,parent,dir,pigment,1.03f);
-                Leaf(mid+size*(dir*(.31f+.08f*Mathf.Sin(id+8*k))-Vector3.up*.19f),parent,dir,pigment,1.12f);
-                Join(v,v+1,v+2,v+4);
-                Join(v,v+2,v+3,v+4);
-            }
-        }
-
-        void Bough(Vector3 head,float radius,int i)
-        {
-            Cluster(head,head,radius*(level==2?1:.76f),i);
-            if(level==2) return;
-            for(int t=0;t<(level==0?8:3);t++)
-            {
-                int seed=i*8+t;
-                float a=t*2.4f+i*1.35f;
-                float lift=.35f*Mathf.Sin(seed*5)+.09f;
-                Vector3 side=new(Mathf.Cos(a),0,Mathf.Sin(a));
-                Vector3 at=head+radius*(side*(.66f+.135f*Mathf.Cos(seed*3))+Vector3.up*lift);
-                if(level==0 && t%3==0) Branch(head-Vector3.up*.18f,at,.042f,.012f,4,"896443");
-                Cluster(at,head,radius*((level==0?.437f:.56f)+.068f*Mathf.Sin(seed*8)),seed,true);
+                float angle=i*1.7f+j*2.4f;
+                Vector3 end=head+new Vector3(Mathf.Sin(angle)*.52f,.12f,Mathf.Cos(angle)*.52f);
+                Branch(head-Vector3.up*.18f,end,.042f,.012f,4,"896443");
             }
         }
 
@@ -149,9 +123,10 @@ namespace GrowingStreet
                     Branch(new Vector3(0,.42f,0),dir*.424f+Vector3.up*.045f,.13f,.026f,5,"81553A");
                 }
                 else Branch(joint,head,.115f,.036f,3,"7B5137");
-                Bough(head,.96f+.12f*Mathf.Cos(i*5),i);
+                Fork(head,i);
             }
-            Bough(joint+Vector3.up*1.68f,1.12f,6);
+            Fork(joint+Vector3.up*1.55f,6);
+            Leaves();
             int tris=faces.Count/3;
             Debug.Assert(level==0?tris>=1800 && tris<=2800:level==1?tris>=700 && tris<=1000:tris<=250);
             var mesh=new Mesh {name="S1 crown LOD "+level};

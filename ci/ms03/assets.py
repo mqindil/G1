@@ -45,3 +45,28 @@ if __import__('sys').argv[1:]==['--portraits']:
             tile=atlas.crop((x,y,x+256,y+256)).convert('RGBA')
             assert tile.getchannel('A').getextrema()==(255,255)
             assert tile.convert('L').getextrema()[0]<75
+
+    with Image.open(root/'LeafWash.png') as wash:
+        assert wash.convert("RGBA").getchannel("A").getextrema()==(255,255)
+        assert wash.convert("L").getextrema()[0]>48, "Missing or black leaf pigment"
+
+# Test the packed mesh as loaded by the player, after position quantization.
+from collections import Counter
+with gzip.open(root/'CrownSprays.bytes','rb') as stream:
+    assert stream.read(4)==b'ZLF1'
+    for level,(wood,lo,hi) in enumerate([(420,1800,2800),(308,700,1000),(48,1,250)]):
+        count,tris=struct.unpack('<HH',stream.read(4))
+        points=list(struct.iter_unpack('<3h3b6B',stream.read(count*15)))
+        assert len(points)==count and lo<=tris+wood<=hi
+        assert all(124**2<=sum(x*x for x in p[3:6])<=130**2 and min(p[6:])>0 for p in points)
+        edges=Counter()
+        for _ in range(tris):
+            a,b,c=struct.unpack('<3H',stream.read(6))
+            assert max(a,b,c)<count and len({a,b,c})==3
+            u=[points[b][k]-points[a][k] for k in range(3)]
+            v=[points[c][k]-points[a][k] for k in range(3)]
+            assert any(u[k]*v[k-1]!=u[k-1]*v[k] for k in range(3))
+            edges.update([(a,b),(b,c),(c,a)])
+        assert all(n==1 and edges[b,a]==1 for (a,b),n in edges.items())
+        print("S1 crown",level,tris+wood,"triangles")
+    assert not stream.read(1)

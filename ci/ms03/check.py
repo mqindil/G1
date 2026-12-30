@@ -7,7 +7,9 @@ out.mkdir(exist_ok=True)
 errors=[]
 scenes=['FirstProfile','Arrival','Dig','Bedroom','Kitchen','Staircase','FigPractice']
 matrix=[(scene,1280,720,1) for scene in scenes]
-stills=True
+compare=Path("crown-baseline/GrowingStreetUnity/Assets").exists()
+pairs=['Lobby','L-DYNHouseSunset','L-DYNYardMorning','Crown','Pupil1','Pupil3','Pupil5','Grandma','Grandpa','Omar']
+if compare: matrix.extend([('OldFirstProfile',1280,720,1),('OldArrival',1280,720,1)])
 for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     metrics=scene=='Metrics'
     name=f'{scene}{w}-{step}'
@@ -18,6 +20,9 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     env=dict(os.environ,HOME=str(home),XDG_CONFIG_HOME=str(home/'.config'),CAPTURE_DIR=str(home),LIBGL_ALWAYS_SOFTWARE='1')
     env['METRICS_ONLY']='1' if metrics else '0'
     binary=Path('metrics' if metrics else 'player')/'Street.x86_64'
+    prior=scene.startswith('Old')
+    env['PRIOR_CROWN']='1' if prior else '0'
+    if prior: scene=scene[3:]
     if metrics: scene='Arrival'
     try:
         proc=subprocess.run([str(binary),'-screen-fullscreen','0','-screen-width',str(w),
@@ -37,7 +42,18 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
         continue
     for p in home.glob('*.png'):
         if Image.open(p).size!=(w,h): errors.append('wrong resolution '+name)
-        shutil.copy(p,out/(p.stem+str(w)+'.png'))
+        if prior and p.stem not in pairs: continue
+        prefix='Before-' if prior else ''
+        shutil.copy(p,out/(prefix+p.stem+str(w)+'.png'))
+if compare:
+    for stem in pairs:
+        for prefix in ('Before-',''):
+            if not (out/(prefix+stem+'1280.png')).exists(): errors.append('Missing comparison '+prefix+stem)
+    for stem in ['Crown','L-DYNHouseSunset']:
+        name=stem+'1280.png'
+        if (out/name).is_file() and (out/('Before-'+name)).is_file():
+            if (out/name).read_bytes()==(out/('Before-'+name)).read_bytes():
+                errors.append('Unchanged canopy capture '+name)
 for stem in ('Bench','Grandma','Grandpa','Omar','Lobby','ArTitle','Pupil1','Pupil3','Pupil5','Watered','Staircase','ArBedroom','ArKitchen'):
     if not (out/(stem+'1280.png')).exists(): errors.append('missing '+stem)
 if (out/"APX.csv").exists():

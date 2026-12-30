@@ -4,12 +4,15 @@ on:
     branches: ['feature/zar3a-ms*']
     paths: ['GrowingStreetUnity/Assets/**','ci/ms03/**','.github/workflows/zar3a-slice.yml']
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   player:
     if: github.repository == 'mqindil/G1' && startsWith(github.ref,'refs/heads/feature/zar3a-ms')
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 40
     env:
       STILLS_ONLY: 'true'
@@ -17,6 +20,18 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Fetch the approved branch's canopy for a matched comparison
+        if: github.ref == 'refs/heads/feature/zar3a-ms03'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 475856f1161e79b5f8f527e4ebb490eb23f112c5
+          persist-credentials: false
+          path: crown-baseline
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /GrowingStreetUnity/Assets/Scripts/GardenCrown.cs
+            /GrowingStreetUnity/Assets/Resources/Maadi/GardenCrown.shader
+            /GrowingStreetUnity/Assets/Resources/Maadi/LeafWash.png
       - run: |
           python3 ci/ms02-localization/check.py
           python3 ci/ms03/assets.py

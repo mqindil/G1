@@ -32,3 +32,19 @@ source=source.replace('        string path=',"""        Export("player",BuildOpt
 builder.write_text(source.replace('options=BuildOptions.None','options=mode'))
 patch('ProfileProof.cs','                Debug.Log("[MS02] Radar geometry, route, resume and both languages passed "+inspect);',
       '                yield return RoomProof(Snap);')
+
+# Import the previous mesh factory, shader and wash under distinct resource
+# names in the disposable checkout only. All other assets and cameras match.
+baseline=Path('crown-baseline/GrowingStreetUnity/Assets')
+if baseline.exists():
+    resources=s.parent/'Resources/Maadi'
+    old=baseline/'Resources/Maadi'
+    before=(baseline/'Scripts/GardenCrown.cs').read_text()
+    (s/'PriorCrown.cs').write_text(before.replace('GardenCrown','PriorCrown').replace('Maadi/LeafWash','Maadi/PriorWash'))
+    (resources/'PriorCrown.shader').write_text((old/'GardenCrown.shader').read_text().replace('GrowingStreet/GardenCrown','GrowingStreet/PriorCrown'))
+    shutil.copy(old/'LeafWash.png',resources/'PriorWash.png')
+    plant=s/'Canopy.cs'
+    source=plant.read_text()
+    key='            GardenCrown.Plant(root,at,s,at==PatioTrees[2] || at==PatioTrees[3]);'
+    assert source.count(key)==1
+    plant.write_text(source.replace(key,'            if(System.Environment.GetEnvironmentVariable("PRIOR_CROWN")=="1")\n    '+key.replace('GardenCrown','PriorCrown')+'\n            else\n    '+key))
