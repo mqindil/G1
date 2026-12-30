@@ -64,6 +64,29 @@ namespace GrowingStreet
         };
 
         static readonly Dictionary<PrimitiveType,Mesh> Shapes = new();
+        static Mesh bead;
+        static Mesh Bead()
+        {
+            if(bead) return bead;
+            var points=new List<Vector3>();
+            var indices=new List<int>();
+            for(int j=0;j<=5;j++)
+            for(int i=0;i<9;i++)
+            {
+                var angle=Quaternion.Euler(90-j*36,i*40,0);
+                points.Add(angle*Vector3.forward*.5f);
+                if(j==0) continue;
+                int k=j*9+i, n=j*9+(i+1)%9;
+                indices.Add(k-9); indices.Add(n-9); indices.Add(k);
+                indices.Add(n-9); indices.Add(n); indices.Add(k);
+            }
+            bead=new Mesh {name="Small round details"};
+            bead.SetVertices(points);
+            bead.SetTriangles(indices,0);
+            bead.RecalculateNormals();
+            bead.uv=new Vector2[points.Count];
+            return bead;
+        }
 
         public static Transform Shape(Transform parent, string label, PrimitiveType type, Vector3 p,
             Vector3 scale, string color, bool solid = false, bool masonry = false)
@@ -81,6 +104,8 @@ namespace GrowingStreet
                 item.AddComponent<MeshFilter>().sharedMesh=source;
                 item.AddComponent<MeshRenderer>();
             }
+            if(type==PrimitiveType.Sphere && !solid && scale.sqrMagnitude<.55f)
+                item.GetComponent<MeshFilter>().sharedMesh=Bead();
             item.name = label;
             item.transform.SetParent(parent, false);
             item.transform.localPosition = p;
@@ -195,7 +220,7 @@ namespace GrowingStreet
                 foreach(var part in pair.Value) count+=part.mesh.vertexCount;
                 if(count>65535) mesh.indexFormat=IndexFormat.UInt32;
                 mesh.CombineMeshes(pair.Value.ToArray(),true,true);
-                if(!painted || mat.name is "274856" or "FFE6AD" || !Materials.ContainsKey(mat.name))
+                if(!painted || !Materials.ContainsKey(mat.name))
                 {
                     Publish(mesh,mat);
                     continue;
@@ -204,7 +229,7 @@ namespace GrowingStreet
                 var cell=(pair.Key.Item2,pair.Key.Item3);
                 if(!pages.TryGetValue(cell,out var list)) pages[cell]=list=new();
                 var ink=ColorOf(mat.name.Split('/')[0]);
-                ink.a=mat.name.EndsWith("/Cedar")?.33f:mat.name.EndsWith("/Plaster")?.67f:
+                ink.a=mat.name=="FFE6AD"?.12f:mat.name=="274856"?.22f:mat.name.EndsWith("/Cedar")?.33f:mat.name.EndsWith("/Plaster")?.67f:
                     mat.name.Contains("/")?1:0;
                 var pos=mesh.vertices;
                 var accents=new Color32[pos.Length];

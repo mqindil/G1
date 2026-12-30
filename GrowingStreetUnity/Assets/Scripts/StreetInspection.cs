@@ -63,6 +63,7 @@ namespace GrowingStreet
         void SamplePhone()
         {
             if(inspect!=Inspection.Off || applicationPaused) return;
+            PhoneProbe();
             if(!skipPhoneFrame) phoneFrames.Record(Time.unscaledDeltaTime);
             skipPhoneFrame=false;
             if(Time.unscaledTime>=reportUntil) reportCaption="Copy report";
@@ -85,7 +86,8 @@ namespace GrowingStreet
                 string.Join("\n",phoneEvents);
             try
             {
-                GUIUtility.systemCopyBuffer=summary;
+                sheet?.Flush();
+                GUIUtility.systemCopyBuffer=(sheet!=null?PhoneSummary():lastReport)+"\n"+summary;
                 reportCaption="Copied";
             }
             catch(System.Exception) { reportCaption="Copy failed"; }

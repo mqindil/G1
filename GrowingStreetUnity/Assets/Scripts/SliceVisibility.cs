@@ -10,7 +10,7 @@ namespace GrowingStreet
         {
             public Renderer renderer;
             public ShadowCastingMode shadows;
-            public bool house,actor,detail,architecture;
+            public bool house,actor,detail,architecture,silhouette;
             public float distance;
         }
         readonly List<RenderItem> sliceItems=new();
@@ -31,7 +31,8 @@ namespace GrowingStreet
                 bool block=r.name.StartsWith("Block / ");
                 sliceItems.Add(new RenderItem {renderer=r,shadows=r.shadowCastingMode,actor=actor,
                     house=interior,detail=fine,architecture=block,
-                    distance=fine?11:actor?30:size<1.6f?21:size<4?32:90});
+                    silhouette=r.name.StartsWith("Branches ") || r.name=="Painted blocks",
+                    distance=fine?8:actor?30:size<1.6f?14:size<4?21:90});
             }
         }
 
@@ -43,6 +44,10 @@ namespace GrowingStreet
             bool here=!view.orthographic && Mathf.Abs(from.x)<13 && from.z>-14 && from.z<12;
             if(!here && !sliceActive) return;
             sliceActive=here;
+            foreach(var relative in residents) relative.ChooseDetail(from,here);
+            foreach(var walker in walks) walker.rig.ChooseDetail(from,here);
+            vendorRig?.ChooseDetail(from,here);
+            caretaker?.ChooseDetail(from,here);
             GeometryUtility.CalculateFrustumPlanes(view,slicePlanes);
             foreach(var item in sliceItems)
             {
@@ -58,7 +63,10 @@ namespace GrowingStreet
                 Bounds b=r.bounds;
                 float d=b.SqrDistance(from);
                 bool visible=GeometryUtility.TestPlanesAABB(slicePlanes,b);
-                bool casts=!item.detail && d<144 && (visible || d<16) &&
+                // The distant skyline, small decals and the flower carpet
+                // receive light but need no second submission per cascade.
+                bool casts=!item.detail && (item.actor || item.architecture || item.silhouette || d<4) &&
+                    d<81 && (visible || d<4) &&
                     (!item.architecture || SliceLighting.Active!=SliceLighting.Path.Baked);
                 bool hide=d>item.distance*item.distance || item.house && d>144 || (!visible && !casts);
                 if(!item.actor && r.forceRenderingOff!=hide) r.forceRenderingOff=hide;

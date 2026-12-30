@@ -75,7 +75,7 @@ Shader "GrowingStreet/Limestone"
                 #if defined(UNITY_COLORSPACE_GAMMA)
                     light=sqrt(max(.001h,light));
                 #endif
-                light*=lerp(half3(1,1,1),half3(.55,.68,.92),_StreetNight);
+                light*=lerp(half3(1,1,1),half3(.64,.79,.99),_StreetNight);
                 // Symmetric entrance lamps. Shared pool of warm reflected light,
                 // without two additional URP lights or another shadow pass.
                 half2 lamp=half2(abs(i.world.x)-1.89,i.world.z+5.59);

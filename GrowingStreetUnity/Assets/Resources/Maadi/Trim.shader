@@ -28,7 +28,7 @@ Shader "GrowingStreet/Trim"
             TEXTURE2D(_Wood); SAMPLER(sampler_Wood);
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
             TEXTURE2D(_Wall); SAMPLER(sampler_Wall);
-            float _StreetNight;
+            float _StreetNight, _StreetDusk;
             struct Block { float4 p:SV_POSITION; float3 w:TEXCOORD0; half3 n:TEXCOORD1; half4 ink:COLOR; float2 uv:TEXCOORD2; half fog:TEXCOORD3; };
             Block PaintVertex(float3 p:POSITION,half3 n:NORMAL,half4 c:COLOR,float2 uv:TEXCOORD0)
             {
@@ -53,7 +53,7 @@ Shader "GrowingStreet/Trim"
                     ink*=.68+.52*SAMPLE_TEXTURE2D(_Stone,sampler_Stone,i.uv).r;
                 else if(i.ink.a>.5)
                     ink*=.91+.18*SAMPLE_TEXTURE2D(_Wall,sampler_Wall,planar*.64).r;
-                else if(i.ink.a>.15)
+                else if(i.ink.a>.27)
                 {
                     half grain=SAMPLE_TEXTURE2D(_Wood,sampler_Wood,planar*float2(.65,1.1)).r;
                     ink*=.85+.41*grain;
@@ -68,7 +68,9 @@ Shader "GrowingStreet/Trim"
                 half3 direct=sun.color*(.08+.71*saturate(dot(n,sun.direction)))*sun.shadowAttenuation;
                 half3 light=indirect*lerp(half3(1,1,1),half3(.35,.46,.65),_StreetNight)+direct;
                 light=StaticSlice(i.w,light,sun.color);
-                return half4(MixFog(ink*light,i.fog),1);
+                half glow=(i.ink.a>.08 && i.ink.a<.26)?(i.ink.a<.17?1:.65):0;
+                half3 amber=half3(1,.51,.16)*glow*(_StreetDusk+.92*_StreetNight);
+                return half4(MixFog(ink*light+amber,i.fog),1);
             }
             ENDHLSL
         }

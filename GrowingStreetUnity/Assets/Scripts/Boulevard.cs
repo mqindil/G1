@@ -49,7 +49,9 @@ namespace GrowingStreet
                 }
                 for(int i=0;i<indices.Length;i++) indices[i]=reader.ReadUInt16();
                 var mesh=new Mesh { name=name, vertices=vertices, normals=normals, colors32=colors, triangles=indices };
-                mesh.UploadMeshData(true);
+                // Keep only fixed facade kits readable for the shared street blocks.
+                if(name is not ("Shutters" or "Sunshade" or "Loggia" or "Veranda" or "Fanlight" or "Porch"))
+                    mesh.UploadMeshData(true);
                 kit.Add(name,mesh);
             }
             return kit;

@@ -19,6 +19,7 @@ jobs:
           persist-credentials: false
       - run: |
           python3 ci/ms02-localization/check.py
+          python3 ci/ms03/assets.py
           cp ci/player/StreetLinux.cs GrowingStreetUnity/Assets/Editor/
           python3 ci/ms02-profile/stage.py
           python3 ci/ms03/stage.py

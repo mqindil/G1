@@ -52,14 +52,69 @@ namespace GrowingStreet
             if(name=="Hamza") RightHand.localScale=Vector3.one/fit;
         }
 
+        // Keep all bind weights and UVs. Coarse poses index representative
+        // vertices in the same joint and surface, leaving the eyes independent
+        // of hair and skin. Swap indices only when crossing a distance band.
+        int[] sourceFaces, crowdFaces;
+        int crowdBody;
+        bool simplified;
+        void MakeCrowdLod(Vector3[] points,BoneWeight[] skin,List<Vector3> uv,int[] faces,int caneStart)
+        {
+            sourceFaces=faces;
+            var cells=new Dictionary<(Vector3Int,int,int),int>();
+            var remap=new int[points.Length];
+            var reduced=new List<int>(faces.Length);
+            float size=.012f;
+            for(int pass=0;pass<5;pass++)
+            {
+                cells.Clear();
+                reduced.Clear();
+                crowdBody=0;
+                for(int i=0;i<points.Length;i++)
+                {
+                    int joint=skin[i].boneIndex0;
+                    float cell=joint==2?size*.58f:size;
+                    var key=(Vector3Int.RoundToInt(points[i]/cell),joint,(int)uv[i].z);
+                    if(!cells.TryGetValue(key,out int first)) cells[key]=first=i;
+                    remap[i]=first;
+                }
+                for(int k=0;k<faces.Length;k+=3)
+                {
+                    int a=remap[faces[k]],b=remap[faces[k+1]],c=remap[faces[k+2]];
+                    if(a==b || b==c || a==c) continue;
+                    reduced.Add(a); reduced.Add(b); reduced.Add(c);
+                    if(faces[k]<caneStart) crowdBody+=3;
+                }
+                if(reduced.Count<=9000) break;
+                size*=1.38f;
+            }
+            crowdFaces=reduced.ToArray();
+        }
+
+        public void ChooseDetail(Vector3 observer,bool active)
+        {
+            if(sourceFaces==null || !Skin) return;
+            bool low=active && (model.position-observer).sqrMagnitude>(simplified?20.25f:25f);
+            if(low==simplified) return;
+            simplified=low;
+            DisplayIndices();
+        }
+
+        void DisplayIndices()
+        {
+            int[] data=simplified?crowdFaces:sourceFaces;
+            int count=caneVisible?data.Length:(simplified?crowdBody:bodyCount);
+            Skin.sharedMesh.SetTriangles(data,0,count,0,false);
+        }
+
         public void SettleCane()
         {
             if(caneIndices==null) return;
             bool show=usingBoth!=Time.frameCount;
             if(show!=caneVisible)
             {
-                Skin.sharedMesh.SetTriangles(caneIndices,0,show?caneIndices.Length:bodyCount,0,false);
                 caneVisible=show;
+                DisplayIndices();
             }
             if(!show) return;
             float phaseLift=.034f*effort*Mathf.Max(0,Sway);
@@ -235,6 +290,7 @@ namespace GrowingStreet
             var mesh = new Mesh {name=name, vertices=positions, normals=normals, colors32=colors,
                 triangles=indices, bindposes=bind, boneWeights=weights};
             mesh.SetUVs(0,uvs);
+            if(name!="Hamza") MakeCrowdLod(positions,weights,uvs,indices,caneStart);
             if(caneStart<count)
             {
                 caneIndices=indices;

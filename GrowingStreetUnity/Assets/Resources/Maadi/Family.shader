@@ -118,7 +118,7 @@ Shader "GrowingStreet/Family"
                 half edge=1-saturate(dot(normal,GetWorldSpaceNormalizeViewDir(i.world)));
                 half rim=edge*edge*edge*.22h*saturate(ndl+.4h);
                 // Retain the cool ambient floor during the overnight sequence.
-                half3 lighting=(fill+rim)*sun.color+_StreetNight*half3(.34h,.38h,.47h);
+                half3 lighting=(fill+rim)*sun.color+_StreetNight*half3(.38h,.45h,.54h);
                 #if defined(UNITY_COLORSPACE_GAMMA)
                     lighting=sqrt(max(lighting,.001h));
                 #endif

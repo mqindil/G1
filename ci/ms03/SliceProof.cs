@@ -23,8 +23,8 @@ namespace GrowingStreet
             exhibition=true;
             bool upper=inspect==Inspection.Bedroom;
             Vector3 anchor=upper?Bedroom.Upstairs:Bedroom.Origin;
-            photo_eye=anchor+(upper?new Vector3(-1.99f,1.71f,.49f):new Vector3(-.59f,1.45f,-.53f));
-            photo_focus=anchor+(upper?new Vector3(-1.98f,1.09f,3.1f):new Vector3(-2.17f,1.06f,1.53f));
+            photo_eye=anchor+(upper?new Vector3(-1.99f,1.83f,1.79f):new Vector3(-.59f,1.45f,-.53f));
+            photo_focus=anchor+(upper?new Vector3(-1.98f,1.18f,3.82f):new Vector3(-2.17f,1.06f,1.53f));
             photo_lens=upper?68:55;
             for(int settle=0;settle<6;settle++) yield return new WaitForEndOfFrame();
             snap(upper?"Upper":"Counter");
@@ -70,9 +70,9 @@ namespace GrowingStreet
                 for(int camera=0;camera<3;camera++)
                 {
                     SetInspectionPose(stops[camera],0);
-                    photo_eye=camera switch {0=>new(-.71f,2.09f,-.42f),1=>new(-2.12f,1.72f,2.93f),_=>Pool+new Vector3(.66f,1.38f,-1.44f)};
-                    photo_focus=camera switch {0=>SoilCentre,1=>Bedroom.Origin+new Vector3(0,2.53f,3.63f),_=>Pool};
-                    photo_lens=camera==2?49:55;
+                    photo_eye=camera switch {0=>new(-.71f,2.09f,-.42f),1=>new(-6.36f,2.45f,2.08f),_=>Pool+new Vector3(.66f,1.38f,-1.44f)};
+                    photo_focus=camera switch {0=>SoilCentre,1=>Bedroom.Origin+new Vector3(0,3.12f,3.63f),_=>Pool};
+                    photo_lens=camera==2?49:camera==1?64:55;
                     for(int settle=0;settle<6;settle++) yield return frame;
                     data.WriteLine($"{variant},{light},{camera},{calls.LastValue},{tris.LastValue}");
                     snap(variant+(camera==0?"Yard":camera==1?"House":"Pool")+light);

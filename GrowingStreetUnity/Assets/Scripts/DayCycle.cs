@@ -9,7 +9,7 @@ namespace GrowingStreet
         static readonly int NightId=Shader.PropertyToID("_StreetNight");
         static readonly int DuskId=Shader.PropertyToID("_StreetDusk");
         static readonly int SunId=Shader.PropertyToID("_StreetSun");
-        static readonly Color LateSky=ColorOf("788FB8"), LateEquator=ColorOf("64799B"),
+        static readonly Color LateSky=ColorOf("839BCC"), LateEquator=ColorOf("6E89AA"),
             LateGround=ColorOf("494051"), LateFog=ColorOf("35486C"), MoonLight=ColorOf("95B8FF");
         public enum MaadiTimeOfDay { Morning, Midday, Afternoon, Sunset }
 
@@ -133,7 +133,7 @@ namespace GrowingStreet
             // Preserve story clock anchors and the night hold, including the growth insert.
             CancelLighting();
             var moon=new DayLight {hours=new(0,0,0,.55f),sun=MoonLight,rotation=Quaternion.Euler(38,-35,0),
-                intensity=.47f,shadow=.39f,sky=LateSky,equator=LateEquator,ground=LateGround,
+                intensity=.56f,shadow=.34f,sky=LateSky,equator=LateEquator,ground=LateGround,
                 fog=LateFog,start=20,end=92,dark=1};
             float Phase(float a,float b)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
             var lights=MaadiLights;
@@ -245,6 +245,9 @@ namespace GrowingStreet
         void OnDestroy()
         {
             if(owner!=this) return;
+#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+            EndProbe();
+#endif
             ReleaseMenu();
             owner=null;
             if(profileTile) { Destroy(profileTile.texture); Destroy(profileTile); }

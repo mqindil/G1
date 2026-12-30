@@ -498,6 +498,7 @@ namespace GrowingStreet
             applicationPaused=paused;
 #if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
             skipPhoneFrame=true;
+            if(paused) sheet?.Flush();
 #endif
             if(playback!=null) TraceReview(paused?"pause":"resume",comparing);
             if(!paused) return;

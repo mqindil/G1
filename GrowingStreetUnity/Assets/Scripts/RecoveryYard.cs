@@ -455,6 +455,7 @@ namespace GrowingStreet
             kitRack=Group(transform,"Checked out at nursery",desk.position+Vector3.up*.875f);
             BuildResults(desk.position+Vector3.up*.871f);
             StockSafetyKit();
+            BakeBlocks(kitRack,painted:true);
             for(int i=0;i<3;i++)
             {
                 var bin=Group(fixedParts,Materials[i]+" tray",Bay(i));
@@ -479,6 +480,7 @@ namespace GrowingStreet
             for(int i=0;i<litter.Length;i++)
             {
                 litter[i]=Scrap(transform,i%3);
+                BakeBlocks(litter[i],painted:true);
                 BuildDebris(i);
             }
             puddle=Group(transform,"Standing water",Pool);
