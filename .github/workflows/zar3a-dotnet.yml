@@ -1,7 +1,7 @@
-name: MS-02 offline .NET checks
+name: Zar3a offline .NET checks
 on:
   push:
-    branches: [feature/zar3a-ms02]
+    branches: ['feature/zar3a-ms*']
     paths:
       - '.github/workflows/zar3a-dotnet.yml'
       - 'GrowingStreetUnity/ArtSource/Checks/**'
@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   checks:
-    if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/feature/zar3a-ms02'
+    if: github.repository == 'mqindil/G1' && startsWith(github.ref,'refs/heads/feature/zar3a-ms')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     defaults:

@@ -1,0 +1,37 @@
+from pathlib import Path
+import os, subprocess, csv, shutil, sys
+from PIL import Image
+out=Path("player-proof")
+out.mkdir(exist_ok=True)
+errors=[]
+scenes=['FirstProfile','Dig','Bedroom','Kitchen','Staircase','FigPractice']
+matrix=[(scene,1280,720,1) for scene in scenes]
+stills=True
+for scene,w,h,step in matrix:
+    name=f'{scene}{w}-{step}'
+    home=Path("profiles",name).resolve()
+    home.mkdir(parents=True)
+    (home/'.asoundrc').write_text('pcm.!default { type pulse }\nctl.!default { type pulse }\n')
+    log=home/'player.log'
+    env=dict(os.environ,HOME=str(home),XDG_CONFIG_HOME=str(home/'.config'),CAPTURE_DIR=str(home),LIBGL_ALWAYS_SOFTWARE='1')
+    try:
+        proc=subprocess.run(['./player/Street.x86_64','-screen-fullscreen','0','-screen-width',str(w),
+            '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep',str(step)],
+            env=env,timeout=450 if scene in ('StairRun','FigPractice','WasteDemo','FirstProfile') else 185)
+        if proc.returncode: errors.append(name+' exit '+str(proc.returncode))
+    except subprocess.TimeoutExpired: errors.append(name+' timeout')
+    lines=log.read_text(errors='replace').splitlines()
+    faults=[s[:180] for s in lines if any(k in s for k in ['Exception:', 'Shader error','FMOD failed','Profile fonts unavailable','Missing Arabic UI label:','was not found in the','Failed to initialize graphics'])]
+    if faults or not (home/'done').exists():
+        errors.append(name+' incomplete or errors')
+        for i,line in enumerate(lines):
+            if 'Exception:' in line: print('\n'.join(lines[i:i+5])[:900])
+    print(name,[s[:170] for s in lines if '[MS02]' in s or 'live frames' in s],faults[:4],flush=True)
+    for p in home.glob('*.png'):
+        if Image.open(p).size!=(w,h): errors.append('wrong resolution '+name)
+        shutil.copy(p,out/(p.stem+str(w)+'.png'))
+    for p in home.glob('APX*.csv'): shutil.copy(p,out)
+for stem in ('Lobby','ArTitle','Pupil1','Pupil3','Pupil5','Watered','Staircase','ArBedroom','ArKitchen'):
+    if not (out/(stem+'1280.png')).exists(): errors.append('missing '+stem)
+print(errors)
+sys.exit(int(bool(errors)))

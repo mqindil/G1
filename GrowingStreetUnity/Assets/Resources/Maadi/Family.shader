@@ -3,6 +3,7 @@ Shader "GrowingStreet/Family"
     Properties
     {
         _Cloth ("Tailoring", 2D) = "white" {}
+        _Expression ("Expression offset", Vector) = (0,0,0,0)
         _Faces ("Portraits", 2D) = "white" {}
     }
     SubShader
@@ -61,10 +62,11 @@ Shader "GrowingStreet/Family"
                 return o;
             }
             float _StreetNight;
+            float4 _Expression;
             // Portraits have a two-by-two layout. Keep lids and glances inside each eye.
             half3 Portrait(Varying i)
             {
-                float2 uv=i.uv.xy;
+                float2 uv=i.uv.xy+_Expression.xy;
                 float2 local=frac(uv*2);
                 float2 tile=floor(uv*2);
                 float blinkOffset=dot(tile,float2(1.37,2.13))+dot(TransformObjectToWorld(float3(0,0,0)).xz,float2(.013,.017));

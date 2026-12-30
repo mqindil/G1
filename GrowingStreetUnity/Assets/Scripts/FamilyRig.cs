@@ -30,6 +30,7 @@ namespace GrowingStreet
 
         public void FitPupil(int grade)
         {
+            DressPupil(grade<=2?"Junior":grade<=4?"Hamza":"Senior");
             FitHeight("Hamza", GardenReach.Crown(grade));
             ResetSteps();
         }
@@ -102,7 +103,55 @@ namespace GrowingStreet
         {
             model = parent;
             child=name is "Hamza" or "Omar";
-            var data = Resources.Load<TextAsset>("Maadi/" + (name=="Neighbour"?"Walker":name));
+            var mesh=ReadSuit(name,name=="Neighbour"?"Walker":name);
+            if (!fabric)
+            {
+                fabric = new Material(Resources.Load<Shader>("Maadi/Family"));
+                fabric.SetTexture("_Cloth", Resources.Load<Texture2D>("Maadi/Textiles"));
+                fabric.SetTexture("_Faces", Resources.Load<Texture2D>("Maadi/Faces"));
+            }
+            var skin = parent.gameObject.AddComponent<SkinnedMeshRenderer>();
+            Skin=skin;
+            skin.quality = SkinQuality.Bone2;
+            skin.sharedMesh = mesh;
+            skin.sharedMaterial = fabric;
+            if(name=="Hamza")
+            {
+                skin.sharedMaterial=new Material(fabric);
+                skin.sharedMaterial.SetTexture("_Faces",Resources.Load<Texture2D>("Maadi/Pupil"));
+                suit=name;
+            }
+            skin.bones = joints;
+            skin.rootBone = joints[0];
+            FitHeight(name);
+            skin.localBounds = new Bounds(Vector3.zero,new Vector3(1.95f,1.93f,1.95f));
+        }
+
+        string suit;
+        int expression;
+        public void DressPupil(string key)
+        {
+            if(key==suit) return;
+            var old=Skin.sharedMesh;
+            Skin.sharedMesh=ReadSuit("Hamza",key);
+            if(protectedHands) Skin.sharedMesh.colors32=coated;
+            suit=key;
+            Object.Destroy(old);
+        }
+
+        public void PupilDetail(int grade,bool distant,int mood)
+        {
+            string key=grade<=2?"Junior":grade<=4?"Hamza":"Senior";
+            DressPupil(distant?key+"Far":key);
+            if(mood==expression) return;
+            expression=mood;
+            Skin.sharedMaterial.SetVector("_Expression",new Vector4(.5f*(mood%2),-.5f*(mood/2),0,0));
+        }
+
+        Mesh ReadSuit(string name,string asset)
+        {
+            var parent=model;
+            var data=Resources.Load<TextAsset>("Maadi/"+asset);
             using var input = new MemoryStream(data.bytes);
             using var gzip = new GZipStream(input, CompressionMode.Decompress);
             using var buffer = new BufferedStream(gzip,32768);
@@ -131,6 +180,12 @@ namespace GrowingStreet
             {
                 Transform root = i == 0 ? parent : joints[Parents[i]];
                 var point = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                if(joints[i])
+                {
+                    // LODs share the same rest pose even mid-stride.
+                    bind[i]=Matrix4x4.Translate(-point);
+                    continue;
+                }
                 joints[i] = Group(root, Names[i], Vector3.zero);
                 joints[i].position = parent.TransformPoint(point);
                 bind[i] = joints[i].worldToLocalMatrix * parent.localToWorldMatrix;
@@ -180,26 +235,12 @@ namespace GrowingStreet
             var mesh = new Mesh {name=name, vertices=positions, normals=normals, colors32=colors,
                 triangles=indices, bindposes=bind, boneWeights=weights};
             mesh.SetUVs(0,uvs);
-            if (!fabric)
-            {
-                fabric = new Material(Resources.Load<Shader>("Maadi/Family"));
-                fabric.SetTexture("_Cloth", Resources.Load<Texture2D>("Maadi/Textiles"));
-                fabric.SetTexture("_Faces", Resources.Load<Texture2D>("Maadi/Faces"));
-            }
-            var skin = parent.gameObject.AddComponent<SkinnedMeshRenderer>();
-            Skin=skin;
-            skin.quality = SkinQuality.Bone2;
-            skin.sharedMesh = mesh;
-            skin.sharedMaterial = fabric;
-            skin.bones = joints;
-            skin.rootBone = joints[0];
-            FitHeight(name);
             if(caneStart<count)
             {
                 caneIndices=indices;
                 while(bodyCount<indices.Length && indices[bodyCount]<caneStart) bodyCount+=3;
             }
-            skin.localBounds = new Bounds(Vector3.zero,new Vector3(1.95f,1.93f,1.95f));
+            return mesh;
         }
 
         public void ResetPose()
