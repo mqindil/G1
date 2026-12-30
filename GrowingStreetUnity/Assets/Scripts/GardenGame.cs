@@ -12,7 +12,6 @@ namespace GrowingStreet
         enum Act { Dig, Sow, Cover, Fill, Water, Harvest }
         static readonly Vector3[] Beds = { new(-2.7f, 0, 0), Vector3.zero, new(2.7f, 0, 0) };
         static Vector3 Tap => StreetDetails.WaterPoint;
-        readonly Dictionary<string, Texture2D> labels = new();
         Transform cropGarden;
         void ShowCrops(bool enabled)
         {

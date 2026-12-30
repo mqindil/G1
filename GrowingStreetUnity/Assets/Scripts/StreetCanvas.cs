@@ -119,6 +119,7 @@ namespace GrowingStreet
                 label.richText=false;
                 label.alignment=align==TextAnchor.MiddleLeft?TextAlignmentOptions.Left:
                     align==TextAnchor.MiddleRight?TextAlignmentOptions.Right:TextAlignmentOptions.Center;
+                label.textWrappingMode=TextWrappingModes.NoWrap;
                 label.enableAutoSizing=true;
                 label.fontSizeMax=Mathf.Max(size,Screen.height/60f);
                 label.fontSizeMin=Screen.height/60f;

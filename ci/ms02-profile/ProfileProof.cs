@@ -35,6 +35,12 @@ namespace GrowingStreet
             var frame=new WaitForEndOfFrame();
             void Snap(string name)
             {
+                foreach(var line in GetComponentsInChildren<TextMeshProUGUI>())
+                {
+                    foreach(char c in line.text)
+                        if((arabic && c>='0' && c<='9') || (!arabic && c>='٠' && c<='٩'))
+                            throw new InvalidOperationException("Digit mismatch "+name+" "+line.text);
+                }
                 var image=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
                 image.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0);
                 image.Apply();
@@ -128,6 +134,9 @@ namespace GrowingStreet
                 if(mode!=ScreenMode.Home || profileRequired || !arabic || confirmedGrade!=3 ||
                    PlayerPrefs.GetInt(GradeKey)!=3 || PlayerPrefs.GetInt(LanguageKey)!=1)
                     throw new InvalidOperationException("Confirmation failed");
+                if(VisualCopy("0/12",true)!="٠/١٢" || VisualCopy("10 / 12",true)!="١٠ / ١٢" ||
+                    !VisualCopy("الطوابع  0/12",true).Contains("٠/١٢") || VisualCopy("10 / 12",false)!="10 / 12")
+                    throw new InvalidOperationException("Numeral order");
                 Snap("Lobby");
                 Check(true,3);
                 // Re-enter with saved choices. A single Play tap should now reach the hub.
@@ -274,7 +283,7 @@ namespace GrowingStreet
                             var text=root.GetComponentInChildren<TextMeshProUGUI>();
                             Vector2 point=text.rectTransform.TransformPoint(text.rectTransform.rect.center);
                             point.y=Screen.height-point.y;
-                            if(text.text!=Numbers[k] || Vector2.Distance(point,target.Rect.center)>1.1f)
+                            if(text.text!=VisualCopy(Numbers[k],rtl) || Vector2.Distance(point,target.Rect.center)>1.1f)
                                 throw new InvalidOperationException("Label drift "+k+" at "+point+" hit "+target.Rect.center);
                         }
                     }
@@ -742,7 +751,7 @@ namespace GrowingStreet
                                 if(centre.y-.0325f<CounterRim && new Vector2(centre.x,centre.z).magnitude+.0585f>CounterOpening)
                                     throw new InvalidOperationException("Sponge crossed rim");
                             }
-                            if(i<count) Snap("motion"+d.Index+i.ToString("D3"));
+                            if(i<count && Environment.GetEnvironmentVariable("STILLS_ONLY")!="true") Snap("motion"+d.Index+i.ToString("D3"));
                         }
                         d.Replay();
                         Debug.Log("[MS02] Animated sample verified "+d.Index+" frames="+count);

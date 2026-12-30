@@ -11,7 +11,7 @@ namespace GrowingStreet
         bool reduceMotion,batterySaver;
         const string MotionKey="street.reduceMotion", BatteryKey="street.batterySaver";
         Texture2D menuArt,linen;
-        Transform props,menuDove;
+        Transform props,doveHead;
         readonly Transform[] anchors=new Transform[3];
         readonly RectTransform[] pins=new RectTransform[3], halos=new RectTransform[3];
         static readonly LobbyPage[] PinPages={LobbyPage.Map,LobbyPage.Inventory,LobbyPage.Progress};
@@ -74,10 +74,41 @@ namespace GrowingStreet
             buttons.Clear();
         }
 
-        // World props use the same material library and the game's existing dove.
-        // Hide the entire display outside the home camera, including in map previews.
+        // Two indexed LODs share one painted sheet. The table, book and
+        // perch stay independent of the playable courtyard and its colliders.
+        readonly Mesh[,] menuMeshes=new Mesh[2,8];
+        readonly MeshFilter[] menuParts=new MeshFilter[8];
+
+        void ReadMenuMeshes()
+        {
+            var model=Resources.Load<TextAsset>("Maadi/CourtyardProps");
+            using var data=new System.IO.BinaryReader(new System.IO.MemoryStream(model.bytes));
+            if(data.ReadUInt32()!=0x3150435A) throw new System.IO.InvalidDataException("Courtyard props");
+            for(int lod=0;lod<2;lod++)
+            for(int i=0;i<8;i++)
+            {
+                var points=new Vector3[data.ReadUInt16()];
+                var uv=new Vector2[points.Length];
+                var faces=new int[data.ReadUInt16()];
+                for(int k=0;k<points.Length;k++)
+                {
+                    points[k]=new Vector3(data.ReadInt16(),data.ReadInt16(),data.ReadInt16())*.0001f;
+                    uv[k]=new Vector2(data.ReadUInt16(),data.ReadUInt16())/65535f;
+                }
+                for(int k=0;k<faces.Length;k++) faces[k]=data.ReadUInt16();
+                var mesh=menuMeshes[lod,i]=new Mesh {name="Courtyard "+i+" LOD"+lod};
+                mesh.vertices=points;
+                mesh.uv=uv;
+                mesh.triangles=faces;
+                mesh.RecalculateNormals();
+                mesh.UploadMeshData(true);
+            }
+        }
+
         void BuildCourtyardMenu()
         {
+            ReadMenuMeshes();
+            var paint=Finish("FFFFFF","CourtyardPaint");
             props=Group(transform,"Courtyard display",LobbyStand);
             props.rotation=Quaternion.Euler(0,205,0);
             Transform Stand(int i,string name,float x,float y,float z)
@@ -86,54 +117,48 @@ namespace GrowingStreet
                 anchors[i]=Group(root,"Pin",Vector3.up*y);
                 return root;
             }
-            var sign=Stand(0,"Maadi map",-2.24f,1.21f,.16f);
-            var board=new StreetMesh();
-            board.Board(0,.6f,0,.084f,1.2f,.08f,"845337");
-            board.Board(0,.93f,-.05f,.73f,.5f,.075f,"643E29");
-            board.Board(0,.93f,-.095f,.68f,.45f,.025f,"DDA968");
-            board.Board(0,.93f,-.116f,.62f,.39f,.02f,"FFF2D9");
-            board.Board(-.22f,.93f,-.13f,.105f,.38f,.01f,"5FA8B2");
-            for(int i=0;i<8;i++) board.Board(-.135f+i*.047f,.81f+i*.029f,-.14f,.028f,.028f,.014f,"2E7D7B");
-            board.Board(.21f,1.03f,-.14f,.075f,.075f,.02f,"C93B6B");
-            StreetMesh.Place(sign,board.Finish("Route"),Vector3.zero);
-
-            var bag=Stand(1,"Canvas backpack",-1.52f,.64f,.1f);
-            Ball(bag,"Canvas",new(0,.29f,0),new(.44f,.56f,.29f),"C38948");
-            Box(bag,"Pocket",0,.22f,-.115f,.32f,.18f,.12f,"986037");
-            Ball(bag,"Flap",new(0,.409f,-.102f),new(.39f,.215f,.14f),"F4B942");
-            Box(bag,"Tab",0,.31f,-.181f,.059f,.154f,.02f,"68412A");
-            Box(bag,"Buckle",0,.285f,-.2f,.077f,.054f,.015f,"FFDEA3");
-            for(int i=-1;i<=1;i+=2) Box(bag,"Loop",.06f*i,.553f,0,.035f,.103f,.035f,"68412A");
-            Box(bag,"Handle",0,.607f,0,.153f,.033f,.035f,"68412A");
-
-            var desk=Stand(2,"Explorer book",-.79f,.83f,-.13f);
-            var oak=new StreetMesh();
-            for(int i=-1;i<=1;i+=2)
-                for(int j=-1;j<=1;j+=2) oak.Board(.303f*i,.303f,.186f*j,.058f,.606f,.058f,"875333");
-            oak.Board(0,.594f,0,.709f,.091f,.431f,"70402A");
-            for(int i=-1;i<=1;i++) oak.Board(0,.658f,.173f*i,.826f,.051f,.165f,"BB7844");
-            StreetMesh.Place(desk,oak.Finish("Oak"),Vector3.zero);
-            var book=Group(desk,"Journal",new(0,.739f,-.058f));
-            book.localRotation=Quaternion.Euler(-18,0,0);
-            for(int i=-1;i<=1;i+=2)
+            void Part(int i,Transform parent,Vector3 pivot=default)
             {
-                Box(book,"Cover",.124f*i,0,0,.246f,.028f,.28f,"2E7D7B");
-                Box(book,"Pages",.119f*i,.027f,0,.226f,.038f,.257f,"FCF7EC");
-                for(int j=0;j<3;j++) Box(book,"Line",.119f*i,.048f,.082f-.04f*j,.143f,.005f,.011f,"B69069");
-                Ball(book,"Stamp",new(.13f*i,.05f,-.065f),new(.084f,.007f,.085f),i<0?"3F7A4D":"C93B6B");
+                var node=Group(parent,"Painted mesh "+i,-pivot).gameObject;
+                var filter=menuParts[i]=node.AddComponent<MeshFilter>();
+                filter.sharedMesh=menuMeshes[0,i];
+                node.AddComponent<MeshRenderer>().sharedMaterial=paint;
             }
-            var wings=new Transform[2];
-            menuDove=Dove(desk,wings);
-            menuDove.localPosition=new(.319f,.794f,.015f);
-            menuDove.localScale=Vector3.one*1.24f;
-            Ball(menuDove,"Eye",new(.13f,.084f,-.046f),Vector3.one*.022f,"172D34");
-            for(int i=-1;i<=1;i+=2)
-                Box(menuDove,"Foot",.03f,-.074f,.027f*i,.052f,.024f,.017f,"BF7845");
-            menuDove.localRotation=Quaternion.Euler(0,16,0);
+            var sign=Stand(0,"Maadi map",-2.24f,1.21f,.16f);
+            Part(0,sign);
+            var bag=Stand(1,"Canvas backpack",-1.52f,.64f,.1f);
+            var pack=Group(bag,"Satchel",new(0,-.026f,0));
+            pack.localRotation=Quaternion.Euler(0,-9,0);
+            Part(1,pack);
+            var desk=Stand(2,"Explorer book",-.79f,.83f,-.13f);
+            Part(2,desk);
+            var book=Group(desk,"Journal",new(-.083f,.755f,-.046f));
+            book.localRotation=Quaternion.Euler(-23,-5,0);
+            Part(3,book);
+
+            var bird=Group(desk,"Bunduq",new(.271f,.684f,-.014f));
+            bird.localRotation=Quaternion.Euler(0,28,0);
+            Part(4,bird);
+            doveHead=Group(bird,"Head",new(.054f,.19f,0));
+            Part(5,doveHead,doveHead.localPosition);
             for(int i=0;i<2;i++)
             {
-                wings[i].localScale=new Vector3(1,.64f,.34f);
-                wings[i].localRotation=Quaternion.Euler(i==0?-29:29,0,0);
+                var wing=Group(bird,"Folded wing",new(.012f,.136f,i==0?-.048f:.048f));
+                Part(i+6,wing,wing.localPosition);
+            }
+        }
+
+        void SelectDetail()
+        {
+            for(int i=0;i<menuParts.Length;i++)
+            {
+                var filter=menuParts[i];
+                float squared=(filter.transform.position-view.transform.position).sqrMagnitude;
+                float limit=i>=4?40:35;
+                if(filter.gameObject.activeSelf!=(squared<=limit*limit))
+                    filter.gameObject.SetActive(squared<=limit*limit);
+                var mesh=menuMeshes[squared>81?1:0,i];
+                if(filter.sharedMesh!=mesh) filter.sharedMesh=mesh;
             }
         }
 
@@ -151,7 +176,8 @@ namespace GrowingStreet
                 if(prop.activeSelf!=visible) prop.SetActive(visible);
             }
             float clock=reduceMotion?0:Time.unscaledTime;
-            menuDove.localRotation=Quaternion.Euler(0,16,6*Mathf.Sin(clock*1.52f));
+            SelectDetail();
+            doveHead.localRotation=Quaternion.Euler(0,8*Mathf.Sin(clock*1.3f),5*Mathf.Sin(clock*1.52f));
             if(menu!=MenuStep.Hub || mode!=ScreenMode.Home) return;
             float wave=.5f-.5f*Mathf.Cos(clock*Mathf.PI*2/3);
             var bounds=Layout;

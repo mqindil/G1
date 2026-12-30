@@ -17,6 +17,9 @@ if os.environ.get("MENU_PHASE")=="first":
     matrix=[('FirstProfile',1280,720,1),('FirstProfile',1024,768,1),('FirstProfile',2400,1080,1)] + decisions
 elif os.environ.get("MENU_PHASE")=="rest":
     matrix=[s for s in matrix if s[:2]!=('FirstProfile',1280) and (s not in decisions or os.environ.get('DECISIONS_ONLY')=='true')]
+stills=os.environ.get("STILLS_ONLY")=="true"
+if stills:
+    matrix=[s for s in matrix if s[0]!="StairRun"]
 for scene,w,h,step in matrix:
     name=f'{scene}{w}-{step}'
     home=Path("profiles",name).resolve()
@@ -50,7 +53,7 @@ for scene,w,h,step in matrix:
             if min(ys)>.16 or ys[-1]<2.77: errors.append('Incomplete flight')
         else: errors.append('Missing trace')
     else:
-        if scene=='WasteDemo':
+        if scene=='WasteDemo' and not stills:
             frames=sorted(home.glob('motion*.png'))
             if len(frames)!=172: errors.append('Reuse motion frame count '+str(len(frames)))
             if frames:
@@ -60,5 +63,7 @@ for scene,w,h,step in matrix:
             if Image.open(p).size!=(w,h): errors.append('wrong resolution '+name)
             shutil.copy(p,out/(p.stem+str(w)+'.png'))
     if faults: print('Review failures before accepting this capture')
+if stills and list(out.glob("*.mp4")):
+    errors.append("Unexpected video in screenshot run")
 print(errors)
 sys.exit(int(bool(errors)))

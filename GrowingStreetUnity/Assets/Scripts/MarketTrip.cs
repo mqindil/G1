@@ -12,7 +12,7 @@ namespace GrowingStreet
         const float GateSpan=.964f;
         float gateOpen;
         LunchRound lunch;
-        Texture2D fruitArt,marketArabic;
+        Texture2D fruitArt;
         float breakTime;
         bool MarketReady => GardenComplete && !duel && !carrying;
         bool AtStand
@@ -432,19 +432,8 @@ namespace GrowingStreet
             DrawStick();
         }
 
-        // Pre-shaped Arabic atlas. The interface uses the existing Latin font for English.
         void MarketText(Rect rect,int row,string english,float size,Color color)
-        {
-            if(!arabic) { DrawLatin(rect,english,size,color,true,TextAnchor.MiddleCenter); return; }
-            if(!marketArabic) marketArabic=Resources.Load<Texture2D>("Maadi/MarketAR");
-            if(!marketArabic) { DrawText(rect,null,english,size,color); return; }
-            float width=MarketWidth[row],em=64f/MarketSize[row],ratio=width/64;
-            float height=Mathf.Min(Mathf.Min(size*1.06f*em,rect.height),rect.width/ratio);
-            Rect uv=new(.5f*(row%2)+(512-width)/2048,1-(row/2+1)/16f,width/1024,1/16f);
-            Hud.tint=color;
-            Hud.Picture(new Rect(rect.center.x-height*ratio*.5f,rect.center.y-height/2,height*ratio,height),marketArabic,uv);
-            Hud.tint=Color.white;
-        }
+            => DrawCopy(rect,arabic?MarketCopy[row]:english,size,color,true,TextAnchor.MiddleCenter);
 
         void MarketButton(Rect r,int id,int row,string title,System.Action action,bool hot)
         {

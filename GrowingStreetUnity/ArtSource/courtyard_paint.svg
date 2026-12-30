@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="paper" x2=".12" y2="1"><stop stop-color="#fff2c6"/><stop offset=".6" stop-color="#f3d79a"/><stop offset="1" stop-color="#d9ac69"/></linearGradient>
+ <linearGradient id="wood" x2=".02" y2="1"><stop stop-color="#f9c17b"/><stop offset=".13" stop-color="#ca8646"/><stop offset=".65" stop-color="#985531"/><stop offset="1" stop-color="#492f2b"/></linearGradient>
+ <radialGradient id="leather"><stop stop-color="#df9448"/><stop offset=".66" stop-color="#b46832"/><stop offset="1" stop-color="#64362b"/></radialGradient>
+ <linearGradient id="canvas" x2="0" y2="1"><stop stop-color="#ffd582"/><stop offset=".4" stop-color="#d6984b"/><stop offset="1" stop-color="#874126"/></linearGradient>
+ <linearGradient id="page"><stop stop-color="#d4b780"/><stop offset=".2" stop-color="#f9e7b4"/><stop offset=".75" stop-color="#fff5d1"/><stop offset="1" stop-color="#ad7b50"/></linearGradient>
+ <linearGradient id="wing" x2="0" y2="1"><stop stop-color="#b9c5ce"/><stop offset=".57" stop-color="#8292aa"/><stop offset="1" stop-color="#424056"/></linearGradient>
+ <pattern id="thread" width="6" height="7" patternUnits="userSpaceOnUse"><path d="M0 0v7M0 0h6" stroke="#592d1a" opacity=".19"/><path d="M2 1v6" stroke="#fff6c7" opacity=".19"/></pattern>
+ <g id="house" stroke-linejoin="round">
+  <path fill="#bd975c" d="M-32 18l12 9h58L29 9z"/><path fill="#fff7da" stroke="#aa7846" stroke-width="2" d="M-24-5h48v24h-48z"/>
+  <path fill="#d0693d" stroke="#994732" stroke-width="2" d="M-29-3l9-20h39l10 20z"/>
+  <path fill="#265f63" d="M-19 1h8v10h-8zm14 0h10v19H-5zm15 0h8v10h-8z"/>
+ </g>
+ <g id="tree"><ellipse cy="10" rx="14" ry="7" fill="#a39855"/><circle r="14" fill="#54834d"/><circle cx="-3" cy="-5" r="10" fill="#9abb50"/><path d="M-8-7l7-4" stroke="#cce97b" stroke-width="3"/></g>
+ <g id="leaf"><path d="M0 23Q9 0-4-15" fill="none" stroke="#275d49" stroke-width="6"/><path fill="#38815a" d="M0 8Q-35 3-31-23Q0-23 0 8M3-2Q4-31 35-31Q34-2 3-2"/></g>
+ <g id="rosette" fill="none" stroke="currentColor"><circle r="44" stroke-width="5"/><circle r="36" stroke-dasharray="5 4" stroke-width="2"/></g>
+ <g id="grain" fill="none" stroke-linecap="round">
+  <path d="M-4 23Q56 8 173 29T345 18T529 17M0 87Q65 53 162 64T337 82T527 61M-5 102Q133 69 280 95T540 79" stroke="#54271b" stroke-width="5" opacity=".45"/>
+  <path d="M3 17Q53 6 164 20T348 10M50 48Q90 41 167 49M228 57L324 65M414 35L509 29M14 99Q200 64 339 100" stroke="#ffe39a" stroke-width="3" opacity=".48"/>
+  <path d="M12 50Q44 34 89 39T250 49Q337 22 395 42T515 34M159 71Q203 70 280 78T418 66" stroke="#482d1e" stroke-width="3" opacity=".46"/>
+  <ellipse cx="322" cy="47" rx="36" ry="10" stroke="#673426" stroke-width="4"/><ellipse cx="322" cy="47" rx="18" ry="4" fill="#693b2a"/>
+ </g>
+</defs>
+<path fill="#603e32" d="M0 0h1024v1024H0z"/>
+<!-- Illustrated neighbourhood, with the river on the left and a path through the gardens. -->
+<path fill="url(#paper)" d="M0 0h432v304H0z"/>
+<path fill="#61bcc1" d="M0 0h99C45 96 122 134 65 208Q36 233 44 304H0z"/>
+<path d="M86 0C26 104 108 124 53 199Q20 233 30 304" fill="none" stroke="#358890" stroke-width="13"/>
+<path d="M104 0C47 96 131 142 70 214Q42 242 51 300" fill="none" stroke="#ffffd6" stroke-width="5"/>
+<path fill="#c3c479" d="M100 25l113-17 19 62-92 32-42-25zM266 35l134 28-20 78-96-12zM113 182l109-10 14 98-149 17zM275 205l84-38 57 107-128 8z"/>
+<g stroke="#fff6d9" fill="none" stroke-width="15"><path d="M77 132Q154 139 211 120T430 160M170 0Q195 76 168 151T152 304M258 304Q223 207 264 0M60 237L408 89"/></g>
+<use xlink:href="#house" transform="translate(129 220) scale(1.13)"/><use xlink:href="#house" transform="translate(209 66) scale(.76)"/><use xlink:href="#house" transform="translate(351 235)"/>
+<use xlink:href="#tree" x="121" y="66"/><use xlink:href="#tree" x="144" y="45"/><use xlink:href="#tree" x="137" y="77"/><use xlink:href="#tree" x="194" y="247"/><use xlink:href="#tree" x="293" y="204"/><use xlink:href="#tree" x="314" y="217"/><use xlink:href="#tree" x="382" y="109"/>
+<path d="M149 199Q125 126 216 150T324 93" stroke="#994537" stroke-width="10" stroke-dasharray="3 19" stroke-linecap="round" fill="none"/>
+<path d="M324 111Q258 41 324 31Q389 41 324 111Z" fill="#d3414a" stroke="#fff8d6" stroke-width="5"/><circle cx="324" cy="62" r="13" fill="#fff5cb"/>
+<path d="M22 95h36l-7 10H30zM42 90V57L23 90z" fill="#fff6d5"/>
+<path d="M399 20l6 15 14 5-15 5-5 16-5-16-15-5 15-5z" fill="#24585c"/>
+<!-- Pocket, curved flap and woven canvas -->
+<rect x="440" width="288" height="310" fill="url(#canvas)"/><rect x="440" width="288" height="310" fill="url(#thread)"/>
+<path d="M462 0V310M705 0V310" stroke="#86512f" stroke-width="8"/>
+<path d="M470 0V310M697 0V310" stroke="#fae5a0" stroke-width="3" stroke-dasharray="7 5"/>
+<rect x="736" width="288" height="152" fill="url(#leather)"/>
+<path d="M748 14v78q8 48 132 45t132-45V14" fill="none" stroke="#ffd28b" stroke-width="4" stroke-dasharray="7 5"/>
+<path d="M871 35l10-7 35 24v33l-35 26-34-24V52z" fill="#f9d89c" stroke="#603628" stroke-width="4"/>
+<use xlink:href="#leaf" transform="translate(882 75) scale(.73)"/>
+<rect x="736" y="160" width="288" height="150" fill="#227572"/>
+<rect x="748" y="172" width="264" height="126" fill="none" stroke="#e9bd6f" stroke-width="3" stroke-dasharray="8 5" rx="20"/>
+<path d="M750 210h260" stroke="#113d40" stroke-width="10"/><path stroke-width="4" stroke="#eab568" d="M755 209h249" stroke-dasharray="4 3"/>
+<path d="M810 254h144" stroke="#3b9891" stroke-width="7"/>
+<!-- Journal, stamps, postal lines and ruled pages -->
+<rect y="320" width="192" height="275" fill="url(#page)"/><rect x="195" y="320" width="192" height="275" fill="url(#page)" transform="translate(582 0) scale(-1 1)"/>
+<path d="M31 343h127M238 343h116M37 356h90M247 356h53M38 508h118M38 523h98M38 538h108M38 553h80" stroke="#b68656" stroke-width="5"/>
+<g transform="translate(96 430) rotate(-14)" color="#268267"><use xlink:href="#rosette"/><use xlink:href="#leaf" y="4"/></g>
+<g transform="translate(260 426) rotate(13)" color="#c34a48"><use xlink:href="#rosette"/><use xlink:href="#house"/></g>
+<g transform="translate(319 514) rotate(-15)" color="#277893"><use xlink:href="#rosette"/><path d="M-24 5h50L14 18H-13zM3-2v-24L-18-2z" fill="#277893"/></g>
+<path d="M233 496q20-11 51 1m-52 11q20-11 51 1m-52 11q20-11 51 1" stroke="#ae6c51" stroke-width="4" fill="none"/>
+<!-- Wing coverts and feather bands -->
+<rect x="398" y="320" width="300" height="200" fill="url(#wing)"/>
+<g fill="none" stroke-linecap="round">
+ <path d="M414 400L645 446M412 416L623 466M440 449L613 485M482 480L602 501" stroke="#41465b" stroke-width="10"/>
+ <path d="M492 341Q530 419 488 477M537 323Q583 404 545 493" stroke="#252f45" stroke-width="23"/>
+ <path d="M567 341q9 45 41 21 8 43 46 17M577 387q8 40 40 20 10 44 50 15M590 441q12 32 43 16" stroke="#d0d5d7" stroke-width="8"/>
+</g>
+<rect x="707" y="320" width="317" height="274" fill="url(#leather)"/>
+<path fill="url(#paper)" d="M400 528H700V594H400z"/><path d="M402 541h297M402 556h297M402 573h297" stroke="#ad7845" stroke-width="3"/>
+<rect y="600" width="520" height="112" fill="url(#wood)"/><use xlink:href="#grain" y="600"/>
+<rect y="720" width="520" height="112" fill="url(#wood)"/><use xlink:href="#grain" y="720" transform="translate(520 0) scale(-1 1)"/>
+<rect y="840" width="520" height="112" fill="url(#wood)"/><use xlink:href="#grain" y="840"/>
+<rect x="528" y="600" width="496" height="104" fill="#83412a"/><path d="M528 613h496M528 690h496" stroke="#fac376" stroke-width="4" stroke-dasharray="14 9"/>
+<rect x="528" y="712" width="496" height="105" fill="#165658"/><rect x="528" y="824" width="496" height="122" fill="#c48c42"/>
+<rect x="528" y="824" width="496" height="122" fill="url(#thread)"/>
+<!-- Small colour wells for fittings and plumage. -->
+<path stroke-width="64" stroke="#392726" d="M0 992h64"/><path fill="none" stroke-width="64" stroke="#e5a349" d="M64 992h64"/>
+<path fill="none" stroke-width="64" stroke="#ffe1a3" d="M128 992h64"/><path stroke-width="64" stroke="#b84242" d="M192 992h64"/>
+<path stroke-width="64" stroke="#233245" d="M256 992h64"/><path stroke-width="64" stroke="#61768c" d="M320 992h64"/>
+<path stroke-width="64" stroke="#a2adba" d="M384 992h64"/><path stroke-width="64" stroke="#346d73" d="M448 992h64"/>
+<path stroke-width="64" stroke="#59466e" d="M512 992h64"/><path stroke-width="64" stroke="#c0989b" d="M576 992h64"/>
+<path stroke-width="64" stroke="#bd5c51" d="M640 992h64"/><path stroke-width="64" stroke="#161d29" d="M704 992h64"/>
+<path stroke-width="64" stroke="#f8efdc" d="M768 992h64"/><path stroke-width="64" stroke="#743c28" d="M832 992h64"/>
+<path stroke-width="64" stroke="#266a64" d="M896 992h64"/><path stroke-width="64" stroke="#425772" d="M960 992h64"/>
+</svg>

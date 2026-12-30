@@ -15,11 +15,12 @@ namespace GrowingStreet
         Texture2D actions;
         TMP_FontAsset profileKufi;
         Rect profileBounds;
-        bool profileRTL,profileNew,profileUnavailable;
+        bool profileRTL,profileNew;
         int profileGrade;
         ScreenMode canvasMode;
         LobbyPage canvasPage;
         TMP_FontAsset balooLatin,balooArabic,readex;
+        readonly Material[] titleInk=new Material[2],tagInk=new Material[2];
         float canvasSelection;
         float restoredUntil;
         bool showingRestore;
@@ -115,6 +116,67 @@ namespace GrowingStreet
             return true;
         }
 
+        void EnsureFonts()
+        {
+            if(balooLatin) return;
+            TMP_FontAsset Load(string name)=>TMP_FontAsset.CreateFontAsset(Resources.Load<Font>(name));
+            balooLatin=Load("Baloo2");
+            // OFL static instances include contextual glyphs for RTLTMPro.
+            balooArabic=Load("Zar3aDisplay");
+            readex=Load("Zar3aReading");
+            profileKufi=Load("Zar3aKufi");
+        }
+
+        TMP_FontAsset Face(string value,bool rtl,bool heading)
+        {
+            if(!rtl) return heading?balooLatin:readex;
+            var face=heading?balooArabic:readex;
+            // Keep a full connected run in the same typeface.
+            foreach(char c in value)
+                if(!char.IsWhiteSpace(c) && !face.HasCharacter(c,false,true)) return profileKufi;
+            return face;
+        }
+
+        readonly System.Collections.Generic.Dictionary<string,string> visualArabic=new();
+        static readonly System.Text.RegularExpressions.Regex CountToken=
+            new(@"[+\-]?[0-9]+(?: *[/:.,] *[0-9]+)*%?");
+
+        string VisualCopy(string value,bool rtl)
+        {
+            if(string.IsNullOrEmpty(value) || !rtl) return value;
+            if(visualArabic.TryGetValue(value,out string cached)) return cached;
+            bool letters=false;
+            var input=value.ToCharArray();
+            for(int i=0;i<input.Length;i++)
+            {
+                char c=input[i];
+                if(c>='٠' && c<='٩') input[i]=(char)('0'+c-'٠');
+                else if(c>='۰' && c<='۹') input[i]=(char)('0'+c-'۰');
+                else if(c>='ء' && c<='ۿ' && char.IsLetter(c)) letters=true;
+            }
+            string output=new string(input);
+            if(letters)
+            {
+                // Move a whole ratio as one unit in RTL. Keep the digits inside
+                // each token in reading order, even for multi-digit denominators.
+                var numbers=new System.Collections.Generic.List<string>();
+                output=CountToken.Replace(output,m=>{
+                    numbers.Add(m.Value);
+                    return ((char)('A'+numbers.Count-1)).ToString();
+                });
+                var buffer=new FastStringBuilder(RTLSupport.DefaultBufferSize);
+                RTLSupport.FixRTL(output,buffer,false,false,true);
+                output=buffer.ToString();
+                for(int i=0;i<numbers.Count;i++)
+                    output=output.Replace(((char)('A'+i)).ToString(),numbers[i]);
+            }
+            char[] display=output.ToCharArray();
+            for(int i=0;i<display.Length;i++)
+                if(display[i]>='0' && display[i]<='9') display[i]=(char)('٠'+display[i]-'0');
+            if(visualArabic.Count>=1024) visualArabic.Clear();
+            return visualArabic[value]=new string(display);
+        }
+
         void SyncProfile()
         {
             bool comparingNow=review.Waiting;
@@ -141,7 +203,6 @@ namespace GrowingStreet
                 }
                 return;
             }
-            if(profileUnavailable) return;
             var bounds=Layout;
             var bannerRect=Area(bounds,.339f,0,.421f,.142f);
             int level=-1;
@@ -163,20 +224,7 @@ namespace GrowingStreet
             }
             if(!profileLayer)
             {
-                var latin=Resources.Load<Font>("Baloo2");
-                var kufi=Resources.Load<Font>("Zar3aKufi");
-                if(!latin || !kufi || !Shader.Find("TextMeshPro/Mobile/Distance Field"))
-                {
-                    profileUnavailable=true;
-                    Debug.LogWarning("Profile fonts unavailable. Using legacy profile.");
-                    return;
-                }
-                balooLatin=TMP_FontAsset.CreateFontAsset(latin);
-                balooArabic=TMP_FontAsset.CreateFontAsset(Resources.Load<Font>("BalooBhaijaan2"));
-                readex=TMP_FontAsset.CreateFontAsset(Resources.Load<Font>("ReadexPro"));
-                profileKufi=TMP_FontAsset.CreateFontAsset(kufi);
-                balooArabic.fallbackFontAssetTable=new System.Collections.Generic.List<TMP_FontAsset>{profileKufi};
-                readex.fallbackFontAssetTable=new System.Collections.Generic.List<TMP_FontAsset>{profileKufi};
+                EnsureFonts();
                 var host=new GameObject("Profile Canvas",typeof(RectTransform),typeof(Canvas));
                 profileLayer=host.transform;
                 profileLayer.SetParent(transform,false);
@@ -261,7 +309,7 @@ namespace GrowingStreet
                 }
                 t.gameObject.SetActive(true);
             }
-            void Caption(Rect r,string value,float scale,Color color,bool rtl,bool bodyText=false)
+            TextMeshProUGUI Caption(Rect r,string value,float scale,Color color,bool rtl,bool bodyText=false)
             {
                 // Kufi's ascenders and descenders need more vertical space than
                 // Latin capitals. Expand the line symmetrically, never the hit rect.
@@ -272,8 +320,11 @@ namespace GrowingStreet
                     r.height=room;
                 }
                 var t=Node("Profile label",r);
-                TextMeshProUGUI line=rtl?t.gameObject.AddComponent<RTLTextMeshPro>():t.gameObject.AddComponent<TextMeshProUGUI>();
-                line.font=bodyText?readex:rtl?balooArabic:balooLatin;
+                var line=t.gameObject.AddComponent<TextMeshProUGUI>();
+                var visible=VisualCopy(value,rtl || arabic);
+                bool eastern=arabic && visible!=null && System.Array.Exists(visible.ToCharArray(),c=>c>='٠' && c<='٩');
+                bool approved=NewMenu && (menu==MenuStep.Grade || menu==MenuStep.Language);
+                line.font=approved && rtl && !eastern?profileKufi:Face(visible,rtl || eastern,!bodyText);
                 line.color=color;
                 line.raycastTarget=false;
                 line.alignment=TextAlignmentOptions.Center;
@@ -284,18 +335,9 @@ namespace GrowingStreet
                 if(!bodyText) line.fontStyle=FontStyles.Bold;
                 line.textWrappingMode=TextWrappingModes.NoWrap;
                 line.richText=false;
-                if(line is RTLTextMeshPro right)
-                {
-                    right.Farsi=false;
-                    right.PreserveNumbers=true;
-                    right.text=value;
-                    right.UpdateText();
-                }
-                else line.text=value;
-                // Keep connected Arabic runs in one face if the display font
-                // lacks presentation forms. Mixed glyph metrics break joins.
-                if(rtl && !line.font.HasCharacters(line.text)) line.font=profileKufi;
+                line.text=visible;
                 t.gameObject.SetActive(true);
+                return line;
             }
             void Option(Rect r,int id,string title,bool selected,System.Action choose,bool rtl)
             {
@@ -952,10 +994,32 @@ namespace GrowingStreet
                     if(menu==MenuStep.Title)
                     {
                         var brand=Center(.237f,.418f,325,158);
-                        Raised(brand,ceramic,border,46);
-                        Art(Center(.237f,.292f,90,90),9);
-                        Caption(Area(brand,.04f,.115f,.92f,.635f),Local("Wordmark"),.142f,Ink,arabic);
-                        Caption(Area(brand,.035f,.714f,.93f,.206f),Local("StreetTag"),.035f,teal,arabic,true);
+                        // Outline and soft underlay follow the glyph contours.
+                        // The scene remains visible around the sprout and counter spaces.
+                        void Emblem(Rect area,string key,float scale,Color face,bool small)
+                        {
+                            var mark=Caption(area,Local(key),scale,face,arabic);
+                            var ink=small?tagInk:titleInk;
+                            int slot=arabic?1:0;
+                            if(!ink[slot])
+                            {
+                                var mat=ink[slot]=new Material(mark.fontSharedMaterial);
+                                mat.EnableKeyword("OUTLINE_ON");
+                                mat.SetColor("_OutlineColor",ColorOf("103D37"));
+                                mat.SetFloat("_OutlineWidth",small?.29f:.32f);
+                                mat.EnableKeyword("UNDERLAY_ON");
+                                mat.SetColor("_UnderlayColor",new Color(.04f,.11f,.09f,.84f));
+                                mat.SetFloat("_UnderlayOffsetY",-.82f);
+                                mat.SetFloat("_UnderlayDilate",.33f);
+                                mat.SetFloat("_UnderlaySoftness",.56f);
+                            }
+                            mark.fontSharedMaterial=ink[slot];
+                            mark.extraPadding=true;
+                            mark.UpdateMeshPadding();
+                        }
+                        Emblem(Area(brand,-.015f,.065f,1.03f,.69f),"Wordmark",arabic?.171f:.146f,Ivory,false);
+                        Emblem(Area(brand,.01f,.76f,.98f,.23f),"StreetTag",.043f,ColorOf("FFDB79"),true);
+                        Art(Center(.237f,.273f,104,104),9);
                         Primary(Center(.237f,.632f,236,64),990,Local("Play"),()=>
                         {
                             settingsReturn=MenuStep.Title;

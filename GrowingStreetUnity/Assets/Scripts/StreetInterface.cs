@@ -105,48 +105,6 @@ namespace GrowingStreet
         }
         void DrawTool(Rect r, Tool item) => Sprite(r,tools,(int)item,2,Color.white);
 
-        Texture2D storyArabic;
-        // The atlas contains shaped runs. Draw only the selected script.
-        bool ArabicLabel(Rect box,string key,string english,float size,Color tint,TextAnchor align)
-        {
-            if(string.IsNullOrEmpty(english)) return false;
-            Texture2D texture;
-            Rect uv=new(0,0,1,1);
-            float ratio,em;
-            if(ArabicIndex.TryGetValue(english,out int id))
-            {
-                if(!storyArabic) storyArabic=Resources.Load<Texture2D>("Maadi/StoryAR");
-                texture=storyArabic;
-                int origin=ArabicOrigin[id];
-                float width=ArabicWidth[id],height=ArabicHeight[id];
-                ratio=width/height;
-                em=height/ArabicSize[id];
-                uv=new Rect((origin%2048)/2048f,1-(origin/2048+height)/2048,width/2048,height/2048);
-            }
-            else
-            {
-                if(string.IsNullOrEmpty(key)) return false;
-                if(!labels.TryGetValue(key,out texture))
-                    labels[key]=texture=Resources.Load<Texture2D>("Arabic/"+key);
-                if(!texture) return false;
-                ratio=(float)texture.width/texture.height;
-                em=1.5f;
-            }
-            if(!texture) return false;
-            Rect rtl=box;
-            float h=Mathf.Min(Mathf.Min(rtl.height,rtl.width/ratio),em*Mathf.Max(size*1.06f,.034f*Screen.height));
-#if DEVELOPMENT_BUILD || UNITY_EDITOR || ZAR3A_CAPTURE
-            if(h/em+.5f<Screen.height*.034f && smallArabic.Count<96 && smallArabic.Add(english))
-                Debug.LogWarning("Check Arabic size on this viewport: "+english);
-#endif
-            Hud.tint=tint;
-            float x=align==TextAnchor.MiddleLeft?rtl.xMax-h*ratio:
-                align==TextAnchor.MiddleRight?rtl.xMin:rtl.center.x-h*ratio*.5f;
-            Hud.Picture(new Rect(x,rtl.center.y-h*.5f,h*ratio,h),texture,uv);
-            Hud.tint=Color.white;
-            return true;
-        }
-
         void DrawText(Rect box, string key, string english, float size, Color color,
             bool display = false, TextAnchor align = TextAnchor.MiddleCenter)
         {
@@ -175,7 +133,12 @@ namespace GrowingStreet
             if(english=="X") english="×";
             if(arabic)
             {
-                if(ArabicLabel(box,key,english,size,color,align)) return;
+                if(ArabicIndex.TryGetValue(english,out var label) ||
+                   (!string.IsNullOrEmpty(key) && GardenCopy.TryGetValue(key,out label)))
+                {
+                    DrawCopy(box,label,size,color,display,align);
+                    return;
+                }
                 // Numeric counters and punctuation retain their internal order.
                 foreach(char ch in english)
                     if(char.IsLetter(ch))
@@ -188,16 +151,26 @@ namespace GrowingStreet
                         return;
                     }
             }
-            DrawLatin(box,english,size,color,display,align);
+            DrawCopy(box,english,size,color,display,align);
         }
 
-        void DrawLatin(Rect box,string english,float size,Color color,bool display,TextAnchor align)
+        void DrawCopy(Rect box,string english,float size,Color color,bool display,TextAnchor align)
         {
-            Hud.Text(box,english,size,color,display?balooLatin:readex,align);
+            EnsureFonts();
+            string copy=VisualCopy(english,arabic);
+            if(arabic)
+            {
+                if(align==TextAnchor.MiddleLeft) align=TextAnchor.MiddleRight;
+                else if(align==TextAnchor.MiddleRight) align=TextAnchor.MiddleLeft;
+                float height=Mathf.Max(box.height,2.35f*size);
+                box.y-=(height-box.height)*.5f;
+                box.height=height;
+            }
+            Hud.Text(box,copy,size,color,Face(copy,arabic,display),align);
         }
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR || ZAR3A_CAPTURE
-        readonly System.Collections.Generic.HashSet<string> missingArabic=new(),smallArabic=new();
+        readonly System.Collections.Generic.HashSet<string> missingArabic=new();
 #endif
 
         // Give visible targets priority. A near miss only goes to the nearest

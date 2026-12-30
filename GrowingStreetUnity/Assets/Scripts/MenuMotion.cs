@@ -144,6 +144,9 @@ namespace GrowingStreet
 
         void ReleaseMenu()
         {
+            foreach(var mesh in menuMeshes) if(mesh) Destroy(mesh);
+            foreach(var mat in titleInk) if(mat) Destroy(mat);
+            foreach(var mat in tagInk) if(mat) Destroy(mat);
             if(linen) Destroy(linen);
 #if UNITY_ANDROID && !UNITY_EDITOR
             if(narrator?.speech!=null)
