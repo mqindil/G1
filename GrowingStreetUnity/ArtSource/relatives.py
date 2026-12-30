@@ -10,8 +10,15 @@ class Relative(Pupil):
         self.boy=who==1
         self.teta=who==2
         self.skin=('','d58e60','dc9668','bf7c53')[who]
+        self.chin=1.5625*(1-1/3.7) if self.boy else 1.20
+        self.head_scale=1.58 if self.boy else 1.18
         self.draw_head(16 if far else 32)
         self.dress()
+        if self.boy:
+            # Clear the younger chin without moving shoulder or tool bones.
+            for p,b,*_ in self.vertices:
+                if b[0]!=HEAD and p[1]>.93:
+                    p[1]-=.058*min(1,(p[1]-.93)/.22)
         if who==3: self.cane()
 
     def vertex(self,p,bone,color,uv=(0,0,0)):
@@ -40,6 +47,14 @@ class Relative(Pupil):
                 self.oval(HEAD,('392420','4c3025','35231f')[k%3],(.075*sin(a),.149+.025*cos(a)+.013*sin(2*a),-.021+.078*cos(a)),(.029,.047,.036),5 if self.far else 7,4 if self.far else 6,-.56)
         else:
             # Silver temples, high hairline, parted moustache and a low sweep above the ear.
+            wire='644431'
+            self.cord(HEAD,wire,[(-.012,.103,.1),(0,.108,.101),(.012,.103,.1)],.0024,4)
+            for side in (-1,1):
+                samples=12 if self.far else 22
+                rim=[(side*(.034+.025*cos(t)),.098+.023*sin(t),.092-.007*cos(t))
+                     for t in (TAU*j/samples for j in range(samples+1))]
+                self.cord(HEAD,wire,rim,.0023,4)
+                self.cord(HEAD,wire,[rim[0],(.078*side,.103,.058),(.088*side,.106,-.003)],.002,4)
             self.oval(HEAD,'baaca0',(0,.197,-.043),(.078,.032,.073),n,5)
             self.oval(HEAD,'938279',(0,.148,-.061),(.093,.075,.074),n,6)
             for s in [-1,1]:
@@ -52,7 +67,7 @@ class Relative(Pupil):
 
     def dress(self):
         n=self.n
-        ink=('','347da0','275563','ebd6ad')[self.id]
+        ink=('','5f95c4','2e7d7b','ebd6ad')[self.id]
         trim=('','fbd265','eba95b','926642')[self.id]
         self.loft(CHEST,self.skin,[(1.094,.07,.064),(1.168,.054,.055),(1.285,.049,.051)],n)
         def trunk(p):
@@ -72,6 +87,13 @@ class Relative(Pupil):
 
         if self.teta:
             self.loft(CHEST,'407e7e',[(1.015,.032,.031,.116),(1.095,.165,.121,.017),(1.145,.186,.128),(1.211,.106,.113,-.006),(1.262,.091,.092,-.012)],n*2,folds=.047)
+            for side in (-1,1):
+                self.cord(CHEST,'f7e7bd',[(.018*side,1.06,.15),(.078*side,1.106,.139),(.121*side,1.138,.106),(.136*side,1.161,.058)],.005,5)
+                for k in range(6):
+                    x=(.063+(k%2)*.028)*side
+                    y=.801+.039*k
+                    z=.135-(k%2)*.01
+                    self.panel(CHEST,'e7cf95',[(x,y-.013,z),(x+.011,y,z),(x,y+.013,z),(x-.011,y,z)])
             self.oval(CHEST,trim,(.049,1.1,.142),(.019,.021,.009),n,5)
         if self.boy:
             self.loft(ROOT,'2c405c',[(.587,.125,.093),(.685,.158,.107),(.716,.137,.098)],n)
@@ -103,6 +125,12 @@ class Relative(Pupil):
             limb(knee,self.skin,[(.063,.043,.046,0,.092),(.29,.057,.061,.022,.093),(.455,.049,.052,.028,.09)])
             if self.boy:
                 limb(lambda p:blend(knee,hip,(p[1]-.36)/.12),'2c405c',[(.427,.081,.089,.029,.091),(.458,.084,.092,.028,.09),(.64,.085,.102,0,.077),(.695,.079,.089,0,.072)])
+            if self.boy:
+                limb(foot,'673f2b',[(0,.071,.125,.049,.094),(.026,.076,.133,.049,.094),(.032,.073,.13,.049,.094)])
+                self.oval(foot,self.skin,(s*.094,.054,.047),(.067,.04,.122),n,5)
+                for j in range(2):
+                    self.cord(foot,'8e5033',[(s*.094+x,.102-.018*j-10*x*x,.047+.072*j) for x in (-.063,-.04,0,.04,.063)],.014,5)
+                continue
             limb(foot,'533b32',[(0,.072,.126,.046,.094),(.026,.077,.131,.048,.094),(.066,.073,.128,.051,.094),(.095,.066,.095,.026,.094),(.116,.048,.052,0,.094)])
             limb(foot,'ba8856',[(.012,.078,.132,.046,.094),(.033,.079,.134,.046,.094)])
             if not self.far:

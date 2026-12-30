@@ -124,7 +124,7 @@ namespace GrowingStreet
             for(int i=0;i<residents.Count;i++)
             {
                 Transform actor=neighbours[i];
-                photo_focus=actor.position+Vector3.up*(i==0?1.19f:i==1?1.38f:1.48f);
+                photo_focus=actor.position+Vector3.up*(i==0?.89f:i==1?1.38f:1.48f);
                 photo_eye=photo_focus+actor.forward*1.14f+actor.right*.21f;
                 photo_lens=36;
                 for(int j=0;j<6;j++) yield return frame;

@@ -39,8 +39,8 @@ namespace GrowingStreet
         void FitHeight(string name,float pupilHeight=0)
         {
             float metres=name switch {
-                "Hamza"=>pupilHeight>0?pupilHeight:GardenReach.HamzaScale*1.5625f, "Omar"=>1.45f,
-                "Grandma"=>1.60f, "Grandpa"=>1.70f, "Vendor"=>1.68f,
+                "Hamza"=>pupilHeight>0?pupilHeight:GardenReach.HamzaScale*1.5625f, "Omar"=>1.08f,
+                "Grandma"=>1.60f, "Grandpa"=>1.72f, "Vendor"=>1.68f,
                 "Neighbour"=>1.66f,
                 // Retain the previous Walker crown and parent scale until specified.
                 "Walker"=>1.460625f*model.lossyScale.y, _=>0

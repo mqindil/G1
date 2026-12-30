@@ -136,7 +136,7 @@ namespace GrowingStreet
             book.localRotation=Quaternion.Euler(-23,-5,0);
             Part(3,book);
 
-            var bird=Group(desk,"Bunduq",new(.318f,.680f,-.172f));
+            var bird=Group(desk,"Bunduq",new(.338f,.684f,-.172f));
             bird.localRotation=Quaternion.Euler(0,-18,0);
             Part(4,bird);
             doveHead=Group(bird,"Head",new(.054f,.19f,0));
