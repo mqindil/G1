@@ -182,7 +182,7 @@ namespace GrowingStreet
         void PlantMargins(Transform yard)
         {
             var foliage=new StreetMesh();
-            for(int i=0;i<176;i+=3)
+            for(int i=0;i<176;i+=5)
             {
                 int side=i%2==0?1:-1;
                 var basePoint=new Vector3(side*(6.24f+.14f*Mathf.Sin(i*7.3f)),.117f,-4.48f+i*.039f);

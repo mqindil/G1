@@ -182,7 +182,7 @@ namespace GrowingStreet
                 var collider=Group(root,"Date palm",at).gameObject.AddComponent<CapsuleCollider>();
                 collider.height=height; collider.center=Vector3.up*(height*.5f); collider.radius=.23f;
             }
-            int fronds=inside?18:13;
+            int fronds=inside?14:9;
             for(int i=0;i<fronds;i++)
             {
                 float age=(i+.5f)/fronds;
@@ -200,7 +200,7 @@ namespace GrowingStreet
                 float green=Range(.89f,1.12f);
                 Color tone=new(.39f-.15f*age,.59f-.19f*age,.215f-.054f*age);
                 var start=crown+ray*.055f-Vector3.up*(age*.31f);
-                int count=inside?13:9;
+                int count=inside?11:7;
                 for(int j=0;j<=count;j++)
                 {
                     float u=j/(float)count;
@@ -335,11 +335,6 @@ namespace GrowingStreet
 
         void Flush(Transform root,Material mat,bool shadows)
         {
-            var mesh=new Mesh { name="Maadi canopy and flower borders" };
-            if(positions.Count>65535) mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
-            mesh.SetVertices(positions);
-            mesh.SetColors(colors);
-            mesh.SetUVs(0,uvs);
             // Cull individual *triangles*, not tree origins. The inflated envelope
             // includes the roof, both rooms, balcony rails and maximum shader sway.
             int keep=0;
@@ -355,17 +350,50 @@ namespace GrowingStreet
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             Debug.Log($"Canopy triangles outside family envelope {keep/3}, pruned {(triangles.Count-keep)/3}");
 #endif
-            triangles.RemoveRange(keep,triangles.Count-keep);
-            mesh.SetTriangles(triangles,0);
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            mesh.UploadMeshData(true);
+            // Avoid drawing every palm on the avenue from inside a room.
+            // Compact each cell's indices so the native bounds are local.
+            var cells=new Dictionary<Vector2Int,List<int>>();
+            for(int i=0;i<keep;i+=3)
+            {
+                var point=positions[triangles[i]];
+                var key=new Vector2Int(Mathf.RoundToInt(point.x/14),Mathf.RoundToInt(point.z/14));
+                if(!cells.TryGetValue(key,out var indices)) cells[key]=indices=new List<int>();
+                indices.Add(triangles[i]);
+                indices.Add(triangles[i+1]);
+                indices.Add(triangles[i+2]);
+            }
+            foreach(var indices in cells.Values)
+            {
+                var mesh=new Mesh {name="Maadi planting"};
+                var map=new Dictionary<int,int>();
+                var pos=new List<Vector3>();
+                var dye=new List<Color32>();
+                var tex=new List<Vector2>();
+                for(int i=0;i<indices.Count;i++)
+                {
+                    int k=indices[i];
+                    if(!map.TryGetValue(k,out int local))
+                    {
+                        map[k]=local=pos.Count;
+                        pos.Add(positions[k]);
+                        dye.Add(colors[k]);
+                        tex.Add(uvs[k]);
+                    }
+                    indices[i]=local;
+                }
+                mesh.SetVertices(pos);
+                mesh.SetColors(dye);
+                mesh.SetUVs(0,tex);
+                mesh.SetTriangles(indices,0);
+                mesh.RecalculateNormals();
+                mesh.UploadMeshData(true);
+                var host=Group(root,"Wind in the leaves",Vector3.zero).gameObject;
+                host.AddComponent<MeshFilter>().sharedMesh=mesh;
+                var renderer=host.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial=mat;
+                if(!shadows) renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
             positions.Clear(); colors.Clear(); uvs.Clear(); triangles.Clear();
-            var host=Group(root,"Wind in the leaves",Vector3.zero).gameObject;
-            host.AddComponent<MeshFilter>().sharedMesh=mesh;
-            var renderer=host.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial=mat;
-            if(!shadows) renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
     }
 }

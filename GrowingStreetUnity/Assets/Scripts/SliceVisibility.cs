@@ -29,10 +29,12 @@ namespace GrowingStreet
                 float size=r.bounds.size.magnitude;
                 bool fine=!actor && size<.48f;
                 bool block=r.name.StartsWith("Block / ");
+                bool remoteKit=r.name=="Block / GrowingStreet/Family";
+                bool border=r.name=="Wind in the leaves";
                 sliceItems.Add(new RenderItem {renderer=r,shadows=r.shadowCastingMode,actor=actor,
                     house=interior,detail=fine,architecture=block,
                     silhouette=r.name.StartsWith("Branches ") || r.name=="Painted blocks",
-                    distance=fine?8:actor?30:size<1.6f?14:size<4?21:90});
+                    distance=remoteKit?13:border?18:fine?8:actor?30:size<1.6f?14:size<4?21:90});
             }
         }
 
@@ -65,8 +67,9 @@ namespace GrowingStreet
                 bool visible=GeometryUtility.TestPlanesAABB(slicePlanes,b);
                 // The distant skyline, small decals and the flower carpet
                 // receive light but need no second submission per cascade.
-                bool casts=!item.detail && (item.actor || item.architecture || item.silhouette || d<4) &&
-                    d<81 && (visible || d<4) &&
+                bool casts=!item.detail && visible &&
+                    (item.actor && d<16 || item.silhouette && d<64 ||
+                     item.architecture && d<18 && b.size.sqrMagnitude<128) &&
                     (!item.architecture || SliceLighting.Active!=SliceLighting.Path.Baked);
                 bool hide=d>item.distance*item.distance || item.house && d>144 || (!visible && !casts);
                 if(!item.actor && r.forceRenderingOff!=hide) r.forceRenderingOff=hide;

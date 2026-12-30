@@ -59,38 +59,49 @@ namespace GrowingStreet
             var dir=System.Environment.GetEnvironmentVariable("CAPTURE_DIR");
             using var data=new System.IO.StreamWriter(System.IO.Path.Combine(dir,"APX.csv"));
             data.WriteLine("variant,preset,view,drawCalls,triangles");
+            // Freeze the ambient walk cycle at the same pose for all modes.
+            // The three controller waypoints still run through the real game.
+            float oldRate=Time.timeScale;
+            Time.timeScale=0;
             var stops=new Vector3[]{new(-2.87f,.03f,.12f),new(-2.87f,.03f,1.22f),new(-2.87f,.03f,2.27f)};
             foreach(SliceLighting.Path scenario in Enum.GetValues(typeof(SliceLighting.Path)))
             {
-            SliceLighting.Set(scenario);
-            string variant=scenario==SliceLighting.Path.Dynamic?"L-DYN":scenario==SliceLighting.Path.Baked?"L-BAKE":"L-MIX";
-            foreach(MaadiTimeOfDay light in Enum.GetValues(typeof(MaadiTimeOfDay)))
-            {
-                SetLightingPreset(light,0);
-                for(int camera=0;camera<3;camera++)
+                SliceLighting.Set(scenario);
+                string variant=scenario==SliceLighting.Path.Dynamic?"L-DYN":scenario==SliceLighting.Path.Baked?"L-BAKE":"L-MIX";
+                foreach(MaadiTimeOfDay light in Enum.GetValues(typeof(MaadiTimeOfDay)))
                 {
-                    SetInspectionPose(stops[camera],0);
-                    photo_eye=camera switch {0=>new(-.71f,2.09f,-.42f),1=>new(-6.36f,2.45f,2.08f),_=>Pool+new Vector3(.66f,1.38f,-1.44f)};
-                    photo_focus=camera switch {0=>SoilCentre,1=>Bedroom.Origin+new Vector3(0,3.12f,3.63f),_=>Pool};
-                    photo_lens=camera==2?49:camera==1?64:55;
-                    for(int settle=0;settle<6;settle++) yield return frame;
-                    data.WriteLine($"{variant},{light},{camera},{calls.LastValue},{tris.LastValue}");
-                    snap(variant+(camera==0?"Yard":camera==1?"House":"Pool")+light);
-                    if(scenario==SliceLighting.Path.Dynamic && light==MaadiTimeOfDay.Afternoon)
+                    SetLightingPreset(light,0);
+                    for(int camera=0;camera<3;camera++)
                     {
-                        using var file=new System.IO.StreamWriter(System.IO.Path.Combine(dir,"APX-scene"+camera+".csv"));
-                        file.WriteLine("mesh,host,triangles,material");
-                        foreach(var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                        SetInspectionPose(stops[camera],0);
+                        photo_eye=camera switch {0=>new(-.71f,2.09f,-.42f),1=>new(.71f,2.72f,.23f),_=>Pool+new Vector3(.66f,1.38f,-1.44f)};
+                        photo_focus=camera switch {0=>SoilCentre,1=>Bedroom.Origin+new Vector3(0,3.18f,3.63f),_=>Pool};
+                        photo_lens=camera==2?49:camera==1?54:55;
+                        for(int settle=0;settle<6;settle++) yield return frame;
+                        data.WriteLine($"{variant},{light},{camera},{calls.LastValue},{tris.LastValue}");
+                        snap(variant+(camera==0?"Yard":camera==1?"House":"Pool")+light);
+                        if(scenario==SliceLighting.Path.Dynamic && light==MaadiTimeOfDay.Afternoon)
                         {
-                            if(!r.enabled || !r.isVisible || !r.sharedMaterial) continue;
-                            var m=r is SkinnedMeshRenderer skin?skin.sharedMesh:r.TryGetComponent<MeshFilter>(out var mf)?mf.sharedMesh:null;
-                            if(m) file.WriteLine($"{m.name},{r.name},{m.GetIndexCount(0)/3},{r.sharedMaterial.name}");
+                            using var file=new System.IO.StreamWriter(System.IO.Path.Combine(dir,"APX-scene"+camera+".csv"));
+                            file.WriteLine("mesh,host,triangles,material");
+                            foreach(var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                            {
+                                if(!r.enabled || !r.isVisible || !r.sharedMaterial) continue;
+                                var m=r is SkinnedMeshRenderer skin?skin.sharedMesh:r.TryGetComponent<MeshFilter>(out var mf)?mf.sharedMesh:null;
+                                if(m) file.WriteLine($"{m.name},{r.name},{m.GetIndexCount(0)/3},{r.sharedMaterial.name}");
+                            }
                         }
                     }
                 }
             }
-            }
+            Time.timeScale=oldRate;
             SliceLighting.Set(SliceLighting.Path.Dynamic);
+            photo_eye=new Vector3(-6.27f,5.79f,1.72f);
+            photo_focus=Bedroom.Origin+new Vector3(0,3.21f,3.52f);
+            photo_lens=59;
+            SetLightingPreset(MaadiTimeOfDay.Sunset,0);
+            for(int j=0;j<6;j++) yield return frame;
+            snap("Veranda");
         }
     }
 }

@@ -64,8 +64,8 @@ namespace GrowingStreet
             var cells=new Dictionary<(Vector3Int,int,int),int>();
             var remap=new int[points.Length];
             var reduced=new List<int>(faces.Length);
-            float size=.012f;
-            for(int pass=0;pass<5;pass++)
+            float size=.016f;
+            for(int pass=0;pass<6;pass++)
             {
                 cells.Clear();
                 reduced.Clear();
@@ -86,7 +86,7 @@ namespace GrowingStreet
                     if(faces[k]<caneStart) crowdBody+=3;
                 }
                 if(reduced.Count<=9000) break;
-                size*=1.38f;
+                size*=1.36f;
             }
             crowdFaces=reduced.ToArray();
         }
@@ -94,7 +94,7 @@ namespace GrowingStreet
         public void ChooseDetail(Vector3 observer,bool active)
         {
             if(sourceFaces==null || !Skin) return;
-            bool low=active && (model.position-observer).sqrMagnitude>(simplified?20.25f:25f);
+            bool low=active && (model.position-observer).sqrMagnitude>(simplified?5.76f:7.29f);
             if(low==simplified) return;
             simplified=low;
             DisplayIndices();
