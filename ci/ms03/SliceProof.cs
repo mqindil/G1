@@ -18,6 +18,17 @@ namespace GrowingStreet
             foreach(var c in GetComponentsInChildren<Canvas>()) c.enabled=false;
         }
 
+        IEnumerator RoomProof(Action<string> snap)
+        {
+            exhibition=true;
+            bool upper=inspect==Inspection.Bedroom;
+            Vector3 anchor=upper?Bedroom.Upstairs:Bedroom.Origin;
+            photo_eye=anchor+(upper?new Vector3(-1.99f,1.71f,.49f):new Vector3(-.59f,1.45f,-.53f));
+            photo_focus=anchor+(upper?new Vector3(-1.98f,1.09f,3.1f):new Vector3(-2.17f,1.06f,1.53f));
+            photo_lens=upper?68:55;
+            for(int settle=0;settle<6;settle++) yield return new WaitForEndOfFrame();
+            snap(upper?"Upper":"Counter");
+        }
         IEnumerator SliceProof(Action<string> snap)
         {
             exhibition=true;

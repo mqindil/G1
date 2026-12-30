@@ -155,13 +155,14 @@ namespace GrowingStreet
 
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
             canopy.Plant(root);
-            BakeBlocks(root);
+            BakeBlocks(root,painted:true);
             CourtyardPot.Arrange(root);
             new MaadiSkyline().Build(root);
         }
 
         // Bake only the immutable neighborhood. Keep separate blocks for frustum culling.
-        internal static void BakeBlocks(Transform root,List<Mesh> owned=null)
+        static Material trim;
+        internal static void BakeBlocks(Transform root,List<Mesh> owned=null,bool painted=false)
         {
             var blocks=new Dictionary<(Material,int,int),List<CombineInstance>>();
             Matrix4x4 local=root.worldToLocalMatrix;
@@ -182,18 +183,65 @@ namespace GrowingStreet
                 }
                 else if(filter.transform.childCount==0) Object.Destroy(filter.gameObject);
             }
+            // Static swatches share one page per culling cell. Leave emissive
+            // windows, lanterns and all movable or interactive pieces independent.
+            var pages=new Dictionary<(int,int),List<CombineInstance>>();
             foreach(var pair in blocks)
             {
-                var host=Group(root,"Block / "+pair.Key.Item1.name,Vector3.zero);
+                var mat=pair.Key.Item1;
                 var mesh=new Mesh { name="Street details" };
                 owned?.Add(mesh);
                 int count=0;
                 foreach(var part in pair.Value) count+=part.mesh.vertexCount;
                 if(count>65535) mesh.indexFormat=IndexFormat.UInt32;
                 mesh.CombineMeshes(pair.Value.ToArray(),true,true);
+                if(!painted || mat.name is "274856" or "FFE6AD" || !Materials.ContainsKey(mat.name))
+                {
+                    Publish(mesh,mat);
+                    continue;
+                }
+
+                var cell=(pair.Key.Item2,pair.Key.Item3);
+                if(!pages.TryGetValue(cell,out var list)) pages[cell]=list=new();
+                var ink=ColorOf(mat.name.Split('/')[0]);
+                ink.a=mat.name.EndsWith("/Cedar")?.33f:mat.name.EndsWith("/Plaster")?.67f:
+                    mat.name.Contains("/")?1:0;
+                var pos=mesh.vertices;
+                var accents=new Color32[pos.Length];
+                for(int i=0;i<pos.Length;i++)
+                {
+                    Vector3 w=root.TransformPoint(pos[i]);
+                    float y=w.y>.024f+Bedroom.Rise-.02f?w.y-Bedroom.Upstairs.y:w.y-.024f;
+                    float ao=Mathf.Lerp(.8f,1,Mathf.SmoothStep(0,1,Mathf.Abs(y)*3));
+                    accents[i]=new Color(ink.r*ao,ink.g*ao,ink.b*ao,ink.a);
+                }
+                mesh.colors32=accents;
+                list.Add(new CombineInstance {mesh=mesh,transform=Matrix4x4.identity});
+            }
+            foreach(var page in pages.Values)
+            {
+                if(!trim)
+                {
+                    trim=new Material(Resources.Load<Shader>("Maadi/Trim")) {name="Painted trim"};
+                    trim.SetTexture("_Wood",Surface("Cedar"));
+                    trim.SetTexture("_Wall",Surface("Plaster"));
+                    trim.SetTexture("_Stone",Surface("Stone"));
+                }
+                var combined=new Mesh {name="Painted blocks"};
+                int vertices=0;
+                foreach(var piece in page) vertices+=piece.mesh.vertexCount;
+                if(vertices>65535) combined.indexFormat=IndexFormat.UInt32;
+                combined.CombineMeshes(page.ToArray(),true,false);
+                foreach(var piece in page) Object.Destroy(piece.mesh);
+                Publish(combined,trim);
+            }
+
+            void Publish(Mesh mesh,Material material)
+            {
+                var host=Group(root,"Block / "+material.name,Vector3.zero);
                 mesh.UploadMeshData(true);
                 host.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
-                host.gameObject.AddComponent<MeshRenderer>().sharedMaterial=pair.Key.Item1;
+                host.gameObject.AddComponent<MeshRenderer>().sharedMaterial=material;
             }
         }
 
@@ -281,8 +329,8 @@ namespace GrowingStreet
             if(home)
             {
                 house.localScale=new Vector3(1.60f,1.18f,1.09f);
-                plaster="ECD4AF";
-                green="367066";
+                plaster="DFC8AA";
+                green="247A74";
                 Bedroom.Shell(house,plaster,h);
                 // Terracotta coping and short overhang above the two original bays.
                 Box(house,"Terracotta coping",0,h+.471f,4.19f,5.43f,.074f,.317f,"AF573A");

@@ -1019,6 +1019,16 @@ namespace GrowingStreet
                                     Caption(layer,text,scale,tone,arabic);
                                 }
                             }
+                            if(small)
+                            {
+                                // Feather the edges without dimming the whole courtyard.
+                                for(int band=0;band<6;band++)
+                                {
+                                    float f=.06f*band;
+                                    Tile(Area(area,.13f-f*.27f,.08f-f*.55f,.74f+f*.54f,.84f+f*1.1f),
+                                        new Color(.028f,.132f,.104f,.135f),.034f);
+                                }
+                            }
                             Ring(radius*1.44f,radius*1.25f,new Color(.04f,.105f,.08f,.125f));
                             Ring(radius,0,small?dark:Ivory);
                             Caption(area,text,scale,small?ColorOf("FFECB1"):dark,arabic);

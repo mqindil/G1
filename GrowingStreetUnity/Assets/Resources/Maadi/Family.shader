@@ -15,6 +15,7 @@ Shader "GrowingStreet/Family"
         CBUFFER_START(UnityPerMaterial)
             float4 _Cloth_ST;
             float4 _Faces_ST;
+            float4 _Expression;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -62,7 +63,6 @@ Shader "GrowingStreet/Family"
                 return o;
             }
             float _StreetNight;
-            float4 _Expression;
             // Portraits have a two-by-two layout. Keep lids and glances inside each eye.
             half3 Portrait(Varying i)
             {
@@ -116,7 +116,7 @@ Shader "GrowingStreet/Family"
                 half edge=1-saturate(dot(normal,GetWorldSpaceNormalizeViewDir(i.world)));
                 half rim=edge*edge*edge*.22h*saturate(ndl+.4h);
                 // Retain the cool ambient floor during the overnight sequence.
-                half3 lighting=(fill+rim)*sun.color+_StreetNight*half3(.18h,.20h,.27h);
+                half3 lighting=(fill+rim)*sun.color+_StreetNight*half3(.34h,.38h,.47h);
                 #if defined(UNITY_COLORSPACE_GAMMA)
                     lighting=sqrt(max(lighting,.001h));
                 #endif

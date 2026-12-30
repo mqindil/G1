@@ -17,3 +17,5 @@ patch('ProfileProof.cs','                Snap("ArTitle");','''                yi
 patch('ProfileProof.cs','                Snap(inspect.ToString());','                if(inspect==Inspection.Arrival) yield return GardenProof(Snap);')
 builder=s.parent/'Editor/StreetLinux.cs'
 builder.write_text(builder.read_text().replace('options=BuildOptions.None','options=BuildOptions.Development'))
+patch('ProfileProof.cs','                Debug.Log("[MS02] Radar geometry, route, resume and both languages passed "+inspect);',
+      '                yield return RoomProof(Snap);')
