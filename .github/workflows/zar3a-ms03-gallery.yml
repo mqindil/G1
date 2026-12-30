@@ -1,0 +1,138 @@
+name: MS-03 reviewed frames
+on:
+  push:
+    branches: [feature/zar3a-ms03]
+    paths: ['.github/workflows/zar3a-ms03-gallery.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/feature/zar3a-ms03' && github.repository == 'mqindil/G1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: player-proof
+          path: incoming/52660132822
+          run-id: 52660132822
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: player-proof
+          path: incoming/52660934355
+          run-id: 52660934355
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: player-proof
+          path: incoming/52662179930
+          run-id: 52662179930
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: player-proof
+          path: incoming/52658133794
+          run-id: 52658133794
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: player-proof
+          path: incoming/52658680521
+          run-id: 52658680521
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: player-proof
+          path: incoming/52659153875
+          run-id: 52659153875
+          github-token: ${{ github.token }}
+
+      - name: Copy only reviewed PNGs and short measurement files
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil
+          reviewed={
+              "52660132822/L-DYNYardMorning1280.png":"efd850dd565cf07faa2c3b51cfdb8c20cb5a67794f1255122198bafa597e043d",
+              "52660132822/Portrait11280.png":"7af4f44054ed0f39efe4b3d6fce2b0c463c419571514b4d9c8544203463d0dbd",
+              "52660934355/Watered1280.png":"37e6b43a0d1bc0c6bbde39696423aad962b9f807e57a582f38002068188dd0e9",
+              "52660934355/Upper1280.png":"03c26c8994f6d92165c77bffc3b6599d2a61a42dbdc5e33d6f3dc5b70d9cf794",
+              "52662179930/Veranda1280.png":"a9288de288b7a955c3a904f3615565e868610cd4f6aa7fa224962102ef5c1810",
+              "52662179930/ArTitle1280.png":"371d94145fa7ecf1817873c923a11f7a9b1d76d3e6397d5273f148c90348ce78",
+              "52662179930/Lobby1280.png":"7ed3f349957d7e81fe767ae3d807acb0372badbacfe472683848808efdefa58b",
+              "52662179930/Pupil11280.png":"484176a5f353c11af4f8cdc37615f16b565559eaa3ed8bcb6fd5abbb7cddd049",
+              "52662179930/Pupil31280.png":"98ba00621cc46a6cf63fb9968007948c9dd2fa8e4901d77bab34b92d03bb1fb6",
+              "52662179930/Pupil51280.png":"68baf553ea7289e13512c30b23d7ed0b1419f4b48e96b5705dfd85318ad73e0d",
+              "52662179930/Portrait11280.png":"066e8d1df28a2e080f64a0c4c02c055d04db893e9c2dba21cc94d2b45ef50126",
+              "52662179930/Portrait31280.png":"6dd00d70cd9729debb86100cb9d31cde5ed44025e4dcb5702fdf9368995d8e5f",
+              "52662179930/Portrait51280.png":"e44769c4804f76b0058d4aafde90d354ca9bff3ede77592420c258dd7fb8fa9e",
+              "52662179930/Arrival1280.png":"c692307e70da164e97a7ebe64ef0b18e46e71bdc9b538b80fdb0b6afcbbc1990",
+              "52662179930/Watered1280.png":"e25b07de703a6167f2ce12cb225e202291b033d3181227e6d5b4f5924b92f62e",
+              "52662179930/ArHud1280.png":"f971c9dc328dac534ab767567983282352bca04f6bfb5097c2f5a1b2ccb8d7b7",
+              "52662179930/ArBedroom1280.png":"6fd42297efe0ee57b3ec5de809c3ff40dc99cc439ec51bd6204426fd8605c0e0",
+              "52662179930/Staircase1280.png":"e00fb8176139d64d48695d6401ec581d9bee23ba9f3fb05dcd3cb04507eddf19",
+              "52662179930/ArKitchen1280.png":"22403b3a853ef1a90315b2153ffaf8bde17f95010f112c94eef94d5c303bc6d4",
+              "52662179930/Upper1280.png":"7265999e0462b3445a503877a8e367d9cd6158676e89b1fe35ade7bdef6358f1",
+              "52662179930/Counter1280.png":"d338c6cbfa376ea8834e3e478dccb25dccc9dfa894039bebc3d892f60b40004d",
+              "52662179930/L-DYNYardMorning1280.png":"a683b86766748eb04fdac0ff9e4fe3d3cfc2e539570cc63cd0a6c35c90a8a359",
+              "52662179930/L-DYNYardMidday1280.png":"6ff4ff15f17f732a954fb785756d92277d56929992f47dd2b83ee956d05ae809",
+              "52662179930/L-DYNYardAfternoon1280.png":"e3f64f1f0a9c03232b23bce9e95e7e00b1e77da0203fb14158405e941284f240",
+              "52662179930/L-DYNYardSunset1280.png":"4bf12058d1f7201ebcc4e8abb268b473e740d457ed08af84fa8ac3dd8527071f",
+              "52662179930/L-DYNHouseMorning1280.png":"260d1843ff2e92215896f27430981bf5e63269b88b9b3fac01726698c1c1b462",
+              "52662179930/L-DYNHouseMidday1280.png":"f1e4df4d5feb7063756275bea854bf0e5f4d35731462127298e23676cf0c3cb5",
+              "52662179930/L-DYNHouseAfternoon1280.png":"d14092790505ce156719d7287e276a6c635c9bd714402fecf048c32703da983a",
+              "52662179930/L-DYNHouseSunset1280.png":"10ddfada33fe7c10533336fb8f47a87da900e5910c65e7223374d6dedcb65321",
+              "52662179930/L-BAKEYardMorning1280.png":"1b94932fe29e66a6451e00bc3190c9731fe1063f0c4fbdc716eac2c53c6049fc",
+              "52662179930/L-BAKEYardMidday1280.png":"f84b7f32c7a8dbea8b6d43533c0f38146dc16043ef38ac72a45b40b1c35f22d2",
+              "52662179930/L-BAKEYardAfternoon1280.png":"22fa300a83df1183b77bec9cd21334fe76a8b1337c4eb951c27d5db03f94667e",
+              "52662179930/L-BAKEYardSunset1280.png":"34ff5a931c88c62b02fcb36135cd27b9fd9b8723f969fbf1f927e3a14a610241",
+              "52662179930/L-BAKEHouseMorning1280.png":"16ca016a4047146a23fbc3e64f6df7354f2bde289d227d5ac622309ed8858427",
+              "52662179930/L-BAKEHouseMidday1280.png":"07bc300ae44198ad78656bc385f51bfd78935aa0c6aa105099e8bf2d507cdc80",
+              "52662179930/L-BAKEHouseAfternoon1280.png":"ff543e73d4a995bda211594aa52924771e6caf944acc0304af30a8d9e628b3e0",
+              "52662179930/L-BAKEHouseSunset1280.png":"8ae00871e661028ca8e4bcc17bb18b0834ddf4570d9050218b14f28cae886cb3",
+              "52662179930/L-MIXYardMorning1280.png":"187fcf63f46f4574eae3fa226c6debf152f5ab1378261f0617ec2d8168134c3f",
+              "52662179930/L-MIXYardMidday1280.png":"1078086763b359c1d98f89c59aca678417779c9b3b6c5d236f537aeb0aba57b5",
+              "52662179930/L-MIXYardAfternoon1280.png":"f413ddc2e19c7b31b6401f70c497da909f0d1372c238eb3b7c524186d3e8b22c",
+              "52662179930/L-MIXYardSunset1280.png":"e4954ce4bb87ed5c0312dccd6b38eb7ad3b551bc81d6cbf5eab58b02969cdf4d",
+              "52662179930/L-MIXHouseMorning1280.png":"f804751abceb8ced48627b288efb822e0412a18f046dafc9b4bf5247a41c8be0",
+              "52662179930/L-MIXHouseMidday1280.png":"12ee83dddd53afba396e0a06cf0d788956afb6675eaf38b45b9adbced90e5c2a",
+              "52662179930/L-MIXHouseAfternoon1280.png":"90125cdfbe6821bec8a456ca92dbcc6d447e0d9f8424d8783febb28a5f1d013f",
+              "52662179930/L-MIXHouseSunset1280.png":"f0835b2acb95011f90e04b15bc81bfb68e49a14dd5dc8ef75e53c7a0be28cea1",
+              "52662179930/L-DYNPoolAfternoon1280.png":"ff3234135d2f46d17b41e34b10108de2abe40649c260b2fbe09d285192f079b4",
+              "52662179930/APX.csv":"95679db3328931494d1a3c19daa4365d969d6dad964b2845d88a06a4f8121123",
+              "52662179930/visual.txt":"646adb368df587a1840388ae525f95226d0faa79b23ec5e11aea2e0321239d50",
+              "52658133794/Portrait31280.png":"524bb906a672f08bb51489adff5adc4aa6fe82f41ed0da40235975b97487f96f",
+              "52658133794/Lobby1280.png":"a293d2aaedcbe38c1d424c84d711398735c577472afe63ca38afa85b8455f916",
+              "52658680521/YardAfternoon1280.png":"d1be5eb607bd5869e48241f2455513af6840b2f301037cad019f22461dad9a04",
+              "52658680521/PoolAfternoon1280.png":"dea1c12d493d954b968738736653c8bc398dc01a7ec3aab0e45363efb132463b",
+              "52659153875/ArBedroom1280.png":"416c93febb7bb8fc475d50fb19d40e908424abf60d9fff3566ab719a6ca137ce",
+              "52659153875/Staircase1280.png":"d83fcee0ba3ed79556f5ab0db62d4435268c150ba18890c8149dbd6afda51fd6",
+              "52659153875/ArKitchen1280.png":"ef4abcd74b809080a289fc32fa8524ba4b0c56220cd46a176db2b5f94a35740f",
+              "52659153875/Watered1280.png":"dba2d9adbe6e83084e0ca2da218b118cb489f387547b05b5929789b92506f4f2",
+          }
+          for path,digest in reviewed.items():
+              source=Path('incoming')/path
+              assert source.is_file() and not source.is_symlink()
+              assert hashlib.sha256(source.read_bytes()).hexdigest()==digest
+              dest=Path('ci-evidence')/path
+              dest.parent.mkdir(exist_ok=True,parents=True)
+              shutil.copyfile(source,dest)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- ci-evidence
+          git diff --cached --quiet && exit 0
+          git commit -m 'MS-03: preserve reviewed render evidence by run [skip ci]'
+          git push origin HEAD:refs/heads/feature/zar3a-ms03
