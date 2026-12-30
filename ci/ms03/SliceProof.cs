@@ -54,11 +54,13 @@ namespace GrowingStreet
         {
             exhibition=true;
             var frame=new WaitForEndOfFrame();
+#if DEVELOPMENT_BUILD
             using var calls=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Draw Calls Count");
             using var tris=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Triangles Count");
             var dir=System.Environment.GetEnvironmentVariable("CAPTURE_DIR");
             using var data=new System.IO.StreamWriter(System.IO.Path.Combine(dir,"APX.csv"));
             data.WriteLine("variant,preset,view,drawCalls,triangles");
+#endif
             // Freeze the ambient walk cycle at the same pose for all modes.
             // The three controller waypoints still run through the real game.
             float oldRate=Time.timeScale;
@@ -78,8 +80,12 @@ namespace GrowingStreet
                         photo_focus=camera switch {0=>SoilCentre,1=>Bedroom.Origin+new Vector3(0,3.18f,3.63f),_=>Pool};
                         photo_lens=camera==2?49:camera==1?54:55;
                         for(int settle=0;settle<6;settle++) yield return frame;
+#if DEVELOPMENT_BUILD
                         data.WriteLine($"{variant},{light},{camera},{calls.LastValue},{tris.LastValue}");
+#else
                         snap(variant+(camera==0?"Yard":camera==1?"House":"Pool")+light);
+#endif
+#if DEVELOPMENT_BUILD
                         if(scenario==SliceLighting.Path.Dynamic && light==MaadiTimeOfDay.Afternoon)
                         {
                             using var file=new System.IO.StreamWriter(System.IO.Path.Combine(dir,"APX-scene"+camera+".csv"));
@@ -91,6 +97,7 @@ namespace GrowingStreet
                                 if(m) file.WriteLine($"{m.name},{r.name},{m.GetIndexCount(0)/3},{r.sharedMaterial.name}");
                             }
                         }
+#endif
                     }
                 }
             }
@@ -102,6 +109,22 @@ namespace GrowingStreet
             SetLightingPreset(MaadiTimeOfDay.Sunset,0);
             for(int j=0;j<6;j++) yield return frame;
             snap("Veranda");
+            if(Debug.isDebugBuild) yield break;
+            SetLightingPreset(MaadiTimeOfDay.Afternoon,0);
+            photo_focus=new Vector3(5.55f,.59f,5.66f);
+            photo_eye=photo_focus+new Vector3(-1.12f,.67f,-2.1f);
+            photo_lens=38;
+            for(int j=0;j<5;j++) yield return frame;
+            snap("Bench");
+            for(int i=0;i<residents.Count;i++)
+            {
+                Transform actor=neighbours[i];
+                photo_focus=actor.position+Vector3.up*(i==0?1.19f:i==1?1.38f:1.48f);
+                photo_eye=photo_focus+actor.forward*1.14f+actor.right*.21f;
+                photo_lens=36;
+                for(int j=0;j<6;j++) yield return frame;
+                snap(actor.name);
+            }
         }
     }
 }

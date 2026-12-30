@@ -3,7 +3,7 @@ Requires family.py, numpy, scipy and Inkscape. Units in metres before rig fit.""
 from family import *
 import subprocess, tempfile
 
-def portraits():
+def portraits(kin=False):
     svg = """<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">
     <defs>
     <radialGradient id="nose"><stop stop-color="#ffce8f"/><stop offset="1" stop-color="#f5b171" stop-opacity="0"/></radialGradient>
@@ -13,6 +13,9 @@ def portraits():
     <linearGradient id="tea" x2="0" y2="1"><stop stop-color="#b76a46"/><stop offset=".32" stop-color="#e09a64"/><stop offset=".78" stop-color="#e49e6c"/><stop offset="1" stop-color="#c47d53"/></linearGradient>
     </defs>"""
     for mood in range(4):
+        start=len(svg)
+        role=mood
+        if kin: mood=int(role==1)
         svg+=f'<g transform="translate({256*(mood%2)} {256*(mood//2)})"><path fill="url(#tea)" d="M0 0H256V256H0Z"/>'
         svg+="""<ellipse cx="128" cy="141" rx="38" ry="18" fill="url(#shade)"/>
         <ellipse cx="128" cy="127" rx="19" ry="27" fill="url(#nose)"/>
@@ -41,11 +44,20 @@ def portraits():
         path=['M78 177Q129 203 178 177Q128 215 78 177','M73 171Q128 198 183 171 Q128 242 73 171','M97 186Q126 175 159 180Q127 199 97 186','M90 194Q128 162 166 194Q128 178 90 194'][mood]
         svg+=f'<path d="{path}" fill="#6d3024"/><path d="M110 202Q128 207 146 202 Q130 214 110 202" fill="#eeae7a"/>'
         if mood==1: svg+='<path d="M86 180Q128 194 170 180 Q128 210 86 180" fill="#fff2d6"/>'
+        if kin and role>=2:
+            for side in range(2):
+                svg+=f'''<g transform="translate({side*256} 0) scale({1-2*side} 1)">
+                <path fill="#975236" opacity=".66" d="M31 98q29 24 57 2q-30 27-57-2 M28 86l-14 8 17-5 M84 152q-21 12-17 44q-9-30 17-44 M54 20Q76 6 107 18Q76 10 54 20"/>
+                <path fill="#ffce98" opacity=".65" d="M37 106Q61 126 91 103Q63 129 37 106"/>
+                </g>'''
+            if role==3:
+                svg=svg[:start]+svg[start:].replace('#42241b','#786059').replace('#e09a64','#ba7244')
+                svg+='<path fill="#924f31" opacity=".36" d="M0 0H256V256H0Z"/>'
         svg+='</g>'
     with tempfile.TemporaryDirectory() as td:
         path=Path(td)/'face.svg'
         path.write_text(svg+'</svg>')
-        subprocess.run(['inkscape',str(path),'--export-filename='+str(OUT/'Pupil.png')],check=True)
+        subprocess.run(['inkscape',str(path),'--export-filename='+str(OUT/('Kin.png' if kin else 'Pupil.png'))],check=True)
 
 class Pupil(Model):
     def __init__(self,g,far):
@@ -53,13 +65,18 @@ class Pupil(Model):
         self.g=g
         self.far=far
         self.skin="db9463"
-        self.chin=1.5625*(1-1/(3.8,4.2,4.7)[g])
-        self.head_scale=(1.66,1.48,1.34)[g]
+        self.chin=1.5625*(1-1/(5,5.7,6.5)[g])
+        self.head_scale=(1.31,1.15,1.01)[g]
         self.width=(.96,.974,.998)[g]
         self.draw_head()
         self.uniform()
+        # Raise the seam into the new neck, preserving the wrist and tool bind.
+        for p,b,*_ in self.vertices:
+            if b[0]!=HEAD:
+                t=np.clip((p[1]-.91)/.25,0,1)
+                p[1]+=(.039,.076,.105)[g]*t*t*(3-2*t)
 
-    def draw_head(self):
+    def draw_head(self,sides=None):
         self.is_head=True
         rows=[(0,.01,.048,.069),(.006,.033,.035,.076),(.017,.053,.007,.08),
               (.033,.065,-.034,.082),(.05,.075,-.068,.082),(.07,.081,-.093,.082),
@@ -75,11 +92,16 @@ class Pupil(Model):
             z+=max(cos(a),0)*(.02*sin(a)**2+.017*relief(0,.073,.012,.014)+.009*relief(0,.086,.011,.032)+.008*relief(.047,.076,.026,.023)-.004*relief(.032,.103,.021,.012)+.004*relief(.024,.044,.028,.012))
             mask=np.clip((cos(a)-.53)*6,0,1)*np.clip((.075-abs(x))*50,0,1)*min(1,y*60)
             self.vertex(vec(x,y,z),HEAD,dye(self.skin,.91+.09*cos(a)),(np.clip(.5-x/.136,.005,.995)/2,.5+np.clip((y-.006)/.142,.006,.994)/2,2+round(253*mask)))
-        self.grid(len(rows),20 if self.far else 40,section)
+        self.grid(len(rows),sides or (20 if self.far else 40),section)
         for s in (-1,1):
             self.oval(HEAD,self.skin,vec(.085*s,.085,-.005),(.019,.03,.013),7,5)
             self.oval(HEAD,"bc6744",vec(.089*s,.085,.004),(.011,.019,.006),6,4)
-        self.oval(HEAD,"301f1b",vec(0,.166,-.038),(.099,.074,.098),12,6)
+        self.hair()
+        self.is_head=False
+
+    def hair(self):
+        # 0.958 linear radius gives 88% of the former curl volume.
+        self.oval(HEAD,"301f1b",vec(0,.166,-.038),(.095,.071,.094),12,6)
         # Layer swept tufts across the brow, temples, crown and nape.
         for band,(y,rad,count) in enumerate([(.14,.085,16),(.185,.075,13),(.214,.043,8)]):
             for k in range(count):
@@ -87,14 +109,13 @@ class Pupil(Model):
                 h=y+(.026*cos(a) if band==0 else 0)+self.rng.uniform(-.011,.009)
                 c=vec(rad*sin(a),h,-.018+rad*1.14*cos(a))
                 shade=("39261e","44291e","37211c","543426")[(k+band)%4]
-                self.oval(HEAD,shade,c,(.031,.032,.032),5 if self.far else 7,3 if self.far else 5,tilt=.71)
+                self.oval(HEAD,shade,c,(.0297,.0307,.0307),5 if self.far else 6,3 if self.far else 5,tilt=.71)
         if not self.far:
             # S-shaped crescents of reflected amber on the visible curls.
             for k in range(9):
                 a=(k-4)*.36
                 c=vec(.09*sin(a),.174+.009*cos(4*k),.095*cos(a)-.007)
                 self.cord(HEAD,"724934",[c+vec(.014*sin(f),.018*cos(f),.004*cos(f)) for f in (-1.7,-.6,.39,1.32)],[.0004,.003,.002,.0003],4)
-        self.is_head=False
 
     def uniform(self):
         g=self.g
@@ -110,16 +131,16 @@ class Pupil(Model):
         for s,arm,elbow,wrist,hip,knee,foot in [(-1,LA,LE,LH,LT,LK,LF),(1,RA,RE,RH,RT,RK,RF)]:
             def limb(joint,col,rows):
                 self.loft(joint,col,[(y,r,d,z,s*x) for y,r,d,z,x in rows],n,folds=.024)
-            limb(lambda p:blend(elbow,arm,(p[1]-.88)/.10),self.skin,[(.704,.021,.028,.04,.218),(.74,.026,.03,.032,.215),(.854,.04,.041,-.01,.206),(.94,.039,.042,-.018,.205),(1.04,.045,.05,0,.19)])
+            limb(lambda p:blend(elbow,arm,(p[1]-.88)/.10),self.skin,[(.704,.021,.028,.04,.218),(.74,.026,.03,.032,.215),(.794,.035,.039,.016,.212),(.844,.042,.045,-.007,.209),(.895,.041,.043,-.017,.207),(.94,.039,.042,-.018,.205),(1.04,.045,.05,0,.19)])
             hem=(.971,.957,.884)[g]
             limb(lambda p:blend(elbow,arm,(p[1]-.88)/.10),tee if g<2 else outer,[(hem,.052,.059,-.015,.203),(hem+.014,.061,.064,-.015,.203),(hem+.03,.057,.061,-.015,.202),(1.063,.058,.068,0,.188),(1.103,.064,.069,0,.175),(1.137,.055,.054,0,.156),(1.153,.009,.009,0,.135)])
             if g==2: limb(elbow,'d7be96',[(.875,.056,.06,-.014,.206),(.886,.063,.066,-.014,.207),(.923,.062,.067,-.015,.205),(.926,.054,.063,-.014,.205)])
             def leg(p): return blend(knee,hip,(p[1]-.36)/.12)
             if g==0:
-                limb(leg,self.skin,[(.11,.04,.04,0,.096),(.298,.054,.053,.02,.092),(.412,.053,.055,.034,.091),(.532,.063,.065,.014,.087)])
+                limb(leg,self.skin,[(.11,.04,.04,0,.096),(.252,.051,.052,.006,.095),(.312,.058,.055,.015,.092),(.367,.053,.054,.028,.092),(.412,.053,.055,.034,.091),(.532,.063,.065,.014,.087)])
                 limb(knee,'7e824b',[(.098,.045,.049,0,.095),(.21,.049,.051,.007,.096),(.214,.044,.05,.007,.096)])
             bottom=.438 if g==0 else .119
-            rows=[] if not g else [(.177,.074,.076,0,.095),(.206,.066,.066,.005,.096),(.325,.066,.071,.017,.094),(.393,.074,.076,.028,.092),(.442,.072,.078,.03,.09)]
+            rows=[] if not g else [(.177,.074,.076,0,.095),(.206,.066,.066,.005,.096),(.291,.071,.073,.01,.095),(.339,.068,.072,.023,.094),(.393,.074,.076,.028,.092),(.442,.072,.078,.03,.09)]
             limb(leg,trouser,[(bottom,.077,.083,.027 if not g else 0,.094),(bottom+.034,.079,.086,.027 if not g else 0,.094)]+rows+[(.556,.079,.084,.015,.086),(.668,.088,.1,0,.079),(.739,.077,.082,0,.071)])
             limb(foot,'624334',[(.023,.073,.132,.048,.097),(.058,.074,.133,.048,.097),(.084,.068,.128,.044,.097),(.125,.061,.087,.016,.097),(.155,.056,.068,.003,.097),(.153,.035,.044,.003,.097)])
             limb(foot,'bf9463',[(0,.071,.128,.05,.097),(.013,.077,.138,.05,.097),(.037,.076,.136,.05,.097)],)

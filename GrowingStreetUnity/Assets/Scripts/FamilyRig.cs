@@ -16,7 +16,8 @@ namespace GrowingStreet
             "Right shoulder","Right elbow","Right wrist","Left hip","Left knee","Left ankle",
             "Right hip","Right knee","Right ankle"
         };
-        static Material fabric;
+        static Material fabric,kin;
+        Mesh nearRelative,farRelative;
         readonly Transform[] joints = new Transform[Names.Length];
         readonly Transform model;
         readonly bool child;
@@ -97,6 +98,7 @@ namespace GrowingStreet
             bool low=active && (model.position-observer).sqrMagnitude>(simplified?5.76f:7.29f);
             if(low==simplified) return;
             simplified=low;
+            if(nearRelative) Skin.sharedMesh=low?farRelative:nearRelative;
             DisplayIndices();
         }
 
@@ -175,6 +177,16 @@ namespace GrowingStreet
                 skin.sharedMaterial=new Material(fabric);
                 skin.sharedMaterial.SetTexture("_Faces",Resources.Load<Texture2D>("Maadi/Pupil"));
                 suit=name;
+            }
+            else if(nearRelative)
+            {
+                if(!kin)
+                {
+                    kin=new Material(fabric);
+                    kin.SetTexture("_Faces",Resources.Load<Texture2D>("Maadi/Kin"));
+                }
+                skin.sharedMaterial=kin;
+                farRelative=ReadSuit(name,name+"Far");
             }
             skin.bones = joints;
             skin.rootBone = joints[0];
@@ -290,6 +302,26 @@ namespace GrowingStreet
             var mesh = new Mesh {name=name, vertices=positions, normals=normals, colors32=colors,
                 triangles=indices, bindposes=bind, boneWeights=weights};
             mesh.SetUVs(0,uvs);
+            // Keep both designed facial grids. Reuse the same rig, material and
+            // contiguous cane range when switching without decoding per frame.
+            if(name is "Omar" or "Grandma" or "Grandpa")
+            {
+                int body=0;
+                while(body<indices.Length && indices[body]<caneStart) body+=3;
+                if(caneStart<count) caneIndices=indices;
+                if(!nearRelative)
+                {
+                    nearRelative=mesh;
+                    sourceFaces=indices;
+                    bodyCount=body;
+                }
+                else
+                {
+                    crowdFaces=indices;
+                    crowdBody=body;
+                }
+                return mesh;
+            }
             if(name!="Hamza") MakeCrowdLod(positions,weights,uvs,indices,caneStart);
             if(caneStart<count)
             {
@@ -319,9 +351,12 @@ namespace GrowingStreet
             float sway=Mathf.Sin(.93f*t);
             float settle=.5f+.5f*Mathf.Sin(t*.77f+.25f);
             // Slight counterbalance on the free side keeps the shoulders out of lockstep.
-            LeftArm.localRotation=Quaternion.Euler(4-6*settle,3,-5-3*settle);
-            joints[4].localRotation=Quaternion.Euler(-13-13*settle,0,2);
-            LeftHand.localRotation=Quaternion.Euler(-3,6*settle,2);
+            LeftArm.localRotation=Quaternion.Euler(8-4*settle,-6,-4-2*settle);
+            joints[4].localRotation=Quaternion.Euler(-18-6*settle,4,3);
+            LeftHand.localRotation=Quaternion.Euler(8,-14+5*settle,6);
+            RightArm.localRotation=Quaternion.Euler(4+2*sway,8,5);
+            joints[7].localRotation=Quaternion.Euler(-14+2*sway,-4,-3);
+            RightHand.localRotation=Quaternion.Euler(5,12,-7);
             joints[0].localPosition=new Vector3(.018f*sway,.704f-.003f*sway*sway,0)*fit;
             joints[0].localRotation=Quaternion.Euler(0,-2.4f*sway,-1.3f*sway);
             Step(0,model.TransformPoint(new Vector3(-.108f,0,.054f)*fit),0);

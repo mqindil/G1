@@ -132,12 +132,12 @@ namespace GrowingStreet
             Part(1,pack);
             var desk=Stand(2,"Explorer book",-.79f,.83f,-.13f);
             Part(2,desk);
-            var book=Group(desk,"Journal",new(-.083f,.755f,-.046f));
+            var book=Group(desk,"Journal",new(-.121f,.755f,-.046f));
             book.localRotation=Quaternion.Euler(-23,-5,0);
             Part(3,book);
 
-            var bird=Group(desk,"Bunduq",new(.271f,.684f,-.014f));
-            bird.localRotation=Quaternion.Euler(0,28,0);
+            var bird=Group(desk,"Bunduq",new(.318f,.680f,-.172f));
+            bird.localRotation=Quaternion.Euler(0,-18,0);
             Part(4,bird);
             doveHead=Group(bird,"Head",new(.054f,.19f,0));
             Part(5,doveHead,doveHead.localPosition);
