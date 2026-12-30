@@ -1,6 +1,6 @@
 # Issues and limitations
 
-**30 Dec · MS-02 + VP-01** The warm paper backgrounds exceed the automated upper luminance limit. [Review the flagged frames](docs/ms-02-vp-01.md). Existing Arabic caption atlases remain until parity is approved. Device touch, speech availability, frame pacing, physical safe areas and recovery still need Android verification.
+**30 Dec · MS-02 + VP-01** The warm paper backgrounds exceed the automated upper luminance limit. [Per-frame assessments](docs/ms-02-review.md) cover all 27 warnings. Arabic captions now use TMP. Historical PNGs are retained pending sign-off. Device touch, speech availability, frame pacing, physical safe areas and recovery still need Android verification.
 
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Open checks include first-person tool framing at both height limits, sleeve clearance, new camera cuts, roof and flower occlusion and adult reference fidelity.
 

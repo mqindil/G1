@@ -19,8 +19,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: player-proof
-          path: incoming/52641314362
-          run-id: 52641314362
+          path: incoming/52650171300
+          run-id: 52650171300
           github-token: ${{ github.token }}
 
       - name: Copy only reviewed PNGs and short measurement files
@@ -30,7 +30,7 @@ jobs:
           from pathlib import Path
           import shutil
           reviewed = {
-              "52641314362": ['ArTitle1280.png', 'Title1280.png', 'Arabic1280.png', 'Selected1280.png', 'Lobby1280.png', 'EnglishLobby1280.png', 'ArMissionBag1280.png', 'ArJournal1280.png', 'ArSettings1280.png', 'EnSettings1280.png', 'ArHud1280.png', 'EnHud1280.png', 'ArMap1280.png', 'EnMap1280.png', 'Lobby1024.png', 'Lobby2400.png', 'EnglishGrade1024.png', 'Selected2400.png', 'Neutral21280.png', 'ArChoice2Slot01280.png', 'EnSort11280.png', 'ArSort11280.png', 'EnOutcomes1600.png', 'ArOutcomes1600.png', 'CourtyardMorning1280.png', 'CourtyardMidday1280.png', 'CourtyardAfternoon1280.png', 'CourtyardSunset1280.png', 'ArBedroom1280.png', 'Staircase1280.png', 'stairs.mp4', 'Stairs4.png', 'ResultBeanDemo1280.png', 'ArGardenBag1280.png', 'Watered1280.png', 'English1280.png', 'Selected1024.png', 'EnglishGrade2400.png', 'ArKit1280.png', 'EnChoice2Slot11280.png'],
+              "52650171300": ['ArTitle1280.png', 'Lobby1280.png', 'Title1280.png', 'EnglishLobby1280.png', 'Selected1280.png', 'EnglishGrade1280.png', 'ArMap1280.png', 'EnMap1280.png', 'ArHud1280.png', 'EnHud1280.png', 'ArJournal1280.png', 'EnJournal1280.png', 'ArTitle1024.png', 'ArTitle2400.png', 'Lobby1024.png', 'Lobby2400.png', 'ArBeanDemoStep21280.png', 'ArGardenBag1280.png', 'ArSeeds1280.png', 'Arabic1024.png', 'Arabic1280.png', 'Arabic1600.png', 'Arabic2400.png', 'Arabic960.png', 'EnBeanDemoStep21280.png', 'EnGardenBag1280.png', 'English1024.png', 'English1280.png', 'English1600.png', 'English2400.png', 'English960.png', 'EnglishGrade1024.png', 'EnglishGrade1600.png', 'EnglishGrade2400.png', 'EnglishGrade960.png', 'ResultBeanDemo1280.png', 'Selected1024.png', 'Selected1600.png', 'Selected2400.png', 'Selected960.png', 'Watered1280.png'],
           }
           for run, names in reviewed.items():
               source=Path('incoming',run)

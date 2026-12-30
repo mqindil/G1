@@ -1,5 +1,7 @@
 # Verification ledger
 
+**PR 2 review** [Stills, digit checks and the 27 earlier visual flags](docs/ms-02-review.md). The prior stair video belongs to the earlier source revision.
+
 **30 Dec · MS-02 + VP-01.** [Current screenshots, tests and remaining checks](docs/ms-02-vp-01.md). Work is on feature/zar3a-ms02, draft PR 2. No Android package or merge. Await owner review at GATE-02.
 
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Blender 4.3.2 export and bind review. Offline survey passed 93 footprints and 12,816 trips. Six ground reach runs of 606 samples each. Story, station, two-language, bench, mesh, review and save probes passed. Both external reference compiles passed. No engine play or build.
