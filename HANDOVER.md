@@ -1,5 +1,7 @@
 # Resume Our Growing Street
 
+**30 Dec · MS-02 + VP-01.** [Current screenshots, tests and remaining checks](docs/ms-02-vp-01.md). Work is on feature/zar3a-ms02, draft PR 2. No Android package or merge. Await owner review at GATE-02.
+
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Local continuation of 2c0fa39. Keep the three regenerated packets with the rig, map, station and guide changes. Existing bfc7a18 players predate this work.
 
 ## 18 Dec · Street elevations and adventure entry

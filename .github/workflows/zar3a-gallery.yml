@@ -19,8 +19,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: player-proof
-          path: incoming/52602310597
-          run-id: 52602310597
+          path: incoming/52641314362
+          run-id: 52641314362
           github-token: ${{ github.token }}
 
       - name: Copy only reviewed PNGs and short measurement files
@@ -30,7 +30,7 @@ jobs:
           from pathlib import Path
           import shutil
           reviewed = {
-              "52602310597": ['reuse.mp4', 'ArWasteDemoStep01280.png', 'EnWasteDemoStep01280.png', 'ArWasteDemoStep11280.png', 'ArWasteDemoStep21280.png', 'EnWasteDemoStep21280.png', 'ResultWasteDemo1280.png', 'ArSort0960.png', 'EnSort0960.png', 'Retry0960.png', 'ArSort11280.png', 'EnSort11280.png', 'Retry11280.png', 'ArSort21600.png', 'EnSort21600.png', 'Retry21600.png', 'ArFigPracticeStep01280.png', 'EnFigPracticeStep01280.png', 'ArFigPracticeStep11280.png', 'EnFigPracticeStep11280.png', 'ArFigPracticeStep21280.png', 'EnFigPracticeStep21280.png', 'Watered1280.png'],
+              "52641314362": ['ArTitle1280.png', 'Title1280.png', 'Arabic1280.png', 'Selected1280.png', 'Lobby1280.png', 'EnglishLobby1280.png', 'ArMissionBag1280.png', 'ArJournal1280.png', 'ArSettings1280.png', 'EnSettings1280.png', 'ArHud1280.png', 'EnHud1280.png', 'ArMap1280.png', 'EnMap1280.png', 'Lobby1024.png', 'Lobby2400.png', 'EnglishGrade1024.png', 'Selected2400.png', 'Neutral21280.png', 'ArChoice2Slot01280.png', 'EnSort11280.png', 'ArSort11280.png', 'EnOutcomes1600.png', 'ArOutcomes1600.png', 'CourtyardMorning1280.png', 'CourtyardMidday1280.png', 'CourtyardAfternoon1280.png', 'CourtyardSunset1280.png', 'ArBedroom1280.png', 'Staircase1280.png', 'stairs.mp4', 'Stairs4.png', 'ResultBeanDemo1280.png', 'ArGardenBag1280.png', 'Watered1280.png', 'English1280.png', 'Selected1024.png', 'EnglishGrade2400.png', 'ArKit1280.png', 'EnChoice2Slot11280.png'],
           }
           for run, names in reviewed.items():
               source=Path('incoming',run)

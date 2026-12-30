@@ -1,5 +1,7 @@
 # Delivery roadmap
 
+**30 Dec · MS-02 + VP-01** Stop at GATE-02 for owner review of the [paired UI captures and stair video](docs/ms-02-vp-01.md). Device verification and any new Android package need separate authorization.
+
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** First reference pass implemented for the brothers and house-to-market route. Remaining station images and device acceptance pending.
 
 **18 Dec · Street and menu** Shared balcony and porch sections, lobby route and Arabic tab order implemented. [Verification queue](NEXT_STEPS.md) remains open.

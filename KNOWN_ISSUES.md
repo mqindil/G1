@@ -1,5 +1,7 @@
 # Issues and limitations
 
+**30 Dec · MS-02 + VP-01** The warm paper backgrounds exceed the automated upper luminance limit. [Review the flagged frames](docs/ms-02-vp-01.md). Existing Arabic caption atlases remain until parity is approved. Device touch, speech availability, frame pacing, physical safe areas and recovery still need Android verification.
+
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** Open checks include first-person tool framing at both height limits, sleeve clearance, new camera cuts, roof and flower occlusion and adult reference fidelity.
 
 **18 Dec · Latest source through C12** C03–12 activity state still resets to C03 from the saved meal on process loss. Grandpa and the visitor need runtime checks when obstructed. The handoff can precede the guest. Grade pacing, real Arabic readability, crowd spacing, grip overlap, repeated lobby cast counts, shader and mobile performance are unverified. See [station gaps](docs/stations.md) and [test evidence](TEST_REPORT.md).
