@@ -17,7 +17,9 @@ namespace GrowingStreet
         Transform deliveryHose,pumpLight;
         const float PumpYaw=112;
         static Vector3 SwitchPoint=>TankBase+TrolleyFloor+new Vector3(-.237f,.612f,.331f);
-        readonly Transform[] casters=new Transform[4],reel=new Transform[GardenReach.HoseLinks],glints=new Transform[9];
+        readonly Transform[] casters=new Transform[4];
+        Mesh hoseMesh;
+        readonly Vector3[] hosePath=new Vector3[(GardenReach.HoseLinks+1)*6];
         Transform strainer;
         float hoseOut=-1;
         bool cartMoving,cartParked;
@@ -180,7 +182,7 @@ namespace GrowingStreet
         void PlantMargins(Transform yard)
         {
             var foliage=new StreetMesh();
-            for(int i=0;i<176;i++)
+            for(int i=0;i<176;i+=5)
             {
                 int side=i%2==0?1:-1;
                 var basePoint=new Vector3(side*(6.24f+.14f*Mathf.Sin(i*7.3f)),.117f,-4.48f+i*.039f);
@@ -292,7 +294,7 @@ namespace GrowingStreet
             mesh.UploadMeshData(true);
             var soil=Group(yard,"Unplanted soil",Vector3.zero).gameObject;
             soil.AddComponent<MeshFilter>().sharedMesh=mesh;
-            soil.AddComponent<MeshRenderer>().sharedMaterial=Finish("825E42","Loam");
+            soil.AddComponent<MeshRenderer>().sharedMaterial=Finish("6A4B35","Loam");
             dryRim=StreetMesh.Place(yard,OwnStationMesh(grass.Finish("Wild grass")),Vector3.zero);
             greenRim=StreetMesh.Place(yard,OwnStationMesh(green.Finish("New ground cover")),Vector3.zero);
             greenRim.gameObject.SetActive(false);
@@ -453,6 +455,7 @@ namespace GrowingStreet
             kitRack=Group(transform,"Checked out at nursery",desk.position+Vector3.up*.875f);
             BuildResults(desk.position+Vector3.up*.871f);
             StockSafetyKit();
+            BakeBlocks(kitRack,painted:true);
             for(int i=0;i<3;i++)
             {
                 var bin=Group(fixedParts,Materials[i]+" tray",Bay(i));
@@ -477,19 +480,13 @@ namespace GrowingStreet
             for(int i=0;i<litter.Length;i++)
             {
                 litter[i]=Scrap(transform,i%3);
+                BakeBlocks(litter[i],painted:true);
                 BuildDebris(i);
             }
             puddle=Group(transform,"Standing water",Pool);
             Patch(puddle,"Damp bank",.0315f,.744f,.692f,.012f,"55462C","77603D");
-            var surface=Patch(puddle,"Silt and still water",.033f,.683f,.657f,.018f,"717B58","9D935F");
-            for(int i=0;i<9;i++)
-            {
-                float x=.39f*Mathf.Sin(4*i+.46f);
-                float z=.32f*Mathf.Cos(3*i);
-                glints[i]=Ball(surface,"Broken reflection",new(x,.019f,z),new(.071f+.028f*(i%4),.005f,.011f),"C9C692");
-                if(i%3==0)
-                    Ball(surface,"Ripple",new(x+.021f,.018f,z+.024f),new(.057f,.004f,.008f),"AFB996");
-            }
+            var surface=Patch(puddle,"Silt and still water",.033f,.683f,.657f,.018f,"000000","FFFFFF");
+            surface.GetComponent<MeshRenderer>().sharedMaterial=new Material(Resources.Load<Shader>("Maadi/Water_Maadi"));
             poolEdge=puddle.gameObject.AddComponent<BoxCollider>();
             poolEdge.size=new(1.46f,.72f,1.48f);
             poolEdge.center=Vector3.up*.36f;
@@ -529,8 +526,27 @@ namespace GrowingStreet
             Box(pipe,"Sealed switch",-.237f,.612f,.315f,.073f,.068f,.044f,"FFB63F");
             pumpLight=Ball(pipe,"Running light",new(-.18f,.646f,.27f),new(.062f,.061f,.062f),"9BEAC6");
             Rod(pipe,new(.049f,.373f,.321f),new(.049f,.373f,.401f),.057f,"ABAFA4");
-            for(int i=0;i<reel.Length;i++)
-                reel[i]=Shape(pipe,"Intake hose",PrimitiveType.Cylinder,Vector3.zero,Vector3.one,"21414B");
+            // Keep the moving gauge, wheels and running light independent.
+            foreach(var axle in casters) BakeBlocks(axle,painted:true);
+            gauge.gameObject.SetActive(false);
+            pumpLight.gameObject.SetActive(false);
+            BakeBlocks(tank,painted:true);
+            gauge.gameObject.SetActive(true);
+            var hose=Group(pipe,"Intake hose",Vector3.zero).gameObject;
+            hoseMesh=OwnStationMesh(new Mesh {name="Flexible intake"});
+            hoseMesh.MarkDynamic();
+            hoseMesh.vertices=hosePath;
+            var indices=new int[GardenReach.HoseLinks*36];
+            for(int j=0,k=0;j<GardenReach.HoseLinks;j++)
+            for(int side=0;side<6;side++)
+            {
+                int a=j*6+side,b=j*6+(side+1)%6;
+                indices[k++]=a; indices[k++]=b; indices[k++]=a+6;
+                indices[k++]=b; indices[k++]=b+6; indices[k++]=a+6;
+            }
+            hoseMesh.triangles=indices;
+            hose.AddComponent<MeshFilter>().sharedMesh=hoseMesh;
+            hose.AddComponent<MeshRenderer>().sharedMaterial=Paint("21414B");
             strainer=Shape(pipe,"Intake head",PrimitiveType.Cylinder,Vector3.zero,new(.106f,.034f,.106f),"A8BABC");
             Shape(strainer,"Intake screen",PrimitiveType.Cylinder,Vector3.zero,new(1.035f,.61f,1.035f),"38565A");
             Shape(strainer,"Safety cap",PrimitiveType.Cylinder,Vector3.up,new(.76f,.12f,.76f),"E0A447");
@@ -539,7 +555,7 @@ namespace GrowingStreet
             DeployHose(0);
             attendant=Resident("Neighbour",PumpSide,1.14f,PumpYaw);
             caretaker=new FamilyRig(attendant,"Neighbour");
-            BakeBlocks(fixedParts);
+            BakeBlocks(fixedParts,painted:true);
         }
 
         Transform nurseryResults;
@@ -583,17 +599,20 @@ namespace GrowingStreet
                 var point=GardenReach.HoseJoint(index,extension,depth);
                 return new Vector3(point.x,point.y,point.z);
             }
-            var previous=Joint(0);
-            for(int i=1;i<=reel.Length;i++)
+            Vector3 axis=Vector3.right;
+            for(int i=0;i<=GardenReach.HoseLinks;i++)
             {
-                var end=Joint(i);
-                var segment=reel[i-1];
-                segment.localPosition=(previous+end)*.5f;
-                segment.localRotation=Quaternion.FromToRotation(Vector3.up,end-previous);
-                segment.localScale=new(.048f,.5f*(end-previous).magnitude+.006f,.048f);
-                previous=end;
+                var centre=Joint(i);
+                var tangent=(Joint(Mathf.Min(i+1,GardenReach.HoseLinks))-Joint(Mathf.Max(i-1,0))).normalized;
+                axis=Vector3.ProjectOnPlane(axis,tangent).normalized;
+                if(axis.sqrMagnitude<.01f) axis=Vector3.Cross(tangent,Vector3.up).normalized;
+                for(int side=0;side<6;side++)
+                    hosePath[i*6+side]=centre+Quaternion.AngleAxis(60*side,tangent)*axis*.024f;
             }
-            strainer.localPosition=previous;
+            hoseMesh.vertices=hosePath;
+            hoseMesh.RecalculateNormals();
+            hoseMesh.RecalculateBounds();
+            strainer.localPosition=Joint(GardenReach.HoseLinks);
         }
 
         void Fluid(float amount)
@@ -603,13 +622,6 @@ namespace GrowingStreet
             puddle.localScale=new Vector3(width,1-.46f*amount,width);
             gauge.localScale=new(.018f,.71f*amount+.01f,.089f);
             gauge.localPosition=new(.289f,.32f+.355f*amount,-.097f);
-            for(int i=0;i<glints.Length;i++)
-            {
-                var g=glints[i];
-                float pulse=Mathf.Sin(amount*24+i*3.7f);
-                g.localScale=new((.071f+.028f*(i%4))*(1+.34f*pulse),.005f,.011f);
-                g.localRotation=Quaternion.Euler(0,8*pulse,0);
-            }
         }
 
         void ShowResults()=>nurseryResults.gameObject.SetActive(!duel && story.NurseryResults);

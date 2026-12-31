@@ -102,6 +102,16 @@ namespace GrowingStreet
             LeftHand.localRotation=Quaternion.Euler(basket?0:5*follow,0,0);
             RightHand.localRotation=Quaternion.Euler(-5*follow,0,0);
 
+            if(suit!=null && !basket && effort<.35f)
+            {
+                float rest=1-Mathf.SmoothStep(0,1,effort/.35f);
+                joints[4].localRotation*=Quaternion.Euler(-6*rest,0,3*rest);
+                RightArm.localRotation*=Quaternion.Euler(7*rest,8*rest,2*rest);
+                joints[7].localRotation*=Quaternion.Euler(-8*rest,0,-2*rest);
+                LeftHand.localRotation*=Quaternion.Euler(5*rest,-11*rest,6*rest);
+                RightHand.localRotation*=Quaternion.Euler(7*rest,14*rest,-6*rest);
+            }
+
             // A CharacterController may stop above the visible paving by its skin width.
             float baseOffset=0;
             if(!levelPatio && Physics.Raycast(model.position+Vector3.up*.14f,Vector3.down,out var ground,.36f,1,QueryTriggerInteraction.Ignore))

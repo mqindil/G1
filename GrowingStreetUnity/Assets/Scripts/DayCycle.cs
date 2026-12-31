@@ -9,18 +9,24 @@ namespace GrowingStreet
         static readonly int NightId=Shader.PropertyToID("_StreetNight");
         static readonly int DuskId=Shader.PropertyToID("_StreetDusk");
         static readonly int SunId=Shader.PropertyToID("_StreetSun");
-        static readonly Color LateSky=ColorOf("435575"), LateEquator=ColorOf("374561"),
-            LateGround=ColorOf("292838"), LateFog=ColorOf("35486C"), MoonLight=ColorOf("95B8FF");
+        static readonly Color LateSky=ColorOf("839BCC"), LateEquator=ColorOf("6E89AA"),
+            LateGround=ColorOf("494051"), LateFog=ColorOf("35486C"), MoonLight=ColorOf("95B8FF");
         public enum MaadiTimeOfDay { Morning, Midday, Afternoon, Sunset }
 
         struct DayLight
         {
+            public Vector4 hours;
             public Color sun,sky,equator,ground,fog;
             public Quaternion rotation;
             public float intensity,shadow,start,end,dusk,dark;
             public DayLight(string key,float x,float y,float power,string top,string middle,
                 string bottom,string haze,float near,float far,float strength,float glow=0)
             {
+                hours=key switch
+                {
+                    "FFF2D9"=>new(1,0,0,0),"FFF9EC"=>new(0,1,0,0),
+                    "FFD7A3"=>new(0,0,1,0),_=>new(0,0,0,1)
+                };
                 sun=ColorOf(key);
                 rotation=Quaternion.Euler(x,y,0);
                 intensity=power;
@@ -33,6 +39,7 @@ namespace GrowingStreet
 
             public static DayLight Blend(DayLight a,DayLight b,float f)=>new()
             {
+                hours=Vector4.Lerp(a.hours,b.hours,f),
                 sun=Color.Lerp(a.sun,b.sun,f), sky=Color.Lerp(a.sky,b.sky,f),
                 rotation=Quaternion.Slerp(a.rotation,b.rotation,f),
                 equator=Color.Lerp(a.equator,b.equator,f), ground=Color.Lerp(a.ground,b.ground,f),
@@ -75,6 +82,7 @@ namespace GrowingStreet
         void ApplyLight(DayLight light)
         {
             currentLight=light;
+            SliceLighting.SetHour(light.hours);
             night=light.dark;
             sunset=light.dusk;
             Light sun=RenderSettings.sun;
@@ -124,8 +132,8 @@ namespace GrowingStreet
         {
             // Preserve story clock anchors and the night hold, including the growth insert.
             CancelLighting();
-            var moon=new DayLight {sun=MoonLight,rotation=Quaternion.Euler(38,-35,0),
-                intensity=.27f,shadow=.48f,sky=LateSky,equator=LateEquator,ground=LateGround,
+            var moon=new DayLight {hours=new(0,0,0,.55f),sun=MoonLight,rotation=Quaternion.Euler(38,-35,0),
+                intensity=.56f,shadow=.34f,sky=LateSky,equator=LateEquator,ground=LateGround,
                 fog=LateFog,start=20,end=92,dark=1};
             float Phase(float a,float b)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
             var lights=MaadiLights;
@@ -237,6 +245,9 @@ namespace GrowingStreet
         void OnDestroy()
         {
             if(owner!=this) return;
+#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+            EndProbe();
+#endif
             ReleaseMenu();
             owner=null;
             if(profileTile) { Destroy(profileTile.texture); Destroy(profileTile); }

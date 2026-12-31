@@ -1,5 +1,11 @@
 # Resume Our Growing Street
 
+**MS-03 / VP-03 · GATE-03 open** · [Art review, captures, APX-02 and phone instructions](docs/ms-03.md) · [PR 3](https://github.com/mqindil/G1/pull/3)
+
+The owner approved MS-02. [PR 2](https://github.com/mqindil/G1/pull/2) merged into `feature/zar3a-ms01` at `6547708`. Continue only the acceptance review on `feature/zar3a-ms03`. Wait for the four visual approvals and the ten-minute Android results before any later milestone.
+
+## Previous milestones
+
 **PR 2 review** [Current screenshots and source generators](docs/ms-02-review.md). Arabic story, garden and market captions come from ArtSource/story_labels.py and the TMP runtime. No new video, APK or MS-03 work.
 
 **30 Dec · MS-02 + VP-01.** [Current screenshots, tests and remaining checks](docs/ms-02-vp-01.md). Work is on feature/zar3a-ms02, draft PR 2. No Android package or merge. Await owner review at GATE-02.

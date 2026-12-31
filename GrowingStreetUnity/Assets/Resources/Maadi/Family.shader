@@ -3,6 +3,7 @@ Shader "GrowingStreet/Family"
     Properties
     {
         _Cloth ("Tailoring", 2D) = "white" {}
+        _Expression ("Expression offset", Vector) = (0,0,0,0)
         _Faces ("Portraits", 2D) = "white" {}
     }
     SubShader
@@ -14,6 +15,7 @@ Shader "GrowingStreet/Family"
         CBUFFER_START(UnityPerMaterial)
             float4 _Cloth_ST;
             float4 _Faces_ST;
+            float4 _Expression;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -21,12 +23,14 @@ Shader "GrowingStreet/Family"
             Tags { "LightMode"="UniversalForward" }
             HLSLPROGRAM
             #pragma vertex Vert
+            #pragma target 3.5
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "SliceLighting.hlsl"
 
             TEXTURE2D(_Cloth); SAMPLER(sampler_Cloth);
             TEXTURE2D(_Faces); SAMPLER(sampler_Faces);
@@ -64,7 +68,7 @@ Shader "GrowingStreet/Family"
             // Portraits have a two-by-two layout. Keep lids and glances inside each eye.
             half3 Portrait(Varying i)
             {
-                float2 uv=i.uv.xy;
+                float2 uv=i.uv.xy+_Expression.xy;
                 float2 local=frac(uv*2);
                 float2 tile=floor(uv*2);
                 float blinkOffset=dot(tile,float2(1.37,2.13))+dot(TransformObjectToWorld(float3(0,0,0)).xz,float2(.013,.017));
@@ -114,10 +118,12 @@ Shader "GrowingStreet/Family"
                 half edge=1-saturate(dot(normal,GetWorldSpaceNormalizeViewDir(i.world)));
                 half rim=edge*edge*edge*.22h*saturate(ndl+.4h);
                 // Retain the cool ambient floor during the overnight sequence.
-                half3 lighting=(fill+rim)*sun.color+_StreetNight*half3(.18h,.20h,.27h);
+                half3 lighting=(fill+rim)*sun.color+_StreetNight*half3(.38h,.45h,.54h);
                 #if defined(UNITY_COLORSPACE_GAMMA)
                     lighting=sqrt(max(lighting,.001h));
                 #endif
+                if(_SliceMode>.5 && InSlice(i.world)>.5)
+                    lighting*=.72h+.37h*BakedSlice(i.world);
                 color*=lighting;
                 return half4(MixFog(color,i.fog),1);
             }

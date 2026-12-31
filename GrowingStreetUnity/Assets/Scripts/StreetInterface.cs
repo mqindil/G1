@@ -313,6 +313,13 @@ namespace GrowingStreet
             buttons.Clear();
             if (lastMode != mode) { entered=Time.unscaledTime; lastMode=mode; }
             Rect r = Layout;
+#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+            if(diagnosticOpen && mode==ScreenMode.Pause && inspect==Inspection.Off)
+            {
+                Diagnostics(r);
+                return;
+            }
+#endif
             if(OverlayVisible) buttons.AddRange(overlayTargets);
             if(completionOpen) DrawCompletion(r);
             else if(projectOpen) DrawProject(r);
@@ -336,10 +343,6 @@ namespace GrowingStreet
                 Plate(warning,Ink,Sand,.02f*r.height);
                 DrawText(warning,null,"Saving… Keep the game open",.041f*r.height,Sand,true);
             }
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
-            if(!completionOpen && inspect==Inspection.Off && mode==ScreenMode.Pause && Debug.isDebugBuild)
-                Button(Area(r,.365f,.014f,.27f,.098f),985,null,reportCaption,CopyPhoneReport);
-#endif
         }
     }
 }

@@ -135,8 +135,8 @@ namespace GrowingStreet
             }
             plotWeeds=StreetMesh.Place(bed,OwnStationMesh(weeds.Finish("Tangled roots")),Vector3.up*.029f);
             plotMarker=Patch(bed,"Open soil",SoilHeight+.004f,.226f,.199f,.004f,"241715","704A31");
-            earthCap=Patch(bed,"Crumbled soil",SoilHeight,.29f,.254f,.054f,"705039","906647");
-            moisture=Patch(bed,"Damp earth",SoilHeight+.005f,.42f,.37f,.061f,"483225","72503B");
+            earthCap=Patch(bed,"Crumbled soil",SoilHeight,.29f,.254f,.054f,"6A4B35","956445");
+            moisture=Patch(bed,"Damp earth",SoilHeight+.005f,.42f,.37f,.061f,"4A3323","6A4B35");
             rootBall=FigRoots(bed,Vector3.up*BulbHeight);
             for(int i=0;i<crumbs.Length;i++)
                 crumbs[i]=Ball(bed,"Loose earth",Vector3.zero,new(.078f+.016f*(i%3),.046f+.015f*(i%2),.084f),

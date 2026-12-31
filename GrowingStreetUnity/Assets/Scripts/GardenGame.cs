@@ -206,6 +206,7 @@ namespace GrowingStreet
             BuildDestinations();
             SyncStory();
 
+            PrepareSliceVisibility();
             gardenReady=true;
             buildingGarden=false;
         }
@@ -307,6 +308,7 @@ namespace GrowingStreet
             Shape(root,"Brass tube",PrimitiveType.Cylinder,new Vector3(0,1.21f,.143f),
                 new Vector3(.105f,.157f,.105f),"B3A071").localRotation=Quaternion.Euler(90,0,0);
             Ball(root,"Tap elbow",new Vector3(0,1.21f,.292f),Vector3.one*.136f,"B3A071");
+            BakeBlocks(root,painted:true);
             valve=Box(root, "Valve", 0, 1.31f, 0, .28f, .05f, .075f, "AF674E");
             Shape(root,"Brass spindle",PrimitiveType.Cylinder,new Vector3(0,1.304f,0),
                 new Vector3(.071f,.045f,.071f),"D7A65B");
@@ -741,7 +743,14 @@ namespace GrowingStreet
             UpdateMenuMotion();
             UpdateView();
             TrackCourtyard();
+            if(hamza!=null && view)
+            {
+                float distance=(view.transform.position-hero.position).sqrMagnitude;
+                int mood=mode==ScreenMode.Home?1:busy?2:message=="closer"?3:0;
+                hamza.PupilDetail(confirmedGrade,distance>324f,mood,tool==Tool.Hand && !busy);
+            }
             RenderControls();
+            ApplySliceVisibility();
         }
 
         void UpdateView()

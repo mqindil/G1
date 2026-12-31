@@ -72,6 +72,18 @@ sealed class StreetRenderSetup : IPreprocessBuildWithReport
         Set("m_RequireOpaqueTexture", false);
         settings.ApplyModifiedPropertiesWithoutUndo();
 
+        // The diagnostic selector swaps assets without mutating the baseline.
+        const string mixedPath="Assets/Resources/Art/SliceMixed.asset";
+        var mixed=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(mixedPath);
+        if(!mixed)
+        {
+            mixed=Object.Instantiate(pipeline);
+            AssetDatabase.CreateAsset(mixed,mixedPath);
+        }
+        else EditorUtility.CopySerialized(pipeline,mixed);
+        var lower=new SerializedObject(mixed);
+        lower.FindProperty("m_MainLightShadowmapResolution").intValue=512;
+        lower.ApplyModifiedPropertiesWithoutUndo();
         GraphicsSettings.defaultRenderPipeline = pipeline;
         EnsureUrpGlobalSettings();
         int activeQuality = QualitySettings.GetQualityLevel();
