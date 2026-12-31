@@ -58,11 +58,15 @@ Shader "GrowingStreet/Trim"
                     {
                         // Keep the approved relief UVs. The second, world-space
                         // wash crosses mesh seams and breaks up the long fascia.
-                        half relief=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,i.uv).r;
+                        // Avoid stretching a whole sheet into the shallow parapet.
+                        float2 reliefUV=abs(n.z)>.9 ? planar*.42 : i.uv;
+                        half relief=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,reliefUV).r;
                         float y=i.w.y;
                         half foot=1-smoothstep(.015,.32,abs(y-2.915));
                         half eave=1-smoothstep(.01,.21,abs(y-5.676));
-                        half field=clamp(.54+.64*relief+.54*(lime-.76),.45,1.08);
+                        // Preserve highlight variation in the wash rather than clipping
+                        // the pale half of the atlas to one flat value.
+                        half field=max(.44,.52+.69*relief+.68*(lime-.86));
                         half wash=field*(1-(.16*foot+.13*eave)*(.62+.5*lime));
                         // Keep the original lower half of the two-storey shell.
                         wash=lerp(.91+.18*lime,wash,smoothstep(2.55,2.70,y));

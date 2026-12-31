@@ -88,8 +88,11 @@ if home.exists():
             'Resources.Load<TextAsset>("Maadi/"+(CourtyardArt.PriorHome && name=="Grandma"?"Prior":"")+asset)')
     replace('Bedroom.cs','                Box(room,"Upper skirting",side*.067f','                if(!CourtyardArt.PriorHome) Box(room,"Upper skirting",side*.067f')
     replace('Bedroom.cs','                Box(room,"Upper skirting",side*.078f','                if(!CourtyardArt.PriorHome) Box(room,"Upper skirting",side*.078f')
-    assert 'dirt.position=Vector3.Lerp(tip,end,t)' in (home/'Scripts/GardenActions.cs').read_text()
-    replace('GardenActions.cs','Vector3.Lerp(soilLaunch[i],end,t)','Vector3.Lerp(CourtyardArt.PriorHome?tip:soilLaunch[i],end,t)')
+    old_actions=(home/'Scripts/GardenActions.cs').read_text()
+    start=old_actions.index('        IEnumerator ActOut(')
+    end=old_actions.index('        static Vector3 Drop(',start)
+    replace('GardenActions.cs','        IEnumerator ActOut(',
+            old_actions[start:end].replace('IEnumerator ActOut(','IEnumerator ApprovedActOut(')+'        IEnumerator ActOut(')
     patch('GardenGame.cs','            Application.targetFrameRate = 30;', '            if(HomePair) Time.captureDeltaTime=1f/30f;')
     patch('ProfileProof.cs','                    Snap("EnToolReady");', '''
                     if(HomePair)
@@ -102,7 +105,7 @@ if home.exists():
                         photo_eye=photo_focus+new Vector3(1.17f,.79f,-.62f);
                         photo_lens=42;
                         yield return frame;
-                        var digMotion=ActOut(Act.Dig,RootPoint);
+                        var digMotion=CourtyardArt.PriorHome?ApprovedActOut(Act.Dig,RootPoint):ActOut(Act.Dig,RootPoint);
                         int tick=0;
                         while(digMotion.MoveNext())
                         {

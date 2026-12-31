@@ -202,6 +202,8 @@ namespace GrowingStreet
                 {
                     portraitLock=true;
                     SetLightingPreset(MaadiTimeOfDay.Afternoon,0);
+                    // Advance beyond the eyelid transition on the fixed capture clock.
+                    for(int j=0;j<9;j++) yield return frame;
                     foreach(bool far in new[]{false,true})
                     {
                         string label=far?"GrandmaFar":"Grandma";

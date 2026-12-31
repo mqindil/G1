@@ -191,7 +191,7 @@ namespace GrowingStreet
             Quaternion carryAngle=Quaternion.Inverse(hero.rotation)*hand.rotation;
             var scaledTip=Vector3.Scale(ScoopTip,held.localScale);
             int count=liquid?flecks.Length:soil?soilLaunch.Length:pod?0:1;
-            Material tint=Paint(liquid?"A2DFEC":soil?"A37851":"B97755");
+            Material tint=Paint(liquid?"A2DFEC":soil?(onMission?"775033":"A37851"):"B97755");
             for(int i=0;i<count;i++) flecks[i].GetComponent<Renderer>().sharedMaterial=tint;
             float duration=liquid?1.73f:soil?1.33f:1.22f;
             bool sounded=false;
@@ -284,10 +284,12 @@ namespace GrowingStreet
                         if(t<=0 || !dirt.gameObject.activeSelf) soilLaunch[i]=tip;
                         dirt.gameObject.SetActive(t>0 && t<1);
                         dirt.localScale=Vector3.one*((.034f+.013f*(i%3))*(1-t*t));
+                        if(onMission)
+                            dirt.localScale=Vector3.Scale(dirt.localScale,new Vector3(.74f+.11f*(i%3),.53f+.12f*(i%2),.72f));
                         var end=center+hero.right*((i%2==0?-1:1)*(.17f+i*.021f))+hero.forward*(.11f-.031f*i);
                         if(onMission && action==Act.Cover)
                             end=center+hero.right*(.046f+.015f*(i%4))-hero.forward*(.086f-.016f*i);
-                        dirt.position=Vector3.Lerp(soilLaunch[i],end,t)+Vector3.up*(4*t*(1-t)*(.1f+.032f*(i%4)));
+                        dirt.position=Vector3.Lerp(onMission?soilLaunch[i]:tip,end,t)+Vector3.up*(4*t*(1-t)*(.1f+.032f*(i%4)));
                     }
                 }
                 else if(pod)
