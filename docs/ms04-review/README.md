@@ -1,6 +1,6 @@
 # MS-04 review
 
-[Current matched comparisons — batch 2](batch-02/README.md)
+[Current matched comparisons · batch 3](batch-03/README.md) · [Approved plaster and scarf colors · batch 2](batch-02/README.md)
 
 ## Archived batch 1 — changes requested
 

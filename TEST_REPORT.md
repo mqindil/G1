@@ -1,10 +1,12 @@
 # Verification ledger
 
-**MS-03 / VP-03 · GATE-03 open** · [Art review, captures, APX-02 and phone instructions](docs/ms-03.md) · [PR 3](https://github.com/mqindil/G1/pull/3)
+**MS-04 · batch 3 · open** · [Draft PR 4](https://github.com/mqindil/G1/pull/4) · [Unity stills, checked scope and APX counters](docs/ms04-review/batch-03/README.md)
 
-The owner approved MS-02. [PR 2](https://github.com/mqindil/G1/pull/2) merged into `feature/zar3a-ms01` at `6547708`. Continue only the acceptance review on `feature/zar3a-ms03`. Wait for the four visual approvals and the ten-minute Android results before any later milestone.
+MS-03 art was approved and [PR 3](https://github.com/mqindil/G1/pull/3) merged. Continue on `feature/zar3a-ms04` with Day 1. The bilingual reader uses Android device voices. Device narration and the complete C01–C02 flow still need verification. Keep PR 4 unmerged and MS-04 open pending review of the owner's phone test report.
 
 ## Previous milestones
+
+[MS-03 art review, captures and phone instructions](docs/ms-03.md)
 
 **PR 2 review** [Stills, digit checks and the 27 earlier visual flags](docs/ms-02-review.md). The prior stair video belongs to the earlier source revision.
 
