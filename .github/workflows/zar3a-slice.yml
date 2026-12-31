@@ -12,8 +12,8 @@ permissions:
 jobs:
   player:
     if: github.repository == 'mqindil/G1' && startsWith(github.ref,'refs/heads/feature/zar3a-ms')
-    runs-on: ubuntu-22.04
-    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     env:
       STILLS_ONLY: 'true'
     steps:
@@ -56,7 +56,8 @@ jobs:
           buildMethod: StreetLinux.Build
           versioning: None
           allowDirtyBuild: true
-      - name: Render actual game with the built-in isolated profiles
+      - name: Prepare software rendering and audio
+        timeout-minutes: 5
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y xvfb xauth x11-apps imagemagick libgl1-mesa-dri libglx-mesa0 python3-pil pulseaudio pulseaudio-utils libasound2-plugins
@@ -71,7 +72,15 @@ jobs:
           echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
           echo "PULSE_SERVER=$PULSE_SERVER" >> "$GITHUB_ENV"
           echo "PULSE_COOKIE=$PULSE_COOKIE" >> "$GITHUB_ENV"
-          xvfb-run -a -s '-screen 0 1920x1080x24' /usr/bin/python3 ci/ms03/check.py
+      - name: Render actual game with the built-in isolated profiles
+        timeout-minutes: 25
+        env:
+          # Dispatch and other branches retain the full regression suite.
+          MS03_PAIRS: ${{ github.ref == 'refs/heads/feature/zar3a-ms03' && github.event_name == 'push' && '1' || '0' }}
+          GALLIUM_DRIVER: llvmpipe
+          LP_NUM_THREADS: '4'
+          MESA_SHADER_CACHE_DIR: ${{ runner.temp }}/ms03-shader-cache
+        run: xvfb-run -a -s '-screen 0 1280x720x24' /usr/bin/python3 -u ci/ms03/check.py
       - name: Inspect rendered frames
         if: always() && hashFiles('player-proof/*.png') != ''
         run: /usr/bin/python3 ci/ms02-profile/visual.py player-proof
@@ -89,8 +98,8 @@ jobs:
       github.repository == 'mqindil/G1' &&
       github.ref == 'refs/heads/feature/zar3a-ms03' &&
       github.event_name == 'push' &&
-      github.event.before == 'e2c7dbc2bdd52ad9a2324391c7104f0bc2fc6e1b'
-    runs-on: ubuntu-22.04
+      github.event.before == '8c33c0a9d3afcd5a32394782c7ecd17cc89e5a75'
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write

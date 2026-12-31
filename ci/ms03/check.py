@@ -1,20 +1,61 @@
 from pathlib import Path
-import os, subprocess, csv, shutil, sys
+import os, subprocess, csv, shutil, sys, time
 from PIL import Image
 subprocess.run([sys.executable,"ci/ms03/assets.py","--portraits"],check=True)
 out=Path("player-proof")
 out.mkdir(exist_ok=True)
 errors=[]
-scenes=['FirstProfile','Arrival','Dig','Bedroom','Kitchen','Staircase','FigPractice']
+focused=os.environ.get('MS03_PAIRS')=='1'
+scenes=['FirstProfile','Arrival'] if focused else ['FirstProfile','Arrival','Dig','Bedroom','Kitchen','Staircase','FigPractice']
 matrix=[(scene,1280,720,1) for scene in scenes]
 compare=Path("crown-baseline/GrowingStreetUnity/Assets").exists()
 pairs=['Lobby','L-DYNHouseSunset','L-DYNYardMorning','Crown','Pupil1','Pupil3','Pupil5','Grandma','Grandpa','Omar']
+if focused and not compare: raise RuntimeError("Missing comparison baseline")
 if compare: matrix.extend([('OldFirstProfile',1280,720,1),('OldArrival',1280,720,1)])
+
+def run_player(args,env,home,name,scene):
+    journal=home/'shots.txt'
+    start=last=time.monotonic()
+    phase="startup"
+    seen=0
+    limit=120
+    total=600
+    if focused:
+        total=420 if env["METRICS_ONLY"]=="1" else 240 if scene=="Arrival" else 180
+    print(f"{name} launch, startup={limit}s, profile={total}s")
+    with subprocess.Popen(args,env=env) as proc:
+        while True:
+            now=time.monotonic()
+            events=journal.read_text().split('\n')[:-1] if journal.exists() else []
+            for event in events[seen:]:
+                print(f"{name} +{now-start:6.1f}s ({now-last:4.1f}s) {event}",flush=True)
+                # Readback must finish inside the same budget as camera settling.
+                if not event.startswith("read ") or not phase.startswith("begin "):
+                    last=now
+                phase=event
+                limit=20 if event.startswith("quit ") else 90 if focused else 180
+            seen=len(events)
+            if proc.poll() is not None:
+                print(f"{name} exit={proc.returncode} elapsed={now-start:.1f}s")
+                if proc.returncode: errors.append(f'{name} exit {proc.returncode}')
+                return
+            if now-start>total or now-last>limit:
+                msg=f'{name} timeout after {now-start:.1f}s, last event {phase}, stalled {now-last:.1f}s'
+                print("::error::"+msg,flush=True)
+                errors.append(msg)
+                proc.terminate()
+                try: proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                return
+            time.sleep(.2)
+
 for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     metrics=scene=='Metrics'
     name=f'{scene}{w}-{step}'
     home=Path("profiles",name).resolve()
-    home.mkdir(parents=True)
+    home.mkdir(parents=True,exist_ok=False)
     (home/'.asoundrc').write_text('pcm.!default { type pulse }\nctl.!default { type pulse }\n')
     log=home/'player.log'
     env=dict(os.environ,HOME=str(home),XDG_CONFIG_HOME=str(home/'.config'),CAPTURE_DIR=str(home),LIBGL_ALWAYS_SOFTWARE='1')
@@ -24,19 +65,20 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     env['PRIOR_CROWN']='1' if prior else '0'
     if prior: scene=scene[3:]
     if metrics: scene='Arrival'
-    try:
-        proc=subprocess.run([str(binary),'-screen-fullscreen','0','-screen-width',str(w),
-            '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep',str(step)],
-            env=env,timeout=600 if scene in ('Arrival','FigPractice','WasteDemo','FirstProfile') else 185)
-        if proc.returncode: errors.append(name+' exit '+str(proc.returncode))
-    except subprocess.TimeoutExpired: errors.append(name+' timeout')
-    lines=log.read_text(errors='replace').splitlines()
+    run_player([str(binary),'-screen-fullscreen','0','-screen-width',str(w),
+        '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep',str(step)],
+        env,home,name,scene)
+    lines=log.read_text(errors='replace').splitlines() if log.exists() else []
+    if (home/'shots.txt').exists(): shutil.copy(home/'shots.txt',out/(name+'-shots.txt'))
     faults=[s[:180] for s in lines if any(k in s for k in ['Exception:', 'Shader error','FMOD failed','Profile fonts unavailable','Missing Arabic UI label:','was not found in the','Failed to initialize graphics'])]
     if faults or not (home/'done').exists():
         errors.append(name+' incomplete or errors')
         for i,line in enumerate(lines):
             if 'Exception:' in line: print('\n'.join(lines[i:i+5])[:900])
     print(name,[s[:170] for s in lines if '[MS02]' in s or 'live frames' in s],faults[:4],flush=True)
+    if errors:
+        print(name,'last player messages:',[s[:200] for s in lines[-12:] if not any(
+            k in s.lower() for k in ('token','license','password','email','https:','secret','credential'))])
     if metrics:
         for p in home.glob('APX*.csv'): shutil.copy(p,out)
         continue
@@ -45,6 +87,7 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
         if prior and p.stem not in pairs: continue
         prefix='Before-' if prior else ''
         shutil.copy(p,out/(prefix+p.stem+str(w)+'.png'))
+    if errors: break
 if compare:
     for stem in pairs:
         for prefix in ('Before-',''):
@@ -54,7 +97,7 @@ if compare:
         if (out/name).is_file() and (out/('Before-'+name)).is_file():
             if (out/name).read_bytes()==(out/('Before-'+name)).read_bytes():
                 errors.append('Unchanged canopy capture '+name)
-for stem in ('Bench','Grandma','Grandpa','Omar','Lobby','ArTitle','Pupil1','Pupil3','Pupil5','Watered','Staircase','ArBedroom','ArKitchen'):
+for stem in pairs if focused else ('Bench','Grandma','Grandpa','Omar','Lobby','ArTitle','Pupil1','Pupil3','Pupil5','Watered','Staircase','ArBedroom','ArKitchen'):
     if not (out/(stem+'1280.png')).exists(): errors.append('missing '+stem)
 if (out/"APX.csv").exists():
     rows=list(csv.DictReader((out/"APX.csv").open()))

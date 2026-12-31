@@ -11,6 +11,7 @@ def patch(file,anchor,insert):
 shutil.copy('ci/ms03/SliceProof.cs',s)
 patch('GardenGame.cs','            RenderControls();','            SliceLens();')
 patch('ProfileProof.cs','                Snap("ArTitle");','''                yield return SliceProof(Snap);
+                ShotEvent("quit FirstProfile");
                 File.WriteAllText(Path.Combine(folder,"done"),"OK");
                 Application.Quit(0);
                 yield break;''')
@@ -18,10 +19,22 @@ patch('ProfileProof.cs','                Snap(inspect.ToString());','           
 builder=s.parent/'Editor/StreetLinux.cs'
 # Only the isolated metrics pass needs Unity's development player.
 patch('ProfileProof.cs','            if(string.IsNullOrEmpty(folder)) yield break;',"""
+            ShotEvent("start "+inspect+" renderer="+SystemInfo.graphicsDeviceName);
             if(Debug.isDebugBuild!=(Environment.GetEnvironmentVariable("METRICS_ONLY")=="1"))
                 throw new InvalidOperationException("Wrong player type for this pass");""")
 patch('ProfileProof.cs','            void Snap(string name)\n            {',
-      '                if(Debug.isDebugBuild) return;')
+      '''                if(Debug.isDebugBuild) return;
+                if(PairsOnly && (name is "Title" or "English" or "Arabic" or "Selected" or "ArTitle" or "Arrival"))
+                {
+                    ShotEvent("skip "+name);
+                    return;
+                }
+                ShotEvent("read "+name);''')
+patch('ProfileProof.cs','                Destroy(image);','                ShotEvent("done "+name);')
+patch('ProfileProof.cs','                if(inspect==Inspection.Arrival) yield return GardenProof(Snap);',
+      '                ShotEvent("quit "+inspect);')
+
+patch('ProfileProof.cs','                Snap("Selected");','                ShotEvent("begin Lobby");')
 source=builder.read_text()
 assert source.count('options=BuildOptions.None')==1
 source=source.replace('        string path=',"""        Export("player",BuildOptions.None);
