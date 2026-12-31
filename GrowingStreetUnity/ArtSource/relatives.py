@@ -36,10 +36,15 @@ class Relative(Pupil):
                 ('29595b',[(.002,.002,-.142),(.089,.114,-.096),(.102,.143,-.036),(.103,.145,-.017)]),
                 ('428588',[(.103,.145,-.017),(.102,.141,.006),(.098,.133,.034),(.094,.124,.047)]),
                 ('7ab4a4',[(.094,.124,.047),(.090,.119,.056),(.085,.112,.061)]),
-                ('efcf8c',[(.085,.112,.061),(.082,.108,.064),(.077,.100,.065),(.076,.098,.063)])]
+                ('efcf8c',[(.085,.112,.061),(.082,.108,.064),(.077,.100,.065),(.076,.098,.063)]),
+                # Turn the lining back inside the opening at the cheeks.
+                ('29595b',[(.076,.098,.063),(.075,.098,.038),(.071,.096,.017)])]
             for col,rings in bands:
                 def shawl(j,u,t):
                     rx,ry,z=rings[j]
+                    # Leave clearance at ear height only on the outer fold.
+                    if -.036 <= z <= .006:
+                        rx+=.0038*sin(t)**12
                     self.vertex(vec(rx*sin(t),.086+ry*cos(t),z+.019*cos(t)**2),
                                 HEAD,dye(col,.91+.09*cos(5*t)))
                 self.grid(len(rings),20 if self.far else 36,shawl,flip=True)
