@@ -730,6 +730,10 @@ namespace GrowingStreet
             Box(room,"Bedroom partition",0,1.382f,2.47f,.116f,2.764f,4.16f,cream,true,true);
             foreach(int side in new[]{-1,1})
             {
+                // Narrow painted dado edge stays flush to the partition.
+                // Decorative only; the existing wall still owns collision.
+                Box(room,"Upper skirting",side*.067f,.084f,2.47f,.018f,.168f,4.16f,"D2B797");
+                Box(room,"Upper skirting",side*.078f,.176f,2.47f,.016f,.025f,4.16f,"E2CBB0");
                 float x=1.98f*side;
                 var bay=Group(room,side<0?"Brothers":"Grandparents",new(x,0,0));
                 foreach(int j in new[]{-1,1})

@@ -52,7 +52,20 @@ Shader "GrowingStreet/Trim"
                 if(i.ink.a>.85)
                     ink*=.68+.52*SAMPLE_TEXTURE2D(_Stone,sampler_Stone,i.uv).r;
                 else if(i.ink.a>.5)
-                    ink*=.91+.18*SAMPLE_TEXTURE2D(_Wall,sampler_Wall,planar*.64).r;
+                {
+                    half lime=SAMPLE_TEXTURE2D(_Wall,sampler_Wall,planar*.64).r;
+                    if(i.ink.a>.73)
+                    {
+                        half grain=SAMPLE_TEXTURE2D(_Wall,sampler_Wall,planar*2.15).r;
+                        // Subtle limewash and damp-foot patina, with darker
+                        // colour close to the upper deck and below its coping.
+                        half lower=1-smoothstep(.02,.28,abs(i.w.y-2.915));
+                        half upper=1-smoothstep(.02,.20,abs(i.w.y-5.679));
+                        half mottled=.83+.24*lime+.10*grain;
+                        ink*=mottled*(1-(.10*lower+.07*upper)*(.65+.35*grain));
+                    }
+                    else ink*=.91+.18*lime;
+                }
                 else if(i.ink.a>.27)
                 {
                     half grain=SAMPLE_TEXTURE2D(_Wood,sampler_Wood,planar*float2(.65,1.1)).r;

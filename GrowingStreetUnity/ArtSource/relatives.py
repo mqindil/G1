@@ -30,12 +30,18 @@ class Relative(Pupil):
         n=self.n
         if self.teta:
             # Wrap around the face opening, sweeping into a soft knot below the chin.
-            for r,col in [(0,'29595b'),(1,'428588'),(2,'7ab4a4'),(3,'efcf8c')]:
-                def shawl(j,u,a):
-                    t=pi*2*u
-                    rx,ry,z=[(.002,.002,-.142),(.091,.117,-.096),(.107,.145,-.017),(.097,.125,.047),(.085,.113,.061),(.076,.098,.063)][j+r]
-                    self.vertex(vec(rx*sin(t),.086+ry*cos(t),z+.019*cos(t)**2),HEAD,dye(col,.91+.09*cos(5*t)))
-                self.grid(3 if r==0 else 2,16 if self.far else 26,lambda j,u,a:shawl(j+(1 if r else 0),u,a),flip=True)
+            # One continuous scarf surface, rounded at the turn of the
+            # cloth. Keep the crown height and face opening of the approved rig.
+            rings=[
+                (.002,.002,-.142,'29595b'),(.088,.114,-.096,'326568'),
+                (.101,.145,-.022,'428588'),(.101,.140,.009,'4a9090'),
+                (.095,.128,.040,'579a96'),(.086,.114,.056,'7ab4a4'),
+                (.080,.105,.061,'a6c5a6'),(.076,.098,.063,'efcf8c')]
+            def shawl(j,u,a):
+                rx,ry,z,col=rings[j]
+                t=pi*2*u
+                self.vertex(vec(rx*sin(t),.086+ry*cos(t),z+.019*cos(t)**2),HEAD,dye(col,.95+.05*cos(5*t)))
+            self.grid(len(rings),16 if self.far else 26,shawl,flip=True)
             for s in (-1,1):
                 self.oval(HEAD,'75645a',(.034*s,.155,.056),(.036,.016,.016),n,5,-s*.39)
             return
@@ -86,7 +92,7 @@ class Relative(Pupil):
             self.loft(CHEST,ink,[(1.142,.116,.09),(1.154,.079,.086),(1.19,.061,.06),(1.193,.053,.054)],n)
 
         if self.teta:
-            self.loft(CHEST,'407e7e',[(1.015,.032,.031,.116),(1.095,.165,.121,.017),(1.145,.186,.128),(1.211,.106,.113,-.006),(1.262,.091,.092,-.012)],n*2,folds=.047)
+            self.loft(CHEST,'407e7e',[(1.015,.032,.031,.116),(1.095,.160,.117,.017),(1.145,.177,.121),(1.180,.142,.116,-.002),(1.211,.104,.110,-.006),(1.262,.091,.092,-.012)],n*2,folds=.047)
             for side in (-1,1):
                 self.cord(CHEST,'f7e7bd',[(.018*side,1.06,.15),(.078*side,1.106,.139),(.121*side,1.138,.106),(.136*side,1.161,.058)],.005,5)
                 for k in range(6):
