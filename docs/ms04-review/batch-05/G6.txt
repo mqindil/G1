@@ -1,0 +1,218 @@
+start Onboarding renderer=llvmpipe (LLVM 20.1.2, 256 bits) frame=0 t=2.49
+day G6-Door guide=1 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-8.18, 2.94, -7.74) aim=(-8.18, 2.94, -7.74) stair=0/6 frame=7 t=4.19
+read G6-Envelope frame=7 t=4.19
+done G6-Envelope frame=7 t=4.29
+day G6-Door guide=2 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-8.18, 2.95, -7.95) aim=(-8.18, 0.02, -9.54) stair=0/6 frame=9 t=4.37
+read G6-Reply frame=9 t=4.37
+done G6-Reply frame=9 t=4.47
+day G6-Door guide=3 sorted=0 plan=0 Inventory busy=False None:0  Hand hero=(-8.18, 2.95, -7.95) aim=(-8.18, 0.02, -9.54) stair=0/6 frame=10 t=4.48
+day G6-Door guide=4 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-8.18, 2.95, -7.95) aim=(-8.18, 0.02, -9.54) stair=0/6 frame=11 t=4.55
+day G6-Door guide=5 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-8.18, 2.95, -7.95) aim=(-8.18, 0.02, -9.54) stair=0/6 frame=12 t=4.73
+day G6-Door guide=6 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-8.18, 2.95, -7.95) aim=(-8.18, 0.02, -9.54) stair=0/6 frame=13 t=4.80
+day G6-Door guide=7 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-8.18, 2.95, -7.95) aim=(-8.18, 0.02, -9.54) stair=0/6 frame=14 t=4.86
+day G6-Door guide=7 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-5.04, 2.51, -11.27) aim=(-8.76, 0.02, -11.19) stair=3/6 frame=72 t=8.25
+day G6-Door guide=7 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-8.82, 0.06, -10.32) aim=(-8.76, 0.02, -9.22) stair=4/6 frame=137 t=11.78
+read G6-AtDoor frame=158 t=12.65
+done G6-AtDoor frame=158 t=12.73
+day G6-Door guide=7 sorted=0 plan=0 Play busy=True None:0  Hand hero=(-6.08, 0.06, -8.61) aim=(-6.20, 0.02, -7.84) stair=6/6 frame=159 t=12.73
+day G6-Garden guide=8 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-6.08, 0.06, -8.61) aim=(-6.20, 0.02, -7.84) stair=6/6 frame=168 t=13.11
+day G6-Garden guide=9 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-6.08, 0.06, -8.61) aim=(-6.20, 0.02, -7.84) stair=6/6 frame=169 t=13.15
+day G6-Garden guide=10 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-6.08, 0.06, -8.61) aim=(-6.20, 0.02, -7.84) stair=6/6 frame=170 t=13.25
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-6.08, 0.06, -8.61) aim=(-6.20, 0.02, -7.84) stair=6/6 frame=171 t=13.35
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-3.92, 0.06, -1.51) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=202 t=16.14
+read G6-AtGarden frame=212 t=17.17
+done G6-AtGarden frame=212 t=17.32
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=True None:0  Hand hero=(-3.01, 0.06, 0.85) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=213 t=17.32
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=True None:0 0 Hand hero=(-3.01, 0.06, 0.85) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=260 t=20.58
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=True None:0 0 Hand hero=(-3.01, 0.06, 0.85) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=267 t=20.82
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=True None:0 0 Hand hero=(-3.01, 0.06, 0.85) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=332 t=23.05
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=True None:0 1 Grabber hero=(-3.01, 0.06, 0.85) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=336 t=23.19
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=True None:0 2 Grabber hero=(-3.01, 0.06, 0.85) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=392 t=26.76
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=True None:0 2 Grabber hero=(-3.01, 0.06, 0.85) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=397 t=27.00
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=True None:0 2 Grabber hero=(-3.01, 0.06, 0.85) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=462 t=29.76
+day G6-Garden guide=11 sorted=0 plan=0 Play busy=True None:0  Hand hero=(-3.01, 0.06, 0.85) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=464 t=29.84
+day G6-CleanKit guide=11 sorted=0 plan=0 Play busy=False None:0  Hand hero=(-3.01, 0.06, 0.85) aim=(-2.75, 0.08, 1.50) stair=6/6 frame=481 t=30.54
+read G6-AtCleanKit frame=507 t=32.87
+done G6-AtCleanKit frame=507 t=32.99
+day G6-CleanKit guide=11 sorted=0 plan=0 Play busy=True None:0  Hand hero=(-4.84, 0.06, 5.21) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=508 t=32.99
+day G6-Pickup guide=11 sorted=0 plan=0 Play busy=False None:0  Grabber hero=(-4.84, 0.06, 5.21) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=521 t=34.01
+day G6-Pickup guide=11 sorted=0 plan=0 Play busy=False None:0  Grabber hero=(-3.80, 0.06, 5.05) aim=(-2.50, 0.08, 4.50) stair=6/6 frame=527 t=34.60
+read G6-AtPickup frame=528 t=34.70
+done G6-AtPickup frame=528 t=34.85
+day G6-Pickup guide=11 sorted=0 plan=0 Play busy=True None:0  Grabber hero=(-3.47, 0.06, 4.92) aim=(-2.50, 0.08, 4.50) stair=6/6 frame=529 t=34.86
+day G6-Sort guide=11 sorted=0 plan=0 Play busy=False None:0  Grabber hero=(-3.42, 0.06, 4.90) aim=(-2.50, 0.08, 4.50) stair=6/6 frame=547 t=36.44
+read G6-AtSort frame=547 t=36.44
+done G6-AtSort frame=547 t=36.59
+day G6-Sort guide=11 sorted=0 plan=0 Sorting busy=False None:0  Grabber hero=(-3.42, 0.06, 4.90) aim=(-2.50, 0.08, 4.50) stair=6/6 frame=548 t=36.59
+read G6-Sort frame=548 t=36.59
+done G6-Sort frame=548 t=36.73
+day G6-Sort guide=11 sorted=0 plan=0 Play busy=True None:0  Grabber hero=(-3.42, 0.06, 4.90) aim=(-2.50, 0.08, 4.50) stair=6/6 frame=549 t=36.73
+day G6-Pickup guide=11 sorted=8 plan=0 Play busy=False None:0  Grabber hero=(-3.42, 0.06, 4.90) aim=(-2.50, 0.08, 4.50) stair=6/6 frame=560 t=37.81
+day G6-Pickup guide=11 sorted=8 plan=0 Play busy=True None:0  Grabber hero=(-3.24, 0.06, 4.44) aim=(-3.00, 0.08, 3.50) stair=6/6 frame=564 t=38.14
+day G6-Sort guide=11 sorted=8 plan=0 Play busy=False None:0  Grabber hero=(-3.22, 0.06, 4.39) aim=(-3.00, 0.08, 3.50) stair=6/6 frame=582 t=39.53
+day G6-Sort guide=11 sorted=8 plan=0 Sorting busy=False None:0  Grabber hero=(-3.08, 0.06, 4.94) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=588 t=39.96
+day G6-Sort guide=11 sorted=8 plan=0 Play busy=True None:0  Grabber hero=(-3.08, 0.06, 4.94) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=589 t=40.04
+day G6-Sort guide=11 sorted=8 plan=0 Play busy=True None:0  Grabber hero=(-3.08, 0.06, 4.94) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=592 t=40.26
+day G6-Pickup guide=11 sorted=9 plan=0 Play busy=False None:0  Grabber hero=(-3.08, 0.06, 4.94) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=600 t=40.82
+day G6-Pickup guide=11 sorted=9 plan=0 Play busy=True None:0  Grabber hero=(-0.20, 0.06, 5.45) aim=(0.00, 0.08, 5.50) stair=6/6 frame=617 t=42.31
+day G6-Sort guide=11 sorted=9 plan=0 Play busy=False None:0  Grabber hero=(-0.16, 0.06, 5.40) aim=(0.00, 0.08, 5.50) stair=6/6 frame=635 t=43.93
+day G6-Sort guide=11 sorted=9 plan=0 Sorting busy=False None:0  Grabber hero=(-2.39, 0.06, 5.63) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=648 t=44.98
+day G6-Sort guide=11 sorted=9 plan=0 Play busy=True None:0  Grabber hero=(-2.39, 0.06, 5.63) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=649 t=45.05
+day G6-Sort guide=11 sorted=9 plan=0 Play busy=True None:0  Grabber hero=(-2.39, 0.06, 5.63) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=657 t=45.58
+day G6-Pickup guide=11 sorted=11 plan=0 Play busy=False None:0  Grabber hero=(-2.39, 0.06, 5.63) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=660 t=45.77
+day G6-Pickup guide=11 sorted=11 plan=0 Play busy=True None:0  Grabber hero=(-0.79, 0.06, 2.76) aim=(0.25, 0.08, 2.75) stair=6/6 frame=679 t=47.87
+day G6-Sort guide=11 sorted=11 plan=0 Play busy=False None:0  Grabber hero=(-0.73, 0.06, 2.77) aim=(0.25, 0.08, 2.75) stair=6/6 frame=697 t=49.57
+day G6-Sort guide=11 sorted=11 plan=0 Sorting busy=False None:0  Grabber hero=(-3.00, 0.06, 4.85) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=715 t=51.13
+day G6-Sort guide=11 sorted=11 plan=0 Play busy=True None:0  Grabber hero=(-3.00, 0.06, 4.85) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=716 t=51.22
+day G6-Sort guide=11 sorted=11 plan=0 Play busy=True None:0  Grabber hero=(-3.00, 0.06, 4.85) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=722 t=51.65
+day G6-Pickup guide=11 sorted=27 plan=0 Play busy=False None:0  Grabber hero=(-3.00, 0.06, 4.85) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=727 t=52.02
+day G6-Pickup guide=11 sorted=27 plan=0 Play busy=True None:0  Grabber hero=(2.25, 0.06, 4.38) aim=(3.00, 0.08, 4.00) stair=6/6 frame=756 t=54.59
+day G6-Sort guide=11 sorted=27 plan=0 Play busy=False None:0  Grabber hero=(2.26, 0.06, 4.37) aim=(3.00, 0.08, 4.00) stair=6/6 frame=774 t=56.09
+day G6-Sort guide=11 sorted=27 plan=0 Play busy=False None:0  Grabber hero=(0.08, 0.06, 5.36) aim=(-0.50, 0.08, 5.50) stair=6/6 frame=787 t=57.16
+day G6-Sort guide=11 sorted=27 plan=0 Sorting busy=False None:0  Grabber hero=(-2.37, 0.06, 5.70) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=800 t=58.24
+day G6-Sort guide=11 sorted=27 plan=0 Play busy=True None:0  Grabber hero=(-2.37, 0.06, 5.70) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=801 t=58.32
+day G6-Pool guide=11 sorted=31 plan=0 Play busy=False None:0  Hand hero=(-2.37, 0.06, 5.70) aim=(-3.25, 0.08, 5.75) stair=6/6 frame=812 t=59.09
+read G6-AtPool frame=837 t=61.46
+done G6-AtPool frame=837 t=61.61
+day G6-Pool guide=11 sorted=31 plan=0 Play busy=True Drain:0  Hand hero=(0.34, 0.06, 4.08) aim=(0.25, 0.08, 3.75) stair=6/6 frame=838 t=61.62
+read G6-Drain frame=840 t=61.73
+done G6-Drain frame=840 t=61.83
+day G6-Pool guide=11 sorted=31 plan=0 Play busy=True None:0  Hand hero=(0.34, 0.06, 4.08) aim=(0.25, 0.08, 3.75) stair=6/6 frame=841 t=61.83
+day G6-Pool guide=11 sorted=31 plan=0 Play busy=True None:0  Hand hero=(0.34, 0.06, 4.08) aim=(0.25, 0.08, 3.75) stair=6/6 frame=852 t=62.77
+day G6-Pool guide=11 sorted=31 plan=0 Play busy=True None:0 0 Hand hero=(0.34, 0.06, 4.08) aim=(0.25, 0.08, 3.75) stair=6/6 frame=859 t=63.35
+day G6-Pool guide=11 sorted=31 plan=0 Play busy=True None:0 1 Hand hero=(0.34, 0.06, 4.08) aim=(0.25, 0.08, 3.75) stair=6/6 frame=897 t=65.72
+day G6-Pool guide=11 sorted=31 plan=0 Play busy=True None:0 1 Hand hero=(0.34, 0.06, 4.08) aim=(0.25, 0.08, 3.75) stair=6/6 frame=917 t=67.69
+day G6-Pool guide=11 sorted=31 plan=0 Play busy=True None:0 2 Hand hero=(0.34, 0.06, 4.08) aim=(0.25, 0.08, 3.75) stair=6/6 frame=938 t=69.59
+day G6-Pump guide=11 sorted=31 plan=0 Decision busy=False None:0  Hand hero=(0.34, 0.06, 4.08) aim=(0.25, 0.08, 3.75) stair=6/6 frame=958 t=71.27
+day G6-Pump guide=11 sorted=31 plan=1 Play busy=False None:0  Hand hero=(0.34, 0.06, 4.08) aim=(0.25, 0.08, 3.75) stair=6/6 frame=960 t=72.25
+day G6-Pump guide=11 sorted=31 plan=1 Play busy=False None:0  Hand hero=(-0.70, 0.06, -1.02) aim=(-1.00, 0.08, -2.50) stair=6/6 frame=982 t=74.73
+read G6-AtPump frame=984 t=74.95
+done G6-AtPump frame=984 t=75.10
+day G6-Pump guide=11 sorted=31 plan=1 Play busy=True None:0  Hand hero=(-0.80, 0.06, -1.51) aim=(-1.00, 0.08, -2.50) stair=6/6 frame=985 t=75.10
+day G6-Pump guide=11 sorted=31 plan=3 Play busy=False None:0  Hand hero=(-0.80, 0.06, -1.51) aim=(-1.00, 0.08, -2.50) stair=6/6 frame=1004 t=77.12
+day G6-Pump guide=11 sorted=31 plan=3 Play busy=False None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1047 t=81.64
+day G6-Pump guide=11 sorted=31 plan=3 Play busy=False None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1112 t=88.80
+day G6-Pump guide=11 sorted=31 plan=3 Play busy=True None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1139 t=91.79
+read G6-Grandpa frame=1169 t=94.38
+done G6-Grandpa frame=1169 t=94.51
+day G6-Pump guide=11 sorted=31 plan=3 Play busy=True None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1177 t=95.11
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1200 t=97.03
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1242 t=99.07
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1307 t=101.24
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1372 t=103.40
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1437 t=105.63
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1502 t=108.08
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1567 t=110.60
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=False None:0  Hand hero=(0.18, 0.06, 3.48) aim=(0.25, 0.08, 3.75) stair=6/6 frame=1586 t=111.38
+read G6-AtPlantKit frame=1608 t=113.26
+done G6-AtPlantKit frame=1608 t=113.36
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True Saeed:0  Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1609 t=113.37
+read G6-Saeed frame=1611 t=113.51
+done G6-Saeed frame=1611 t=113.61
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True Omar:0  Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1612 t=113.62
+read G6-Omar frame=1614 t=113.75
+done G6-Omar frame=1614 t=113.85
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0  Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1615 t=113.85
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0 0 Trowel hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1629 t=114.76
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0 0 Trowel hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1632 t=114.91
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0 1 Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1697 t=118.02
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0 2 Trowel hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1742 t=121.19
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True None:0 2 Trowel hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1762 t=122.48
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True Order:0  Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1787 t=124.04
+read G6-Order frame=1789 t=124.13
+done G6-Order frame=1789 t=124.22
+read G6-OrderHint frame=1790 t=124.22
+done G6-OrderHint frame=1790 t=124.30
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True Order:1  Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1791 t=124.31
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True Order:2  Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1794 t=124.44
+day G6-PlantKit guide=11 sorted=31 plan=0 Play busy=True Order:3  Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1797 t=124.57
+day G6-Dig guide=11 sorted=31 plan=0 Play busy=False None:4  Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1800 t=124.70
+day G6-Dig guide=11 sorted=31 plan=0 Inventory busy=False None:4  Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1801 t=124.77
+day G6-Dig guide=11 sorted=31 plan=0 Play busy=True None:4  Hand hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1802 t=124.85
+day G6-Dig guide=11 sorted=31 plan=0 Play busy=True None:4  Trowel hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1805 t=125.04
+day G6-Dig guide=11 sorted=31 plan=0 Play busy=False None:4  Trowel hero=(-4.58, 0.06, 5.48) aim=(-5.25, 0.08, 5.75) stair=6/6 frame=1808 t=125.24
+day G6-Dig guide=11 sorted=31 plan=0 Play busy=False None:4  Trowel hero=(-0.56, 0.06, 4.30) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1827 t=127.11
+read G6-AtDig frame=1835 t=127.93
+done G6-AtDig frame=1835 t=128.08
+day G6-Dig guide=11 sorted=31 plan=0 Play busy=True None:4  Trowel hero=(1.41, 0.06, 3.70) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1836 t=128.09
+day G6-Place guide=11 sorted=31 plan=0 Play busy=False None:4  Hand hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1860 t=130.14
+day G6-Place guide=11 sorted=31 plan=0 Inventory busy=False None:4  Hand hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1861 t=130.24
+day G6-Place guide=11 sorted=31 plan=0 Play busy=True None:4  Hand hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1862 t=130.35
+day G6-Place guide=11 sorted=31 plan=0 Play busy=True None:4  Sapling hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1865 t=130.64
+day G6-Place guide=11 sorted=31 plan=0 Play busy=False None:4  Sapling hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1868 t=130.93
+read G6-AtPlace frame=1868 t=130.93
+done G6-AtPlace frame=1868 t=131.08
+day G6-Place guide=11 sorted=31 plan=0 Play busy=True None:4  Sapling hero=(1.49, 0.06, 3.81) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1869 t=131.08
+day G6-Place guide=11 sorted=31 plan=0 Play busy=True None:4  Sapling hero=(1.52, 0.06, 3.84) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1892 t=133.12
+day G6-Cover guide=11 sorted=31 plan=0 Play busy=False None:4  Hand hero=(1.52, 0.06, 3.84) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1897 t=133.55
+day G6-Cover guide=11 sorted=31 plan=0 Inventory busy=False None:4  Hand hero=(1.52, 0.06, 3.84) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1898 t=133.65
+day G6-Cover guide=11 sorted=31 plan=0 Play busy=True None:4  Hand hero=(1.52, 0.06, 3.84) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1899 t=133.76
+day G6-Cover guide=11 sorted=31 plan=0 Play busy=True None:4  Trowel hero=(1.52, 0.06, 3.84) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1902 t=134.05
+day G6-Cover guide=11 sorted=31 plan=0 Play busy=False None:4  Trowel hero=(1.52, 0.06, 3.84) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1905 t=134.34
+read G6-AtCover frame=1905 t=134.34
+done G6-AtCover frame=1905 t=134.48
+day G6-Cover guide=11 sorted=31 plan=0 Play busy=True None:4  Trowel hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1906 t=134.49
+day G6-Cover guide=11 sorted=31 plan=0 Play busy=True Seeds:0  Trowel hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1930 t=136.54
+read G6-Seeds frame=1932 t=136.63
+done G6-Seeds frame=1932 t=136.72
+day G6-Cover guide=11 sorted=31 plan=0 Play busy=True Seeds:1  Trowel hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1933 t=136.72
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=True None:2 0 Can hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1936 t=136.87
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=True None:2 0 Can hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1957 t=138.12
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=True None:2 1 Can hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=1990 t=140.09
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=True None:2 1 Can hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2022 t=142.31
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=True None:2 2 Hand hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2043 t=143.72
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2071 t=145.64
+day G6-Fill guide=11 sorted=31 plan=0 Inventory busy=False None:2  Hand hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2072 t=145.74
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=True None:2  Hand hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2073 t=145.85
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=True None:2  Can hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2076 t=146.14
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=False None:2  Can hero=(1.45, 0.06, 3.75) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2079 t=146.44
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=False None:2  Can hero=(3.10, 0.06, 3.77) aim=(4.75, 0.08, 3.75) stair=6/6 frame=2087 t=147.19
+read G6-AtFill frame=2100 t=148.32
+done G6-AtFill frame=2100 t=148.45
+day G6-Fill guide=11 sorted=31 plan=0 Play busy=True None:2  Can hero=(5.03, 0.06, 2.75) aim=(5.00, 0.08, 2.50) stair=6/6 frame=2101 t=148.45
+day G6-Irrigate guide=11 sorted=31 plan=0 Play busy=False None:2  Can hero=(5.06, 0.06, 2.38) aim=(5.00, 0.08, 2.50) stair=6/6 frame=2128 t=150.72
+read G6-AtIrrigate frame=2151 t=152.51
+done G6-AtIrrigate frame=2151 t=152.64
+day G6-Irrigate guide=11 sorted=31 plan=0 Play busy=True None:2  Can hero=(2.33, 0.06, 3.72) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2152 t=152.65
+day G6-Irrigate guide=11 sorted=31 plan=0 Play busy=True Water:0  Can hero=(2.28, 0.06, 3.77) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2159 t=153.20
+read G6-Water frame=2161 t=153.29
+done G6-Water frame=2161 t=153.38
+day G6-Irrigate guide=11 sorted=31 plan=0 Play busy=True Water:1  Can hero=(2.28, 0.06, 3.77) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2162 t=153.38
+day G6-Irrigate guide=11 sorted=31 plan=0 Play busy=True Water:2  Can hero=(2.28, 0.06, 3.77) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2165 t=153.52
+day G6-Irrigate guide=11 sorted=31 plan=0 Play busy=True None:2  Can hero=(2.28, 0.06, 3.77) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2168 t=153.66
+day G6-Home guide=11 sorted=31 plan=0 Play busy=True None:2  Hand hero=(2.28, 0.06, 3.77) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2190 t=155.41
+day G6-Home guide=11 sorted=31 plan=0 Play busy=True None:2  Hand hero=(2.28, 0.06, 3.77) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2217 t=158.39
+day G6-Home guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(2.28, 0.06, 3.77) aim=(1.75, 0.08, 3.50) stair=6/6 frame=2249 t=162.03
+day G6-Home guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(-2.90, 0.06, -2.23) aim=(-6.25, 0.08, -6.25) stair=6/6 frame=2282 t=165.66
+read G6-AtHome frame=2299 t=167.14
+done G6-AtHome frame=2299 t=167.25
+day G6-Sleep guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(-5.66, 0.06, -5.54) aim=(-6.25, 0.08, -6.25) stair=6/6 frame=2300 t=167.26
+day G6-Sleep guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(-8.23, 0.06, -11.27) aim=(-3.64, 2.92, -11.19) stair=6/2 frame=2347 t=169.67
+day G6-Sleep guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(-4.85, 2.66, -11.21) aim=(-3.64, 2.92, -11.19) stair=6/2 frame=2412 t=173.08
+read G6-AtSleep frame=2464 t=176.08
+done G6-AtSleep frame=2464 t=176.18
+day G6-Sleep guide=11 sorted=31 plan=0 Play busy=True None:2  Hand hero=(-8.27, 2.95, -8.17) aim=(-8.18, 2.92, -7.66) stair=6/-1 frame=2465 t=176.18
+day G6-Sleep guide=11 sorted=31 plan=0 Play busy=True None:2  Hand hero=(-8.90, 2.96, -7.47) aim=(-8.18, 2.92, -7.66) stair=6/-1 frame=2477 t=176.77
+day G6-Visit guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(-8.18, 2.94, -7.74) aim=(-8.18, 2.92, -7.66) stair=6/-1 frame=2522 t=178.98
+day G6-Visit guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(-6.58, 2.95, -9.68) aim=(-3.64, 2.92, -9.54) stair=1/-1 frame=2542 t=180.30
+day G6-Visit guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(-6.42, 1.40, -11.24) aim=(-8.76, 0.02, -11.19) stair=3/-1 frame=2607 t=183.91
+day G6-Visit guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(-6.16, 0.06, -7.98) aim=(-6.20, 0.02, -7.84) stair=6/-1 frame=2672 t=187.20
+read G6-AtVisit frame=2726 t=192.04
+done G6-AtVisit frame=2726 t=192.19
+day G6-Visit guide=11 sorted=31 plan=0 Play busy=True None:2  Hand hero=(1.51, 0.06, 3.26) aim=(1.75, 0.08, 3.50) stair=7/-1 frame=2727 t=192.19
+day G6-Visit guide=11 sorted=31 plan=0 Play busy=True None:2  Can hero=(1.64, 0.06, 3.64) aim=(1.75, 0.08, 3.50) stair=7/-1 frame=2736 t=193.09
+day G6-Visit guide=11 sorted=31 plan=0 Play busy=True None:2  Can hero=(1.64, 0.06, 3.64) aim=(1.75, 0.08, 3.50) stair=7/-1 frame=2737 t=193.18
+read G6-Rocket frame=2768 t=196.04
+done G6-Rocket frame=2768 t=196.17
+read G6-Fava frame=2799 t=198.89
+done G6-Fava frame=2799 t=199.02
+day G6-Visit guide=11 sorted=31 plan=0 Play busy=True None:2  Can hero=(1.64, 0.06, 3.64) aim=(1.75, 0.08, 3.50) stair=7/-1 frame=2802 t=199.20
+day G6-Visit guide=11 sorted=31 plan=0 Play busy=True None:2  Can hero=(1.64, 0.06, 3.64) aim=(1.75, 0.08, 3.50) stair=7/-1 frame=2867 t=204.56
+read G6-Pods frame=2896 t=207.02
+done G6-Pods frame=2896 t=207.15
+day G6-Collection guide=11 sorted=31 plan=0 Play busy=True None:2  Hand hero=(1.64, 0.06, 3.64) aim=(1.75, 0.08, 3.50) stair=7/-1 frame=2911 t=208.34
+day G6-Collection guide=11 sorted=31 plan=0 Play busy=True None:2  Hand hero=(1.64, 0.06, 3.64) aim=(1.75, 0.08, 3.50) stair=7/-1 frame=2932 t=210.19
+day G6-Collection guide=11 sorted=31 plan=0 Play busy=False None:2  Hand hero=(1.64, 0.06, 3.64) aim=(1.75, 0.08, 3.50) stair=7/-1 frame=2938 t=210.73
+read G6-Complete frame=2938 t=210.73
+done G6-Complete frame=2938 t=210.87
+PASS connected G6-C01-C02 saved five items, Green Key, planted and watered through weeks frame=2938 t=210.87
