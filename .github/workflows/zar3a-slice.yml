@@ -20,6 +20,20 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Load the approved home and scarf for MS-04 comparisons
+        if: github.ref == 'refs/heads/feature/zar3a-ms04'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8680341bc270cc4d31e0bc209af223727357923e
+          persist-credentials: false
+          path: home-baseline
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /GrowingStreetUnity/Assets/Scripts/CourtyardArt.cs
+            /GrowingStreetUnity/Assets/Scripts/GardenActions.cs
+            /GrowingStreetUnity/Assets/Resources/Maadi/Trim.shader
+            /GrowingStreetUnity/Assets/Resources/Maadi/Grandma.bytes
+            /GrowingStreetUnity/Assets/Resources/Maadi/GrandmaFar.bytes
       - name: Fetch the approved branch's canopy for a matched comparison
         if: github.ref == 'refs/heads/feature/zar3a-ms03'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

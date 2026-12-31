@@ -61,3 +61,60 @@ if baseline.exists():
     key='            GardenCrown.Plant(root,at,s,at==PatioTrees[2] || at==PatioTrees[3]);'
     assert source.count(key)==1
     plant.write_text(source.replace(key,'            if(System.Environment.GetEnvironmentVariable("PRIOR_CROWN")=="1")\n    '+key.replace('GardenCrown','PriorCrown')+'\n            else\n    '+key))
+
+# MS-04 comparisons run in isolated processes of the same player. Only the
+# disposable Linux project contains the approved shader and two extra suits.
+home=Path('home-baseline/GrowingStreetUnity/Assets')
+if home.exists():
+    old=home/'Resources/Maadi'
+    resources=s.parent/'Resources/Maadi'
+    for stem in ['Grandma','GrandmaFar']:
+        shutil.copy(old/(stem+'.bytes'),resources/('Prior'+stem+'.bytes'))
+    (resources/'PriorTrim.shader').write_text((old/'Trim.shader').read_text().replace('GrowingStreet/Trim','GrowingStreet/PriorTrim'))
+    patch('CourtyardArt.cs','    public static class CourtyardArt\n    {',
+          '        internal static readonly bool PriorHome=System.Environment.GetEnvironmentVariable("PRIOR_HOME")=="1";')
+    def replace(file,anchor,replacement):
+        p=s/file
+        data=p.read_text()
+        assert data.count(anchor)==1, (file,anchor)
+        p.write_text(data.replace(anchor,replacement))
+    source=(home/'Scripts/CourtyardArt.cs').read_text()
+    detail=source[source.index('        static string Detail('):source.index('        static readonly Dictionary<PrimitiveType')]
+    replace('CourtyardArt.cs','        static string Detail(',detail.replace('string Detail(','string ApprovedDetail(')+'        static string Detail(')
+    replace('CourtyardArt.cs','Finish(color, Detail(label,masonry))',
+            'Finish(color, PriorHome ? ApprovedDetail(label=="Villa parapet"?"Roof parapet":label=="Villa cornice"?"Cornice":label,masonry) : Detail(label,masonry))')
+    replace('CourtyardArt.cs','Resources.Load<Shader>("Maadi/Trim")','Resources.Load<Shader>(PriorHome?"Maadi/PriorTrim":"Maadi/Trim")')
+    replace('FamilyRig.cs','Resources.Load<TextAsset>("Maadi/"+asset)',
+            'Resources.Load<TextAsset>("Maadi/"+(CourtyardArt.PriorHome && name=="Grandma"?"Prior":"")+asset)')
+    replace('Bedroom.cs','                Box(room,"Upper skirting",side*.067f','                if(!CourtyardArt.PriorHome) Box(room,"Upper skirting",side*.067f')
+    replace('Bedroom.cs','                Box(room,"Upper skirting",side*.078f','                if(!CourtyardArt.PriorHome) Box(room,"Upper skirting",side*.078f')
+    assert 'dirt.position=Vector3.Lerp(tip,end,t)' in (home/'Scripts/GardenActions.cs').read_text()
+    replace('GardenActions.cs','Vector3.Lerp(soilLaunch[i],end,t)','Vector3.Lerp(CourtyardArt.PriorHome?tip:soilLaunch[i],end,t)')
+    patch('GardenGame.cs','            Application.targetFrameRate = 30;', '            if(HomePair) Time.captureDeltaTime=1f/30f;')
+    patch('ProfileProof.cs','                    Snap("EnToolReady");', '''
+                    if(HomePair)
+                    {
+                        SetLightingPreset(MaadiTimeOfDay.Morning,0);
+                        busy=true;
+                        Time.captureDeltaTime=1f/30f;
+                        exhibition=true;
+                        photo_focus=RootPoint+Vector3.up*.17f;
+                        photo_eye=photo_focus+new Vector3(1.17f,.79f,-.62f);
+                        photo_lens=42;
+                        yield return frame;
+                        var digMotion=ActOut(Act.Dig,RootPoint);
+                        int tick=0;
+                        while(digMotion.MoveNext())
+                        {
+                            yield return frame;
+                            if(++tick==23)
+                            {
+                                CheckLens("DigSoil");
+                                Snap("DigSoil");
+                            }
+                            if(tick>90) throw new InvalidOperationException("Dig timeout");
+                        }
+                        busy=false;
+                        foreach(var f in flecks)
+                            if(f.gameObject.activeSelf) throw new InvalidOperationException("Soil particle leaked");
+                    }''')

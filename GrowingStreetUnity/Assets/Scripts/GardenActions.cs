@@ -8,6 +8,7 @@ namespace GrowingStreet
     {
         Transform valve,waterSurface;
         readonly Transform[] flecks=new Transform[18];
+        readonly Vector3[] soilLaunch=new Vector3[10];
         readonly LineRenderer[] streams=new LineRenderer[3];
         float workCamera;
         static readonly Vector3 ScoopTip=new(0,0,GardenReach.ScoopLength), CanRose=new(0,-.081f,.40f);
@@ -189,7 +190,7 @@ namespace GrowingStreet
             Vector3 podSize=pod?pod.localScale:Vector3.one;
             Quaternion carryAngle=Quaternion.Inverse(hero.rotation)*hand.rotation;
             var scaledTip=Vector3.Scale(ScoopTip,held.localScale);
-            int count=liquid?flecks.Length:soil?10:pod?0:1;
+            int count=liquid?flecks.Length:soil?soilLaunch.Length:pod?0:1;
             Material tint=Paint(liquid?"A2DFEC":soil?"A37851":"B97755");
             for(int i=0;i<count;i++) flecks[i].GetComponent<Renderer>().sharedMaterial=tint;
             float duration=liquid?1.73f:soil?1.33f:1.22f;
@@ -278,12 +279,15 @@ namespace GrowingStreet
                     {
                         float t=Mathf.InverseLerp(.365f+i*.014f,.63f+i*.014f,f);
                         var dirt=flecks[i];
+                        // Once airborne a clod must not follow the moving scoop.
+                        // Cache each launch in the existing pool, including on reuse.
+                        if(t<=0 || !dirt.gameObject.activeSelf) soilLaunch[i]=tip;
                         dirt.gameObject.SetActive(t>0 && t<1);
                         dirt.localScale=Vector3.one*((.034f+.013f*(i%3))*(1-t*t));
                         var end=center+hero.right*((i%2==0?-1:1)*(.17f+i*.021f))+hero.forward*(.11f-.031f*i);
                         if(onMission && action==Act.Cover)
                             end=center+hero.right*(.046f+.015f*(i%4))-hero.forward*(.086f-.016f*i);
-                        dirt.position=Vector3.Lerp(tip,end,t)+Vector3.up*(4*t*(1-t)*(.1f+.032f*(i%4)));
+                        dirt.position=Vector3.Lerp(soilLaunch[i],end,t)+Vector3.up*(4*t*(1-t)*(.1f+.032f*(i%4)));
                     }
                 }
                 else if(pod)

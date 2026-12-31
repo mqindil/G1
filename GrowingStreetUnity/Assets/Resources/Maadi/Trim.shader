@@ -56,13 +56,24 @@ Shader "GrowingStreet/Trim"
                     half lime=SAMPLE_TEXTURE2D(_Wall,sampler_Wall,planar*.64).r;
                     if(i.ink.a>.73)
                     {
-                        half grain=SAMPLE_TEXTURE2D(_Wall,sampler_Wall,planar*2.15).r;
-                        // Subtle limewash and damp-foot patina, with darker
-                        // colour close to the upper deck and below its coping.
-                        half lower=1-smoothstep(.02,.28,abs(i.w.y-2.915));
-                        half upper=1-smoothstep(.02,.20,abs(i.w.y-5.679));
-                        half mottled=.83+.24*lime+.10*grain;
-                        ink*=mottled*(1-(.10*lower+.07*upper)*(.65+.35*grain));
+                        // Keep the approved relief UVs. The second, world-space
+                        // wash crosses mesh seams and breaks up the long fascia.
+                        half relief=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,i.uv).r;
+                        float y=i.w.y;
+                        half foot=1-smoothstep(.015,.32,abs(y-2.915));
+                        half eave=1-smoothstep(.01,.21,abs(y-5.676));
+                        half field=clamp(.54+.64*relief+.54*(lime-.76),.45,1.08);
+                        half wash=field*(1-(.16*foot+.13*eave)*(.62+.5*lime));
+                        // Keep the original lower half of the two-storey shell.
+                        wash=lerp(.91+.18*lime,wash,smoothstep(2.55,2.70,y));
+                        // Local lintel and ceiling return, no exposure change.
+                        half soffit=smoothstep(5.06,5.17,y)*(1-smoothstep(5.68,5.74,y));
+                        half inner=step(i.w.z,-4.66)*step(-7.0,i.w.z);
+                        wash*=1-soffit*(.10+.26*inner*saturate(-n.z)+.12*saturate(-n.y));
+                        // Warm pinstripe and cast edge under the terracotta cap.
+                        half stripe=1-smoothstep(.012,.027,abs(y-5.924));
+                        half rim=1-smoothstep(.014,.034,abs(y-5.972));
+                        ink*=wash*(1-.22*stripe+.09*rim);
                     }
                     else ink*=.91+.18*lime;
                 }

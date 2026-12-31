@@ -51,8 +51,11 @@ namespace GrowingStreet
 
         static string Detail(string label,bool stone) => label switch
         {
-            "Upper rear wall" or "Upper return" or "Upper facade" or "Bedroom partition" or "Entry jamb" or "Apron" or "Lintel" or "Balcony fascia" or "Upper skirting" => "UpperPlaster",
-            "Pilaster" or "Roof parapet" or "Room wall" or "Entry wall" or "Header" or
+            "Upper rear wall" or "Upper return" or "Bedroom partition" or "Entry jamb" or
+            "Apron" or "Balcony fascia" or "Upper skirting" or "Villa parapet" or "Villa cornice" or
+            "Porch roof" or "Ceiling" or "Room wall" => "UpperPlaster",
+            "Lintel" when stone => "UpperPlaster",
+            "Pilaster" or "Roof parapet" or "Upper facade" or "Entry wall" or "Header" or
             "Rear wall" or "Stair wall" or "Stair riser" or
             "Plaster volume" or "Garden wall" or "West boundary" or "East boundary" or "Far boundary" => "Plaster",
             "Soil" or "Soil shoulder" or "Soil rim" or "Recess base" or "Border earth" => "Loam",
@@ -358,7 +361,7 @@ namespace GrowingStreet
                         tile%3==0?"C56844":"BB5E3C").localRotation=Quaternion.Euler(8,0,0);
             }
             else Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
-            Box(house, "Cornice", 0, h, home?.74f:0, 5.56f, .22f, home?7.28f:4.26f, "EEDDCA");
+            Box(house, home?"Villa cornice":"Cornice", 0, h, home?.74f:0, 5.56f, .22f, home?7.28f:4.26f, "EEDDCA");
             if(!home) canopy.Balcony(house,floors,variant);
             StreetDetails.Facade(house,h,variant,home);
             if(z==StreetDetails.VillaZ || variant%3==1)

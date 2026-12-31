@@ -14,12 +14,32 @@ namespace GrowingStreet
             System.IO.File.AppendAllText(path,$"{message} frame={Time.frameCount} t={Time.realtimeSinceStartup:F2}\n");
         }
 
+        // Compare the same shot, never a camera derived from a moving NPC.
+        static bool HomePair => Environment.GetEnvironmentVariable("HOME_PAIR")=="1";
+        static readonly Vector3 TetaMark=new(5.9f,.024f,3.5f);
+        static readonly Quaternion TetaTurn=Quaternion.Euler(0,-123,0);
+        bool portraitLock;
+        void CheckLens(string label)
+        {
+            var sun=RenderSettings.sun;
+            var cam=view.transform;
+            string pose=cam.position.ToString("F5")+cam.rotation.ToString("F5")+view.fieldOfView.ToString("F4");
+            string light=sun.transform.rotation.ToString("F5")+sun.color.ToString("F5")+sun.intensity.ToString("F4")+RenderSettings.ambientSkyColor.ToString("F5")+SliceLighting.Active;
+            ShotEvent("match "+label+" "+pose+" "+light);
+        }
+
         bool exhibition;
         Vector3 photo_eye,photo_focus;
         float photo_lens;
         void SliceLens()
         {
             if(!exhibition) return;
+            if(portraitLock)
+            {
+                neighbours[1].SetPositionAndRotation(TetaMark,TetaTurn);
+                residents[1].ResetPose();
+                residents[1].Idle(0,0);
+            }
             view.transform.SetPositionAndRotation(photo_eye,Quaternion.LookRotation(photo_focus-photo_eye));
             view.fieldOfView=photo_lens;
             Shader.SetGlobalVector(SightLine,Vector4.zero);
@@ -30,11 +50,17 @@ namespace GrowingStreet
         {
             exhibition=true;
             bool upper=inspect==Inspection.Bedroom;
+            if(HomePair && upper)
+            {
+                SliceLighting.Set(SliceLighting.Path.Dynamic);
+                SetLightingPreset(MaadiTimeOfDay.Morning,0);
+            }
             Vector3 anchor=upper?Bedroom.Upstairs:Bedroom.Origin;
             photo_eye=anchor+(upper?new Vector3(-1.99f,1.83f,1.79f):new Vector3(-.59f,1.45f,-.53f));
             photo_focus=anchor+(upper?new Vector3(-1.98f,1.18f,3.82f):new Vector3(-2.17f,1.06f,1.53f));
             photo_lens=upper?68:55;
             for(int settle=0;settle<6;settle++) yield return new WaitForEndOfFrame();
+            if(HomePair && upper) CheckLens("Upper");
             snap(upper?"Upper":"Counter");
         }
         IEnumerator SliceProof(Action<string> snap)
@@ -139,7 +165,15 @@ namespace GrowingStreet
                 photo_lens=59;
                 SetLightingPreset(MaadiTimeOfDay.Sunset,0);
                 for(int j=0;j<6;j++) yield return frame;
+                if(HomePair) CheckLens("Veranda");
                 snap("Veranda");
+                if(HomePair)
+                {
+                    SetLightingPreset(MaadiTimeOfDay.Morning,0);
+                    for(int j=0;j<6;j++) yield return frame;
+                    CheckLens("VerandaMorning");
+                    snap("VerandaMorning");
+                }
                 SetLightingPreset(MaadiTimeOfDay.Afternoon,0);
                 ShotEvent("begin Bench");
                 photo_focus=new Vector3(5.55f,.59f,5.66f);
@@ -164,6 +198,27 @@ namespace GrowingStreet
             for(int i=0;i<residents.Count;i++)
             {
                 Transform actor=neighbours[i];
+                if(HomePair && actor.name=="Grandma")
+                {
+                    portraitLock=true;
+                    SetLightingPreset(MaadiTimeOfDay.Afternoon,0);
+                    foreach(bool far in new[]{false,true})
+                    {
+                        string label=far?"GrandmaFar":"Grandma";
+                        ShotEvent("begin "+label);
+                        photo_focus=TetaMark+Vector3.up*1.38f;
+                        photo_eye=photo_focus+TetaTurn*new Vector3(.21f,0,1.14f)*(far?3:1);
+                        photo_lens=far?15:36;
+                        for(int j=0;j<6;j++) yield return frame;
+                        long faces=(long)residents[i].Skin.sharedMesh.GetIndexCount(0)/3;
+                        if(far?faces>3000:faces<4000) throw new InvalidOperationException("Wrong LOD "+label);
+                        ShotEvent(label+" triangles="+faces);
+                        CheckLens(label);
+                        snap(label);
+                    }
+                    portraitLock=false;
+                    continue;
+                }
                 ShotEvent("begin "+actor.name);
                 photo_focus=actor.position+Vector3.up*(i==0?.89f:i==1?1.38f:1.48f);
                 photo_eye=photo_focus+actor.forward*1.14f+actor.right*.21f;

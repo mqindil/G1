@@ -13,6 +13,11 @@ pairs=['Lobby','L-DYNHouseSunset','L-DYNYardMorning','Crown','Pupil1','Pupil3','
 if focused and not compare: raise RuntimeError("Missing comparison baseline")
 if compare: matrix.extend([('OldFirstProfile',1280,720,1),('OldArrival',1280,720,1)])
 
+home_compare=Path("home-baseline/GrowingStreetUnity/Assets").exists()
+home_pairs=['Upper','Veranda','VerandaMorning','Grandma','GrandmaFar','DigSoil']
+if home_compare:
+    matrix.extend([('Old'+scene,1280,720,1) for scene in ['Bedroom','Arrival','Dig']])
+
 def run_player(args,env,home,name,scene):
     journal=home/'shots.txt'
     start=last=time.monotonic()
@@ -62,7 +67,9 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     env['METRICS_ONLY']='1' if metrics else '0'
     binary=Path('metrics' if metrics else 'player')/'Street.x86_64'
     prior=scene.startswith('Old')
-    env['PRIOR_CROWN']='1' if prior else '0'
+    env['PRIOR_CROWN']='1' if prior and compare else '0'
+    env['PRIOR_HOME']='1' if prior and home_compare else '0'
+    env['HOME_PAIR']='1' if home_compare and scene.removeprefix('Old') in ('Bedroom','Arrival','Dig') else '0'
     if prior: scene=scene[3:]
     if metrics: scene='Arrival'
     run_player([str(binary),'-screen-fullscreen','0','-screen-width',str(w),
@@ -84,10 +91,22 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
         continue
     for p in home.glob('*.png'):
         if Image.open(p).size!=(w,h): errors.append('wrong resolution '+name)
-        if prior and p.stem not in pairs: continue
+        if prior and p.stem not in (home_pairs if home_compare else pairs): continue
         prefix='Before-' if prior else ''
         shutil.copy(p,out/(prefix+p.stem+str(w)+'.png'))
     if errors: break
+if home_compare:
+    frames={}
+    for log in out.glob('*-shots.txt'):
+        for line in log.read_text().splitlines():
+            if line.startswith('match '):
+                _,shot,params=line.partition(' frame=')[0].split(' ',2)
+                frames[('Before-' if log.name.startswith('Old') else '')+shot]=params
+    for stem in home_pairs:
+        if not frames.get(stem) or frames[stem]!=frames.get('Before-'+stem):
+            errors.append('Camera or lighting mismatch '+stem)
+        for prefix in ('Before-',''):
+            if not (out/(prefix+stem+'1280.png')).exists(): errors.append('Missing '+prefix+stem)
 if compare:
     for stem in pairs:
         for prefix in ('Before-',''):
