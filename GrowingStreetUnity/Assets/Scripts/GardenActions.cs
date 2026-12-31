@@ -80,6 +80,33 @@ namespace GrowingStreet
             }
         }
 
+        // One chipped, flat-sided lump shared by the ten pooled particles.
+        // Split normals at the broken edges so the upper facets catch the sun.
+        Mesh earthFragment,roundDrop;
+        Mesh EarthFragment()
+        {
+            if(earthFragment) return earthFragment;
+            Vector3[] edge={new(-.50f,0,-.15f),new(-.20f,.04f,.43f),new(.24f,-.06f,.47f),
+                new(.51f,.02f,.14f),new(.36f,0,-.34f),new(-.1f,.07f,-.5f)};
+            var v=new Vector3[edge.Length*6];
+            var indices=new int[v.Length];
+            for(int i=0;i<edge.Length;i++)
+            {
+                int k=i*6;
+                var a=edge[i];
+                var b=edge[(i+1)%edge.Length];
+                v[k]=v[k+4]=a;
+                v[k+1]=v[k+3]=b;
+                v[k+2]=new Vector3(-.08f,.39f,.13f);
+                v[k+5]=new Vector3(.10f,-.31f,-.12f);
+            }
+            for(int i=0;i<v.Length;i++) indices[i]=i;
+            earthFragment=OwnStationMesh(new Mesh {name="Broken loam",vertices=v,triangles=indices});
+            earthFragment.RecalculateNormals();
+            roundDrop=flecks[0].GetComponent<MeshFilter>().sharedMesh;
+            return earthFragment;
+        }
+
         void CreateEffects()
         {
             if(flecks[0]) return;
@@ -191,8 +218,21 @@ namespace GrowingStreet
             Quaternion carryAngle=Quaternion.Inverse(hero.rotation)*hand.rotation;
             var scaledTip=Vector3.Scale(ScoopTip,held.localScale);
             int count=liquid?flecks.Length:soil?soilLaunch.Length:pod?0:1;
-            Material tint=Paint(liquid?"A2DFEC":soil?(onMission?"775033":"A37851"):"B97755");
+            Material tint=Paint(liquid?"A2DFEC":soil?"A37851":"B97755");
             for(int i=0;i<count;i++) flecks[i].GetComponent<Renderer>().sharedMaterial=tint;
+            bool clods=soil && onMission;
+            if(clods)
+            {
+                var fragment=EarthFragment();
+                var clay=Paint("AA7041");
+                var ochre=Paint("BF8951");
+                for(int i=0;i<count;i++)
+                {
+                    var part=flecks[i];
+                    part.GetComponent<MeshFilter>().sharedMesh=fragment;
+                    part.GetComponent<Renderer>().sharedMaterial=i%3==0?clay:ochre;
+                }
+            }
             float duration=liquid?1.73f:soil?1.33f:1.22f;
             bool sounded=false;
             Vector3 release=Vector3.zero;
@@ -284,8 +324,12 @@ namespace GrowingStreet
                         if(t<=0 || !dirt.gameObject.activeSelf) soilLaunch[i]=tip;
                         dirt.gameObject.SetActive(t>0 && t<1);
                         dirt.localScale=Vector3.one*((.034f+.013f*(i%3))*(1-t*t));
-                        if(onMission)
-                            dirt.localScale=Vector3.Scale(dirt.localScale,new Vector3(.74f+.11f*(i%3),.53f+.12f*(i%2),.72f));
+                        if(clods)
+                        {
+                            float width=(.059f+.011f*(i%3))*(1-Ease(t,.78f,1));
+                            dirt.localScale=new Vector3(width,width*(.74f+.14f*(i%2)),width*(.73f+.08f*(i%4)));
+                            dirt.localRotation=Quaternion.Euler(19+i*31+147*t,i*137,34*i-83*t);
+                        }
                         var end=center+hero.right*((i%2==0?-1:1)*(.17f+i*.021f))+hero.forward*(.11f-.031f*i);
                         if(onMission && action==Act.Cover)
                             end=center+hero.right*(.046f+.015f*(i%4))-hero.forward*(.086f-.016f*i);
@@ -318,6 +362,12 @@ namespace GrowingStreet
                 }
                 yield return null;
             }
+            if(clods)
+                for(int i=0;i<count;i++)
+                {
+                    flecks[i].GetComponent<MeshFilter>().sharedMesh=roundDrop;
+                    flecks[i].localRotation=Quaternion.identity;
+                }
             if(bean) bean.enabled=true;
             valve.localRotation=Quaternion.identity;
             foreach(var line in streams) line.enabled=false;

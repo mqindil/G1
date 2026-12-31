@@ -1071,6 +1071,58 @@
     {
       "key": "Year6",
       "value": "سادسة"
+    },
+    {
+      "key": "FenceLetter",
+      "value": "بص يا حمزة! فيه ظرف فاضي على السور!"
+    },
+    {
+      "key": "ChooseGrabber",
+      "value": "طلّع الملقاط من الشنطة"
+    },
+    {
+      "key": "ClearDrain",
+      "value": "لمّ المخلفات بالملقاط"
+    },
+    {
+      "key": "SortFind",
+      "value": "حطّها في السلة الصح"
+    },
+    {
+      "key": "CheckLeak",
+      "value": "شوف الميّه جاية منين"
+    },
+    {
+      "key": "ChooseSpade",
+      "value": "طلّع الجاروف من الشنطة"
+    },
+    {
+      "key": "MakeHole",
+      "value": "احفر حفرة لشتلة التين"
+    },
+    {
+      "key": "ChooseFig",
+      "value": "اختار شتلة التين"
+    },
+    {
+      "key": "PlantFig",
+      "value": "نزّل الجذور في الحفرة"
+    },
+    {
+      "key": "HideRoots",
+      "value": "غطّي الجذور بالتراب"
+    },
+    {
+      "key": "ChooseCan",
+      "value": "طلّع الرشّاشة من الشنطة"
+    },
+    {
+      "key": "WaterFig",
+      "value": "اسقي الشتلة بالراحة"
+    },
+    {
+      "key": "FirstSprout",
+      "value": "أول زرعة في الركن"
     }
   ]
 }

@@ -177,6 +177,20 @@ namespace GrowingStreet
             return visualArabic[value]=new string(display);
         }
 
+        // Keep route IDs, checkpoint ordering and the water decision unchanged.
+        string DayGoal(string original)=>Step switch
+        {
+            TaskId.Pickup=>tool==Tool.Grabber?"ClearDrain":"ChooseGrabber",
+            TaskId.Sort=>tool==Tool.Grabber?"SortFind":"ChooseGrabber",
+            TaskId.Pool=>"CheckLeak",
+            TaskId.Dig=>tool==Tool.Trowel?"MakeHole":"ChooseSpade",
+            TaskId.Place=>tool==Tool.Sapling?"PlantFig":"ChooseFig",
+            TaskId.Cover=>tool==Tool.Trowel?"HideRoots":"ChooseSpade",
+            TaskId.Fill when tool!=Tool.Can=>"ChooseCan",
+            TaskId.Irrigate=>tool==Tool.Can?"WaterFig":"ChooseCan",
+            _=>original
+        };
+
         void SyncProfile()
         {
             bool comparingNow=review.Waiting;
@@ -193,6 +207,19 @@ namespace GrowingStreet
             bool map=MapPreview || MapControls;
             bool banner=MissionBanner;
             bool guide=GuideCanvas;
+            string lineKey=null;
+            if(onMission && !completionOpen && !projectOpen && !applicationPaused && mode==ScreenMode.Play)
+            {
+                if(demo!=null)
+                {
+                    if(!demo.Paused && demo.activity==Practice.Story && demo.objective<=TaskId.Irrigate)
+                        lineKey=demo.Current.label;
+                }
+                else if(guide && !Introducing) lineKey=Guide==1?"FenceLetter":GuideNames[Guide];
+                else if(banner && Step<=TaskId.Irrigate) lineKey=DayGoal(MissionGoal());
+            }
+            bool hadVoice=dayCue!=null;
+            SyncDayVoice(lineKey==null?null:Local(lineKey));
             bool drawRadar=banner || (guide && Guide is 5 or 6);
             if((demo==null && !CanvasScreen && !map && !banner && !guide) || completionOpen || projectOpen)
             {
@@ -210,7 +237,7 @@ namespace GrowingStreet
             Tool selection=inLobby?inspected:bagChoice;
             var mapNow=map?(selectedStage,district,mapZoom>1,StationProgress,CanEnterStation,story.pendingReview):default;
             var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed,tool):default;
-            if(profileLayer && profileLayer.gameObject.activeSelf && paintedMenu==menu && selection==canvasTool &&
+            if(hadVoice==(dayCue!=null) && profileLayer && profileLayer.gameObject.activeSelf && paintedMenu==menu && selection==canvasTool &&
                 choiceState==choiceNow && sortState==sortNow && lessonState==lessonNow && mapState==mapNow && missionState==missionNow &&
                 canvasChecks==careChecks && bounds==profileBounds &&
                 showingRestore==(Time.unscaledTime<restoredUntil) && (buttons.Count>0 || (guide && Guide==1)) && canvasMode==mode && canvasGuide==Guide && canvasPage==page && canvasSelection==selectionTime &&
@@ -686,6 +713,23 @@ namespace GrowingStreet
             }
             void OverlayHit(Rect rect,int target,System.Action action)
                 =>overlayTargets.Add(new HitArea{Rect=rect,Target=target,Action=action});
+            void Speaker(Rect panel,bool lesson=false)
+            {
+                if(dayCue==null) return;
+                float d=.102f*bounds.height;
+                var center=lesson?new Vector2(panel.center.x,panel.yMax+.66f*d):
+                    new Vector2(panel.xMax+.66f*d,panel.center.y);
+                var box=Around(center,d);
+                Tile(box,Ivory,.056f);
+                if(!menuArt) menuArt=Resources.Load<Texture2D>("Menu");
+                var icon=Node("Listen",Inset(box,d*.15f));
+                var raw=icon.gameObject.AddComponent<RawImage>();
+                raw.texture=menuArt;
+                raw.uvRect=new Rect(0,0,.25f,1f/3);
+                raw.raycastTarget=false;
+                icon.gameObject.SetActive(true);
+                OverlayHit(box,986,ReplayDayVoice);
+            }
             void MapButton(Rect rect,int target,string title,Glyph glyph,bool hot,System.Action action)
             {
                 var color=hot?Ink:Ivory;
@@ -747,6 +791,7 @@ namespace GrowingStreet
                 int index=demo.ShotIndex;
                 var title=Area(bounds,.218f,.016f,.564f,.146f);
                 Tile(title,Panel,.033f);
+                Speaker(title,true);
                 float size=.085f*bounds.height;
                 var number=Around(Area(title,arabic?.91f:.09f,.39f,0,0).center,size);
                 Tile(number,result?Mint:Sand,.06f);
@@ -802,13 +847,15 @@ namespace GrowingStreet
                 {
                     var badge=Area(bounds,.32f,.022f,.36f,.107f);
                     Tile(badge,Panel,.028f);
+                    if(Guide!=1) Speaker(badge);
                     Caption(Area(badge,.035f,0,.93f,1),Local(GuideNames[Guide]),.057f,Ivory,arabic);
                 }
                 if(Guide==1)
                 {
                     var letter=Area(bounds,.27f,.815f,.51f,.141f);
                     Tile(letter,Panel,.034f);
-                    Caption(Area(letter,arabic?.02f:.18f,.02f,.80f,.96f),Local("Who will get this envelope?"),.049f,Ivory,arabic);
+                    Speaker(letter);
+                    Caption(Area(letter,arabic?.02f:.18f,.02f,.80f,.96f),dayCue??Local("Who will get this envelope?"),.049f,Ivory,arabic);
                 }
                 if(Guide==2)
                 {
@@ -832,16 +879,17 @@ namespace GrowingStreet
                 if(Needed!=Tool.Hand && Needed!=tool)
                     MapButton(Area(bounds,.346f,.835f,.308f,.145f),7,Local("Open the bag"),Glyph.Bag,true,OpenInventory);
                 var title=bannerRect;
+                Speaker(title);
                 Tile(title,Panel,.024f);
                 var cue=Area(title,arabic?.82f:.014f,.20f,.163f,.60f);
                 if(Needed==Tool.Hand) Mark(cue,WaterChoice?Glyph.Duo:Glyph.Map,Sand);
                 else ToolImage(cue,Needed);
                 var words=Area(title,arabic?.02f:.18f,.01f,.80f,.98f);
                 string heading=story.Restored?story.delivered+" / 4":
-                    Step is TaskId.Pickup or TaskId.Sort?story.Deposits+" / 6":Local("Mission 01");
+                    Step is TaskId.Pickup or TaskId.Sort?story.Deposits+" / 6":dayCue!=null && Step>=TaskId.PlantKit?Local("FirstSprout"):Local("Mission 01");
                 if(bounds.height>=340)
                     Caption(Area(words,0,.012f,1,.39f),heading,.037f,Mint,arabic);
-                Caption(bounds.height<340?words:Area(words,0,.38f,1,.60f),Local(missionState.goal),.052f,Ivory,arabic);
+                Caption(bounds.height<340?words:Area(words,0,.38f,1,.60f),dayCue??Local(missionState.goal),.052f,Ivory,arabic);
                 float hh=bounds.height;
                 var score=new Rect(bounds.xMax-.161f*hh,bounds.y+.125f*hh,.161f*hh,.063f*hh);
                 Tile(score,Panel,.018f);

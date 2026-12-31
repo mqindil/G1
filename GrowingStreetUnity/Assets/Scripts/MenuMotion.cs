@@ -118,11 +118,53 @@ namespace GrowingStreet
                 using var activity=unity.GetStatic<AndroidJavaObject>("currentActivity");
                 narrator.speech=new AndroidJavaObject("android.speech.tts.TextToSpeech",activity,narrator);
             }
-            catch(AndroidJavaException) { Debug.LogWarning("Grade narration unavailable"); }
+            catch(AndroidJavaException) { Debug.LogWarning("Narration unavailable"); }
 #endif
         }
 
+        // A single active line owns playback. Drop stale requests when the reader
+        // finishes starting up after the player has already moved on.
+        string dayCue,pendingCue;
+        bool cueArabic;
+        static bool AutoDayVoice(int grade)=>grade is 1 or 2;
+
+        void ReplayDayVoice()
+        {
+            if(dayCue==null || applicationPaused) return;
+            SetupNarration();
+            pendingCue=dayCue;
+        }
+
+        void SyncDayVoice(string value)
+        {
+            if(value!=dayCue || cueArabic!=arabic)
+            {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                if(dayCue!=null && narrator?.ready==true)
+                {
+                    try { narrator.speech.Call<int>("stop"); }
+                    catch(AndroidJavaException) { Debug.LogWarning("Speech interrupted"); }
+                }
+#endif
+                cueArabic=arabic;
+                pendingCue=null;
+                dayCue=value;
+                if(AutoDayVoice(confirmedGrade)) ReplayDayVoice();
+            }
+            if(pendingCue==null) return;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if(narrator?.ready!=true && narrator?.speech!=null) return;
+#endif
+            if(!SpeakInstalled(pendingCue) && chime) uiAudio.PlayOneShot(chime,.26f);
+            pendingCue=null;
+        }
+
         void SpeakGrade(string text)
+        {
+            if(!SpeakInstalled(text) && chime) uiAudio.PlayOneShot(chime,.26f);
+        }
+
+        bool SpeakInstalled(string text)
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
             if(narrator!=null && narrator.ready)
@@ -133,13 +175,13 @@ namespace GrowingStreet
                     if(narrator.speech.Call<int>("setLanguage",locale)>=0)
                     {
                         using var options=new AndroidJavaObject("java.util.HashMap");
-                        if(narrator.speech.Call<int>("speak",text,0,options)==0) return;
+                        if(narrator.speech.Call<int>("speak",text,0,options)==0) return true;
                     }
                 }
-                catch(AndroidJavaException) { Debug.LogWarning("No local grade voice"); }
+                catch(AndroidJavaException) { Debug.LogWarning("No local voice"); }
             }
 #endif
-            if(chime) uiAudio.PlayOneShot(chime,.26f);
+            return false;
         }
 
         void ReleaseMenu()

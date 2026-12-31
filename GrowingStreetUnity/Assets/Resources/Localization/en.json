@@ -1071,6 +1071,58 @@
     {
       "key": "Year6",
       "value": "Grade 6"
+    },
+    {
+      "key": "FenceLetter",
+      "value": "Look, Hamza! An empty envelope on the fence!"
+    },
+    {
+      "key": "ChooseGrabber",
+      "value": "Take out the grabber"
+    },
+    {
+      "key": "ClearDrain",
+      "value": "Pick up litter with the grabber"
+    },
+    {
+      "key": "SortFind",
+      "value": "Choose the right bin"
+    },
+    {
+      "key": "CheckLeak",
+      "value": "Find the leak"
+    },
+    {
+      "key": "ChooseSpade",
+      "value": "Take out the trowel"
+    },
+    {
+      "key": "MakeHole",
+      "value": "Dig a hole for the fig tree"
+    },
+    {
+      "key": "ChooseFig",
+      "value": "Choose the fig sapling"
+    },
+    {
+      "key": "PlantFig",
+      "value": "Lower the roots into the hole"
+    },
+    {
+      "key": "HideRoots",
+      "value": "Cover the roots with soil"
+    },
+    {
+      "key": "ChooseCan",
+      "value": "Take out the watering can"
+    },
+    {
+      "key": "WaterFig",
+      "value": "Water the sapling gently"
+    },
+    {
+      "key": "FirstSprout",
+      "value": "First Sprout"
     }
   ]
 }

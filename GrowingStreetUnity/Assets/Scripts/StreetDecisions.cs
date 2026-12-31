@@ -496,6 +496,7 @@ namespace GrowingStreet
         void OnApplicationPause(bool paused)
         {
             applicationPaused=paused;
+            if(paused) SyncDayVoice(null);
 #if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
             skipPhoneFrame=true;
             if(paused) sheet?.Flush();
