@@ -11,7 +11,7 @@ namespace GrowingStreet
         public const float WorkShift=.007f;
         public const float HamzaScale=1.25f/1.5625f;
         // Art direction in metres, not a measurement of the player.
-        public static float Crown(int grade)=>1.25f+.04f*(Math.Clamp(grade,1,6)-2);
+        public static float Crown(int grade)=>grade<=2?1.18f:grade<=4?1.30f:1.42f;
 
         // Packed wrist 8, centre of the finger arc and shaft (metres).
         public const float SocketX=-.0395f, SocketY=-.0535f, SocketZ=.009f, GrabRadius=.0125f;

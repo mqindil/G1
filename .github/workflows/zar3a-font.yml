@@ -1,0 +1,43 @@
+name: MS-02 pinned Arabic text dependencies
+on:
+  push:
+    branches: [feature/zar3a-ms02]
+    paths: ['.github/workflows/zar3a-font.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/feature/zar3a-ms02'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: |
+          set -euo pipefail
+          dst=GrowingStreetUnity/Assets
+          test ! -e "$dst/RTLRuntime"
+          src=$(mktemp -d)
+          rev=f480419bbbffed1be3c129d68cc0182afcfbcac3
+          git -C "$src" init -q
+          git -C "$src" fetch -q --depth 1 https://github.com/pnarimani/RTLTMPro.git "$rev"
+          git -C "$src" checkout -q FETCH_HEAD -- 'Assets/RTLTMPro/Scripts/Runtime' 'Assets/RTLTMPro/Scripts/Runtime.meta' 'Assets/TextMesh Pro/Resources' LICENSE
+          cp -r "$src/Assets/RTLTMPro/Scripts/Runtime" "$dst/RTLRuntime"
+          cp "$src/Assets/RTLTMPro/Scripts/Runtime.meta" "$dst/RTLRuntime.meta"
+          mkdir -p ThirdParty/Zar3a
+          cp "$src/LICENSE" ThirdParty/Zar3a/RTLTMPro.txt
+          res="$src/Assets/TextMesh Pro/Resources"
+          cp -r "$res"/Shaders* "$res"/"LineBreaking "* "$res"/"TMP Settings"* "$dst/Resources/"
+          sed -i '/^  m_defaultSpriteAsset: /,+1c\  m_defaultSpriteAsset: {fileID: 0}
+          /^  m_defaultStyleSheet: /,+1c\  m_defaultStyleSheet: {fileID: 0}' "$dst/Resources/TMP Settings.asset"
+          font="$dst/Resources/Zar3aKufi.ttf"
+          base='https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notokufiarabic'
+          curl -fsSL --retry 2 "$base/NotoKufiArabic%5Bwght%5D.ttf" -o "$font"
+          test "$(git hash-object "$font")" = 9bb606f2ba004955109ea00a883cc23959b8d8e2
+          curl -fsSL --retry 2 "$base/OFL.txt" -o ThirdParty/Zar3a/Kufi-OFL.txt
+          sed 's/^guid:.*/guid: 2b9f273728964865bc1254c5da3c8484/' "$dst/Resources/Maadi/Manrope_700Bold.ttf.meta" > "$font.meta"
+          git add -- "$dst/RTLRuntime" "$dst/RTLRuntime.meta" "$dst/Resources" ThirdParty/Zar3a
+          python3 GrowingStreetUnity/ArtSource/Checks/Recovery.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'MS-02: pin RTLTMPro runtime, TMP shader resources and Noto Kufi with licenses [skip ci]'
+          git push origin HEAD:refs/heads/feature/zar3a-ms02

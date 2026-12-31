@@ -39,8 +39,8 @@ namespace GrowingStreet
             Color color=ColorOf(hex);
             if(texture!=null)
             {
-                mat.SetTexture("_BaseMap",Surface(texture));
-                if (texture=="Loam") color=hex=="5D4939"?ColorOf("A5907F"):Color.white;
+                mat.SetTexture("_BaseMap",Surface(texture=="Loam"?"Sienna":texture));
+                if (texture=="Loam") color=hex=="5D4939"?ColorOf("815C53"):ColorOf("CDB799");
                 else color=Color.Lerp(color,Color.white,hex=="859564" ? .08f:texture=="Cedar" ? .52f:texture=="Plaster" ? .34f:.56f);
                 if(texture=="Plaster") mat.SetTextureScale("_BaseMap",new Vector2(3,3));
             }
@@ -64,6 +64,29 @@ namespace GrowingStreet
         };
 
         static readonly Dictionary<PrimitiveType,Mesh> Shapes = new();
+        static Mesh bead;
+        static Mesh Bead()
+        {
+            if(bead) return bead;
+            var points=new List<Vector3>();
+            var indices=new List<int>();
+            for(int j=0;j<=5;j++)
+            for(int i=0;i<9;i++)
+            {
+                var angle=Quaternion.Euler(90-j*36,i*40,0);
+                points.Add(angle*Vector3.forward*.5f);
+                if(j==0) continue;
+                int k=j*9+i, n=j*9+(i+1)%9;
+                indices.Add(k-9); indices.Add(n-9); indices.Add(k);
+                indices.Add(n-9); indices.Add(n); indices.Add(k);
+            }
+            bead=new Mesh {name="Small round details"};
+            bead.SetVertices(points);
+            bead.SetTriangles(indices,0);
+            bead.RecalculateNormals();
+            bead.uv=new Vector2[points.Count];
+            return bead;
+        }
 
         public static Transform Shape(Transform parent, string label, PrimitiveType type, Vector3 p,
             Vector3 scale, string color, bool solid = false, bool masonry = false)
@@ -81,6 +104,8 @@ namespace GrowingStreet
                 item.AddComponent<MeshFilter>().sharedMesh=source;
                 item.AddComponent<MeshRenderer>();
             }
+            if(type==PrimitiveType.Sphere && !solid && scale.sqrMagnitude<.55f)
+                item.GetComponent<MeshFilter>().sharedMesh=Bead();
             item.name = label;
             item.transform.SetParent(parent, false);
             item.transform.localPosition = p;
@@ -105,7 +130,7 @@ namespace GrowingStreet
             return group;
         }
 
-        public const float DayIntensity=.94f;
+        public const float DayIntensity=1f;
 
         public static void Build(Transform root)
         {
@@ -129,7 +154,7 @@ namespace GrowingStreet
             light.shadowNormalBias = .30f;
             light.transform.rotation = Quaternion.Euler(44, -35, 0);
             QualitySettings.shadows = ShadowQuality.All;
-            QualitySettings.shadowDistance = 23;
+            QualitySettings.shadowDistance = 28;
             QualitySettings.shadowCascades = 2;
             QualitySettings.antiAliasing = 2;
 
@@ -155,13 +180,14 @@ namespace GrowingStreet
 
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
             canopy.Plant(root);
-            BakeBlocks(root);
+            BakeBlocks(root,painted:true);
             CourtyardPot.Arrange(root);
             new MaadiSkyline().Build(root);
         }
 
         // Bake only the immutable neighborhood. Keep separate blocks for frustum culling.
-        internal static void BakeBlocks(Transform root,List<Mesh> owned=null)
+        static Material trim;
+        internal static void BakeBlocks(Transform root,List<Mesh> owned=null,bool painted=false)
         {
             var blocks=new Dictionary<(Material,int,int),List<CombineInstance>>();
             Matrix4x4 local=root.worldToLocalMatrix;
@@ -175,25 +201,72 @@ namespace GrowingStreet
                 if(!blocks.TryGetValue(key,out var batch)) blocks[key]=batch=new List<CombineInstance>();
                 batch.Add(new CombineInstance { mesh=filter.sharedMesh, transform=local*filter.transform.localToWorldMatrix });
                 renderer.enabled=false;
-                if(filter.GetComponent<Collider>() is Collider solid && solid.enabled)
+                if(filter.TryGetComponent<Collider>(out var solid) && solid && solid.enabled)
                 {
                     Object.Destroy(renderer);
                     Object.Destroy(filter);
                 }
                 else if(filter.transform.childCount==0) Object.Destroy(filter.gameObject);
             }
+            // Static swatches share one page per culling cell. Leave emissive
+            // windows, lanterns and all movable or interactive pieces independent.
+            var pages=new Dictionary<(int,int),List<CombineInstance>>();
             foreach(var pair in blocks)
             {
-                var host=Group(root,"Block / "+pair.Key.Item1.name,Vector3.zero);
+                var mat=pair.Key.Item1;
                 var mesh=new Mesh { name="Street details" };
                 owned?.Add(mesh);
                 int count=0;
                 foreach(var part in pair.Value) count+=part.mesh.vertexCount;
                 if(count>65535) mesh.indexFormat=IndexFormat.UInt32;
                 mesh.CombineMeshes(pair.Value.ToArray(),true,true);
+                if(!painted || !Materials.ContainsKey(mat.name))
+                {
+                    Publish(mesh,mat);
+                    continue;
+                }
+
+                var cell=(pair.Key.Item2,pair.Key.Item3);
+                if(!pages.TryGetValue(cell,out var list)) pages[cell]=list=new();
+                var ink=ColorOf(mat.name.Split('/')[0]);
+                ink.a=mat.name=="FFE6AD"?.12f:mat.name=="274856"?.22f:mat.name.EndsWith("/Cedar")?.33f:mat.name.EndsWith("/Plaster")?.67f:
+                    mat.name.Contains("/")?1:0;
+                var pos=mesh.vertices;
+                var accents=new Color32[pos.Length];
+                for(int i=0;i<pos.Length;i++)
+                {
+                    Vector3 w=root.TransformPoint(pos[i]);
+                    float y=w.y>.024f+Bedroom.Rise-.02f?w.y-Bedroom.Upstairs.y:w.y-.024f;
+                    float ao=Mathf.Lerp(.8f,1,Mathf.SmoothStep(0,1,Mathf.Abs(y)*3));
+                    accents[i]=new Color(ink.r*ao,ink.g*ao,ink.b*ao,ink.a);
+                }
+                mesh.colors32=accents;
+                list.Add(new CombineInstance {mesh=mesh,transform=Matrix4x4.identity});
+            }
+            foreach(var page in pages.Values)
+            {
+                if(!trim)
+                {
+                    trim=new Material(Resources.Load<Shader>("Maadi/Trim")) {name="Painted trim"};
+                    trim.SetTexture("_Wood",Surface("Cedar"));
+                    trim.SetTexture("_Wall",Surface("Plaster"));
+                    trim.SetTexture("_Stone",Surface("Stone"));
+                }
+                var combined=new Mesh {name="Painted blocks"};
+                int vertices=0;
+                foreach(var piece in page) vertices+=piece.mesh.vertexCount;
+                if(vertices>65535) combined.indexFormat=IndexFormat.UInt32;
+                combined.CombineMeshes(page.ToArray(),true,false);
+                foreach(var piece in page) Object.Destroy(piece.mesh);
+                Publish(combined,trim);
+            }
+
+            void Publish(Mesh mesh,Material material)
+            {
+                var host=Group(root,"Block / "+material.name,Vector3.zero);
                 mesh.UploadMeshData(true);
                 host.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
-                host.gameObject.AddComponent<MeshRenderer>().sharedMaterial=pair.Key.Item1;
+                host.gameObject.AddComponent<MeshRenderer>().sharedMaterial=material;
             }
         }
 
@@ -238,20 +311,13 @@ namespace GrowingStreet
             string[] clay = { "D2936E", "C78763", "DCA17D" };
             for (int row = 0; row < 4; row++)
                 for (int col = -3; col <= 3; col++)
-                    Box(path, "Terracotta paver", col * .46f, .011f, row * .66f, .435f, .026f, .63f,
-                        clay[(row + col + 3) % clay.Length]);
-
+                    GardenJoinery.Piece(path,new Vector3(col*.46f,.009f,row*.66f),new Vector3(.45f,.03f,.648f),
+                        clay[(row+col+3)%clay.Length],"Stone");
             var footing=path.gameObject.AddComponent<BoxCollider>();
             footing.center=new Vector3(0,.012f,.99f);
             footing.size=new Vector3(3.22f,.024f,2.64f);
             var bench = Group(root, "Garden bench", new Vector3(5.55f, .024f, 5.66f));
-            Box(bench, "Seat", 0, .51f, 0, 2.0f, .15f, .60f, "AB7950", true);
-            Box(bench, "Backrest", 0, .85f, .29f, 2.0f, .31f, .085f, "B5845B", true);
-            foreach (int side in new[] { -1, 1 })
-                Box(bench, "Stone bench support", side * .75f, .25f, .015f, .25f, .5f, .51f, "D4B49C", true);
-
-            foreach(int side in new[]{-1,1})
-                Box(bench,"Back support",.76f*side,.655f,.29f,.069f,.345f,.065f,"906D4A");
+            GardenJoinery.Bench(bench);
             var hose = Group(root, "Coiled irrigation hose", StreetDetails.WaterPoint+new Vector3(.10f,.022f,-.92f));
             var line = hose.gameObject.AddComponent<LineRenderer>();
             line.useWorldSpace = false;
@@ -281,8 +347,8 @@ namespace GrowingStreet
             if(home)
             {
                 house.localScale=new Vector3(1.60f,1.18f,1.09f);
-                plaster="ECD4AF";
-                green="367066";
+                plaster="DFC8AA";
+                green="247A74";
                 Bedroom.Shell(house,plaster,h);
                 // Terracotta coping and short overhang above the two original bays.
                 Box(house,"Terracotta coping",0,h+.471f,4.19f,5.43f,.074f,.317f,"AF573A");

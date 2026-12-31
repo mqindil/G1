@@ -18,13 +18,13 @@ namespace GrowingStreet
         {
             int start=positions.Count;
             float brightness=Range(.77f,1f)*(kind==1?1.08f:1f);
-            for(int j=0;j<4;j++)
+            for(int j=0;j<3;j++)
             {
-                float t=j/3f;
+                float t=j/2f;
                 float drop=bow*t*t;
-                for(int k=0;k<3;k++)
+                for(int k=0;k<2;k++)
                 {
-                    float u=k*.5f;
+                    float u=k;
                     Vector3 p=new((u-.5f)*width,t*height-drop*.35f,drop-.09f*width*Mathf.Abs(k-1));
                     positions.Add(origin+orientation*p);
                     float left=kind==3 ? .51f:kind==2 ? .003f:(kind%2)*.50f+.004f;
@@ -34,9 +34,9 @@ namespace GrowingStreet
                     colors.Add(new Color(brightness*(.74f+.26f*t)*crown,brightness*crown,
                         brightness*(.96f-.12f*t)*crown,t*t));
                     if(j==0 || k==0) continue;
-                    int b=start+j*3+k;
-                    triangles.Add(b-4);triangles.Add(b-1);triangles.Add(b);
-                    triangles.Add(b-4);triangles.Add(b);triangles.Add(b-3);
+                    int b=start+j*2+k;
+                    triangles.Add(b-3);triangles.Add(b-1);triangles.Add(b);
+                    triangles.Add(b-3);triangles.Add(b);triangles.Add(b-2);
                 }
             }
         }
@@ -137,26 +137,9 @@ namespace GrowingStreet
 
         void Ficus(Transform root,Vector3 at,float s)
         {
-            Vector3 fork=at+new Vector3(.17f,1.85f,.12f)*s;
-            Limb(root,at,fork,.33f*s);
+            GardenCrown.Plant(root,at,s,at==PatioTrees[2] || at==PatioTrees[3]);
             var collider=Group(root,"Ficus trunk",at).gameObject.AddComponent<CapsuleCollider>();
             collider.height=s*2.22f; collider.radius=.215f*s; collider.center=new Vector3(.10f,s*1.11f,.05f);
-            for(int i=0;i<6;i++)
-            {
-                float a=i*2.4f;
-                Vector3 dir=new(Mathf.Sin(a),0,Mathf.Cos(a));
-                Vector3 joint=fork+(dir*.66f+Vector3.up*Range(.40f,.94f))*s;
-                Vector3 tip=joint+(dir*.58f+Vector3.up*Range(.05f,.68f))*s;
-                // Maintain an air gap for both the cylinder radius and its end caps.
-                if(at==PatioTrees[0]) { joint.x=Mathf.Max(joint.x,-2.78f); tip.x=Mathf.Max(tip.x,-2.78f); }
-                if(at==PatioTrees[4]) { joint.z=Mathf.Max(joint.z,-2.76f); tip.z=Mathf.Max(tip.z,-2.76f); }
-                Limb(root,fork-Vector3.up*.16f,joint,.16f*s);
-                Limb(root,joint,tip,.088f*s);
-                Fan(0,tip-Vector3.up*.26f*s,1.73f*s,5,54);
-                Fan(0,joint,1.75f*s,3,26);
-                Limb(root,at+Vector3.up*.26f*s,at+dir*.51f*s,.105f*s);
-            }
-            Fan(0,fork+Vector3.up*s,2.25f*s,5,19);
         }
 
         // Date palm leaflets and trunk share the canopy batch. Negative U
@@ -199,7 +182,7 @@ namespace GrowingStreet
                 var collider=Group(root,"Date palm",at).gameObject.AddComponent<CapsuleCollider>();
                 collider.height=height; collider.center=Vector3.up*(height*.5f); collider.radius=.23f;
             }
-            int fronds=inside?18:13;
+            int fronds=inside?14:9;
             for(int i=0;i<fronds;i++)
             {
                 float age=(i+.5f)/fronds;
@@ -217,7 +200,7 @@ namespace GrowingStreet
                 float green=Range(.89f,1.12f);
                 Color tone=new(.39f-.15f*age,.59f-.19f*age,.215f-.054f*age);
                 var start=crown+ray*.055f-Vector3.up*(age*.31f);
-                int count=inside?13:9;
+                int count=inside?11:7;
                 for(int j=0;j<=count;j++)
                 {
                     float u=j/(float)count;
@@ -310,18 +293,6 @@ namespace GrowingStreet
             Palm(root,new Vector3(8.45f,0,8.2f),6.65f);
 
             Flowers(root);
-            foreach(var tree in PatioTrees)
-            {
-                // Planting wells leave the paved walking lanes open.
-                Shape(root,"Tree well",PrimitiveType.Cylinder,tree+Vector3.up*.015f,
-                    new Vector3(1.04f,.016f,1.04f),"725540",false);
-                for(int i=0;i<6;i++)
-                {
-                    float a=i*Mathf.PI/3;
-                    var p=tree+new Vector3(.34f*Mathf.Sin(a),.026f,.34f*Mathf.Cos(a));
-                    Frond(3,p,Quaternion.Euler(38,i*60,0),.34f,.27f,.04f);
-                }
-            }
             for(int i=0;i<3;i++)
                 Fan(i%2==0?1:3,StreetDetails.MarketPlanter(i),.68f,4,21);
             for(int side=-1;side<=1;side+=2)
@@ -364,11 +335,6 @@ namespace GrowingStreet
 
         void Flush(Transform root,Material mat,bool shadows)
         {
-            var mesh=new Mesh { name="Maadi canopy and flower borders" };
-            if(positions.Count>65535) mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
-            mesh.SetVertices(positions);
-            mesh.SetColors(colors);
-            mesh.SetUVs(0,uvs);
             // Cull individual *triangles*, not tree origins. The inflated envelope
             // includes the roof, both rooms, balcony rails and maximum shader sway.
             int keep=0;
@@ -381,20 +347,53 @@ namespace GrowingStreet
                 if(clear.Intersects(face)) continue;
                 for(int k=0;k<3;k++) triangles[keep++]=triangles[i+k];
             }
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             Debug.Log($"Canopy triangles outside family envelope {keep/3}, pruned {(triangles.Count-keep)/3}");
 #endif
-            triangles.RemoveRange(keep,triangles.Count-keep);
-            mesh.SetTriangles(triangles,0);
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            mesh.UploadMeshData(true);
+            // Avoid drawing every palm on the avenue from inside a room.
+            // Compact each cell's indices so the native bounds are local.
+            var cells=new Dictionary<Vector2Int,List<int>>();
+            for(int i=0;i<keep;i+=3)
+            {
+                var point=positions[triangles[i]];
+                var key=new Vector2Int(Mathf.RoundToInt(point.x/14),Mathf.RoundToInt(point.z/14));
+                if(!cells.TryGetValue(key,out var indices)) cells[key]=indices=new List<int>();
+                indices.Add(triangles[i]);
+                indices.Add(triangles[i+1]);
+                indices.Add(triangles[i+2]);
+            }
+            foreach(var indices in cells.Values)
+            {
+                var mesh=new Mesh {name="Maadi planting"};
+                var map=new Dictionary<int,int>();
+                var pos=new List<Vector3>();
+                var dye=new List<Color32>();
+                var tex=new List<Vector2>();
+                for(int i=0;i<indices.Count;i++)
+                {
+                    int k=indices[i];
+                    if(!map.TryGetValue(k,out int local))
+                    {
+                        map[k]=local=pos.Count;
+                        pos.Add(positions[k]);
+                        dye.Add(colors[k]);
+                        tex.Add(uvs[k]);
+                    }
+                    indices[i]=local;
+                }
+                mesh.SetVertices(pos);
+                mesh.SetColors(dye);
+                mesh.SetUVs(0,tex);
+                mesh.SetTriangles(indices,0);
+                mesh.RecalculateNormals();
+                mesh.UploadMeshData(true);
+                var host=Group(root,"Wind in the leaves",Vector3.zero).gameObject;
+                host.AddComponent<MeshFilter>().sharedMesh=mesh;
+                var renderer=host.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial=mat;
+                if(!shadows) renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
             positions.Clear(); colors.Clear(); uvs.Clear(); triangles.Clear();
-            var host=Group(root,"Wind in the leaves",Vector3.zero).gameObject;
-            host.AddComponent<MeshFilter>().sharedMesh=mesh;
-            var renderer=host.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial=mat;
-            if(!shadows) renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
     }
 }

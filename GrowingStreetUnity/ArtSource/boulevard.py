@@ -95,18 +95,32 @@ for side in (-1,1):
             z=side*(.40+.05*sin(17*t+branch))
             pole(prev,(x,y,z),.021,'695238',.015,5)
             prev=(x,y,z)
-            for j in range(4):
-                b=j*1.57+11*t+branch
-                u,v=x+.132*cos(b),y+.159*sin(b)
-                face([(x,y,z),(x+.076*cos(b)-.045*sin(b),y+.083*sin(b)+.045*cos(b),z+.042*side),
-                      (u,v,z+.058*side),(x+.076*cos(b)+.045*sin(b),y+.083*sin(b)-.045*cos(b),z+.042*side)],
-                     ('537140','729144','375B3B','749658')[j],side>0)
+            # Each spray has paired pointed leaves and three folded, papery
+            # bracts. Their central ridges catch light on both faces of the arch.
+            def blade(origin,angle,length,width,rise,shade):
+                mid=V(origin)
+                axis=V((cos(angle),sin(angle),0))
+                normal=V((0,0,side))
+                wing=V((-axis.y,axis.x,0))*width
+                tip=mid+axis*length+normal*rise
+                base=mid+axis*length*.42+normal*rise*.61
+                ridge=base+normal*width*.48
+                face([mid,ridge,tip,base+wing],colour(shade,1.1),side<0)
+                face([mid,base-wing,tip,ridge],colour(shade,.89),side<0)
+            for j in range(3):
+                blade(prev,2.4*j+17*t+branch,.14+.048*cos(j+i),.053,.078,
+                      ('53783B','90AC4C','356C48','749D56')[(i+j)%4])
             if (i+branch)%3 and i>4:
-                for j in range(5):
-                    b=j*2.4+i
-                    u,v=x+.088*cos(b),y+.082*sin(b)
-                    pole((u,v,z+side*.044),(u+.016,v+.012,z+side*.103),.016,
-                         ('BB3262','EA6187','A92954','D94778','F8919E')[j],.048,4)
+                for k in range(3):
+                    direction=i*1.37+k*2.1
+                    u,v=x+.075*cos(direction),y+.08*sin(direction)
+                    origin=(u,v,z+side*(.103+.017*sin(i+k)))
+                    for j in range(3):
+                        blade(origin,direction+2.094*j,.073+.02*cos(j+k),.035,.036+.018*sin(j+i),
+                              ('C92F64','ED5882','AA2457','DE326E','FE8093')[(j+i+k)%5])
+                    if k!=1:
+                        a=V(origin)+V((0,0,.021*side))
+                        face([a+V((-.011,-.007,0)),a+V((.012,-.006,0)),a+V((0,.014,0))],'FFF4B0',side<0)
 start('Fanlight')
 for j in range(12):
     def arc(a):return (.534*cos(a*pi/12),2.105+.235*sin(a*pi/12),2.154)

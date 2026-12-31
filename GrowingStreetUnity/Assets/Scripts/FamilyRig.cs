@@ -16,7 +16,8 @@ namespace GrowingStreet
             "Right shoulder","Right elbow","Right wrist","Left hip","Left knee","Left ankle",
             "Right hip","Right knee","Right ankle"
         };
-        static Material fabric;
+        static Material fabric,kin;
+        Mesh nearRelative,farRelative;
         readonly Transform[] joints = new Transform[Names.Length];
         readonly Transform model;
         readonly bool child;
@@ -30,6 +31,7 @@ namespace GrowingStreet
 
         public void FitPupil(int grade)
         {
+            DressPupil(grade<=2?"Junior":grade<=4?"Hamza":"Senior");
             FitHeight("Hamza", GardenReach.Crown(grade));
             ResetSteps();
         }
@@ -37,8 +39,8 @@ namespace GrowingStreet
         void FitHeight(string name,float pupilHeight=0)
         {
             float metres=name switch {
-                "Hamza"=>pupilHeight>0?pupilHeight:GardenReach.HamzaScale*1.5625f, "Omar"=>1.45f,
-                "Grandma"=>1.60f, "Grandpa"=>1.70f, "Vendor"=>1.68f,
+                "Hamza"=>pupilHeight>0?pupilHeight:GardenReach.HamzaScale*1.5625f, "Omar"=>1.08f,
+                "Grandma"=>1.60f, "Grandpa"=>1.72f, "Vendor"=>1.68f,
                 "Neighbour"=>1.66f,
                 // Retain the previous Walker crown and parent scale until specified.
                 "Walker"=>1.460625f*model.lossyScale.y, _=>0
@@ -51,14 +53,70 @@ namespace GrowingStreet
             if(name=="Hamza") RightHand.localScale=Vector3.one/fit;
         }
 
+        // Keep all bind weights and UVs. Coarse poses index representative
+        // vertices in the same joint and surface, leaving the eyes independent
+        // of hair and skin. Swap indices only when crossing a distance band.
+        int[] sourceFaces, crowdFaces;
+        int crowdBody;
+        bool simplified;
+        void MakeCrowdLod(Vector3[] points,BoneWeight[] skin,List<Vector3> uv,int[] faces,int caneStart)
+        {
+            sourceFaces=faces;
+            var cells=new Dictionary<(Vector3Int,int,int),int>();
+            var remap=new int[points.Length];
+            var reduced=new List<int>(faces.Length);
+            float size=.016f;
+            for(int pass=0;pass<6;pass++)
+            {
+                cells.Clear();
+                reduced.Clear();
+                crowdBody=0;
+                for(int i=0;i<points.Length;i++)
+                {
+                    int joint=skin[i].boneIndex0;
+                    float cell=joint==2?size*.58f:size;
+                    var key=(Vector3Int.RoundToInt(points[i]/cell),joint,(int)uv[i].z);
+                    if(!cells.TryGetValue(key,out int first)) cells[key]=first=i;
+                    remap[i]=first;
+                }
+                for(int k=0;k<faces.Length;k+=3)
+                {
+                    int a=remap[faces[k]],b=remap[faces[k+1]],c=remap[faces[k+2]];
+                    if(a==b || b==c || a==c) continue;
+                    reduced.Add(a); reduced.Add(b); reduced.Add(c);
+                    if(faces[k]<caneStart) crowdBody+=3;
+                }
+                if(reduced.Count<=9000) break;
+                size*=1.36f;
+            }
+            crowdFaces=reduced.ToArray();
+        }
+
+        public void ChooseDetail(Vector3 observer,bool active)
+        {
+            if(sourceFaces==null || !Skin) return;
+            bool low=active && (model.position-observer).sqrMagnitude>(simplified?5.76f:7.29f);
+            if(low==simplified) return;
+            simplified=low;
+            if(nearRelative) Skin.sharedMesh=low?farRelative:nearRelative;
+            DisplayIndices();
+        }
+
+        void DisplayIndices()
+        {
+            int[] data=simplified?crowdFaces:sourceFaces;
+            int count=caneVisible?data.Length:(simplified?crowdBody:bodyCount);
+            Skin.sharedMesh.SetTriangles(data,0,count,0,false);
+        }
+
         public void SettleCane()
         {
             if(caneIndices==null) return;
             bool show=usingBoth!=Time.frameCount;
             if(show!=caneVisible)
             {
-                Skin.sharedMesh.SetTriangles(caneIndices,0,show?caneIndices.Length:bodyCount,0,false);
                 caneVisible=show;
+                DisplayIndices();
             }
             if(!show) return;
             float phaseLift=.034f*effort*Mathf.Max(0,Sway);
@@ -102,7 +160,70 @@ namespace GrowingStreet
         {
             model = parent;
             child=name is "Hamza" or "Omar";
-            var data = Resources.Load<TextAsset>("Maadi/" + (name=="Neighbour"?"Walker":name));
+            var mesh=ReadSuit(name,name=="Neighbour"?"Walker":name);
+            if (!fabric)
+            {
+                fabric = new Material(Resources.Load<Shader>("Maadi/Family"));
+                fabric.SetTexture("_Cloth", Resources.Load<Texture2D>("Maadi/Textiles"));
+                fabric.SetTexture("_Faces", Resources.Load<Texture2D>("Maadi/Faces"));
+            }
+            var skin = parent.gameObject.AddComponent<SkinnedMeshRenderer>();
+            Skin=skin;
+            skin.quality = SkinQuality.Bone2;
+            skin.sharedMesh = mesh;
+            skin.sharedMaterial = fabric;
+            if(name=="Hamza")
+            {
+                skin.sharedMaterial=new Material(fabric);
+                skin.sharedMaterial.SetTexture("_Faces",Resources.Load<Texture2D>("Maadi/Pupil"));
+                suit=name;
+            }
+            else if(nearRelative)
+            {
+                if(!kin)
+                {
+                    kin=new Material(fabric);
+                    kin.SetTexture("_Faces",Resources.Load<Texture2D>("Maadi/Kin"));
+                }
+                skin.sharedMaterial=kin;
+                farRelative=ReadSuit(name,name+"Far");
+            }
+            skin.bones = joints;
+            skin.rootBone = joints[0];
+            FitHeight(name);
+            skin.localBounds = new Bounds(Vector3.zero,new Vector3(1.95f,1.93f,1.95f));
+        }
+
+        string suit;
+        int expression;
+        public void DressPupil(string key)
+        {
+            if(key==suit) return;
+            var old=Skin.sharedMesh;
+            Skin.sharedMesh=ReadSuit("Hamza",key);
+            if(protectedHands) Skin.sharedMesh.colors32=coated;
+            suit=key;
+            Object.Destroy(old);
+        }
+
+        public void PupilDetail(int grade,bool distant,int mood,bool emptyHand)
+        {
+            string key=grade<=2?"Junior":grade<=4?"Hamza":"Senior";
+            DressPupil(distant?key+"Far":key);
+            if(Skin.sharedMesh.blendShapeCount!=0)
+            {
+                float target=emptyHand?100:0;
+                if(Skin.GetBlendShapeWeight(0)!=target) Skin.SetBlendShapeWeight(0,target);
+            }
+            if(mood==expression) return;
+            expression=mood;
+            Skin.sharedMaterial.SetVector("_Expression",new Vector4(.5f*(mood%2),-.5f*(mood/2),0,0));
+        }
+
+        Mesh ReadSuit(string name,string asset)
+        {
+            var parent=model;
+            var data=Resources.Load<TextAsset>("Maadi/"+asset);
             using var input = new MemoryStream(data.bytes);
             using var gzip = new GZipStream(input, CompressionMode.Decompress);
             using var buffer = new BufferedStream(gzip,32768);
@@ -131,6 +252,12 @@ namespace GrowingStreet
             {
                 Transform root = i == 0 ? parent : joints[Parents[i]];
                 var point = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                if(joints[i])
+                {
+                    // LODs share the same rest pose even mid-stride.
+                    bind[i]=Matrix4x4.Translate(-point);
+                    continue;
+                }
                 joints[i] = Group(root, Names[i], Vector3.zero);
                 joints[i].position = parent.TransformPoint(point);
                 bind[i] = joints[i].worldToLocalMatrix * parent.localToWorldMatrix;
@@ -179,27 +306,46 @@ namespace GrowingStreet
             for (int i = 0; i < indices.Length; i++) indices[i] = reader.ReadUInt16();
             var mesh = new Mesh {name=name, vertices=positions, normals=normals, colors32=colors,
                 triangles=indices, bindposes=bind, boneWeights=weights};
-            mesh.SetUVs(0,uvs);
-            if (!fabric)
+            if(name=="Hamza" && !asset.EndsWith("Far"))
             {
-                fabric = new Material(Resources.Load<Shader>("Maadi/Family"));
-                fabric.SetTexture("_Cloth", Resources.Load<Texture2D>("Maadi/Textiles"));
-                fabric.SetTexture("_Faces", Resources.Load<Texture2D>("Maadi/Faces"));
+                var open=new Vector3[count];
+                for(int i=0;i<count;i++)
+                {
+                    var uv=uvs[i];
+                    if(weights[i].boneIndex0!=8 || uv.x<=0 || uv.y<=0) continue;
+                    open[i]=new Vector3(uv.x-positions[i].x,uv.y-positions[i].y,0);
+                    uvs[i]=Vector3.zero;
+                }
+                mesh.AddBlendShapeFrame("Rest fingers",100,open,null,null);
             }
-            var skin = parent.gameObject.AddComponent<SkinnedMeshRenderer>();
-            Skin=skin;
-            skin.quality = SkinQuality.Bone2;
-            skin.sharedMesh = mesh;
-            skin.sharedMaterial = fabric;
-            skin.bones = joints;
-            skin.rootBone = joints[0];
-            FitHeight(name);
+            mesh.SetUVs(0,uvs);
+            // Keep both designed facial grids. Reuse the same rig, material and
+            // contiguous cane range when switching without decoding per frame.
+            if(name is "Omar" or "Grandma" or "Grandpa")
+            {
+                int body=0;
+                while(body<indices.Length && indices[body]<caneStart) body+=3;
+                if(caneStart<count) caneIndices=indices;
+                if(!nearRelative)
+                {
+                    nearRelative=mesh;
+                    sourceFaces=indices;
+                    bodyCount=body;
+                }
+                else
+                {
+                    crowdFaces=indices;
+                    crowdBody=body;
+                }
+                return mesh;
+            }
+            if(name!="Hamza") MakeCrowdLod(positions,weights,uvs,indices,caneStart);
             if(caneStart<count)
             {
                 caneIndices=indices;
                 while(bodyCount<indices.Length && indices[bodyCount]<caneStart) bodyCount+=3;
             }
-            skin.localBounds = new Bounds(Vector3.zero,new Vector3(1.95f,1.93f,1.95f));
+            return mesh;
         }
 
         public void ResetPose()
@@ -222,9 +368,12 @@ namespace GrowingStreet
             float sway=Mathf.Sin(.93f*t);
             float settle=.5f+.5f*Mathf.Sin(t*.77f+.25f);
             // Slight counterbalance on the free side keeps the shoulders out of lockstep.
-            LeftArm.localRotation=Quaternion.Euler(4-6*settle,3,-5-3*settle);
-            joints[4].localRotation=Quaternion.Euler(-13-13*settle,0,2);
-            LeftHand.localRotation=Quaternion.Euler(-3,6*settle,2);
+            LeftArm.localRotation=Quaternion.Euler(8-4*settle,-6,-4-2*settle);
+            joints[4].localRotation=Quaternion.Euler(-18-6*settle,4,3);
+            LeftHand.localRotation=Quaternion.Euler(8,-14+5*settle,6);
+            RightArm.localRotation=Quaternion.Euler(4+2*sway,8,5);
+            joints[7].localRotation=Quaternion.Euler(-14+2*sway,-4,-3);
+            RightHand.localRotation=Quaternion.Euler(5,12,-7);
             joints[0].localPosition=new Vector3(.018f*sway,.704f-.003f*sway*sway,0)*fit;
             joints[0].localRotation=Quaternion.Euler(0,-2.4f*sway,-1.3f*sway);
             Step(0,model.TransformPoint(new Vector3(-.108f,0,.054f)*fit),0);

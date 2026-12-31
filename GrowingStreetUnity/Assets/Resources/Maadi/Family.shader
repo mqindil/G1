@@ -3,23 +3,34 @@ Shader "GrowingStreet/Family"
     Properties
     {
         _Cloth ("Tailoring", 2D) = "white" {}
+        _Expression ("Expression offset", Vector) = (0,0,0,0)
         _Faces ("Portraits", 2D) = "white" {}
     }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            float4 _Cloth_ST;
+            float4 _Faces_ST;
+            float4 _Expression;
+        CBUFFER_END
+        ENDHLSL
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
             HLSLPROGRAM
             #pragma vertex Vert
+            #pragma target 3.5
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "SliceLighting.hlsl"
 
             TEXTURE2D(_Cloth); SAMPLER(sampler_Cloth);
             TEXTURE2D(_Faces); SAMPLER(sampler_Faces);
@@ -57,7 +68,7 @@ Shader "GrowingStreet/Family"
             // Portraits have a two-by-two layout. Keep lids and glances inside each eye.
             half3 Portrait(Varying i)
             {
-                float2 uv=i.uv.xy;
+                float2 uv=i.uv.xy+_Expression.xy;
                 float2 local=frac(uv*2);
                 float2 tile=floor(uv*2);
                 float blinkOffset=dot(tile,float2(1.37,2.13))+dot(TransformObjectToWorld(float3(0,0,0)).xz,float2(.013,.017));
@@ -101,23 +112,19 @@ Shader "GrowingStreet/Family"
                     color*=SAMPLE_TEXTURE2D(_Cloth,sampler_Cloth,i.uv.xy).rgb;
                 half3 normal=normalize(i.normal);
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
-                half wrap=saturate((dot(normal,sun.direction)+.26h)/1.26h);
-                half3 fill=lerp(half3(.38,.32,.30),half3(.64,.69,.75),normal.y*.5h+.5h);
-                half3 lighting=fill+sun.color*wrap*lerp(.19h,.69h,sun.shadowAttenuation);
-                half rim=1-saturate(dot(normal,GetWorldSpaceNormalizeViewDir(i.world)));
-                half face=step(1.5h,i.uv.z);
-                half textile=step(.5h,i.uv.z)-face;
-                half facing=1-rim;
-                // Softer bounced light on cheeks and a fine grazing sheen on woven cloth.
-                half3 bounce=half3(.79,.78,.79)+sun.color*wrap*(.18h+.22h*sun.shadowAttenuation);
-                bounce+=half3(.115,.064,.035)*(1-facing)*saturate(.85h+normal.y);
-                lighting+=textile*rim*rim*half3(.14,.12,.09)*(.42h+.58h*wrap);
-                lighting=lerp(lighting,bounce,.69h*face);
+                half ndl=dot(normal,sun.direction);
+                half wrap=saturate((ndl+.35h)/1.35h);
+                half3 fill=lerp(half3(.58h,.56h,.62h),half3(1,.96h,.92h),wrap*sun.shadowAttenuation);
+                half edge=1-saturate(dot(normal,GetWorldSpaceNormalizeViewDir(i.world)));
+                half rim=edge*edge*edge*.22h*saturate(ndl+.4h);
+                // Retain the cool ambient floor during the overnight sequence.
+                half3 lighting=(fill+rim)*sun.color+_StreetNight*half3(.38h,.45h,.54h);
                 #if defined(UNITY_COLORSPACE_GAMMA)
                     lighting=sqrt(max(lighting,.001h));
                 #endif
-                color*=(lighting+.14h*rim*rim*saturate(normal.y+.25h))
-                    *lerp(half3(1,1,1),half3(.31,.36,.51)+face*half3(.16,.10,.04),_StreetNight);
+                if(_SliceMode>.5 && InSlice(i.world)>.5)
+                    lighting*=.72h+.37h*BakedSlice(i.world);
+                color*=lighting;
                 return half4(MixFog(color,i.fog),1);
             }
             ENDHLSL
@@ -130,7 +137,6 @@ Shader "GrowingStreet/Family"
             HLSLPROGRAM
             #pragma vertex Shadow
             #pragma fragment Depth
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection;
             float4 Shadow(float3 p : POSITION, float3 n : NORMAL) : SV_POSITION

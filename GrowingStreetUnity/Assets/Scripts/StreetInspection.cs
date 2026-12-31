@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -63,6 +63,7 @@ namespace GrowingStreet
         void SamplePhone()
         {
             if(inspect!=Inspection.Off || applicationPaused) return;
+            PhoneProbe();
             if(!skipPhoneFrame) phoneFrames.Record(Time.unscaledDeltaTime);
             skipPhoneFrame=false;
             if(Time.unscaledTime>=reportUntil) reportCaption="Copy report";
@@ -85,43 +86,14 @@ namespace GrowingStreet
                 string.Join("\n",phoneEvents);
             try
             {
-                GUIUtility.systemCopyBuffer=summary;
+                sheet?.Flush();
+                GUIUtility.systemCopyBuffer=(sheet!=null?PhoneSummary():lastReport)+"\n"+summary;
                 reportCaption="Copied";
             }
             catch(System.Exception) { reportCaption="Copy failed"; }
             reportUntil=Time.unscaledTime+2;
         }
 #endif
-
-        // Only shadows PlayerPrefs inside GardenGame in development. Choose the store
-        // before language migration, legacy reads, story deserialization or autosave.
-        static class PlayerPrefs
-        {
-            static Dictionary<string,int> numbers;
-            static Dictionary<string,string> records;
-            public static void Begin(bool isolated)
-            {
-                numbers=isolated?new():null;
-                records=isolated?new():null;
-            }
-            public static int GetInt(string key,int fallback=0)=>numbers==null?
-                UnityEngine.PlayerPrefs.GetInt(key,fallback):numbers.TryGetValue(key,out var n)?n:fallback;
-            public static string GetString(string key)=>records==null?
-                UnityEngine.PlayerPrefs.GetString(key):records.TryGetValue(key,out var s)?s:string.Empty;
-            public static bool HasKey(string key)=>records==null?
-                UnityEngine.PlayerPrefs.HasKey(key):records.ContainsKey(key)||numbers.ContainsKey(key);
-            public static void SetInt(string key,int value)
-            {
-                if(numbers==null) UnityEngine.PlayerPrefs.SetInt(key,value);
-                else numbers[key]=value;
-            }
-            public static void SetString(string key,string value)
-            {
-                if(records==null) UnityEngine.PlayerPrefs.SetString(key,value);
-                else records[key]=value;
-            }
-            public static void Save() { if(records==null) UnityEngine.PlayerPrefs.Save(); }
-        }
 
         void PrepareInspection()
         {
@@ -370,7 +342,8 @@ namespace GrowingStreet
                 else if(inspect==Inspection.MapReturn)
                 {
                     SelectPage(LobbyPage.Play);
-                    var card=LobbyCard(CardStrip(Layout),1).center;
+                    yield return new WaitForEndOfFrame();
+                    var card=buttons.Find(b=>b.Target==991).Rect.center;
                     void TapPoint(Vector2 point)
                     {
                         Pointer(703,point,TouchPhase.Began);
@@ -385,7 +358,7 @@ namespace GrowingStreet
                         onMission || body.enabled || JsonUtility.ToJson(story)!=initial)
                         throw new System.InvalidOperationException("Preview did not use the saved start");
                     yield return null;
-                    TapPoint(card);
+                    TapPoint(buttons.Find(b=>b.Target==4).Rect.center);
                     yield return new WaitForEndOfFrame();
                     if(mode!=ScreenMode.Map || !LiveMap || !view.orthographic || !buttons.Exists(b=>b.Target==1))
                         throw new System.InvalidOperationException("Full map or Back missing");

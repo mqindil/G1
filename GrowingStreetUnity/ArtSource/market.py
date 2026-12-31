@@ -1,7 +1,6 @@
-"""Bake the fruit-market sprites and shaped Arabic labels off-device."""
+"""Bake fruit-market sprites. Text is generated separately in story_labels.py."""
 from pathlib import Path
 from subprocess import run
-from PIL import Image, ImageDraw, ImageFont
 
 out=Path(__file__).resolve().parents[1]/'Assets/Resources/Maadi'
 svg="""<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
@@ -36,25 +35,3 @@ svg="""<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
 <path d="M60 135Q55 96 89 89" stroke="#ffccac" stroke-width="13" fill="none"/><use href="#leaf"/>
 </g></g></svg>"""
 run(['inkscape','--pipe','-o',str(out/'Lunch.png')],input=svg.encode(),check=True)
-
-# Index matches the strings in MarketTrip. Two columns, 16 rows, transparent padding.
-labels=['اخرج من بوابة الجنينة','روح لبسطة الفاكهة','جهّز وجبتك','سوق الفاكهة','الجنينة','وقت الفسحة',
-        'هآكل برتقالتين. اختار وجبة من غير هدر','هآكل تفاحة واحدة. اختار وجبة من غير هدر',
-        'علبة قابلة لإعادة الاستخدام','كيس بلاستيك للاستعمال مرة واحدة','اختار وجبة','افتح وجبتي',
-        'فضلت ثمرة وكيس هنرمِيه','فضلت ثمرة. خد على قد احتياجك','الكيس هيبقى مخلفات. جرّب العلبة',
-        'أكلت الكمية كلها وهستخدم العلبة تاني','جرّب تاني','وجبة بكرة','خريطة الشارع','تحدّي الفصل',
-        'جرّبوا بكرة وجبة من غير بواقي ولا أكياس','احصد الأول','البوابة','العودة للجنينة','تم تجهيز الوجبتين',
-        'المستوى التالت','اقرب للبسطة','وجبة من غير هدر','حط السلة الأول',
-        'راقب نبتة كل يوم لأسبوع وعلّم يومك',
-        'تيتة بتسأل، هناخد قد إيه للفسحة؟',
-        'جدو لمس التربة ولقاها رطبة، نسقي تاني؟']
-assert len(labels)<=32
-image=Image.new('RGBA',(1024,1024),'#ffffff00')
-draw=ImageDraw.Draw(image)
-for k,label in enumerate(labels):
-    for size in range(38,17,-1):
-        font=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoKufiArabic-Bold.ttf',size)
-        l,t,r,b=draw.textbbox((0,0),label,font=font,direction='rtl')
-        if r-l<496 and b-t<55: break
-    draw.text((512*(k%2)+256-(l+r)/2,64*(k//2)+32-(t+b)/2),label,font=font,fill='white',direction='rtl')
-image.save(out/'MarketAR.png',optimize=True)

@@ -1,0 +1,1 @@
+cube 800x450 black=0.000% dominant=2.267% mean=118.36 OK

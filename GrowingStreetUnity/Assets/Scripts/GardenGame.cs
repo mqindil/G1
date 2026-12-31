@@ -12,7 +12,6 @@ namespace GrowingStreet
         enum Act { Dig, Sow, Cover, Fill, Water, Harvest }
         static readonly Vector3[] Beds = { new(-2.7f, 0, 0), Vector3.zero, new(2.7f, 0, 0) };
         static Vector3 Tap => StreetDetails.WaterPoint;
-        readonly Dictionary<string, Texture2D> labels = new();
         Transform cropGarden;
         void ShowCrops(bool enabled)
         {
@@ -79,6 +78,69 @@ namespace GrowingStreet
             new GameObject("Growing Street Game").AddComponent<GardenGame>();
         }
 
+        bool isWhatIfPreview;
+
+        // Inspection profiles stay memory-only. WebGL retains its existing browser store.
+        static class PlayerPrefs
+        {
+            static SaveSystem store;
+            static bool isolated;
+            static GardenGame owner;
+            static bool Preview()=>owner && owner.isWhatIfPreview;
+
+            public static void Begin(bool inspection)
+            {
+                owner=null;
+                isolated=inspection;
+                store=inspection?new SaveSystem("",Preview):null;
+            }
+
+            public static void Attach(GardenGame game)
+            {
+                owner=game;
+                if(isolated || Application.platform==RuntimePlatform.WebGLPlayer) return;
+                var candidate=new SaveSystem(Application.persistentDataPath,Preview);
+                try
+                {
+                    candidate.Open(UnityEngine.PlayerPrefs.HasKey,k=>UnityEngine.PlayerPrefs.GetInt(k),
+                        k=>UnityEngine.PlayerPrefs.GetString(k));
+                    store=candidate;
+                    if(store.Recovered)
+                    {
+                        game.restoredUntil=Time.unscaledTime+8;
+                        Debug.LogWarning("Zar3a restored a previous save.");
+                    }
+                }
+                catch(System.Exception e)
+                {
+                    // Do not replace an unreadable save with an empty session.
+                    Debug.LogWarning("Save storage unavailable: "+e.GetType().Name);
+                }
+            }
+
+            public static bool HasKey(string k)=>store?.HasKey(k)??UnityEngine.PlayerPrefs.HasKey(k);
+            public static int GetInt(string k,int fallback=0)=>store?.GetInt(k,fallback)??UnityEngine.PlayerPrefs.GetInt(k,fallback);
+            public static string GetString(string k)=>store?.GetString(k)??UnityEngine.PlayerPrefs.GetString(k);
+            public static void SetInt(string k,int n)
+            {
+                if(Preview()) return;
+                if(store!=null) store.SetInt(k,n);
+                else UnityEngine.PlayerPrefs.SetInt(k,n);
+            }
+            public static void SetString(string k,string s)
+            {
+                if(Preview()) return;
+                if(store!=null) store.SetString(k,s);
+                else UnityEngine.PlayerPrefs.SetString(k,s);
+            }
+            public static void Save()
+            {
+                if(isolated || Preview()) return;
+                if(store==null) UnityEngine.PlayerPrefs.Save();
+                else store.Save();
+            }
+        }
+
         void Awake()
         {
             if(owner && owner!=this)
@@ -89,7 +151,8 @@ namespace GrowingStreet
             }
             owner=this;
             UnityEngine.Screen.orientation = ScreenOrientation.LandscapeLeft;
-            Application.targetFrameRate = Application.platform == RuntimePlatform.Android ? 30 : 60;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 30;
             Input.simulateMouseWithTouches = false;
             view = new GameObject("Follow camera").AddComponent<Camera>();
             view.gameObject.AddComponent<AudioListener>();
@@ -100,11 +163,14 @@ namespace GrowingStreet
             view.allowMSAA = true;
             view.nearClipPlane = .065f;
             view.farClipPlane = 125;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             PrepareInspection();
+#else
+            PlayerPrefs.Begin(false);
 #endif
+            PlayerPrefs.Attach(this);
             LoadAdventure();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
 #if UNITY_EDITOR
             if(inspect==Inspection.PlasticPreview) BeginPlasticPreview();
             else
@@ -140,6 +206,7 @@ namespace GrowingStreet
             BuildDestinations();
             SyncStory();
 
+            PrepareSliceVisibility();
             gardenReady=true;
             buildingGarden=false;
         }
@@ -241,6 +308,7 @@ namespace GrowingStreet
             Shape(root,"Brass tube",PrimitiveType.Cylinder,new Vector3(0,1.21f,.143f),
                 new Vector3(.105f,.157f,.105f),"B3A071").localRotation=Quaternion.Euler(90,0,0);
             Ball(root,"Tap elbow",new Vector3(0,1.21f,.292f),Vector3.one*.136f,"B3A071");
+            BakeBlocks(root,painted:true);
             valve=Box(root, "Valve", 0, 1.31f, 0, .28f, .05f, .075f, "AF674E");
             Shape(root,"Brass spindle",PrimitiveType.Cylinder,new Vector3(0,1.304f,0),
                 new Vector3(.071f,.045f,.071f),"D7A65B");
@@ -260,6 +328,7 @@ namespace GrowingStreet
             hamza.FitPupil(fittedGrade);
             float height=PupilHeight+.04f;
             body.height=height;
+            body.stepOffset=Mathf.Min(.14f,height*.25f);
             body.center=Vector3.up*(height*.5f);
         }
 
@@ -275,7 +344,8 @@ namespace GrowingStreet
             body = hero.gameObject.AddComponent<CharacterController>();
             body.radius = GardenReach.ControllerRadius;
             body.skinWidth = .032f;
-            body.stepOffset = .12f;
+            body.stepOffset = .14f;
+            body.slopeLimit = 45f;
             body.minMoveDistance = 0;
             BuildAmbience();
             hamza = new FamilyRig(hero, "Hamza");
@@ -504,7 +574,7 @@ namespace GrowingStreet
 #if UNITY_EDITOR
             if(inspect==Inspection.PlasticPreview) return;
 #endif
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(inspect!=Inspection.Off && Input.GetKeyDown(KeyCode.F8))
             {
                 ReportInspection();
@@ -522,7 +592,7 @@ namespace GrowingStreet
             if(mode==ScreenMode.Play && !busy && onMission && GuideUpdate()) return;
             if (Input.GetKeyDown(KeyCode.Escape) && !busy) NavigateBack();
             if (mode != ScreenMode.Play || busy) return;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(driveTest) move=testStick;
             else
 #endif
@@ -669,6 +739,22 @@ namespace GrowingStreet
         static readonly int SightLine=Shader.PropertyToID("_StreetSight");
         void LateUpdate()
         {
+            SyncProfile();
+            UpdateMenuMotion();
+            UpdateView();
+            TrackCourtyard();
+            if(hamza!=null && view)
+            {
+                float distance=(view.transform.position-hero.position).sqrMagnitude;
+                int mood=mode==ScreenMode.Home?1:busy?2:message=="closer"?3:0;
+                hamza.PupilDetail(confirmedGrade,distance>324f,mood,tool==Tool.Hand && !busy);
+            }
+            RenderControls();
+            ApplySliceVisibility();
+        }
+
+        void UpdateView()
+        {
             Shader.SetGlobalVector(SightLine,Vector4.zero);
             if(!gardenReady) return;
 #if UNITY_EDITOR
@@ -689,6 +775,7 @@ namespace GrowingStreet
             {
                 hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
                 PositionOverview();
+                AlignStationPins();
                 hamza.GroundShade();
                 UpdateWorldMood();
                 return;
@@ -702,7 +789,7 @@ namespace GrowingStreet
             UpdateWorldMood();
             PoseWalk();
             hamza.GroundShade();
-            if(storyCamera) { CarryToken(); FrameStory(); return; }
+            if(storyCamera) { CarryToken(); FrameStory(); AlignGuide(); return; }
             if(showGrowth)
             {
                 hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
@@ -744,6 +831,7 @@ namespace GrowingStreet
                 -2.68f-.32f*cameraLead+.30f*skyView+.01f*shot);
             if(!first)
             {
+                offset=InteriorCameraRig.StairArm(hero.position,offset,rotation,busy || timeLapse);
                 offset=ClearBoom(target,offset);
                 if(!busy && !timeLapse && cameraReach>1.5f)
                     Shader.SetGlobalVector(SightLine,new Vector4(target.x,target.y,target.z,1));
@@ -770,7 +858,8 @@ namespace GrowingStreet
             if (!first && (!busy || timeLapse) && tool != Tool.Hand) FitTool();
             CarryToken();
             FrameWrist();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            AlignGuide();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
             if(driveTest && (inspect==Inspection.PatioSide || inspect==Inspection.PatioFront))
             {
                 var aim=hero.position+Vector3.up*.58f;
@@ -1097,7 +1186,6 @@ namespace GrowingStreet
         }
         readonly List<HitArea> buttons = new();
         readonly Dictionary<int, HitArea> touchButtons = new();
-        GUIStyle label;
 
         void DrawStick()
         {
@@ -1105,28 +1193,28 @@ namespace GrowingStreet
             if (moveFinger < 0) return;
             bool running=stick.sqrMagnitude>radius*radius*Stride.WalkRing*Stride.WalkRing && !carrying;
             var accent=running?Sand:Mint;
-            var old=GUI.color;
-            GUI.color=new Color(.022f,.093f,.096f,.48f);
-            GUI.DrawTexture(Around(anchor,radius*2),Disc);
-            GUI.color=new Color(1,.98f,.86f,.57f);
-            GUI.DrawTexture(Around(anchor,radius*2),stickRing);
-            GUI.color=accent;
-            GUI.DrawTexture(Around(anchor,radius*2*Stride.WalkRing),stickRing);
+            var old=Hud.tint;
+            Hud.tint=new Color(.022f,.093f,.096f,.48f);
+            Hud.Picture(Around(anchor,radius*2),Disc);
+            Hud.tint=new Color(1,.98f,.86f,.57f);
+            Hud.Picture(Around(anchor,radius*2),stickRing);
+            Hud.tint=accent;
+            Hud.Picture(Around(anchor,radius*2*Stride.WalkRing),stickRing);
             // Centre mark and a contrasting rim remain legible over sunlit stone.
-            GUI.DrawTexture(Around(anchor,.085f*radius),Disc);
+            Hud.Picture(Around(anchor,.085f*radius),Disc);
             // Direction ticks also give the thumb a visual speed scale.
             Vector2 pointer=stick.normalized;
             for(int tick=1;tick<=6;tick++)
             {
                 float t=tick/7f;
                 if(stick.sqrMagnitude<=t*t*radius*radius) break;
-                GUI.DrawTexture(Around(anchor+pointer*(radius*t),.045f*radius),Disc);
+                Hud.Picture(Around(anchor+pointer*(radius*t),.045f*radius),Disc);
             }
-            GUI.color=Ink;
-            GUI.DrawTexture(Around(anchor+stick,.658f*radius),Disc);
-            GUI.color=accent;
-            GUI.DrawTexture(Around(anchor+stick,.592f*radius),Disc);
-            GUI.color=old;
+            Hud.tint=Ink;
+            Hud.Picture(Around(anchor+stick,.658f*radius),Disc);
+            Hud.tint=accent;
+            Hud.Picture(Around(anchor+stick,.592f*radius),Disc);
+            Hud.tint=old;
         }
 
         Texture2D disc, stickRing;

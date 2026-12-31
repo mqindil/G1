@@ -80,6 +80,8 @@ namespace GrowingStreet
                 demoPod.position=Vector3.Lerp(demoPod.position,end,lift)+Vector3.up*(.34f*Mathf.Sin(lift*Mathf.PI));
                 demoPod.rotation=Quaternion.Slerp(demoPod.rotation,Quaternion.Euler(0,0,85),lift);
                 var focus=days?p+Vector3.up*.38f:Vector3.Lerp(p+new Vector3(.18f,.37f,-.08f),end,lift*.79f);
+                // Follow the pod's arc below the lesson heading.
+                if(clip==Clip.Pick) focus.y+=.24f*Mathf.Sin(lift*Mathf.PI);
                 Shot(focus+new Vector3(.45f,.74f,days?-1.43f:-1.16f+.38f*lift),focus);
                 return;
             }
@@ -93,6 +95,7 @@ namespace GrowingStreet
             dampPatch.localScale=new(.73f*wet,.001f,.57f*wet);
             bool fill=clip==Clip.Fill;
             if(fill) Shot(TapOutlet+new Vector3(-.89f,.43f,.78f),TapOutlet-Vector3.up*.24f);
+            else if(clip==Clip.Pour) Shot(p+new Vector3(.28f,1.03f,-1.33f),p+new Vector3(0,.23f,-.21f));
             else Shot(p+new Vector3(.22f,.82f,-.91f),p+Vector3.up*(sow?.115f:.07f));
             if(dig || cover)
             {

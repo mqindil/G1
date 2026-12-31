@@ -254,7 +254,7 @@ namespace GrowingStreet
                 if(run)
                 {
                     DeployHose(Ease(t,.01f,.19f)*(1-Ease(t,.93f,1)));
-                    Fluid(Ease(t,.20f,.93f));
+                    Fluid(Ease(t,.20f,.20f+2.5f/4.44f));
                     var adult=residents[2];
                     float reach=Ease(t,.02f,.19f)*(1-Ease(t,.76f,.98f));
                     adult.Crouch(reach);

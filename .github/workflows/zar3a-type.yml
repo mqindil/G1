@@ -1,0 +1,36 @@
+name: MS-02 V4 typefaces
+on:
+  push:
+    branches: [feature/zar3a-ms02]
+    paths: ['.github/workflows/zar3a-type.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/feature/zar3a-ms02'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: |
+          set -euo pipefail
+          dst=GrowingStreetUnity/Assets
+          base=https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl
+          test ! -e "$dst/Resources/BalooBhaijaan2.ttf"
+          curl -fsSL --retry 2 "$base/baloobhaijaan2/BalooBhaijaan2%5Bwght%5D.ttf" -o "$dst/Resources/BalooBhaijaan2.ttf"
+          curl -fsSL --retry 2 "$base/baloobhaijaan2/OFL.txt" -o ThirdParty/Zar3a/BalooBhaijaan2-OFL.txt
+          sed 's/^guid:.*/guid: 1e849b5da3be4c3d8ae121ad567d14cb/' "$dst/Resources/Maadi/Manrope_700Bold.ttf.meta" > "$dst/Resources/BalooBhaijaan2.ttf.meta"
+          test ! -e "$dst/Resources/Baloo2.ttf"
+          curl -fsSL --retry 2 "$base/baloo2/Baloo2%5Bwght%5D.ttf" -o "$dst/Resources/Baloo2.ttf"
+          curl -fsSL --retry 2 "$base/baloo2/OFL.txt" -o ThirdParty/Zar3a/Baloo2-OFL.txt
+          sed 's/^guid:.*/guid: 9a88af2b156a449fb95fd3cb6001f06d/' "$dst/Resources/Maadi/Manrope_700Bold.ttf.meta" > "$dst/Resources/Baloo2.ttf.meta"
+          test ! -e "$dst/Resources/ReadexPro.ttf"
+          curl -fsSL --retry 2 "$base/readexpro/ReadexPro%5BHEXP,wght%5D.ttf" -o "$dst/Resources/ReadexPro.ttf"
+          curl -fsSL --retry 2 "$base/readexpro/OFL.txt" -o ThirdParty/Zar3a/ReadexPro-OFL.txt
+          sed 's/^guid:.*/guid: c57e3fd4cb514938b494fdd1b2287b70/' "$dst/Resources/Maadi/Manrope_700Bold.ttf.meta" > "$dst/Resources/ReadexPro.ttf.meta"
+          git add -- "$dst/Resources" ThirdParty/Zar3a
+          python3 GrowingStreetUnity/ArtSource/Checks/Recovery.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'MS-02: include approved Baloo and Readex font files and OFL notices [skip ci]'
+          git push origin HEAD:refs/heads/feature/zar3a-ms02

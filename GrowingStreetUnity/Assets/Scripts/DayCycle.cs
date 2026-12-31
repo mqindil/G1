@@ -9,10 +9,56 @@ namespace GrowingStreet
         static readonly int NightId=Shader.PropertyToID("_StreetNight");
         static readonly int DuskId=Shader.PropertyToID("_StreetDusk");
         static readonly int SunId=Shader.PropertyToID("_StreetSun");
-        static readonly Color LateSky=ColorOf("435575"), LateEquator=ColorOf("374561"),
-            LateGround=ColorOf("292838"), LateFog=ColorOf("35486C"),
-            Amber=ColorOf("FFAE74"), Twilight=ColorOf("FFBB92"), MoonLight=ColorOf("95B8FF");
-        Color daySky,dayEquator,dayGround,dayFog,daySun;
+        static readonly Color LateSky=ColorOf("839BCC"), LateEquator=ColorOf("6E89AA"),
+            LateGround=ColorOf("494051"), LateFog=ColorOf("35486C"), MoonLight=ColorOf("95B8FF");
+        public enum MaadiTimeOfDay { Morning, Midday, Afternoon, Sunset }
+
+        struct DayLight
+        {
+            public Vector4 hours;
+            public Color sun,sky,equator,ground,fog;
+            public Quaternion rotation;
+            public float intensity,shadow,start,end,dusk,dark;
+            public DayLight(string key,float x,float y,float power,string top,string middle,
+                string bottom,string haze,float near,float far,float strength,float glow=0)
+            {
+                hours=key switch
+                {
+                    "FFF2D9"=>new(1,0,0,0),"FFF9EC"=>new(0,1,0,0),
+                    "FFD7A3"=>new(0,0,1,0),_=>new(0,0,0,1)
+                };
+                sun=ColorOf(key);
+                rotation=Quaternion.Euler(x,y,0);
+                intensity=power;
+                sky=ColorOf(top);
+                equator=ColorOf(middle);
+                ground=ColorOf(bottom);
+                fog=ColorOf(haze);
+                start=near; end=far; shadow=strength; dusk=glow; dark=0;
+            }
+
+            public static DayLight Blend(DayLight a,DayLight b,float f)=>new()
+            {
+                hours=Vector4.Lerp(a.hours,b.hours,f),
+                sun=Color.Lerp(a.sun,b.sun,f), sky=Color.Lerp(a.sky,b.sky,f),
+                rotation=Quaternion.Slerp(a.rotation,b.rotation,f),
+                equator=Color.Lerp(a.equator,b.equator,f), ground=Color.Lerp(a.ground,b.ground,f),
+                fog=Color.Lerp(a.fog,b.fog,f), intensity=Mathf.Lerp(a.intensity,b.intensity,f),
+                shadow=Mathf.Lerp(a.shadow,b.shadow,f), start=Mathf.Lerp(a.start,b.start,f),
+                end=Mathf.Lerp(a.end,b.end,f), dusk=Mathf.Lerp(a.dusk,b.dusk,f),
+                dark=Mathf.Lerp(a.dark,b.dark,f)
+            };
+        }
+
+        static readonly DayLight[] MaadiLights={
+            new("FFF2D9",32,-42,1.05f,"C7E4F5","E3DEC9","A88F78","DCECEB",26,105,.62f),
+            new("FFF9EC",62,-18,1.15f,"AED8F2","DDD9C8","9E8872","D6E7EA",30,115,.68f),
+            new("FFD7A3",38,28,1f,"B8CFE8","EBCBA8","94745D","E8D4BE",24,100,.65f),
+            new("FF9E5E",16,55,.85f,"E6997A","F2B688","5E464C","F0B28C",20,90,.55f,1)
+        };
+        static readonly Color WindowGlow=ColorOf("FFB65C");
+        DayLight currentLight;
+        Coroutine lightingChange;
         Material windows,lanterns;
         Texture2D weather;
         float night, sunset;
@@ -20,11 +66,6 @@ namespace GrowingStreet
 
         void PrepareDaylight()
         {
-            daySky=RenderSettings.ambientSkyColor;
-            dayEquator=RenderSettings.ambientEquatorColor;
-            dayGround=RenderSettings.ambientGroundColor;
-            dayFog=RenderSettings.fogColor;
-            daySun=RenderSettings.sun.color;
             windows=Paint("274856");
             lanterns=Paint("FFE6AD");
             windows.EnableKeyword("_EMISSION");
@@ -38,32 +79,69 @@ namespace GrowingStreet
             SetDaylight(0);
         }
 
-        void SetDaylight(float t)
+        void ApplyLight(DayLight light)
         {
-            // The clock starts in the afternoon, crosses midnight at .5,
-            // then returns through morning. Both ends use identical light.
-            float phase=Mathf.Clamp01(t);
-            float evening=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.04f,.22f,phase));
-            float dawn=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.59f,.81f,phase));
-            float morningLight=dawn*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.81f,1,phase)));
-            night=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.42f,phase))*(1-dawn);
-            sunset=evening*(1-night)*(1-dawn);
+            currentLight=light;
+            SliceLighting.SetHour(light.hours);
+            night=light.dark;
+            sunset=light.dusk;
             Light sun=RenderSettings.sun;
-            float altitude=44-28*sunset-12*morningLight-6*night;
-            sun.transform.rotation=Quaternion.Euler(altitude,-35+36*sunset-42*morningLight,0);
-            sun.color=Color.Lerp(Color.Lerp(daySun,Amber,sunset),MoonLight,night);
-            sun.intensity=Mathf.Lerp(DayIntensity-.27f*sunset-.10f*morningLight,.27f,night);
-            sun.shadowStrength=.68f-.20f*night;
-            RenderSettings.ambientSkyColor=Color.Lerp(Color.Lerp(daySky,Twilight,sunset*.65f),LateSky,night);
-            RenderSettings.ambientEquatorColor=Color.Lerp(dayEquator,LateEquator,night);
-            RenderSettings.ambientGroundColor=Color.Lerp(dayGround,LateGround,night);
-            RenderSettings.fogColor=Color.Lerp(Color.Lerp(dayFog,Twilight,sunset),LateFog,night);
+            sun.transform.rotation=light.rotation;
+            sun.color=light.sun;
+            sun.intensity=light.intensity;
+            sun.shadowStrength=light.shadow;
+            RenderSettings.ambientSkyColor=light.sky;
+            RenderSettings.ambientEquatorColor=light.equator;
+            RenderSettings.ambientGroundColor=light.ground;
+            RenderSettings.fogColor=light.fog;
+            RenderSettings.fogStartDistance=light.start;
+            RenderSettings.fogEndDistance=light.end;
             Shader.SetGlobalFloat(NightId,night);
             Shader.SetGlobalFloat(DuskId,sunset);
             Shader.SetGlobalVector(SunId,-sun.transform.forward);
-            float lit=Mathf.SmoothStep(0,1,night+.22f*sunset);
-            windows.SetColor("_EmissionColor",new Color(.95f,.55f,.19f)*(.72f*lit));
-            lanterns.SetColor("_EmissionColor",new Color(1,.71f,.32f)*(1.18f*lit));
+            windows.SetColor("_EmissionColor",WindowGlow*(sunset+.72f*night));
+            lanterns.SetColor("_EmissionColor",WindowGlow*(sunset+1.18f*night));
+        }
+
+        void CancelLighting()
+        {
+            if(lightingChange!=null) StopCoroutine(lightingChange);
+            lightingChange=null;
+        }
+
+        public void SetLightingPreset(MaadiTimeOfDay preset,float transitionSeconds=2.5f)
+        {
+            CancelLighting();
+            var target=MaadiLights[(int)preset];
+            if(transitionSeconds<=0) ApplyLight(target);
+            else lightingChange=StartCoroutine(BlendLight(currentLight,target,transitionSeconds));
+        }
+
+        IEnumerator BlendLight(DayLight from,DayLight to,float seconds)
+        {
+            for(float elapsed=0;elapsed<seconds;elapsed+=Time.unscaledDeltaTime)
+            {
+                ApplyLight(DayLight.Blend(from,to,Mathf.SmoothStep(0,1,elapsed/seconds)));
+                yield return null;
+            }
+            ApplyLight(to);
+            lightingChange=null;
+        }
+
+        void SetDaylight(float t)
+        {
+            // Preserve story clock anchors and the night hold, including the growth insert.
+            CancelLighting();
+            var moon=new DayLight {hours=new(0,0,0,.55f),sun=MoonLight,rotation=Quaternion.Euler(38,-35,0),
+                intensity=.56f,shadow=.34f,sky=LateSky,equator=LateEquator,ground=LateGround,
+                fog=LateFog,start=20,end=92,dark=1};
+            float Phase(float a,float b)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
+            var lights=MaadiLights;
+            ApplyLight(t<.22f?DayLight.Blend(lights[2],lights[3],Phase(.04f,.22f)):
+                t<.59f?DayLight.Blend(lights[3],moon,Phase(.22f,.42f)):
+                t<.81f?DayLight.Blend(moon,lights[0],Phase(.59f,.81f)):
+                t<.91f?DayLight.Blend(lights[0],lights[1],Phase(.81f,.91f)):
+                DayLight.Blend(lights[1],lights[2],Phase(.91f,1)));
         }
 
         int bloomBed;
@@ -167,7 +245,16 @@ namespace GrowingStreet
         void OnDestroy()
         {
             if(owner!=this) return;
+#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+            EndProbe();
+#endif
+            ReleaseMenu();
             owner=null;
+            if(profileTile) { Destroy(profileTile.texture); Destroy(profileTile); }
+            if(balooLatin) Destroy(balooLatin);
+            if(balooArabic) Destroy(balooArabic);
+            if(readex) Destroy(readex);
+            if(profileKufi) Destroy(profileKufi);
             if(pathMesh) Destroy(pathMesh);
             if(repairMesh) Destroy(repairMesh);
             if(caseMesh) Destroy(caseMesh);

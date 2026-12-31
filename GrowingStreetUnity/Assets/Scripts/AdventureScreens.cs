@@ -33,7 +33,7 @@ namespace GrowingStreet
             if(story.ReadyForNextLevel) finishedStages=Mathf.Max(1,finishedStages);
             LoadProfile();
             Home();
-            if(profileRequired) ChooseLanguage();
+            StartMenu();
         }
 
         // Preferences are independent of the v1 story and checkpoint backups.

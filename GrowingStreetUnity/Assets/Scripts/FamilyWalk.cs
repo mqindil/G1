@@ -13,7 +13,7 @@ namespace GrowingStreet
         Vector3 path;
         public float Sway { get; private set; }
         public float Pace => effort;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
         public Vector3 Joint(int index)=>joints[index].position;
         public bool Planted(int leg)=>planted[leg];
         public float Support(int leg)=>floors[leg];
@@ -101,6 +101,16 @@ namespace GrowingStreet
             joints[7].localRotation=Quaternion.Euler(-Mathf.Lerp(6,right.elbow*bend,effort)-lag,0,0);
             LeftHand.localRotation=Quaternion.Euler(basket?0:5*follow,0,0);
             RightHand.localRotation=Quaternion.Euler(-5*follow,0,0);
+
+            if(suit!=null && !basket && effort<.35f)
+            {
+                float rest=1-Mathf.SmoothStep(0,1,effort/.35f);
+                joints[4].localRotation*=Quaternion.Euler(-6*rest,0,3*rest);
+                RightArm.localRotation*=Quaternion.Euler(7*rest,8*rest,2*rest);
+                joints[7].localRotation*=Quaternion.Euler(-8*rest,0,-2*rest);
+                LeftHand.localRotation*=Quaternion.Euler(5*rest,-11*rest,6*rest);
+                RightHand.localRotation*=Quaternion.Euler(7*rest,14*rest,-6*rest);
+            }
 
             // A CharacterController may stop above the visible paving by its skin width.
             float baseOffset=0;

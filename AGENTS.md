@@ -1,3 +1,15 @@
+# Zar3a / Our Growing Street — current agent instructions (29 Dec 2026)
+
+## Current authority and scope
+
+- Read [V4 master](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md), and [MS-01 execution](MS-01_EXECUTION_PROMPT.md). V4 supersedes earlier design documents; Appendix A corrects V4 where stated. Actual source at the verified working branch governs the baseline; record discrepancies rather than changing behavior.
+- The owner confirmed the diagnostic APK opens and requested progression. GATE-01 accepted. MS-02 is active on feature/zar3a-ms02 from feature/zar3a-ms01 at bf33c6b. MS-01 restrictions apply to the historical verification stage. Follow V4 MS-02 and Appendix A for the new work. Keep the existing save keys, GUIDs, application identifiers, mission logic and story compatibility. No MS-03 before GATE-02 and owner acceptance.
+- Free checks only. No paid runners, trials, direct pushes to baseline or main, merges or history rewrites. Keep the stacked draft PR against feature/zar3a-ms01. No additional APK or release without authorization.
+- Start with the secret-presence preflight; stop on missing secrets or missing access. Never expose credentials or weaken account protections. Owner manages Unity credentials via encrypted GitHub Actions secrets; credentials-only activation succeeded in run 52435880772. See [MS-01 results and remaining checks](docs/ms-01-report.md). No `pull_request_target`.
+- Preserve all compatible engineering and safety rules below. Historical plans, language defaults, build prohibitions and story versions in older documentation are not authority to change the game during MS-01. Record actual runtime versus offline evidence separately. No claim of visual approval without actual Unity screenshots and owner phone check.
+
+## Historical instructions (compatible rules remain applicable)
+
 # Our Growing Street · قواعد العمل
 
 **18 Dec · Continuation** Check [current handover](HANDOVER.md) and [verification](TEST_REPORT.md) first. The eight route combinations include the exchange table. Preserve separate roles for Grandma, street visitor and pump neighbour. Run the station model, mesh and both language probes for relevant edits. Do not use old build links as permission to run a build.

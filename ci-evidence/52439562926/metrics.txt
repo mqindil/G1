@@ -1,0 +1,5 @@
+Arrival 1280x720 black=0.000% dominant=0.691% mean=119.57 OK
+Close 1280x720 black=0.000% dominant=1.589% mean=121.82 OK
+Bedroom 1280x720 black=0.000% dominant=1.268% mean=133.69 OK
+LobbyPlay 1280x720 black=0.000% dominant=1.557% mean=119.23 OK
+FullMap 1280x720 black=0.000% dominant=14.905% mean=152.15 OK
