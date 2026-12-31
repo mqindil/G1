@@ -270,6 +270,7 @@ namespace GrowingStreet
             if(mode==ScreenMode.Sorting) { DrawSort(r); return; }
             if(mode==ScreenMode.Decision) { DrawDecision(r); return; }
             bool full=mode==ScreenMode.GardenMap;
+            if(dayPanel!=DayPanel.None) return;
             if(busy) { DrawFilm(r); return; }
             if(!full && (Guide==1 || Guide==2 || Guide==4 || Introducing)) { DrawGuide(r); return; }
             bool teaching=!full && Guide is 5 or 6;
@@ -282,7 +283,7 @@ namespace GrowingStreet
             {
                 lastTask=(int)Step; lastCount=story.Deposits; lastPoints=story.Points;
                 storyHeading=story.Restored?"Mission 02":"Mission 01";
-                if(Step is TaskId.Pickup or TaskId.Sort) storyHeading=story.Deposits+" / 6";
+                if(Step is TaskId.Pickup or TaskId.Sort) storyHeading=story.Deposits+" / "+story.LitterCount;
                 if(story.Restored) storyHeading=story.delivered+" / 4";
             }
             var cue=Area(title,arabic?.82f:.014f,.2f,.163f,.6f);

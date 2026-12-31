@@ -381,7 +381,7 @@ namespace GrowingStreet
                 else detail=story.pendingReview!=0 ? "Compare outcomes" : story.ReadyForNextLevel ? (StreetProgress==2?"Visit the fruit market":"Grow and harvest beans") :
                     Step==TaskId.Pump ? WaterGoals[story.waterPlan] : Step==TaskId.Travel ? Destinations[story.delivered*2+story.choice] : Goals[(int)Step];
                 stat=journey?("@Seeds="+savedSeeds+"|@Picked="+savedHarvest):story.ReadyForNextLevel ? ("@Picked="+savedHarvest) : story.Restored ?
-                    ("@DELIVERED="+story.delivered+"/4") : ("@Sort="+story.Deposits+"/6");
+                    ("@DELIVERED="+story.delivered+"/4") : ("@Sort="+story.Deposits+"/"+story.LitterCount);
                 action=journey?"Continue":project.Visiting?"Free garden":Step==TaskId.Door && story.guide<=1?"Play":"Continue";
                 if(showDecisionRecovery) detail="Interrupted. Tap Continue";
             }

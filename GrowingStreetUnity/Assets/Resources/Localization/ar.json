@@ -1123,6 +1123,90 @@
     {
       "key": "FirstSprout",
       "value": "أول زرعة في الركن"
+    },
+    {
+      "key": "FenceTitle",
+      "value": "سر الظرف الفاضي"
+    },
+    {
+      "key": "LeakAlert",
+      "value": "الخرطوم بيسرب والمصرف مسدود. نعمل إيه؟"
+    },
+    {
+      "key": "WaterBlocked",
+      "value": "الميّه هتتجمع وتسدّ الباب. مين يقدر يساعدنا؟"
+    },
+    {
+      "key": "LeaveWater",
+      "value": "نسيبها"
+    },
+    {
+      "key": "CallGedo",
+      "value": "ننادي جدو"
+    },
+    {
+      "key": "SaeedName",
+      "value": "عم سعيد"
+    },
+    {
+      "key": "SaeedChallenge",
+      "value": "الركن ده نايم بقاله سنين. هتلحقوا تصحّوه؟"
+    },
+    {
+      "key": "OmarPromise",
+      "value": "هتشوف يا عم سعيد! هنخلّيه أحلى حتة في الشارع!"
+    },
+    {
+      "key": "Loosen",
+      "value": "قلّب التربة"
+    },
+    {
+      "key": "NextPlantStep",
+      "value": "اختار الخطوة الجاية للزراعة"
+    },
+    {
+      "key": "TryOrder",
+      "value": "جرّب تاني. بصّ على الخطوة الملوّنة"
+    },
+    {
+      "key": "BeansRow",
+      "value": "ازرع الفول"
+    },
+    {
+      "key": "RocketRow",
+      "value": "ازرع الجرجير"
+    },
+    {
+      "key": "DryBed",
+      "value": "التربة ناشفة. نبدأ بشويّة ميّه"
+    },
+    {
+      "key": "AddWater",
+      "value": "لسّه محتاجة شويّة ميّه"
+    },
+    {
+      "key": "MoistBed",
+      "value": "التربة رطبة كفاية. نوقّف هنا"
+    },
+    {
+      "key": "DrainBed",
+      "value": "الميّه زادت! خلّي الزيادة تتصفّى"
+    },
+    {
+      "key": "PourLittle",
+      "value": "اسقِ شويّة"
+    },
+    {
+      "key": "StopPouring",
+      "value": "كفاية"
+    },
+    {
+      "key": "LetDrain",
+      "value": "صفّي الزيادة"
+    },
+    {
+      "key": "HamzaReply",
+      "value": "مكتوب عليه «في انتظار الجار الجديد». يلا ننزل نشوف!"
     }
   ]
 }

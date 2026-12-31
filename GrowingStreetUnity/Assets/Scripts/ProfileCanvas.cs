@@ -46,7 +46,7 @@ namespace GrowingStreet
             Guide is not (1 or 2 or 4 or 5 or 6);
         bool MapControls=>mode==ScreenMode.Map && (LiveMap || district);
         bool OverlayVisible=>profileLayer && profileLayer.gameObject.activeSelf && canvasMode==mode &&
-            !completionOpen && !projectOpen && (MapPreview || MapControls || MissionBanner || GuideCanvas || demonstration!=null);
+            !completionOpen && !projectOpen && (MapPreview || MapControls || MissionBanner || GuideCanvas || demonstration!=null || dayPanel!=DayPanel.None);
         readonly System.Collections.Generic.List<HitArea> overlayTargets=new();
         (int stage,bool district,bool zoomed,int progress,bool allowed,int review) mapState;
         (string goal,int points,int deposits,int delivered,bool restored,Tool needed,Tool equipped) missionState;
@@ -210,18 +210,19 @@ namespace GrowingStreet
             string lineKey=null;
             if(onMission && !completionOpen && !projectOpen && !applicationPaused && mode==ScreenMode.Play)
             {
-                if(demo!=null)
+                if(dayPanel!=DayPanel.None) lineKey=DayLine;
+                else if(demo!=null)
                 {
                     if(!demo.Paused && demo.activity==Practice.Story && demo.objective<=TaskId.Irrigate)
                         lineKey=demo.Current.label;
                 }
-                else if(guide && !Introducing) lineKey=Guide==1?"FenceLetter":GuideNames[Guide];
+                else if(guide && !Introducing) lineKey=Guide==1?"FenceLetter":Guide==2 && story.drainLesson?"HamzaReply":GuideNames[Guide];
                 else if(banner && Step<=TaskId.Irrigate) lineKey=DayGoal(MissionGoal());
             }
             bool hadVoice=dayCue!=null;
-            SyncDayVoice(lineKey==null?null:Local(lineKey));
+            SyncDayVoice(lineKey);
             bool drawRadar=banner || (guide && Guide is 5 or 6);
-            if((demo==null && !CanvasScreen && !map && !banner && !guide) || completionOpen || projectOpen)
+            if((dayPanel==DayPanel.None && demo==null && !CanvasScreen && !map && !banner && !guide) || completionOpen || projectOpen)
             {
                 if(profileLayer && profileLayer.gameObject.activeSelf)
                 {
@@ -237,7 +238,7 @@ namespace GrowingStreet
             Tool selection=inLobby?inspected:bagChoice;
             var mapNow=map?(selectedStage,district,mapZoom>1,StationProgress,CanEnterStation,story.pendingReview):default;
             var missionNow=banner?(MissionGoal(),story.Points,story.Deposits,story.delivered,story.Restored,Needed,tool):default;
-            if(hadVoice==(dayCue!=null) && profileLayer && profileLayer.gameObject.activeSelf && paintedMenu==menu && selection==canvasTool &&
+            if(paintedDay==dayRevision && hadVoice==(dayCue!=null) && profileLayer && profileLayer.gameObject.activeSelf && paintedMenu==menu && selection==canvasTool &&
                 choiceState==choiceNow && sortState==sortNow && lessonState==lessonNow && mapState==mapNow && missionState==missionNow &&
                 canvasChecks==careChecks && bounds==profileBounds &&
                 showingRestore==(Time.unscaledTime<restoredUntil) && (buttons.Count>0 || (guide && Guide==1)) && canvasMode==mode && canvasGuide==Guide && canvasPage==page && canvasSelection==selectionTime &&
@@ -277,6 +278,7 @@ namespace GrowingStreet
             ClearMenu();
             if(changingMenu) menuOpened=Time.unscaledTime;
             paintedMenu=menu;
+            paintedDay=dayRevision;
             foreach(Transform child in profileLayer)
             {
                 if(leavingGroup && child==leavingGroup.transform) continue;
@@ -730,6 +732,56 @@ namespace GrowingStreet
                 icon.gameObject.SetActive(true);
                 OverlayHit(box,986,ReplayDayVoice);
             }
+            if(dayPanel!=DayPanel.None)
+            {
+                bool chat=dayPanel is DayPanel.Saeed or DayPanel.Omar;
+                bool order=dayPanel==DayPanel.Order;
+                bool wet=dayPanel==DayPanel.Water;
+                bool seeds=dayPanel==DayPanel.Seeds;
+                var card=Area(bounds,.118f,chat?.626f:order?.505f:.536f,.764f,chat?.329f:order?.452f:.42f);
+                Tile(card,Panel,.046f);
+                string chapter=chat?(dayPanel==DayPanel.Saeed?"SaeedName":"Omar"):
+                    dayPanel==DayPanel.Drain?"FenceTitle":"FirstSprout";
+                Caption(Area(card,.03f,.028f,.94f,.171f),Local(chapter),.042f,Mint,arabic);
+                Caption(Area(card,.03f,.199f,.94f,.237f),Local(DayLine),.055f,Ivory,arabic);
+                Speaker(card);
+                if(wet)
+                {
+                    for(int k=0;k<3;k++)
+                    {
+                        int slot=arabic?2-k:k;
+                        var bar=Area(card,.178f+.22f*slot,.470f,.204f,.073f);
+                        Tile(bar,k<dayIndex?(dayIndex==3?ColorOf("E39363"):dayIndex==2?Mint:Sand):Edge,.014f);
+                    }
+                }
+                int cells=chat || wet && dayIndex==3?1:order?4:2;
+                for(int j=0;j<cells;j++)
+                {
+                    int id=order?OrderSlots[j]:j;
+                    int slot=arabic?cells-1-j:j;
+                    string key=chat?"Next":order?OrderKeys[id]:seeds?SeedKeys[id]:
+                        wet?(dayIndex==3?"LetDrain":id==0?"PourLittle":"StopPouring"):id==0?"LeaveWater":"CallGedo";
+                    bool done=(order || seeds) && id<dayIndex;
+                    bool hint=order || seeds?id==dayIndex:wet?dayIndex==2?id==1:id==0:id==1;
+                    bool selected=chat || (hint && (confirmedGrade<=2 || dayRetry || dayIndex==3));
+                    float width=cells==1?.38f:cells==2?.378f:.228f;
+                    var box=Area(card,.5f+(slot-cells*.5f)*(width+.016f)+.008f,
+                        order?.48f:wet?.609f:.51f,width,order?.451f:wet?.318f:.397f);
+                    Tile(box,done?Mint:selected?Sand:ColorOf("2A615B"),.023f);
+                    var ink=selected || done?Ink:Ivory;
+                    if(order)
+                    {
+                        var icon=Area(box,.25f,.053f,.50f,.48f);
+                        if(done) Mark(icon,Glyph.Check,Ink);
+                        else ToolImage(icon,id==2?Tool.Sapling:Tool.Trowel);
+                    }
+                    if(seeds && done) Mark(Area(box,.04f,.21f,.15f,.58f),Glyph.Check,Ink);
+                    Caption(order?Area(box,.018f,.53f,.964f,.43f):Area(box,.04f,.04f,.92f,.92f),
+                        Local(key),order?.041f:.048f,ink,arabic);
+                    if(!done) OverlayHit(box,1100+id,()=>AnswerDay(id));
+                }
+                return;
+            }
             void MapButton(Rect rect,int target,string title,Glyph glyph,bool hot,System.Action action)
             {
                 var color=hot?Ink:Ivory;
@@ -847,7 +899,7 @@ namespace GrowingStreet
                 {
                     var badge=Area(bounds,.32f,.022f,.36f,.107f);
                     Tile(badge,Panel,.028f);
-                    if(Guide!=1) Speaker(badge);
+                    if(Guide!=1 && dayKey!="HamzaReply") Speaker(badge);
                     Caption(Area(badge,.035f,0,.93f,1),Local(GuideNames[Guide]),.057f,Ivory,arabic);
                 }
                 if(Guide==1)
@@ -859,6 +911,13 @@ namespace GrowingStreet
                 }
                 if(Guide==2)
                 {
+                    if(dayKey=="HamzaReply")
+                    {
+                        var reply=Area(bounds,.157f,.795f,.686f,.151f);
+                        Tile(reply,Panel,.031f);
+                        Caption(Area(reply,.03f,.02f,.94f,.96f),dayCue,.047f,Ivory,arabic);
+                        Speaker(reply);
+                    }
                     var bag=GuideBag(bounds);
                     Tile(bag,Sand,.08f);
                     Mark(Inset(bag,bag.width*.22f),Glyph.Bag,Ink);
@@ -886,7 +945,7 @@ namespace GrowingStreet
                 else ToolImage(cue,Needed);
                 var words=Area(title,arabic?.02f:.18f,.01f,.80f,.98f);
                 string heading=story.Restored?story.delivered+" / 4":
-                    Step is TaskId.Pickup or TaskId.Sort?story.Deposits+" / 6":dayCue!=null && Step>=TaskId.PlantKit?Local("FirstSprout"):Local("Mission 01");
+                    Step is TaskId.Pickup or TaskId.Sort?story.Deposits+" / "+story.LitterCount:dayCue!=null && Step>=TaskId.PlantKit?Local("FirstSprout"):Local("Mission 01");
                 if(bounds.height>=340)
                     Caption(Area(words,0,.012f,1,.39f),heading,.037f,Mint,arabic);
                 Caption(bounds.height<340?words:Area(words,0,.38f,1,.60f),dayCue??Local(missionState.goal),.052f,Ivory,arabic);

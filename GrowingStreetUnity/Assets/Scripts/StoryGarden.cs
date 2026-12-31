@@ -72,6 +72,11 @@ namespace GrowingStreet
                     mode=ScreenMode.Sorting;
                     break;
                 case TaskId.Pool:
+                    if(story.drainLesson)
+                    {
+                        Shot(Pool+new Vector3(1.36f,1.54f,-1.14f),Pool+Vector3.up*.05f,49);
+                        yield return DayPrompt(DayPanel.Drain);
+                    }
                     yield return PumpView(false);
                     Checkpoint(step);
                     OfferDecision();
@@ -88,8 +93,18 @@ namespace GrowingStreet
                     yield return VisitDestination();
                     break;
                 case TaskId.PlantKit:
+                    if(story.GreenKey)
+                    {
+                        yield return DayPrompt(DayPanel.Saeed);
+                        yield return DayPrompt(DayPanel.Omar);
+                    }
                     yield return TakeAtDesk();
                     yield return Demonstrate(TaskId.PlantKit);
+                    if(story.drainLesson)
+                    {
+                        Shot(Plot+new Vector3(1.9f,1.94f,-1.43f),Plot,51);
+                        yield return DayPrompt(DayPanel.Order);
+                    }
                     Checkpoint(step);
                     break;
                 case TaskId.Dig:
@@ -237,7 +252,7 @@ namespace GrowingStreet
                 item.SetPositionAndRotation(Vector3.Lerp(p,to,f)+Vector3.up*(.48f*Mathf.Sin(Mathf.PI*f)),Quaternion.Slerp(q,Quaternion.identity,f));
                 yield return null;
             }
-            if(story.Deposits==5) Equip(Tool.Hand);
+            if(story.Deposits==story.LitterCount-1) Equip(Tool.Hand);
             Checkpoint(TaskId.Sort,bin);
             Celebrate();
             busy=false;

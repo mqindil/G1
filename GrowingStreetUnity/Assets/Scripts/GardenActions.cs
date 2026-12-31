@@ -8,7 +8,7 @@ namespace GrowingStreet
     {
         Transform valve,waterSurface;
         readonly Transform[] flecks=new Transform[18];
-        readonly Vector3[] soilLaunch=new Vector3[10];
+        readonly Vector3[] soilLaunch=new Vector3[12];
         readonly LineRenderer[] streams=new LineRenderer[3];
         float workCamera;
         static readonly Vector3 ScoopTip=new(0,0,GardenReach.ScoopLength), CanRose=new(0,-.081f,.40f);
@@ -104,6 +104,38 @@ namespace GrowingStreet
             earthFragment=OwnStationMesh(new Mesh {name="Broken loam",vertices=v,triangles=indices});
             earthFragment.RecalculateNormals();
             return earthFragment;
+        }
+
+        Transform soilPuff;
+        Material dustPigment;
+        void SoilDust(float stroke,Vector3 origin)
+        {
+            float u=Mathf.InverseLerp(.355f,.755f,stroke);
+            if(u<=0 || u>=1)
+            {
+                if(soilPuff) soilPuff.gameObject.SetActive(false);
+                return;
+            }
+            if(!soilPuff)
+            {
+                var obj=GameObject.CreatePrimitive(PrimitiveType.Quad);
+                obj.GetComponent<Collider>().enabled=false;
+                obj.name="Scoop dust";
+                obj.layer=2;
+                soilPuff=obj.transform;
+                soilPuff.SetParent(transform,false);
+                var dust=obj.GetComponent<Renderer>();
+                dust.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                dust.receiveShadows=false;
+                dustPigment=new Material(Resources.Load<Shader>("Maadi/ScoopDust"));
+                dust.sharedMaterial=dustPigment;
+            }
+            soilPuff.gameObject.SetActive(true);
+            // Keep the cloud behind the chips. Its origin stays on the bed.
+            soilPuff.SetPositionAndRotation(origin+hero.forward*.108f+Vector3.up*(.068f+.24f*u),
+                view.transform.rotation);
+            soilPuff.localScale=new Vector3(.34f+.58f*u,.21f+.32f*u,1);
+            dustPigment.SetFloat("_Opacity",.63f*Ease(u,0,.28f)*(1-Ease(u,.39f,1)));
         }
 
         void CreateEffects()
@@ -216,7 +248,7 @@ namespace GrowingStreet
             Vector3 podSize=pod?pod.localScale:Vector3.one;
             Quaternion carryAngle=Quaternion.Inverse(hero.rotation)*hand.rotation;
             var scaledTip=Vector3.Scale(ScoopTip,held.localScale);
-            int count=liquid?flecks.Length:soil?soilLaunch.Length:pod?0:1;
+            int count=liquid?flecks.Length:soil?(onMission?soilLaunch.Length:10):pod?0:1;
             Material tint=Paint(liquid?"A2DFEC":soil?"A37851":"B97755");
             for(int i=0;i<count;i++) flecks[i].GetComponent<Renderer>().sharedMaterial=tint;
             bool clods=soil && onMission;
@@ -327,22 +359,23 @@ namespace GrowingStreet
                         dirt.localScale=Vector3.one*((.034f+.013f*(i%3))*(1-t*t));
                         if(clods)
                         {
-                            float width=(.059f+.011f*(i%3))*(1-Ease(t,.78f,1));
+                            float width=(.074f+.012f*(i%3))*(1-Ease(t,.78f,1));
                             dirt.localScale=new Vector3(width,width*(.74f+.14f*(i%2)),width*(.73f+.08f*(i%4)));
                             dirt.localRotation=Quaternion.Euler(19+i*31+147*t,i*137,34*i-83*t);
                         }
                         var end=center+hero.right*((i%2==0?-1:1)*(.17f+i*.021f))+hero.forward*(.11f-.031f*i);
-                        var arc=Vector3.up*(.1f+.032f*(i%4));
+                        var arc=Vector3.up*(clods?.135f+.042f*(i%4):.1f+.032f*(i%4));
                         if(onMission && action==Act.Cover)
                         {
                             // Fan across the front of the root ball instead of
                             // stacking every chip vertically on the trowel.
                             float lane=(i%5-2)*.5f;
                             end=center+hero.right*(.046f+.104f*lane)-hero.forward*(i<5?.105f:.047f);
-                            arc=Vector3.up*(.084f+.031f*(i%4))+hero.right*(.077f*lane);
+                            arc=Vector3.up*(.105f+.041f*(i%4))+hero.right*(.103f*lane);
                         }
                         dirt.position=Vector3.Lerp(onMission?soilLaunch[i]:tip,end,t)+arc*(4*t*(1-t));
                     }
+                    if(clods) SoilDust(f,soilLaunch[0]);
                 }
                 else if(pod)
                 {

@@ -183,6 +183,7 @@ namespace GrowingStreet
 
         void ShowTree()
         {
+            SyncRows(story.drainLesson && Step>=TaskId.Fill,story.Restored?1:0);
             ClearRoots(Step<=TaskId.Dig?0:1);
             bool planted=Step>=TaskId.Cover;
             tree.gameObject.SetActive(planted);
@@ -235,7 +236,14 @@ namespace GrowingStreet
             else
             {
                 var action=step switch { TaskId.Dig=>Act.Dig,TaskId.Cover=>Act.Cover,TaskId.Fill=>Act.Fill,_=>Act.Water };
+                if(story.drainLesson && step==TaskId.Irrigate)
+                    yield return DayPrompt(DayPanel.Water);
                 yield return ActOut(action,target);
+                if(story.drainLesson && step==TaskId.Cover)
+                {
+                    yield return DayPrompt(DayPanel.Seeds);
+                    SyncRows(true,0);
+                }
             }
             if(!fill) Equip(Tool.Hand);
             Checkpoint(step);
@@ -298,9 +306,11 @@ namespace GrowingStreet
             // Keep the grip under the same reach solver as interactive watering.
             var rest=hero.TransformPoint(GripOffset);
             int lastPour=-1;
-            for(float t=0;t<1;t+=Time.deltaTime/9.4f)
+            float duration=story.drainLesson?14:9.4f;
+            for(float t=0;t<1;t+=Time.deltaTime/duration)
             {
                 filmTime=t;
+                if(story.drainLesson) SyncRows(true,t);
                 float week=Mathf.Repeat(t*4,1);
                 SetDaylight(Mathf.InverseLerp(.36f,1,week));
                 var orbit=hero.rotation*Quaternion.Euler(0,64+t*49,0)*Vector3.forward;
@@ -323,7 +333,7 @@ namespace GrowingStreet
                     lastPour=(int)(4*t);
                     if(pour) gardenAudio.PlayOneShot(pour,.29f);
                 }
-                WaterJets(false,held.TransformPoint(CanRose),RootPoint+hero.right*(.21f-.42f*sweep),t*9.4f,jet);
+                WaterJets(false,held.TransformPoint(CanRose),RootPoint+hero.right*(.21f-.42f*sweep),t*duration,jet);
                 yield return null;
             }
             hamza.Crouch(0);

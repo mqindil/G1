@@ -79,15 +79,13 @@ if home.exists():
         p.write_text(data.replace(anchor,replacement))
     replace('FamilyRig.cs','Resources.Load<TextAsset>("Maadi/"+asset)',
             'Resources.Load<TextAsset>("Maadi/"+(CourtyardArt.PriorHome && name=="Grandma"?"Prior":"")+asset)')
-    replace('Orchard.cs','            ShapeLooseSoil();','            if(!CourtyardArt.PriorHome) ShapeLooseSoil();')
+    shutil.copy('ci/ms03/DayProof.cs',s)
     old_actions=(home/'Scripts/GardenActions.cs').read_text()
     start=old_actions.index('        IEnumerator ActOut(')
     end=old_actions.index('        static Vector3 Drop(',start)
     replace('GardenActions.cs','        IEnumerator ActOut(',
-            old_actions[start:end].replace('IEnumerator ActOut(','IEnumerator ApprovedActOut(')+'        IEnumerator ActOut(')
+            old_actions[start:end].replace('soilLaunch.Length','10').replace('IEnumerator ActOut(','IEnumerator ApprovedActOut(')+'        IEnumerator ActOut(')
     patch('GardenGame.cs','            Application.targetFrameRate = 30;', '            if(HomePair) Time.captureDeltaTime=1f/30f;')
-    patch('MenuMotion.cs','        void SyncDayVoice(string value)\n        {',
-          '            if(CourtyardArt.PriorHome) value=null;')
     patch('ProfileProof.cs','                        Snap(rtl?"ArHud":"EnHud");', '''
                         if(HomePair)
                         {
@@ -160,5 +158,8 @@ if home.exists():
                                 if(f.gameObject.activeSelf || (!CourtyardArt.PriorHome && f.GetComponent<MeshFilter>().sharedMesh!=flecks[17].GetComponent<MeshFilter>().sharedMesh))
                                     throw new InvalidOperationException("Soil particle leaked");
                         }
+                        if(!CourtyardArt.PriorHome && soilPuff && soilPuff.gameObject.activeSelf)
+                            throw new InvalidOperationException("Dust did not settle");
+                        yield return DayProof(Snap,Tap);
                         busy=false;
                     }''')

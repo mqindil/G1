@@ -14,7 +14,7 @@ if focused and not compare: raise RuntimeError("Missing comparison baseline")
 if compare: matrix.extend([('OldFirstProfile',1280,720,1),('OldArrival',1280,720,1)])
 
 home_compare=Path("home-baseline/GrowingStreetUnity/Assets").exists()
-home_pairs=['Upper','Veranda','VerandaMorning','Grandma','GrandmaFar','DigPlay','CoverPlay','ArHud','EnHud','ArPrompt','EnPrompt','ArLetter','EnLetter']
+home_pairs=['Upper','Veranda','VerandaMorning','Grandma','GrandmaFar','DigPlay','CoverPlay','ArHud','EnHud','ArPrompt','EnPrompt','ArLetter','EnLetter','Drain','Order','Sow','WaterMeter','Rows']
 if home_compare:
     matrix.extend([('Old'+scene,1280,720,1) for scene in ['Bedroom','Arrival','Dig']])
 

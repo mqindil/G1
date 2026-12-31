@@ -617,6 +617,12 @@ namespace GrowingStreet
 
         void Fluid(float amount)
         {
+            if(drainValve)
+            {
+                drainValve.localRotation=Quaternion.Euler(0,90*Ease(amount,0,.12f),0);
+                drainLeak.gameObject.SetActive(amount<.12f);
+                drainPlug.gameObject.SetActive(amount<.57f);
+            }
             pumpLight.gameObject.SetActive(amount>0 && amount<1);
             float width=1-Ease(amount,.08f,1)*.994f;
             puddle.localScale=new Vector3(width,1-.46f*amount,width);
@@ -629,7 +635,7 @@ namespace GrowingStreet
         void SyncYard(bool preview=false)
         {
             DressHands();
-            dryRim.gameObject.SetActive(!duel && story.Deposits<Restoration.Count);
+            dryRim.gameObject.SetActive(!duel && story.Deposits<story.LitterCount);
             greenRim.gameObject.SetActive(!duel && Step>=TaskId.Visit);
             greenRim.localScale=new Vector3(1,story.Restored?1:.46f,1);
             kitRack.gameObject.SetActive(!story.HasGrabber);
@@ -637,7 +643,7 @@ namespace GrowingStreet
             for(int i=0;i<litter.Length;i++)
             {
                 var item=litter[i];
-                debris[i].gameObject.SetActive(!duel && (story.sorted & (1<<i))==0);
+                debris[i].gameObject.SetActive(!duel && i<story.LitterCount && (story.sorted & (1<<i))==0);
                 bool moving=story.carried==i;
                 bool sorted=story.InBin(i);
                 item.gameObject.SetActive(!duel && (story.Available(i) || sorted || moving && onMission));
@@ -671,6 +677,7 @@ namespace GrowingStreet
             puddle.gameObject.SetActive(wet);
             tank.gameObject.SetActive(!story.Complete);
             attendant.gameObject.SetActive(false);
+            SyncDrain();
             Fluid(wet?0:1);
         }
     }

@@ -1123,6 +1123,90 @@
     {
       "key": "FirstSprout",
       "value": "First Sprout"
+    },
+    {
+      "key": "FenceTitle",
+      "value": "The empty envelope"
+    },
+    {
+      "key": "LeakAlert",
+      "value": "The hose leaks and the drain is blocked. What can we do?"
+    },
+    {
+      "key": "WaterBlocked",
+      "value": "Water will block the gate. Who can help?"
+    },
+    {
+      "key": "LeaveWater",
+      "value": "Leave it"
+    },
+    {
+      "key": "CallGedo",
+      "value": "Call Grandpa"
+    },
+    {
+      "key": "SaeedName",
+      "value": "Uncle Saeed"
+    },
+    {
+      "key": "SaeedChallenge",
+      "value": "This corner’s been asleep for years. Can you wake it up?"
+    },
+    {
+      "key": "OmarPromise",
+      "value": "Just watch, Uncle Saeed! It’ll be the best spot on the street!"
+    },
+    {
+      "key": "Loosen",
+      "value": "Loosen the soil"
+    },
+    {
+      "key": "NextPlantStep",
+      "value": "Which planting step comes next?"
+    },
+    {
+      "key": "TryOrder",
+      "value": "Try again. Look for the highlighted step."
+    },
+    {
+      "key": "BeansRow",
+      "value": "Sow fava beans"
+    },
+    {
+      "key": "RocketRow",
+      "value": "Sow rocket"
+    },
+    {
+      "key": "DryBed",
+      "value": "The soil is dry. Start with a little water."
+    },
+    {
+      "key": "AddWater",
+      "value": "The soil needs a little more water."
+    },
+    {
+      "key": "MoistBed",
+      "value": "The soil is moist enough. Stop here."
+    },
+    {
+      "key": "DrainBed",
+      "value": "Too wet! Let the extra water drain away."
+    },
+    {
+      "key": "PourLittle",
+      "value": "Water a little"
+    },
+    {
+      "key": "StopPouring",
+      "value": "Stop"
+    },
+    {
+      "key": "LetDrain",
+      "value": "Drain the excess"
+    },
+    {
+      "key": "HamzaReply",
+      "value": "It says “Waiting for the new neighbor.” Let’s go downstairs!"
     }
   ]
 }

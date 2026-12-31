@@ -249,6 +249,7 @@ namespace GrowingStreet
             EndProbe();
 #endif
             ReleaseMenu();
+            if(dustPigment) Destroy(dustPigment);
             owner=null;
             if(profileTile) { Destroy(profileTile.texture); Destroy(profileTile); }
             if(balooLatin) Destroy(balooLatin);

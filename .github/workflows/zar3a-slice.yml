@@ -24,7 +24,7 @@ jobs:
         if: github.ref == 'refs/heads/feature/zar3a-ms04'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 020c4790d37f68e3d4008eb71237ed6855b752bb
+          ref: 4d643b1b44a0354994463ca2749ccb9273646e4a
           persist-credentials: false
           path: home-baseline
           sparse-checkout-cone-mode: false
@@ -46,6 +46,7 @@ jobs:
             /GrowingStreetUnity/Assets/Resources/Maadi/LeafWash.png
       - run: |
           python3 ci/ms02-localization/check.py
+          python3 GrowingStreetUnity/ArtSource/voice.py
           python3 ci/ms03/assets.py
           cp ci/player/StreetLinux.cs GrowingStreetUnity/Assets/Editor/
           python3 ci/ms02-profile/stage.py
