@@ -174,11 +174,11 @@
     },
     {
       "key": "Go to the Garden",
-      "value": "روح الجنينة"
+      "value": "روح للجنينة"
     },
     {
       "key": "Get cleaning tools",
-      "value": "خد القفازات والملقاط"
+      "value": "خد الجوانتي والملقاط"
     },
     {
       "key": "Collect litter",
@@ -194,7 +194,7 @@
     },
     {
       "key": "Watch Grandpa",
-      "value": "راقب جدّك من بعيد"
+      "value": "خلّيك بعيد واتفرّج على جدو"
     },
     {
       "key": "Get the planting kit",
@@ -214,11 +214,11 @@
     },
     {
       "key": "Fill at the clean tap",
-      "value": "املأ من الحنفية النظيفة"
+      "value": "املا من الحنفية النضيفة"
     },
     {
       "key": "Water the sapling",
-      "value": "اسقِ الشتلة"
+      "value": "اسقي الشتلة"
     },
     {
       "key": "Return Home",
@@ -254,7 +254,7 @@
     },
     {
       "key": "Go to Grandpa",
-      "value": "روح لجدّو"
+      "value": "روح لجدو"
     },
     {
       "key": "Go to the river",
@@ -262,7 +262,7 @@
     },
     {
       "key": "Follow Grandpa",
-      "value": "امشي ورا جدّو"
+      "value": "امشي ورا جدو"
     },
     {
       "key": "Find paper desk",
@@ -362,7 +362,7 @@
     },
     {
       "key": "Meet Grandpa",
-      "value": "قابل جدّك"
+      "value": "قابل جدو"
     },
     {
       "key": "Point the arrow",
@@ -718,7 +718,7 @@
     },
     {
       "key": "Clean ground",
-      "value": "الأرض نضفت"
+      "value": "الأرض بقت نضيفة"
     },
     {
       "key": "Clean water",
@@ -762,7 +762,7 @@
     },
     {
       "key": "Fill at clean tap",
-      "value": "املأ من الحنفية النضيفة"
+      "value": "املا من الحنفية النضيفة"
     },
     {
       "key": "Gloves",
@@ -774,7 +774,7 @@
     },
     {
       "key": "Moist soil",
-      "value": "تربة رطبة"
+      "value": "التربة رطبة"
     },
     {
       "key": "Pack",
@@ -798,7 +798,7 @@
     },
     {
       "key": "Pick up",
-      "value": "لقّط بالملقاط"
+      "value": "لمّ بالملقاط"
     },
     {
       "key": "Plant a bean",
@@ -870,7 +870,7 @@
     },
     {
       "key": "Stay back",
-      "value": "خليك بعيد"
+      "value": "خلّيك بعيد"
     },
     {
       "key": "Take two",
@@ -894,11 +894,11 @@
     },
     {
       "key": "Watch the adult",
-      "value": "شوف جدو بيعمل إيه"
+      "value": "اتفرّج على جدو من بعيد"
     },
     {
       "key": "Water once",
-      "value": "اسقي مرّة"
+      "value": "اسقي مرّة واحدة"
     },
     {
       "key": "Water, then stop",
@@ -1074,7 +1074,7 @@
     },
     {
       "key": "FenceLetter",
-      "value": "بص يا حمزة! فيه ظرف فاضي على السور!"
+      "value": "بصّ يا حمزة! فيه ظرف فاضي على السور!"
     },
     {
       "key": "ChooseGrabber",
@@ -1130,11 +1130,11 @@
     },
     {
       "key": "LeakAlert",
-      "value": "الخرطوم بيسرب والمصرف مسدود. نعمل إيه؟"
+      "value": "الخرطوم بيسرّب والمصرف مسدود. نعمل إيه؟"
     },
     {
       "key": "WaterBlocked",
-      "value": "الميّه هتتجمع وتسدّ الباب. مين يقدر يساعدنا؟"
+      "value": "الميّه هتتجمّع وتسدّ البوابة. مين يقدر يساعدنا؟"
     },
     {
       "key": "LeaveWater",
@@ -1162,7 +1162,7 @@
     },
     {
       "key": "NextPlantStep",
-      "value": "اختار الخطوة الجاية للزراعة"
+      "value": "إيه الخطوة الجاية في الزراعة؟"
     },
     {
       "key": "TryOrder",
@@ -1186,7 +1186,7 @@
     },
     {
       "key": "MoistBed",
-      "value": "التربة رطبة كفاية. نوقّف هنا"
+      "value": "الالتربة رطبة كفاية. نوقّف هنا"
     },
     {
       "key": "DrainBed",
@@ -1194,7 +1194,7 @@
     },
     {
       "key": "PourLittle",
-      "value": "اسقِ شويّة"
+      "value": "اسقي شويّة"
     },
     {
       "key": "StopPouring",

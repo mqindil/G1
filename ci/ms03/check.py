@@ -56,7 +56,9 @@ def run_player(args,env,home,name,scene):
                 return
             time.sleep(.2)
 
-if home_compare: matrix.append(('DayMetrics',1280,720,1))
+if home_compare:
+    matrix.append(('DayMetrics',1280,720,1))
+    matrix.extend(('Onboarding',1280,720,g) for g in (1,6))
 for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     metrics=scene in ('Metrics','DayMetrics')
     name=f'{scene}{w}-{step}'
@@ -97,6 +99,10 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
         shutil.copy(p,out/(prefix+p.stem+str(w)+'.png'))
     if errors: break
 if home_compare:
+    for g in (1,6):
+        journal=out/f'Onboarding1280-{g}-shots.txt'
+        if not journal.exists() or f'PASS connected G{g}-C01-C02' not in journal.read_text():
+            errors.append('Incomplete connected day grade '+str(g))
     frames={}
     for log in out.glob('*-shots.txt'):
         if log.name.startswith('DayMetrics'): continue

@@ -282,7 +282,7 @@ namespace GrowingStreet
         };
         static readonly float[] TrunkScale={1.13f,1.20f,1.31f,1.02f,1.15f};
 
-        public void Plant(Transform root)
+        public void Plant(Transform root,System.Action<MeshFilter,Mesh> prepareMap=null)
         {
             for(int i=0;i<4;i++) Ficus(root,PatioTrees[i],TrunkScale[i]);
             Ficus(root,new Vector3(2.36f,0,9.42f),1.07f);
@@ -316,9 +316,9 @@ namespace GrowingStreet
             // cards off to avoid rendering them again in the sun shadow map.
             var mat=new Material(Resources.Load<Shader>("Maadi/Canopy"));
             mat.SetTexture("_BaseMap",Resources.Load<Texture2D>("Maadi/Leaves"));
-            Flush(root,mat,true);
+            Flush(root,mat,true,prepareMap);
             Streets(root);
-            Flush(root,mat,false);
+            Flush(root,mat,false,prepareMap);
         }
 
         public void Balcony(Transform house,int floors,int variant)
@@ -333,7 +333,7 @@ namespace GrowingStreet
             }
         }
 
-        void Flush(Transform root,Material mat,bool shadows)
+        void Flush(Transform root,Material mat,bool shadows,System.Action<MeshFilter,Mesh> prepareMap)
         {
             // Cull individual *triangles*, not tree origins. The inflated envelope
             // includes the roof, both rooms, balcony rails and maximum shader sway.
@@ -386,11 +386,13 @@ namespace GrowingStreet
                 mesh.SetUVs(0,tex);
                 mesh.SetTriangles(indices,0);
                 mesh.RecalculateNormals();
-                mesh.UploadMeshData(true);
+
                 var host=Group(root,"Wind in the leaves",Vector3.zero).gameObject;
                 host.AddComponent<MeshFilter>().sharedMesh=mesh;
                 var renderer=host.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial=mat;
+                prepareMap?.Invoke(host.GetComponent<MeshFilter>(),mesh);
+                mesh.UploadMeshData(true);
                 if(!shadows) renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             positions.Clear(); colors.Clear(); uvs.Clear(); triangles.Clear();

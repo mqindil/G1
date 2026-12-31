@@ -183,7 +183,7 @@ namespace GrowingStreet
             AddGardenDetails(root);
 
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
-            canopy.Plant(root);
+            canopy.Plant(root,prepareMap);
             BakeBlocks(root,painted:true,prepareMap:prepareMap);
             CourtyardPot.Arrange(root);
             new MaadiSkyline().Build(root);
@@ -269,10 +269,11 @@ namespace GrowingStreet
             {
                 var host=Group(root,"Block / "+material.name,Vector3.zero);
                 var filter=host.gameObject.AddComponent<MeshFilter>();
-                if(material==trim) prepareMap?.Invoke(filter,mesh);
-                mesh.UploadMeshData(true);
+
                 filter.sharedMesh=mesh;
                 host.gameObject.AddComponent<MeshRenderer>().sharedMaterial=material;
+                if(material==trim) prepareMap?.Invoke(filter,mesh);
+                mesh.UploadMeshData(true);
             }
         }
 

@@ -770,7 +770,8 @@ namespace GrowingStreet
                         wet?(dayIndex==3?"LetDrain":id==0?"PourLittle":"StopPouring"):id==0?"LeaveWater":"CallGedo";
                     bool done=(order || seeds) && id<dayIndex;
                     bool hint=order || seeds?id==dayIndex:wet?dayIndex==2?id==1:id==0:id==1;
-                    bool selected=chat || (hint && (confirmedGrade<=2 || dayRetry || dayIndex==3));
+                    bool selected=order?hint && (orderHint || dayRetry):
+                        chat || (hint && (confirmedGrade<=2 || dayRetry || dayIndex==3));
                     float width=cells==1?.38f:cells==2?.378f:.228f;
                     var box=Area(card,.5f+(slot-cells*.5f)*(width+.016f)+.008f,
                         order?.48f:wet?.609f:.51f,width,order?.451f:wet?.318f:.397f);

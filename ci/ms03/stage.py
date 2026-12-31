@@ -192,3 +192,25 @@ if home.exists():
                         yield return DayProof(Snap,Tap);
                         busy=false;
                     }''')
+
+if home.exists():
+    shutil.copy('ci/ms03/ConnectedDay.cs',s)
+    patch('StreetInspection.cs','            PlayerPrefs.SetInt(GradeKey,2);','''            if(inspect==Inspection.Onboarding)
+            {
+                PlayerPrefs.SetInt(GradeKey,inspectStep);
+                PlayerPrefs.SetInt(LanguageKey,inspectStep==1?1:0);
+            }''')
+    patch('StreetInspection.cs','            if(inspect is Inspection.Onboarding or Inspection.FirstWalk) seed.guide=1;',
+          '            if(inspect==Inspection.Onboarding) seed.drainLesson=true;')
+    patch('StreetInspection.cs','            if(inspect==Inspection.Off) yield break;',
+          '            if(inspect==Inspection.Onboarding) { StartStory(); EndCapture(); yield break; }')
+    replace('StoryLessons.cs','if(!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("CAPTURE_DIR"))) continue;',
+            'if(inspect!=Inspection.Onboarding && !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("CAPTURE_DIR"))) continue;')
+    replace('ProfileProof.cs','            if(inspect==Inspection.FirstProfile)','''            if(inspect==Inspection.Onboarding)
+            {
+                yield return ConnectedDay(Snap,Tap);
+                File.WriteAllText(Path.Combine(folder,"done"),"OK");
+                Application.Quit(0);
+                yield break;
+            }
+            if(inspect==Inspection.FirstProfile)''')

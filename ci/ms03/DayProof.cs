@@ -79,6 +79,23 @@ namespace GrowingStreet
             yield return Picture("Rows");
             if(!before)
             {
+                if(HintWait(1)!=6 || HintWait(2)!=6 || HintWait(3)!=12 || HintWait(4)!=12 ||
+                   !float.IsPositiveInfinity(HintWait(5)) || !float.IsPositiveInfinity(HintWait(6)))
+                    throw new InvalidOperationException("Hint schedule");
+                foreach(var stage in new[]{("Sown",0f),("Rocket",.20f),("Fava",.36f),("Leaflets",.69f)})
+                {
+                    SyncRows(true,stage.Item2);
+                    if(rowShoots[0].gameObject.activeSelf!=(stage.Item1=="Fava") ||
+                       rowShoots[1].gameObject.activeSelf!=(stage.Item1=="Rocket") ||
+                       rowLeaves[0].gameObject.activeSelf!=(stage.Item1=="Leaflets") ||
+                       rowLeaves[1].gameObject.activeSelf!=(stage.Item1 is "Fava" or "Leaflets") ||
+                       favaPods.gameObject.activeSelf) throw new InvalidOperationException("Wrong growth "+stage.Item1);
+                    yield return Picture(stage.Item1);
+                }
+                SyncRows(true,1);
+            }
+            if(!before)
+            {
                 // Read markers only in this temporary Linux process. Exercise the
                 // same selection branch a future recorded, enabled line will use.
                 var line=VoiceFor("MakeHole");

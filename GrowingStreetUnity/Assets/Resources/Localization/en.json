@@ -178,7 +178,7 @@
     },
     {
       "key": "Get cleaning tools",
-      "value": "Get cleaning tools"
+      "value": "Get the gloves and grabber"
     },
     {
       "key": "Collect litter",
@@ -194,7 +194,7 @@
     },
     {
       "key": "Watch Grandpa",
-      "value": "Watch Grandpa"
+      "value": "Stay back and watch Grandpa"
     },
     {
       "key": "Get the planting kit",
@@ -718,7 +718,7 @@
     },
     {
       "key": "Clean ground",
-      "value": "Clean ground"
+      "value": "The ground is clean"
     },
     {
       "key": "Clean water",
@@ -762,7 +762,7 @@
     },
     {
       "key": "Fill at clean tap",
-      "value": "Fill at clean tap"
+      "value": "Fill at the clean tap"
     },
     {
       "key": "Gloves",
@@ -894,7 +894,7 @@
     },
     {
       "key": "Watch the adult",
-      "value": "Watch the adult"
+      "value": "Watch Grandpa from a safe distance"
     },
     {
       "key": "Water once",

@@ -87,33 +87,20 @@ namespace GrowingStreet
                     mesh.Panel(start+a,start+b,end+b*.61f,end+a*.61f,ColorOf(j%2==0?"81543C":"926742"));
                 }
             }
-            var bend=new Vector3(.04f,.68f,.025f);
-            Twig(new(0,-.1f,0),bend,.053f);
-            Twig(bend,new(0,1.62f,0),.034f);
-            for(int i=0;i<14;i++)
+            var bend=new Vector3(.044f,.72f,.018f);
+            var tip=new Vector3(-.036f,1.61f,.04f);
+            Twig(new(0,-.1f,0),bend,.052f);
+            Twig(bend,tip,.034f);
+            for(int i=0;i<8;i++)
             {
-                float u=i/14f;
-                var basePoint=Vector3.Lerp(bend,new(0,1.62f,0),u);
-                Quaternion axis=Quaternion.Euler(0,137.51f*i,0);
-                var joint=basePoint+axis*new Vector3(.024f,.16f,.19f-.11f*u);
-                var end=joint+axis*new Vector3(.04f,.13f+.06f*Mathf.Sin(i),.224f-.14f*u);
-                Twig(basePoint,joint,.015f);
-                Twig(joint,end,.011f);
-                for(int j=0;j<9;j++)
-                {
-                    var p=Vector3.Lerp(joint,end,j/8f);
-                    var q=axis*Quaternion.Euler(-25+22*Mathf.Sin(j*4+i),j*137.5f,12*Mathf.Sin(i+j));
-                    var tip=p+q*Vector3.forward*(.187f+.034f*Mathf.Sin(i*12+j));
-                    var mid=Vector3.Lerp(p,tip,.5f)+Vector3.up*.039f;
-                    var l=mid+q*new Vector3(-.058f,-.016f,-.014f);
-                    var r=mid+q*new Vector3(.058f,-.016f,-.014f);
-                    Color32 light=ColorOf((i+j)%2==0?"85B949":"65A241");
-                    Color32 shade=ColorOf(i%3==0?"497E35":"3C8447");
-                    mesh.Panel(p,l,tip,mid,light);
-                    mesh.Panel(p,mid,tip,r,shade);
-                    mesh.Panel(mid,tip,l,p,shade);
-                    mesh.Panel(r,tip,mid,p,shade);
-                }
+                float u=i/7f;
+                var origin=Vector3.Lerp(bend,tip,u);
+                var q=Quaternion.Euler(0,137.51f*i+13,0);
+                var joint=origin+q*new Vector3(.018f,.11f,.21f-.13f*u);
+                Twig(origin,joint,.015f);
+                var axis=q*new Vector3(0,.02f+.15f*u,.39f-.115f*u);
+                Blade(mesh,joint,axis,q*Vector3.right*(.202f-.052f*u),FigEdge,
+                    i%2==0?"60943B":"4E8939","93B957");
             }
             return mesh.Finish("Young fig");
         }
