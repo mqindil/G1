@@ -1207,6 +1207,10 @@
     {
       "key": "HamzaReply",
       "value": "It says “Waiting for the new neighbor.” Let’s go downstairs!"
+    },
+    {
+      "key": "GreenKeyStamp",
+      "value": "Green Key"
     }
   ]
 }

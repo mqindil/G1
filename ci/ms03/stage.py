@@ -80,6 +80,20 @@ if home.exists():
     replace('FamilyRig.cs','Resources.Load<TextAsset>("Maadi/"+asset)',
             'Resources.Load<TextAsset>("Maadi/"+(CourtyardArt.PriorHome && name=="Grandma"?"Prior":"")+asset)')
     shutil.copy('ci/ms03/DayProof.cs',s)
+    replace('ProfileProof.cs','            void Snap(string name)', '''
+#if DEVELOPMENT_BUILD
+            using var dayCalls=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Draw Calls Count");
+            using var dayTris=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Triangles Count");
+            var dayPath=Path.Combine(folder,"APX-Day.csv");
+            if(inspect==Inspection.Dig) File.WriteAllText(dayPath,"shot,drawCalls,triangles\\n");
+#endif
+            void Snap(string name)''')
+    replace('ProfileProof.cs','                if(Debug.isDebugBuild) return;', '''
+#if DEVELOPMENT_BUILD
+                if(inspect==Inspection.Dig)
+                    File.AppendAllText(dayPath,$"{name},{dayCalls.LastValue},{dayTris.LastValue}\\n");
+#endif
+                if(Debug.isDebugBuild) return;''')
     old_actions=(home/'Scripts/GardenActions.cs').read_text()
     start=old_actions.index('        IEnumerator ActOut(')
     end=old_actions.index('        static Vector3 Drop(',start)

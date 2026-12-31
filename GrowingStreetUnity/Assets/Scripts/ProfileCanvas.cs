@@ -697,7 +697,14 @@ namespace GrowingStreet
                     Caption(both?Area(result,arabic?.51f:0,0,.49f,1):result,Local("Recycled notebooks and pots at the nursery"),.037f,Ink,arabic,true);
                 if(story.StreetResults)
                     Caption(both?Area(result,arabic?0:.51f,0,.49f,1):result,Local("Clear drain. Tank collected safely."),.037f,Ink,arabic,true);
-                if(!story.NurseryResults && !story.StreetResults)
+                if(story.GreenKey && !story.Restored)
+                {
+                    var seal=Area(result,.26f,.01f,.48f,.98f);
+                    Tile(seal,Pine,.029f);
+                    Mark(Area(seal,.062f,.09f,.17f,.82f),Glyph.Leaf,Mint);
+                    Caption(Area(seal,.232f,.03f,.71f,.94f),Local("GreenKeyStamp"),.041f,Ivory,arabic);
+                }
+                else if(!story.NurseryResults && !story.StreetResults)
                     Caption(result,Local(savedHarvest<3?"Every harvest adds a pot to the herb shelf.":"Your herb shelf is full!"),.043f,Ink,arabic,true);
                 Caption(Area(book,.04f,.515f,.92f,.09f),Local("Check a plant each day"),.046f,Pine,arabic);
                 for(int i=0;i<7;i++)
@@ -773,7 +780,20 @@ namespace GrowingStreet
                     {
                         var icon=Area(box,.25f,.053f,.50f,.48f);
                         if(done) Mark(icon,Glyph.Check,Ink);
-                        else ToolImage(icon,id==2?Tool.Sapling:Tool.Trowel);
+                        else if(id==0) ToolImage(icon,Tool.Trowel);
+                        else if(id==2) Mark(icon,Glyph.Leaf,Mint);
+                        else
+                        {
+                            // Cross sections of the open hole and the covered roots.
+                            Tile(Area(icon,.03f,.52f,.94f,.36f),ColorOf("CB9061"),.021f);
+                            if(id==1) Tile(Area(icon,.23f,.42f,.54f,.34f),ColorOf("57372A"),.020f);
+                            else
+                            {
+                                Mark(Area(icon,.25f,.0f,.50f,.60f),Glyph.Leaf,Mint);
+                                for(int j=0;j<3;j++)
+                                    Tile(Area(icon,.27f+j*.16f,.60f,.049f,.18f),Ivory,.003f);
+                            }
+                        }
                     }
                     if(seeds && done) Mark(Area(box,.04f,.21f,.15f,.58f),Glyph.Check,Ink);
                     Caption(order?Area(box,.018f,.53f,.964f,.43f):Area(box,.04f,.04f,.92f,.92f),

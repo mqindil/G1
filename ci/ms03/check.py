@@ -56,8 +56,9 @@ def run_player(args,env,home,name,scene):
                 return
             time.sleep(.2)
 
+if home_compare: matrix.append(('DayMetrics',1280,720,1))
 for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
-    metrics=scene=='Metrics'
+    metrics=scene in ('Metrics','DayMetrics')
     name=f'{scene}{w}-{step}'
     home=Path("profiles",name).resolve()
     home.mkdir(parents=True,exist_ok=False)
@@ -69,9 +70,9 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     prior=scene.startswith('Old')
     env['PRIOR_CROWN']='1' if prior and compare else '0'
     env['PRIOR_HOME']='1' if prior and home_compare else '0'
-    env['HOME_PAIR']='1' if home_compare and scene.removeprefix('Old') in ('Bedroom','Arrival','Dig') else '0'
+    env['HOME_PAIR']='1' if home_compare and scene.removeprefix('Old') in ('Bedroom','Arrival','Dig','DayMetrics') else '0'
     if prior: scene=scene[3:]
-    if metrics: scene='Arrival'
+    if metrics: scene='Dig' if scene=='DayMetrics' else 'Arrival'
     run_player([str(binary),'-screen-fullscreen','0','-screen-width',str(w),
         '-screen-height',str(h),'-force-glcore','-logFile',str(log),'-streetInspect',scene,'-streetStep',str(step)],
         env,home,name,scene)
@@ -98,6 +99,7 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
 if home_compare:
     frames={}
     for log in out.glob('*-shots.txt'):
+        if log.name.startswith('DayMetrics'): continue
         for line in log.read_text().splitlines():
             if line.startswith('match '):
                 _,shot,params=line.partition(' frame=')[0].split(' ',2)
@@ -130,5 +132,11 @@ if (out/"APX.csv").exists():
             if max(values)>(150 if key=='drawCalls' else 220000): errors.append('Budget exceeded '+key)
             if min(values)<=0: errors.append("Unavailable counter "+key)
 else: errors.append("Missing APX.csv")
+if home_compare:
+    shots={r['shot']:r for r in csv.DictReader((out/'APX-Day.csv').open())}
+    for label in ['DigPlay','CoverPlay','Drain','Order','Sow','WaterMeter','Overflow','Rows']:
+        if label not in shots: errors.append('No counters for '+label)
+        elif not (0<int(shots[label]['drawCalls'])<=150 and 0<int(shots[label]['triangles'])<=220000):
+            errors.append('Outside budget '+label)
 print(errors)
 sys.exit(int(bool(errors)))

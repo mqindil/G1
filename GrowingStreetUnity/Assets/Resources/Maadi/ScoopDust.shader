@@ -30,7 +30,7 @@ Shader "GrowingStreet/ScoopDust"
                 float2 p=i.uv;
                 half a=puff(p-float2(-.42,-.18))+.87*puff(p-float2(.02,.31))
                     +.86*puff(p-float2(.42,-.06))+.74*puff(p-float2(.06,-.29));
-                return half4(.85,.52,.248,saturate(a)*_Opacity);
+                return half4(.99,.745,.445,saturate(a)*_Opacity);
             }
             ENDHLSL
         }

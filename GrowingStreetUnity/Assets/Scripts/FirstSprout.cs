@@ -27,10 +27,16 @@ namespace GrowingStreet
             _=>null
         };
 
+        // Aim across both furrows. The gameplay camera still owns the strokes.
+        void FrameRows()=>Shot(Plot+new Vector3(-.47f,1.84f,-.52f),
+            Plot+new Vector3(-.47f,.025f,.035f),52);
+
         IEnumerator DayPrompt(DayPanel panel)
         {
             dayIndex=0;
             dayRetry=false;
+            bool frameRows=panel is DayPanel.Order or DayPanel.Seeds or DayPanel.Water;
+            if(frameRows) FrameRows();
             dayPanel=panel;
             dayRevision++;
             touchButtons.Clear();
@@ -42,6 +48,7 @@ namespace GrowingStreet
             finally
             {
                 dayPanel=DayPanel.None;
+                if(frameRows) storyCamera=false;
                 dayRevision++;
                 touchButtons.Clear();
                 buttons.Clear();
@@ -118,11 +125,23 @@ namespace GrowingStreet
                 {
                     var soil=new StreetMesh();
                     var sprouts=new StreetMesh();
-                    var offset=Plot+new Vector3(-.82f,.04f,.21f+row*.35f);
+                    var offset=Plot+new Vector3(-.73f,.04f,.095f+row*.386f);
                     for(int i=0;i<7;i++)
                     {
                         float x=.101f*(i-3);
-                        soil.Board(x,.005f,0,.102f,.036f,.18f,i%2==0?"70442D":"7B4E34");
+                        float left=x-.051f;
+                        for(int band=0;band<4;band++)
+                        {
+                            Vector3 Ridge(float u,int side)
+                            {
+                                float d=(side-2)*.5f;
+                                return new(u,.034f*(1-d*d)-.013f+.007f*Mathf.Cos(29*u),d*(.141f+.012f*Mathf.Sin(34*u)));
+                            }
+                            var a=Ridge(left,band);
+                            var b=Ridge(left+.102f,band);
+                            soil.Panel(a,Ridge(left,band+1),Ridge(left+.102f,band+1),b,
+                                ColorOf(band==1?"94613F":band==2?"805233":"603F2C"));
+                        }
                         float height=row==0?.29f+.03f*(i%3):.072f;
                         sprouts.Board(x,height/2,0,.015f,height,.015f,"66844A");
                         for(int j=0;j<7;j++)
@@ -134,8 +153,11 @@ namespace GrowingStreet
                             var wing=rot*Vector3.forward*.041f;
                             var mid=a+axis*.55f;
                             Color32 tint=ColorOf((i+j)%2==0?"73AA50":"91BC57");
-                            sprouts.Panel(a,mid+wing,a+axis,mid-wing,tint);
-                            sprouts.Panel(a,mid-wing,a+axis,mid+wing,tint);
+                            var crest=mid+Vector3.up*.018f;
+                            sprouts.Panel(a,mid+wing,a+axis,crest,tint);
+                            sprouts.Panel(a,crest,a+axis,mid-wing,ColorOf(row==0?"54833F":"74A942"));
+                            sprouts.Panel(a,crest,a+axis,mid+wing,tint);
+                            sprouts.Panel(a,mid-wing,a+axis,crest,tint);
                         }
                     }
                     plantedRows[row]=StreetMesh.Place(transform,OwnStationMesh(soil.Finish(row==0?"Fava":"Rocket")),offset);

@@ -134,8 +134,8 @@ namespace GrowingStreet
             // Keep the cloud behind the chips. Its origin stays on the bed.
             soilPuff.SetPositionAndRotation(origin+hero.forward*.108f+Vector3.up*(.068f+.24f*u),
                 view.transform.rotation);
-            soilPuff.localScale=new Vector3(.34f+.58f*u,.21f+.32f*u,1);
-            dustPigment.SetFloat("_Opacity",.63f*Ease(u,0,.28f)*(1-Ease(u,.39f,1)));
+            soilPuff.localScale=new Vector3(.39f+.64f*u,.23f+.37f*u,1);
+            dustPigment.SetFloat("_Opacity",.74f*Ease(u,0,.28f)*(1-Ease(u,.39f,1)));
         }
 
         void CreateEffects()
@@ -258,7 +258,7 @@ namespace GrowingStreet
                 roundDrop=flecks[0].GetComponent<MeshFilter>().sharedMesh;
                 var fragment=EarthFragment();
                 var clay=Paint("79432C");
-                var ochre=Paint("995F3C");
+                var ochre=Paint("A66C45");
                 for(int i=0;i<count;i++)
                 {
                     var part=flecks[i];

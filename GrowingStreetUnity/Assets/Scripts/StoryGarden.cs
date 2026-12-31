@@ -102,7 +102,6 @@ namespace GrowingStreet
                     yield return Demonstrate(TaskId.PlantKit);
                     if(story.drainLesson)
                     {
-                        Shot(Plot+new Vector3(1.9f,1.94f,-1.43f),Plot,51);
                         yield return DayPrompt(DayPanel.Order);
                     }
                     Checkpoint(step);

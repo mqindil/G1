@@ -64,7 +64,7 @@ namespace GrowingStreet
             yield return Activity(DayPanel.Drain,"Drain",new[]{0,1});
             story.task=TaskId.PlantKit;
             SyncYard();
-            Shot(Plot+new Vector3(1.9f,1.94f,-1.43f),Plot,51);
+            FrameRows();
             yield return Activity(DayPanel.Order,"Order",new[]{2,0,1,2,3});
             story.task=TaskId.Fill;
             ShowTree();
@@ -74,6 +74,7 @@ namespace GrowingStreet
             story.task=TaskId.Irrigate;
             arabic=true;
             yield return Activity(DayPanel.Water,"WaterMeter",new[]{0,0,0,0,0,1});
+            FrameRows();
             if(!before) SyncRows(true,1);
             yield return Picture("Rows");
             if(!before)
