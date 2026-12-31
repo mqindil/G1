@@ -74,6 +74,76 @@ namespace GrowingStreet
             }
             return mesh.Finish(name);
         }
+        // From the stem sinus round the right two lobes to the central tip.
+        static readonly Vector2[] FigEdge={
+            new(0,0),new(.18f,-.09f),new(.43f,-.10f),new(.62f,-.04f),new(.71f,.09f),
+            new(.69f,.18f),new(.57f,.25f),new(.36f,.28f),new(.65f,.34f),new(.79f,.46f),
+            new(.8f,.61f),new(.72f,.74f),new(.56f,.77f),new(.41f,.72f),new(.21f,.54f),
+            new(.27f,.83f),new(.22f,.98f),new(.13f,1.08f),new(0,1.11f)
+        };
+        static void FigLeaf(StreetMesh mesh,Vector3 joint,Quaternion q,float size,bool pale)
+        {
+            Vector3 Point(float x,float z)=>joint+q*new Vector3(x*size,
+                .058f*Mathf.Sin(2.9f*z)-.062f*x*x+.074f*z,z*size);
+            var mid=Point(0,.26f);
+            var sun=ColorOf(pale?"88B752":"739F46");
+            var shade=ColorOf(pale?"4E8939":"39773F");
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int face=-1;face<=1;face+=2)
+                {
+                    int start=mesh.Count;
+                    mesh.Vertex(mid,sun);
+                    for(int i=0;i<FigEdge.Length;i++)
+                    {
+                        Vector2 edge=FigEdge[i];
+                        mesh.Vertex(Point(side*edge.x,edge.y),Color.Lerp(shade,sun,.29f*edge.y));
+                        if(i==0) continue;
+                        int k=start+i;
+                        if(side==face) mesh.Face(start,k+1,k);
+                        else mesh.Face(start,k,k+1);
+                    }
+                }
+                // The veins follow the folds, splitting low like the fingers of a hand.
+                foreach(int tip in new[]{4,10,18})
+                {
+                    if(tip==18 && side<0) continue;
+                    Vector2 p=FigEdge[tip];
+                    Vector3 end=Point(side*p.x,p.y);
+                    var width=Vector3.Cross(Vector3.up,end-mid).normalized*.009f;
+                    var lift=Vector3.up*.003f;
+                    mesh.Triangle(mid-width+lift,mid+width+lift,Vector3.Lerp(mid,end,.87f)+lift,ColorOf("BCD676"));
+                }
+            }
+        }
+
+        static Transform Basin(Transform bed,bool damp)
+        {
+            var m=new StreetMesh();
+            const int n=40;
+            float[] radius={0,.28f,.54f,.65f,.74f,.82f,.91f,1};
+            float[] height={.011f,.009f,.011f,.022f,.053f,.077f,.051f,-.008f};
+            string[] earth={"755032","815237","92613C","84512F","95623E","C28A56","AC7245","925634"};
+            // The water stains only the recessed well, never a second raised ring.
+            for(int ring=0;ring<(damp?4:radius.Length);ring++)
+            {
+                for(int j=0;j<n;j++)
+                {
+                    float a=2*Mathf.PI*j/n;
+                    float rough=Mathf.Sin(9*a)+.6f*Mathf.Cos(15*a);
+                    float d=radius[ring]*(1+.031f*rough);
+                    float y=height[ring]+rough*d*.005f;
+                    var shade=Color.Lerp(ColorOf(earth[ring]),ColorOf("432719"),
+                        .09f*(1+Mathf.Cos(37*j+ring))+(damp?.62f*(1-Ease(d,.46f,.87f)):0));
+                    m.Vertex(new Vector3(.368f*d*Mathf.Sin(a),y,.321f*d*Mathf.Cos(a)),shade);
+                    if(ring==0) continue;
+                    int k=(ring-1)*n+j, next=(ring-1)*n+(j+1)%n;
+                    m.Quad(k,k+n,next+n,next);
+                }
+            }
+            return StreetMesh.Place(bed,m.Finish(damp?"Watered basin":"Fig basin"),Vector3.up*SoilHeight);
+        }
+
         static Mesh FigTree()
         {
             var mesh=new StreetMesh();
@@ -98,9 +168,7 @@ namespace GrowingStreet
                 var q=Quaternion.Euler(0,137.51f*i+13,0);
                 var joint=origin+q*new Vector3(.018f,.11f,.21f-.13f*u);
                 Twig(origin,joint,.015f);
-                var axis=q*new Vector3(0,.02f+.15f*u,.39f-.115f*u);
-                Blade(mesh,joint,axis,q*Vector3.right*(.202f-.052f*u),FigEdge,
-                    i%2==0?"60943B":"4E8939","93B957");
+                FigLeaf(mesh,joint,q*Quaternion.Euler(11-30*u,0,9*Mathf.Sin(i*5)),.493f-.075f*u,i%2==0);
             }
             return mesh.Finish("Young fig");
         }
@@ -133,8 +201,8 @@ namespace GrowingStreet
             }
             plotWeeds=StreetMesh.Place(bed,OwnStationMesh(weeds.Finish("Tangled roots")),Vector3.up*.029f);
             plotMarker=Patch(bed,"Open soil",SoilHeight+.004f,.226f,.199f,.004f,"241715","704A31");
-            earthCap=Patch(bed,"Crumbled soil",SoilHeight,.29f,.254f,.054f,"6A4B35","956445");
-            moisture=Patch(bed,"Damp earth",SoilHeight+.005f,.42f,.37f,.061f,"4A3323","6A4B35");
+            earthCap=Basin(bed,false);
+            moisture=Basin(bed,true);
             rootBall=FigRoots(bed,Vector3.up*BulbHeight);
             for(int i=0;i<crumbs.Length;i++)
                 crumbs[i]=Ball(bed,"Loose earth",Vector3.zero,new(.078f+.016f*(i%3),.046f+.015f*(i%2),.084f),
@@ -153,7 +221,9 @@ namespace GrowingStreet
         void Dampen(float fraction)
         {
             moisture.gameObject.SetActive(fraction>0);
+            // Keep the berm in place as the wet front spreads.
             moisture.localScale=new(fraction,1,fraction);
+            moisture.localPosition=Vector3.up*(SoilHeight+.002f);
         }
 
         // Absolute samples also support replay, interrupted strokes and cold loads.
@@ -283,6 +353,19 @@ namespace GrowingStreet
             Checkpoint(TaskId.Sleep);
         }
 
+        void InspectCrop(float days)
+        {
+            // Shoot from the outside of each row. Neither the watering can nor
+            // the taller fig crosses the line of sight to the growing tips.
+            bool rocket=days<10;
+            var row=Plot+new Vector3(-.73f,.064f,rocket?.481f:.095f);
+            float growth=Ease(days,15,50);
+            var aim=row+Vector3.up*(rocket?.04f:.048f+.244f*growth);
+            var offset=rocket?new Vector3(.042f,.402f,.453f):
+                new Vector3(-.055f,.36f-.11f*growth,-.455f-.47f*growth);
+            Shot(aim+offset,aim,46);
+        }
+
         IEnumerator Weeks()
         {
             bool wasFirst=first;
@@ -299,10 +382,20 @@ namespace GrowingStreet
                 filmTime=t;
                 if(story.drainLesson) SyncRows(true,t);
                 float week=Mathf.Repeat(t*4,1);
-                SetDaylight(Mathf.InverseLerp(.36f,1,week));
-                var orbit=hero.rotation*Quaternion.Euler(0,64+t*49,0)*Vector3.forward;
-                Shot(Plot+orbit*(2.64f+t*.46f)+Vector3.up*(1.23f+.53f*t),
-                    RootPoint+Vector3.up*(.42f+.44f*t)-hero.forward*.39f,49);
+                float days=CropDay(t);
+                bool insert=story.drainLesson && days>=3 && days<81;
+                if(insert)
+                {
+                    SetDaylight(.04f+.044f*Mathf.Sin(week*Mathf.PI));
+                    InspectCrop(days);
+                }
+                else
+                {
+                    SetDaylight(story.drainLesson?0:Mathf.InverseLerp(.36f,1,week));
+                    var orbit=hero.rotation*Quaternion.Euler(0,64+t*49,0)*Vector3.forward;
+                    Shot(Plot+orbit*(2.64f+t*.46f)+Vector3.up*(1.23f+.53f*t),
+                        RootPoint+Vector3.up*(.42f+.44f*t)-hero.forward*.39f,49);
+                }
                 tree.localScale=Vector3.one*Mathf.Lerp(.343f,.79f,Ease(t,.08f,1));
                 tree.localRotation=Quaternion.Euler(0,0,2*Mathf.Sin(27*t));
                 float jet=Ease(week,.06f,.14f)*(1-Ease(week,.28f,.38f));

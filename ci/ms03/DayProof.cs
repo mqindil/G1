@@ -82,17 +82,42 @@ namespace GrowingStreet
                 if(HintWait(1)!=6 || HintWait(2)!=6 || HintWait(3)!=12 || HintWait(4)!=12 ||
                    !float.IsPositiveInfinity(HintWait(5)) || !float.IsPositiveInfinity(HintWait(6)))
                     throw new InvalidOperationException("Hint schedule");
-                foreach(var stage in new[]{("Sown",0f),("Rocket",.20f),("Fava",.36f),("Leaflets",.69f)})
+                Shot(Plot+new Vector3(.39f,.61f,-.77f),Plot+Vector3.up*.31f,48);
+                yield return Picture("Fig");
+                foreach(var stage in new[]{("Sown",0f),("Rocket",.20f),("Fava",.36f),("Leaflets",.69f),
+                    ("Bloom",.795f),("Pods",1f)})
                 {
                     SyncRows(true,stage.Item2);
+                    bool leafy=stage.Item1 is "Leaflets" or "Bloom" or "Pods";
                     if(rowShoots[0].gameObject.activeSelf!=(stage.Item1=="Fava") ||
                        rowShoots[1].gameObject.activeSelf!=(stage.Item1=="Rocket") ||
-                       rowLeaves[0].gameObject.activeSelf!=(stage.Item1=="Leaflets") ||
-                       rowLeaves[1].gameObject.activeSelf!=(stage.Item1 is "Fava" or "Leaflets") ||
-                       favaPods.gameObject.activeSelf) throw new InvalidOperationException("Wrong growth "+stage.Item1);
+                       rowLeaves[0].gameObject.activeSelf!=leafy ||
+                       rowLeaves[1].gameObject.activeSelf!=(stage.Item1=="Fava" || leafy) ||
+                       favaFlowers.gameObject.activeSelf!=(stage.Item1=="Bloom") ||
+                       favaPods.gameObject.activeSelf!=(stage.Item1=="Pods"))
+                        throw new InvalidOperationException("Wrong growth "+stage.Item1);
+                    FrameRows();
                     yield return Picture(stage.Item1);
+                    InspectCrop(stage.Item1=="Sown"?10:CropDay(stage.Item2));
+                    yield return Picture(stage.Item1+"Close");
                 }
-                SyncRows(true,1);
+                // Sample the actual dialogue and all three skins with the render counters.
+                var gate=GateConversation();
+                int count=0;
+                while(gate.MoveNext())
+                {
+                    yield return frame;
+                    if(++count>300) throw new InvalidOperationException("Gate timed out");
+                    if(dayPanel==DayPanel.None) continue;
+                    for(int j=0;j<43;j++)
+                    {
+                        if(!gate.MoveNext()) throw new InvalidOperationException("Gate exited");
+                        yield return frame;
+                    }
+                    snap("Gate"+dayPanel);
+                    tap(1100);
+                }
+                if(gateScene || doubles.Count>0) throw new InvalidOperationException("Gate cleanup");
             }
             if(!before)
             {

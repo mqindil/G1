@@ -60,7 +60,7 @@ namespace GrowingStreet
                     var saved=LoadStory();
                     if(!saved.Valid() || saved.task!=Step || !saved.GreenKey || saved.Deposits!=5 ||
                        !saved.Restored || saved.pendingReview!=0 || !favaPods.gameObject.activeInHierarchy ||
-                       !seen.Contains("Rocket") || !seen.Contains("Fava") || !seen.Contains("Pods") || !wrong)
+                       !seen.Contains("Rocket") || !seen.Contains("Fava") || !seen.Contains("Bloom") || !seen.Contains("Pods") || !seen.Contains("Omar") || !seen.Contains("Saeed") || !wrong)
                         throw new InvalidOperationException("End of C02 incomplete");
                     Capture("Complete");
                     ShotEvent("PASS connected "+prefix+"C01-C02 saved five items, Green Key, planted and watered through weeks");
@@ -73,6 +73,19 @@ namespace GrowingStreet
                 if(dayPanel!=DayPanel.None)
                 {
                     if(paintedDay!=dayRevision || unchanged<3) continue;
+                    if(dayPanel is DayPanel.Saeed or DayPanel.Omar)
+                    {
+                        if(!gateScene || !storyCamera) throw new InvalidOperationException("Missing gate scene");
+                        if(unchanged==25) Capture(dayPanel.ToString());
+                        if(unchanged<69) continue;
+                    }
+                    if(dayPanel==DayPanel.Seeds)
+                    {
+                        int expected=dayIndex==0?0:confirmedGrade==1?1:2;
+                        if(sownMask!=expected || dayIndex==0 && DayLine!="Seeds")
+                            throw new InvalidOperationException("Seed order");
+                        if(dayIndex==1) Capture("FirstRow");
+                    }
                     Capture(dayPanel.ToString());
                     if(dayPanel==DayPanel.Order)
                     {
@@ -97,7 +110,8 @@ namespace GrowingStreet
                     }
                     int input=dayPanel switch
                     {
-                        DayPanel.Order or DayPanel.Seeds=>dayIndex,
+                        DayPanel.Order=>dayIndex,
+                        DayPanel.Seeds=>confirmedGrade==1?dayIndex:1-dayIndex,
                         DayPanel.Drain=>1,
                         DayPanel.Water when dayIndex==2=>1,
                         _=>0
@@ -109,12 +123,14 @@ namespace GrowingStreet
                 if(review.Waiting) { Press(891); continue; }
                 if(busy)
                 {
+                    if(gateScene && unchanged==26) Capture("Approach");
                     if(Step==TaskId.Pump && story.waterPlan==3 && unchanged==31) Capture("Grandpa");
                     if(Step==TaskId.Visit && storyCamera && filmTime<1)
                     {
                         float d=CropDay(filmTime);
                         if(d>6 && d<8) Capture("Rocket");
                         if(d>12 && d<15) Capture("Fava");
+                        if(d>57 && d<65) Capture("Bloom");
                         if(d>74) Capture("Pods");
                     }
                     continue;

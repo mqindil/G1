@@ -219,7 +219,7 @@ namespace GrowingStreet
             westRight.localRotation=Quaternion.Euler(0,-swing,0);
             bool outside=hero.position.z<StreetDetails.GateZ;
             bool near=hero.position.z<StreetDetails.GateZ+3.05f && Mathf.Abs(hero.position.x)<2.40f;
-            float target=!inLobby && (outside || near)?1:0;
+            float target=!inLobby && (outside || near || gateScene)?1:0;
             if(gateOpen==target) return;
             gateOpen=Mathf.MoveTowards(gateOpen,target,Time.deltaTime*1.85f);
             float degrees=90*Mathf.SmoothStep(0,1,gateOpen);

@@ -10,7 +10,7 @@ namespace GrowingStreet
         // Quitting halfway through always resumes before the activity.
         enum DayPanel { None, Drain, Saeed, Omar, Order, Seeds, Water }
         DayPanel dayPanel;
-        int dayIndex,dayRevision,paintedDay;
+        int sownMask,dayIndex,dayRevision,paintedDay;
         bool dayRetry,orderHint;
         static float HintWait(int grade)=>grade<=2?6f:grade<=4?12f:float.PositiveInfinity;
         float orderIdle;
@@ -32,7 +32,7 @@ namespace GrowingStreet
             DayPanel.Saeed=>"SaeedChallenge",
             DayPanel.Omar=>"OmarPromise",
             DayPanel.Order=>dayRetry?"TryOrder":"NextPlantStep",
-            DayPanel.Seeds=>SeedKeys[dayIndex],
+            DayPanel.Seeds=>sownMask==0?"Seeds":SeedKeys[sownMask==1?1:0],
             DayPanel.Water=>WetKeys[dayIndex],
             _=>null
         };
@@ -43,7 +43,7 @@ namespace GrowingStreet
 
         IEnumerator DayPrompt(DayPanel panel)
         {
-            dayIndex=0;
+            sownMask=dayIndex=0;
             dayRetry=orderHint=false;
             orderIdle=0;
             bool frameRows=panel is DayPanel.Order or DayPanel.Seeds or DayPanel.Water;
@@ -88,8 +88,9 @@ namespace GrowingStreet
                     if(++dayIndex<OrderKeys.Length) return;
                     break;
                 case DayPanel.Seeds:
-                    if(input!=dayIndex) return;
-                    SyncRows(true,0,dayIndex+1);
+                    if(input is <0 or >1 || (sownMask & (1<<input))!=0) return;
+                    sownMask|=1<<input;
+                    SyncRows(true,0,sownMask);
                     if(++dayIndex<2) return;
                     break;
                 case DayPanel.Water:
@@ -136,7 +137,6 @@ namespace GrowingStreet
         static float CropDay(float t)=>t<=.36f?t*(12f/.36f):12+72*Mathf.InverseLerp(.36f,1,t);
 
         // Half widths from petiole to tip. Each blade folds about a raised vein.
-        static readonly float[] FigEdge={.04f,.72f,.89f,.84f,.49f,.95f,1,.92f,.33f,.46f,.39f,.25f,.015f};
         static readonly float[] OvalEdge={.05f,.63f,.92f,1,.92f,.68f,.04f};
         static readonly float[] RocketEdge={.055f,.08f,.65f,.18f,.85f,.22f,.98f,.32f,.91f,1,.7f,.05f};
         static void Blade(StreetMesh m,Vector3 at,Vector3 axis,Vector3 wing,float[] shape,string green,string vein)
@@ -177,7 +177,7 @@ namespace GrowingStreet
             }
         }
 
-        static void Crop(StreetMesh leaves,StreetMesh shoots,StreetMesh pods,Vector3 root,int i,bool fava)
+        static void Crop(StreetMesh leaves,StreetMesh shoots,StreetMesh flowers,StreetMesh pods,Vector3 root,int i,bool fava)
         {
             var up=Vector3.up;
             var crown=root+up*(fava?.068f:.031f);
@@ -197,30 +197,72 @@ namespace GrowingStreet
                 }
                 return;
             }
-            float h=.33f+.033f*(i%3);
-            Stem(leaves,root,root+up*h,.014f,"50813E","85A85B");
-            for(int j=0;j<4;j++)
+            // Paired oval leaflets leave the front of the raceme open.
+            float h=.58f+.036f*(i%3);
+            Stem(leaves,root,root+up*h,.017f,"487351","91AC69");
+            for(int j=0;j<5;j++)
             {
-                var fork=root+up*(h*(.36f+.21f*j));
-                var q=Quaternion.Euler(0,44*i+93*j,0);
+                var fork=root+up*(h*(.23f+.183f*j));
+                var q=Quaternion.Euler(0,((i+j)%3-1)*32,0);
                 for(int side=-1;side<=1;side+=2)
-                    Blade(leaves,fork,q*new Vector3(.025f,.043f,.114f*side),q*Vector3.right*.043f,
-                          OvalEdge,j%2==0?"397D50":"4C8C53","91BF74");
+                {
+                    var tip=fork+q*new Vector3(.041f*side,.021f,.034f);
+                    Stem(leaves,fork,tip,.006f,"597A4A","93A966");
+                    Blade(leaves,tip,q*new Vector3(.071f*side,.054f,.047f),
+                        q*new Vector3(.029f,0,-side*.044f),OvalEdge,j%2==0?"568565":"6E9779","BAD293");
+                }
             }
-            var node=root+up*(h*.54f);
-            var bend=node+new Vector3(.028f,-.045f,-.042f);
-            Stem(pods,node,bend,.014f,"75983D","ADD055");
-            Stem(pods,bend,bend+new Vector3(.012f,-.078f,-.008f),.018f,"75983D","ADD055");
+            for(int side=-1;side<=1;side+=2)
+            {
+                var node=root+up*(h*(side<0?.53f:.81f));
+                var basePoint=node+new Vector3(.038f*side,.025f,side<0?-.154f:-.084f);
+                Stem(flowers,node,basePoint,.008f,"64854D","9EBA79");
+                Blade(flowers,basePoint,new(0,.086f,.018f),Vector3.right*.048f,OvalEdge,"FFF6DA","FFFFFF");
+                foreach(int sign in new[]{-1,1})
+                {
+                    var wing=basePoint+Vector3.back*.008f;
+                    Blade(flowers,wing,new(.052f*sign,.018f,-.028f),Vector3.up*.027f,OvalEdge,"FFFAEC","FFF2C1");
+                    Blade(flowers,wing+new Vector3(.016f*sign,.009f,-.019f),
+                        new(.024f*sign,.007f,-.015f),Vector3.up*.012f,OvalEdge,"382635","211D2B");
+                }
+                Stem(pods,node,basePoint,.009f,"70924A","B0CC6B");
+                BeanPod(pods,basePoint,side);
+            }
+        }
+
+        // One continuous skin, three seed bulges, lighter suture and a tapered beak.
+        static void BeanPod(StreetMesh m,Vector3 basePoint,int side)
+        {
+            int first=m.Count;
+            const int steps=18,around=9;
+            for(int j=0;j<=steps;j++)
+            {
+                float t=(float)j/steps;
+                float bulge=Mathf.Sin(t*Mathf.PI);
+                float r=(.029f-.004f*Mathf.Cos(t*6*Mathf.PI))*
+                    Mathf.Min(1,.15f+6*t,.035f+4*(1-t));
+                var p=basePoint+new Vector3(side*(.039f*bulge-.017f*t),-.197f*t,-.145f*t-.016f*bulge);
+                for(int k=0;k<around;k++)
+                {
+                    float a=k*2*Mathf.PI/around;
+                    var n=new Vector3(Mathf.Sin(a),.59f*Mathf.Cos(a),-.81f*Mathf.Cos(a));
+                    m.Vertex(p+n*r,ColorOf(k==0?"DBE978":k<4?"9ECF46":k>6?"80B13C":"54863C"));
+                    if(j==0) continue;
+                    int last=first+(j-1)*around, a0=last+k, a1=last+(k+1)%around;
+                    m.Quad(a0,a1,a1+around,a0+around);
+                }
+            }
         }
 
         readonly Transform[] plantedRows=new Transform[2],rowLeaves=new Transform[2],rowShoots=new Transform[2];
-        Transform favaPods;
+        Transform favaFlowers,favaPods;
         void BuildRow(int row)
         {
             bool fava=row==0;
             var soil=new StreetMesh();
             var shoots=new StreetMesh();
             var leaves=new StreetMesh();
+            var flowers=new StreetMesh();
             var pods=new StreetMesh();
             var offset=Plot+new Vector3(-.73f,.04f,.095f+row*.386f);
             for(int i=0;i<7;i++)
@@ -240,21 +282,25 @@ namespace GrowingStreet
                 // Small seed impressions remain in the furrow after covering.
                 var spot=new Vector3(x,.021f+.007f*Mathf.Cos(29*x),.009f*Mathf.Sin(i*5));
                 Stem(soil,spot-Vector3.up*.004f,spot+Vector3.up*.005f,fava?.021f:.012f,"593821","AC7441");
-                if(i%2==0) Crop(leaves,shoots,pods,new Vector3(x,0,spot.z),i,fava);
+                if(i%2==0) Crop(leaves,shoots,flowers,pods,new Vector3(x,0,spot.z),i,fava);
             }
             var bed=plantedRows[row]=StreetMesh.Place(transform,OwnStationMesh(soil.Finish(fava?"Fava":"Rocket")),offset);
             Transform Layer(StreetMesh m,string label)=>StreetMesh.Place(bed,OwnStationMesh(m.Finish(label)),Vector3.up*.013f);
             rowShoots[row]=Layer(shoots,"First shoots");
             rowLeaves[row]=Layer(leaves,fava?"Paired leaflets":"Rocket rosettes");
-            if(fava) favaPods=Layer(pods,"Developing pods");
+            if(fava)
+            {
+                favaFlowers=Layer(flowers,"Spotted fava blossoms");
+                favaPods=Layer(pods,"Filling pods");
+            }
         }
 
-        void SyncRows(bool show,float time,int count=2)
+        void SyncRows(bool show,float time,int mask=3)
         {
             float days=CropDay(time);
             for(int row=0;row<2;row++)
             {
-                bool active=show && row<count && onMission;
+                bool active=show && (mask & (1<<row))!=0 && onMission;
                 if(active && !plantedRows[row]) BuildRow(row);
                 if(!plantedRows[row]) continue;
                 plantedRows[row].gameObject.SetActive(active);
@@ -270,7 +316,11 @@ namespace GrowingStreet
                 // Preserve seed spacing as stems rise instead of scaling the whole bed to its centre.
                 float height=Mathf.Lerp(fava?.15f:.35f,1,growth);
                 rowLeaves[row].localScale=new Vector3(1,height,Mathf.Lerp(.49f,1,growth));
-                if(fava) favaPods.gameObject.SetActive(days>=68);
+                if(fava)
+                {
+                    favaFlowers.gameObject.SetActive(days>=51 && days<68);
+                    favaPods.gameObject.SetActive(days>=68);
+                }
             }
         }
     }

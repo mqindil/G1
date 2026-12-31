@@ -82,8 +82,22 @@ if home.exists():
     shutil.copy('ci/ms03/DayProof.cs',s)
     replace('SliceVisibility.cs','bool overview=view.orthographic && LiveMap;',
             'bool overview=!CourtyardArt.PriorHome && view.orthographic && LiveMap;')
-    patch('ProfileProof.cs','                        Snap(rtl?"ArRoute":"EnRoute");',
-          '                        if(HomePair) CheckLens(rtl?"ArRoute":"EnRoute");')
+    patch('StreetInterface.cs','        float entered;', '        float proofAlpha;')
+    patch('StreetInterface.cs','            float fade = 1-Mathf.Clamp01((Time.unscaledTime-entered)/.20f);',
+          '            proofAlpha=.51f*fade;')
+    replace('ProfileProof.cs','                        Snap(rtl?"ArRoute":"EnRoute");','''
+                        string mapShot=rtl?"ArRoute":"EnRoute";
+                        if(HomePair)
+                        {
+                            ShotEvent($"overlay {mapShot} opening={proofAlpha:F6}");
+                            CheckLens(mapShot+"Opening");
+                            Snap(mapShot+"Opening");
+                            for(int j=0;j<20 && (proofAlpha>0 || j<2);j++) yield return frame;
+                            if(proofAlpha>0) throw new InvalidOperationException("Map fade did not settle");
+                            CheckLens(mapShot);
+                            ShotEvent($"overlay {mapShot} settled={proofAlpha:F6}");
+                        }
+                        Snap(mapShot);''')
     replace('ProfileProof.cs','            void Snap(string name)', '''
 #if DEVELOPMENT_BUILD
             using var dayCalls=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Draw Calls Count");

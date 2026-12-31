@@ -44,6 +44,81 @@ namespace GrowingStreet
             lens=fov;
         }
 
+        bool gateScene;
+        IEnumerator GateConversation()
+        {
+            // Keep the checkpoint actors on their routes. The three shot doubles
+            // share their skins and have independent pose bones.
+            var stage=Group(transform,"CS02 at the gate",new Vector3(0,.024f,StreetDetails.GateZ));
+            var vendor=Group(stage,"Saeed",new(-2.1f,0,-1.32f));
+            var brother=Group(stage,"Omar",new(-.39f,0,.94f));
+            var pupil=Group(stage,"Hamza",new(.4f,0,1.04f));
+            var adult=new FamilyRig(vendor,StandIn(vendorRig,stage));
+            residents[0].ChooseDetail(neighbours[0].position,true);
+            var omar=new FamilyRig(brother,StandIn(residents[0],stage));
+            var boy=new FamilyRig(pupil,StandIn(hamza,stage));
+            if(boy.Skin.sharedMesh.blendShapeCount>0) boy.Skin.SetBlendShapeWeight(0,100);
+            gateScene=true;
+            void Look(Vector3 from,Vector3 to,float fov)=>Shot(stage.position+from,stage.position+to,fov);
+            void Listen(float t)
+            {
+                foreach(var kid in new[]{brother,pupil})
+                    kid.rotation=Quaternion.LookRotation(vendor.position-kid.position);
+                omar.Idle(t,0);
+                boy.Idle(t,1);
+                omar.Head.localRotation=Quaternion.Euler(-13,0,0);
+                boy.Head.localRotation=Quaternion.Euler(-7,0,2);
+            }
+            try
+            {
+                for(float t=0;t<3;t+=Time.deltaTime)
+                {
+                    float u=Ease(t,0,2.61f);
+                    Vector3 last=vendor.position;
+                    vendor.localPosition=new(Mathf.Lerp(-2.1f,.06f,u),0,-1.32f);
+                    vendor.localRotation=Quaternion.Euler(0,90-93*Ease(t,1.89f,2.78f),0);
+                    adult.Travel(vendor.position-last,0,levelPatio:true);
+                    Listen(t);
+                    Look(new(-.8f,1.57f,3.51f),new(-.15f,.8f,0),42);
+                    yield return null;
+                }
+                foreach(var panel in new[]{DayPanel.Saeed,DayPanel.Omar})
+                {
+                    bool reply=panel==DayPanel.Omar;
+                    var line=DayPrompt(panel);
+                    for(float t=0;line.MoveNext();t+=Time.deltaTime)
+                    {
+                        // Hold the final pose until Next so each child can read or replay.
+                        float u=reduceMotion?1:Ease(t,0,5.5f);
+                        float wave=Ease(t,.3f,1.2f)*(1-Ease(t,3.6f,5));
+                        adult.Idle(t,.8f);
+                        Listen(t+3);
+                        adult.Head.localRotation=Quaternion.Euler(11,reply?-6:4,reply?1:-4*wave);
+                        if(reply)
+                        {
+                            omar.LeftArm.localRotation=Quaternion.Euler(-55*wave,0,-19*wave);
+                            omar.Head.localRotation*=Quaternion.Euler(4*Mathf.Sin(5*t)*wave,0,3);
+                            boy.Head.localRotation=Quaternion.Euler(-2,27*wave,0);
+                            Look(new(.02f,1.37f,-.95f+.17f*u),new(0,.85f,1),38);
+                        }
+                        else
+                        {
+                            adult.RightArm.localRotation=Quaternion.Euler(-39*wave,0,17*wave);
+                            Look(new(.34f,1.22f,.69f-.21f*u),new(.04f,1.27f,-1.32f),37);
+                        }
+                        yield return line.Current;
+                    }
+                }
+            }
+            finally
+            {
+                stage.gameObject.SetActive(false);
+                RestoreActors();
+                Destroy(stage.gameObject);
+                gateScene=storyCamera=false;
+            }
+        }
+
         IEnumerator GardenStory(TaskId step)
         {
             if(Needed!=Tool.Hand && Needed!=tool)
@@ -95,8 +170,7 @@ namespace GrowingStreet
                 case TaskId.PlantKit:
                     if(story.GreenKey)
                     {
-                        yield return DayPrompt(DayPanel.Saeed);
-                        yield return DayPrompt(DayPanel.Omar);
+                        yield return GateConversation();
                     }
                     yield return TakeAtDesk();
                     yield return Demonstrate(TaskId.PlantKit);

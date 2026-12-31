@@ -6,6 +6,83 @@ using RTLTMPro;
 
 namespace GrowingStreet
 {
+    // A shared 100-unit drawing box keeps the silhouettes legible on short
+    // landscape screens. Coordinates grow down like the surrounding HUD.
+    internal sealed class PlantStepIcon : MaskableGraphic
+    {
+        internal int step;
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            Rect r=rectTransform.rect;
+            float scale=Mathf.Min(r.width,r.height)/100;
+            void Add(Vector2 p,string hex)
+            {
+                var v=r.center+new Vector2(p.x-50,50-p.y)*scale;
+                vh.AddVert(v,ColorOf(hex),Vector2.zero);
+            }
+            void Poly(string colorKey,params Vector2[] p)
+            {
+                int k=vh.currentVertCount;
+                for(int j=0;j<p.Length;j++)
+                {
+                    Add(p[j],colorKey);
+                    if(j>=2) vh.AddTriangle(k,k+j-1,k+j);
+                }
+            }
+            void Stroke(Vector2 a,Vector2 b,float w,string hex)
+            {
+                var d=Vector2.Perpendicular(b-a).normalized*(w*.5f);
+                Poly(hex,a-d,b-d,b+d,a+d);
+            }
+            void Oval(float x,float y,float w,float h,string hex)
+            {
+                int k=vh.currentVertCount;
+                for(int i=0;i<20;i++)
+                {
+                    float a=i*.1f*Mathf.PI;
+                    Add(new(x+w*Mathf.Cos(a),y+h*Mathf.Sin(a)),hex);
+                    if(i>=2) vh.AddTriangle(k,k+i-1,k+i);
+                }
+            }
+            const string sand="E7A163",light="FFE2A3",dark="522F27",white="FFFFE4";
+            Oval(49,78,48,18,sand);
+            if(step!=3) Oval(49,76,36,13,dark);
+            if(step==1)
+            {
+                Stroke(new(43,58),new(69,20),9,"F8BE65");
+                Stroke(new(55,11),new(78,26),8,white);
+                Stroke(new(56,9),new(55,27),7,white);
+                Stroke(new(55,26),new(65,33),7,white);
+                Stroke(new(65,33),new(80,22),7,white);
+                Poly("89C2CA",new(31,41),new(61,62),new(45,79),new(18,80),new(19,59));
+                Poly("E7F5E8",new(31,41),new(46,51),new(18,80),new(19,59));
+                return;
+            }
+            Stroke(new(45,64),new(45,21),7,light);
+            Poly("B6EA68",new(46,32),new(28,30),new(19,22),new(14,8),new(31,10),new(42,18));
+            Poly("70D884",new(44,23),new(48,11),new(59,5),new(72,4),new(69,16),new(58,26),new(44,29));
+            if(step==2)
+            {
+                for(int i=-1;i<=1;i++)
+                {
+                    var joint=new Vector2(45+i*15,65);
+                    Stroke(new(45,48),joint,6,white);
+                    Stroke(joint,new(42+i*19,81),5,white);
+                }
+                Stroke(new(80,25),new(80,50),8,white);
+                Poly(white,new(65,45),new(95,45),new(80,62));
+            }
+            else
+            {
+                Oval(46,66,36,16,"BC6D3A");
+                Oval(46,62,29,11,sand);
+                foreach(int x in new[]{24,49,68}) Oval(x,x==49?75:65,5,4,"85452A");
+                Oval(33,83,5,3,light);
+            }
+        }
+    }
+
     public sealed partial class GardenGame
     {
         // Use the same screen-space targets and touch cancellation as gameplay.
@@ -768,8 +845,8 @@ namespace GrowingStreet
                     int slot=arabic?cells-1-j:j;
                     string key=chat?"Next":order?OrderKeys[id]:seeds?SeedKeys[id]:
                         wet?(dayIndex==3?"LetDrain":id==0?"PourLittle":"StopPouring"):id==0?"LeaveWater":"CallGedo";
-                    bool done=(order || seeds) && id<dayIndex;
-                    bool hint=order || seeds?id==dayIndex:wet?dayIndex==2?id==1:id==0:id==1;
+                    bool done=seeds?(sownMask & (1<<id))!=0:order && id<dayIndex;
+                    bool hint=order?id==dayIndex:!seeds && (wet?dayIndex==2?id==1:id==0:id==1);
                     bool selected=order?hint && (orderHint || dayRetry):
                         chat || (hint && (confirmedGrade<=2 || dayRetry || dayIndex==3));
                     float width=cells==1?.38f:cells==2?.378f:.228f;
@@ -782,18 +859,13 @@ namespace GrowingStreet
                         var icon=Area(box,.25f,.053f,.50f,.48f);
                         if(done) Mark(icon,Glyph.Check,Ink);
                         else if(id==0) ToolImage(icon,Tool.Trowel);
-                        else if(id==2) Mark(icon,Glyph.Leaf,Mint);
                         else
                         {
-                            // Cross sections of the open hole and the covered roots.
-                            Tile(Area(icon,.03f,.52f,.94f,.36f),ColorOf("CB9061"),.021f);
-                            if(id==1) Tile(Area(icon,.23f,.42f,.54f,.34f),ColorOf("57372A"),.020f);
-                            else
-                            {
-                                Mark(Area(icon,.25f,.0f,.50f,.60f),Glyph.Leaf,Mint);
-                                for(int rootIndex=0;rootIndex<3;rootIndex++)
-                                    Tile(Area(icon,.27f+rootIndex*.16f,.60f,.049f,.18f),Ivory,.003f);
-                            }
+                            var t=Node("Planting step",icon);
+                            var pict=t.gameObject.AddComponent<PlantStepIcon>();
+                            pict.raycastTarget=false;
+                            pict.step=id;
+                            t.gameObject.SetActive(true);
                         }
                     }
                     if(seeds && done) Mark(Area(box,.04f,.21f,.15f,.58f),Glyph.Check,Ink);

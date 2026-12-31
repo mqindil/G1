@@ -152,7 +152,7 @@ namespace GrowingStreet
             }
             Skin.bones=joints;
             Skin.rootBone=joints[0];
-            FitHeight(src.sharedMesh.name);
+            FitHeight(src.sharedMesh.name,source.Scale*1.5625f);
             ResetPose();
         }
 
