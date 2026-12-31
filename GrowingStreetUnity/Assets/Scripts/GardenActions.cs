@@ -82,7 +82,7 @@ namespace GrowingStreet
 
         // One chipped, flat-sided lump shared by the ten pooled particles.
         // Split normals at the broken edges so the upper facets catch the sun.
-        Mesh earthFragment,roundDrop;
+        Mesh earthFragment;
         Mesh EarthFragment()
         {
             if(earthFragment) return earthFragment;
@@ -103,7 +103,6 @@ namespace GrowingStreet
             for(int i=0;i<v.Length;i++) indices[i]=i;
             earthFragment=OwnStationMesh(new Mesh {name="Broken loam",vertices=v,triangles=indices});
             earthFragment.RecalculateNormals();
-            roundDrop=flecks[0].GetComponent<MeshFilter>().sharedMesh;
             return earthFragment;
         }
 
@@ -221,11 +220,13 @@ namespace GrowingStreet
             Material tint=Paint(liquid?"A2DFEC":soil?"A37851":"B97755");
             for(int i=0;i<count;i++) flecks[i].GetComponent<Renderer>().sharedMaterial=tint;
             bool clods=soil && onMission;
+            Mesh roundDrop=null;
             if(clods)
             {
+                roundDrop=flecks[0].GetComponent<MeshFilter>().sharedMesh;
                 var fragment=EarthFragment();
-                var clay=Paint("AA7041");
-                var ochre=Paint("BF8951");
+                var clay=Paint("79432C");
+                var ochre=Paint("995F3C");
                 for(int i=0;i<count;i++)
                 {
                     var part=flecks[i];
@@ -331,9 +332,16 @@ namespace GrowingStreet
                             dirt.localRotation=Quaternion.Euler(19+i*31+147*t,i*137,34*i-83*t);
                         }
                         var end=center+hero.right*((i%2==0?-1:1)*(.17f+i*.021f))+hero.forward*(.11f-.031f*i);
+                        var arc=Vector3.up*(.1f+.032f*(i%4));
                         if(onMission && action==Act.Cover)
-                            end=center+hero.right*(.046f+.015f*(i%4))-hero.forward*(.086f-.016f*i);
-                        dirt.position=Vector3.Lerp(onMission?soilLaunch[i]:tip,end,t)+Vector3.up*(4*t*(1-t)*(.1f+.032f*(i%4)));
+                        {
+                            // Fan across the front of the root ball instead of
+                            // stacking every chip vertically on the trowel.
+                            float lane=(i%5-2)*.5f;
+                            end=center+hero.right*(.046f+.104f*lane)-hero.forward*(i<5?.105f:.047f);
+                            arc=Vector3.up*(.084f+.031f*(i%4))+hero.right*(.077f*lane);
+                        }
+                        dirt.position=Vector3.Lerp(onMission?soilLaunch[i]:tip,end,t)+arc*(4*t*(1-t));
                     }
                 }
                 else if(pod)

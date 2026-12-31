@@ -118,6 +118,17 @@ namespace GrowingStreet
             return mesh.Finish("Young fig");
         }
 
+        void ShapeLooseSoil()
+        {
+            // The seven settled clumps and the moving soil share a silhouette.
+            for(int i=0;i<crumbs.Length;i++)
+            {
+                crumbs[i].GetComponent<MeshFilter>().sharedMesh=EarthFragment();
+                crumbs[i].localRotation=Quaternion.Euler(i%2*15,137*i,9*(i%3-1));
+                crumbs[i].localScale=Vector3.Scale(crumbs[i].localScale,new Vector3(1.1f,1.25f,1.1f));
+            }
+        }
+
         void BuildOrchard()
         {
             youngTree=FigTree();
@@ -141,6 +152,7 @@ namespace GrowingStreet
             for(int i=0;i<crumbs.Length;i++)
                 crumbs[i]=Ball(bed,"Loose earth",Vector3.zero,new(.078f+.016f*(i%3),.046f+.015f*(i%2),.084f),
                     i%2==0?"936441":"755039");
+            ShapeLooseSoil();
             tree=StreetMesh.Place(bed,youngTree,Vector3.up*FigHeight);
             var trunk=bed.gameObject.AddComponent<CapsuleCollider>();
             trunk.center=new(.015f,.35f,.012f);

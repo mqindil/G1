@@ -79,6 +79,7 @@ if home.exists():
         p.write_text(data.replace(anchor,replacement))
     replace('FamilyRig.cs','Resources.Load<TextAsset>("Maadi/"+asset)',
             'Resources.Load<TextAsset>("Maadi/"+(CourtyardArt.PriorHome && name=="Grandma"?"Prior":"")+asset)')
+    replace('Orchard.cs','            ShapeLooseSoil();','            if(!CourtyardArt.PriorHome) ShapeLooseSoil();')
     old_actions=(home/'Scripts/GardenActions.cs').read_text()
     start=old_actions.index('        IEnumerator ActOut(')
     end=old_actions.index('        static Vector3 Drop(',start)
@@ -156,7 +157,7 @@ if home.exists():
                                 if(tick>90) throw new InvalidOperationException("Soil timeout");
                             }
                             foreach(var f in flecks)
-                                if(f.gameObject.activeSelf || (!CourtyardArt.PriorHome && f.GetComponent<MeshFilter>().sharedMesh!=roundDrop))
+                                if(f.gameObject.activeSelf || (!CourtyardArt.PriorHome && f.GetComponent<MeshFilter>().sharedMesh!=flecks[17].GetComponent<MeshFilter>().sharedMesh))
                                     throw new InvalidOperationException("Soil particle leaked");
                         }
                         busy=false;
