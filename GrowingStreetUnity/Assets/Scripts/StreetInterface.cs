@@ -130,6 +130,20 @@ namespace GrowingStreet
                 }
             }
             if(string.IsNullOrEmpty(english)) return;
+            // The fallback HUD and the TMP lesson must speak the same line.
+            // Keep the historical English lookup keys for saves and replays.
+            string dayCopy=english switch
+            {
+                "Clean water   1 / 1"=>"Clean water 1/1",
+                "Clean water   0 / 1"=>"Clean water 0/1",
+                "Clean water" or "Gloves" or "One clean dose"=>english,
+                _=>onMission && VoiceFor(english)!=null?english:null
+            };
+            if(dayCopy!=null)
+            {
+                DrawCopy(box,Local(dayCopy),size,color,display,align);
+                return;
+            }
             if(english=="X") english="×";
             if(arabic)
             {

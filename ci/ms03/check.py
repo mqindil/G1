@@ -58,7 +58,7 @@ def run_player(args,env,home,name,scene):
 
 if home_compare:
     matrix.append(('DayMetrics',1280,720,1))
-    matrix.extend(('Onboarding',1280,720,g) for g in (1,6))
+    matrix[0:0]=[('Onboarding',1280,720,g) for g in (1,6)]
 for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     metrics=scene in ('Metrics','DayMetrics')
     name=f'{scene}{w}-{step}'
@@ -97,7 +97,7 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
         if prior and p.stem not in (home_pairs if home_compare else pairs): continue
         prefix='Before-' if prior else ''
         shutil.copy(p,out/(prefix+p.stem+str(w)+'.png'))
-    if errors: break
+    if errors and scene!='Onboarding' and not (home/'done').exists(): break
 if home_compare:
     for g in (1,6):
         journal=out/f'Onboarding1280-{g}-shots.txt'
@@ -110,6 +110,12 @@ if home_compare:
             if line.startswith('match '):
                 _,shot,params=line.partition(' frame=')[0].split(' ',2)
                 frames[('Before-' if log.name.startswith('Old') else '')+shot]=params
+    approved=Path("docs/ms04-review/batch-04")
+    settings={line.split(' ',1)[0]:line.partition(' ')[2].partition(' frame=')[0]
+              for line in (approved/'capture-settings.txt').read_text().splitlines()[1:]}
+    for shot in ('Order','CoverPlay','Sow','WaterMeter','Rows','ArRoute','EnRoute'):
+        if settings.get(shot)!=frames.get(shot): errors.append('Approved camera mismatch '+shot)
+        shutil.copy(approved/(shot+'1280.png'),out/('Batch4-'+shot+'1280.png'))
     for stem in home_pairs:
         if not frames.get(stem) or frames[stem]!=frames.get('Before-'+stem):
             errors.append('Camera or lighting mismatch '+stem)
@@ -138,9 +144,13 @@ if (out/"APX.csv").exists():
             if max(values)>(150 if key=='drawCalls' else 220000): errors.append('Budget exceeded '+key)
             if min(values)<=0: errors.append("Unavailable counter "+key)
 else: errors.append("Missing APX.csv")
-if home_compare:
+if home_compare and not (out/'APX-Day.csv').exists(): errors.append('Missing APX-Day.csv')
+elif home_compare:
     shots={r['shot']:r for r in csv.DictReader((out/'APX-Day.csv').open())}
-    for label in set(shots) | {'DigPlay','CoverPlay','Drain','Order','Sow','WaterMeter','Overflow','Rows','ArRoute','EnRoute'}:
+    for locale in ('ArRoute','EnRoute'):
+        if locale in shots and int(shots[locale]['drawCalls'])>120:
+            errors.append('Full map over 120 calls '+locale)
+    for label in set(shots) | {'DigPlay','CoverPlay','Drain','Order','Sow','WaterMeter','Overflow','Rows','Sown','Rocket','Fava','Leaflets','ArRoute','EnRoute'}:
         if label not in shots: errors.append('No counters for '+label)
         elif not (0<int(shots[label]['drawCalls'])<=150 and 0<int(shots[label]['triangles'])<=220000):
             errors.append('Outside budget '+label)

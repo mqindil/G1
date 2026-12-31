@@ -61,7 +61,10 @@ def main():
     group.add_argument("--fill-missing",action="store_true")
     group.add_argument("--takes",type=Path,help="private folder containing ar/ID.wav and/or en/ID.wav")
     group.add_argument("--sheet",type=Path)
+    group.add_argument("--inbox",action="store_true",help="import cleared WAVs from ArtSource/VoiceInbox")
+
     args=parser.parse_args()
+    if args.inbox: args.takes=Path(__file__).resolve().parent/"VoiceInbox"
     doc=json.loads(manifest.read_text())
     lines=doc["lines"]
     by_id={row["id"]:row for row in lines}
@@ -73,7 +76,10 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         marker=Path(tmp)/"marker.ogg"
         if args.takes:
-            takes=list(args.takes.glob("*/*.wav"))
+            takes=[x for x in args.takes.rglob("*") if x.is_file() and not x.name.startswith(".") and x!=args.takes/"README.md"]
+            for x in takes:
+                if x.suffix!=".wav" or x.parent.parent!=args.takes or x.is_symlink():
+                    raise ValueError("Expected ar/ID.wav or en/ID.wav: "+x.name)
             if not takes: raise ValueError("No takes")
             for file in takes:
                 if file.stem not in by_id or file.parent.name not in labels: raise ValueError(file.name)
@@ -101,7 +107,7 @@ def main():
         if args.takes: manifest.write_text(json.dumps(doc,indent=2)+"\n")
     if args.sheet:
         with args.sheet.open("w",encoding="utf-8-sig",newline="") as f:
-            writer=csv.writer(f)
+            writer=csv.writer(f,lineterminator="\n")
             writer.writerow(["Dialogue ID","Arabic (Egypt)","English"])
             for lid,line in by_id.items(): writer.writerow([lid]+[labels[lang][line["key"]] for lang in labels])
     print(len(lines),"dialogue IDs,",len(lines)*2,"mobile clips,",sum(row[lang] for row in lines for lang in labels),"recorded")

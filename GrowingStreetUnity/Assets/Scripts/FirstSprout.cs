@@ -141,40 +141,27 @@ namespace GrowingStreet
         static readonly float[] RocketEdge={.055f,.08f,.65f,.18f,.85f,.22f,.98f,.32f,.91f,1,.7f,.05f};
         static void Blade(StreetMesh m,Vector3 at,Vector3 axis,Vector3 wing,float[] shape,string green,string vein)
         {
-            int start=m.Count;
             Color dark=ColorOf(green),light=ColorOf(vein);
-            for(int j=0;j<shape.Length;j++)
-            {
-                float t=(float)j/(shape.Length-1);
-                var arch=Vector3.up*(wing.magnitude*Mathf.Sin(t*Mathf.PI));
-                var p=at+axis*t+arch*.35f;
-                var spread=wing*shape[j];
-                m.Vertex(p-spread,Color.Lerp(dark,light,.16f*t));
-                m.Vertex(p+arch*.19f,Color.Lerp(light,dark,.36f*t));
-                m.Vertex(p+spread,Color.Lerp(dark,light,.23f+.22f*t));
-                if(j==0) continue;
-                for(int side=0;side<2;side++)
-                {
-                    int k=start+(j-1)*3+side;
-                    m.Quad(k,k+3,k+4,k+1);
-                }
-            }
             // Separate back vertices keep opposite normals from cancelling.
-            int back=m.Count;
-            for(int j=0;j<shape.Length;j++)
+            for(int face=0;face<2;face++)
             {
-                float t=(float)j/(shape.Length-1);
-                var arch=Vector3.up*(wing.magnitude*Mathf.Sin(t*Mathf.PI));
-                var p=at+axis*t+arch*.35f;
-                var spread=wing*shape[j];
-                m.Vertex(p-spread,dark);
-                m.Vertex(p+arch*.19f,Color.Lerp(light,dark,.65f));
-                m.Vertex(p+spread,dark);
-                if(j==0) continue;
-                for(int side=0;side<2;side++)
+                int start=m.Count;
+                for(int j=0;j<shape.Length;j++)
                 {
-                    int k=back+(j-1)*3+side;
-                    m.Quad(k+1,k+4,k+3,k);
+                    float t=(float)j/(shape.Length-1);
+                    var arch=Vector3.up*(wing.magnitude*Mathf.Sin(t*Mathf.PI));
+                    var p=at+axis*t+arch*.35f;
+                    var spread=wing*shape[j];
+                    m.Vertex(p-spread,face==0?Color.Lerp(dark,light,.16f*t):dark);
+                    m.Vertex(p+arch*.19f,Color.Lerp(light,dark,face==0?.36f*t:.65f));
+                    m.Vertex(p+spread,face==0?Color.Lerp(dark,light,.23f+.22f*t):dark);
+                    if(j==0) continue;
+                    for(int side=0;side<2;side++)
+                    {
+                        int k=start+(j-1)*3+side;
+                        if(face==0) m.Quad(k,k+3,k+4,k+1);
+                        else m.Quad(k+1,k+4,k+3,k);
+                    }
                 }
             }
         }
@@ -277,7 +264,7 @@ namespace GrowingStreet
                 float firstLeaf=fava?15:8;
                 float growth=Ease(days,firstLeaf,fava?58:27);
                 var shoot=rowShoots[row];
-                shoot.gameObject.SetActive(days>=emergence && growth<.25f);
+                shoot.gameObject.SetActive(days>=emergence && days<firstLeaf);
                 shoot.localScale=new Vector3(1,Mathf.Lerp(.3f,1,Ease(days,emergence,firstLeaf)),1);
                 rowLeaves[row].gameObject.SetActive(days>=firstLeaf);
                 // Preserve seed spacing as stems rise instead of scaling the whole bed to its centre.

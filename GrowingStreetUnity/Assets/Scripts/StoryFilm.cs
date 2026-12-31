@@ -28,8 +28,11 @@ namespace GrowingStreet
             {
                 var weekBox=Area(r,.306f,.797f,.388f,.126f);
                 Plate(weekBox,Panel,Edge,h*.04f);
-                DrawText(weekBox,null,filmTime<.13f?"NEXT DAYS":"@Week="+
-                    (story.drainLesson?Mathf.Min(12,1+Mathf.FloorToInt(CropDay(filmTime)/7)):1+Mathf.FloorToInt(filmTime*4)),.055f*h,Ivory,true);
+                float day=CropDay(filmTime);
+                string caption=story.drainLesson
+                    ? day<1?"NEXT DAYS":day<14?"@Day="+Mathf.FloorToInt(day):"@Week="+Mathf.Min(12,1+Mathf.FloorToInt(day/7))
+                    : filmTime<.13f?"NEXT DAYS":"@Week="+(1+Mathf.FloorToInt(filmTime*4));
+                DrawText(weekBox,null,caption,.055f*h,Ivory,true);
             }
             if(lesson==8)
             {

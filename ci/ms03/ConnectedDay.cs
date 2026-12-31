@@ -36,6 +36,8 @@ namespace GrowingStreet
             string last="";
             int unchanged=0;
             Vector3 target=hero.position;
+            var mark=hero.position;
+            int stopped=0;
             int attempted=0;
             bool wrong=false;
             driveTest=true;
@@ -48,7 +50,7 @@ namespace GrowingStreet
                 if(status!=last || tick%65==0)
                 {
                     ShotEvent($"day {prefix}{status} hero={hero.position:F2} aim={target:F2} stair={stair}/{uphill}");
-                    if(last!=status) unchanged=0;
+                    if(last!=status) { unchanged=0; stopped=0; }
                     last=status;
                 }
                 if(++unchanged>440) throw new InvalidOperationException("Stuck "+status+" at "+hero.position+" toward "+target);
@@ -147,6 +149,16 @@ namespace GrowingStreet
                 }
                 var delta=target-hero.position;
                 delta.y=0;
+                // Real stick recovery for a crowded turn, without moving the capsule
+                // through a wall or bypassing a checkpoint.
+                if(Flat(hero.position,mark)>.25f) { mark=hero.position; stopped=0; }
+                if(++stopped>18)
+                {
+                    if(stopped%16==3) RouteToGoal(false);
+                    int beat=stopped%32;
+                    if(beat<8) delta=Quaternion.Euler(0,beat<4?124:85,0)*delta;
+                    else if(beat>=16 && beat<24) delta=Quaternion.Euler(0,beat<20?-124:-85,0)*delta;
+                }
                 // Counter camera yaw smoothing. Slow down for tight turns and door frames.
                 float heading=Mathf.LerpAngle(yaw,desiredYaw,1-Mathf.Exp(-20f*Time.deltaTime));
                 var local=Quaternion.Euler(0,-heading,0)*delta.normalized;

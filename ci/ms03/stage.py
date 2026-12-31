@@ -199,9 +199,11 @@ if home.exists():
             {
                 PlayerPrefs.SetInt(GradeKey,inspectStep);
                 PlayerPrefs.SetInt(LanguageKey,inspectStep==1?1:0);
+                // Let LoadAdventure initialize a fresh Day 1 save.
+                capturePending=true;
+                previousDelta=Time.captureDeltaTime;
+                return;
             }''')
-    patch('StreetInspection.cs','            if(inspect is Inspection.Onboarding or Inspection.FirstWalk) seed.guide=1;',
-          '            if(inspect==Inspection.Onboarding) seed.drainLesson=true;')
     patch('StreetInspection.cs','            if(inspect==Inspection.Off) yield break;',
           '            if(inspect==Inspection.Onboarding) { StartStory(); EndCapture(); yield break; }')
     replace('StoryLessons.cs','if(!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("CAPTURE_DIR"))) continue;',
