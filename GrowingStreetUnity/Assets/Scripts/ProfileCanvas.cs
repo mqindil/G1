@@ -790,8 +790,8 @@ namespace GrowingStreet
                             else
                             {
                                 Mark(Area(icon,.25f,.0f,.50f,.60f),Glyph.Leaf,Mint);
-                                for(int j=0;j<3;j++)
-                                    Tile(Area(icon,.27f+j*.16f,.60f,.049f,.18f),Ivory,.003f);
+                                for(int rootIndex=0;rootIndex<3;rootIndex++)
+                                    Tile(Area(icon,.27f+rootIndex*.16f,.60f,.049f,.18f),Ivory,.003f);
                             }
                         }
                     }
