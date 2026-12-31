@@ -184,7 +184,7 @@ namespace GrowingStreet
             if (gardenReady || buildingGarden) return;
             buildingGarden=true;
             scenery = new GameObject("Courtyard geometry").transform;
-            CourtyardArt.Build(scenery);
+            CourtyardArt.Build(scenery,PrepareMapBlock);
             BuildTraffic();
             BuildGate();
             cropGarden=Group(transform,"Later crops and challenge",Vector3.zero);

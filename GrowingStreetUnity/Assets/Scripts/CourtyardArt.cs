@@ -136,7 +136,7 @@ namespace GrowingStreet
 
         public const float DayIntensity=1f;
 
-        public static void Build(Transform root)
+        public static void Build(Transform root,System.Action<MeshFilter,Mesh> prepareMap=null)
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = ColorOf("CBDEEE") * 1.10f;
@@ -184,14 +184,14 @@ namespace GrowingStreet
 
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
             canopy.Plant(root);
-            BakeBlocks(root,painted:true);
+            BakeBlocks(root,painted:true,prepareMap:prepareMap);
             CourtyardPot.Arrange(root);
             new MaadiSkyline().Build(root);
         }
 
         // Bake only the immutable neighborhood. Keep separate blocks for frustum culling.
         static Material trim;
-        internal static void BakeBlocks(Transform root,List<Mesh> owned=null,bool painted=false)
+        internal static void BakeBlocks(Transform root,List<Mesh> owned=null,bool painted=false,System.Action<MeshFilter,Mesh> prepareMap=null)
         {
             var blocks=new Dictionary<(Material,int,int),List<CombineInstance>>();
             Matrix4x4 local=root.worldToLocalMatrix;
@@ -268,8 +268,10 @@ namespace GrowingStreet
             void Publish(Mesh mesh,Material material)
             {
                 var host=Group(root,"Block / "+material.name,Vector3.zero);
+                var filter=host.gameObject.AddComponent<MeshFilter>();
+                if(material==trim) prepareMap?.Invoke(filter,mesh);
                 mesh.UploadMeshData(true);
-                host.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
+                filter.sharedMesh=mesh;
                 host.gameObject.AddComponent<MeshRenderer>().sharedMaterial=material;
             }
         }

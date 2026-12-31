@@ -80,6 +80,10 @@ if home.exists():
     replace('FamilyRig.cs','Resources.Load<TextAsset>("Maadi/"+asset)',
             'Resources.Load<TextAsset>("Maadi/"+(CourtyardArt.PriorHome && name=="Grandma"?"Prior":"")+asset)')
     shutil.copy('ci/ms03/DayProof.cs',s)
+    replace('SliceVisibility.cs','bool overview=view.orthographic && LiveMap;',
+            'bool overview=!CourtyardArt.PriorHome && view.orthographic && LiveMap;')
+    patch('ProfileProof.cs','                        Snap(rtl?"ArRoute":"EnRoute");',
+          '                        if(HomePair) CheckLens(rtl?"ArRoute":"EnRoute");')
     replace('ProfileProof.cs','            void Snap(string name)', '''
 #if DEVELOPMENT_BUILD
             using var dayCalls=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Draw Calls Count");
@@ -90,6 +94,17 @@ if home.exists():
             void Snap(string name)''')
     replace('ProfileProof.cs','                if(Debug.isDebugBuild) return;', '''
 #if DEVELOPMENT_BUILD
+                if(inspect==Inspection.Dig && name=="ArRoute")
+                {
+                    using var table=new StreamWriter(Path.Combine(folder,"APX-MapMeshes.csv"));
+                    table.WriteLine("name,mesh,triangles");
+                    foreach(var renderer in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                    {
+                        if(!renderer.enabled || !renderer.isVisible || renderer.forceRenderingOff) continue;
+                        var mesh=renderer is SkinnedMeshRenderer smr?smr.sharedMesh:renderer.TryGetComponent<MeshFilter>(out var mf)?mf.sharedMesh:null;
+                        if(mesh) table.WriteLine($"{renderer.name},{mesh.name},{mesh.GetIndexCount(0)/3}");
+                    }
+                }
                 if(inspect==Inspection.Dig)
                     File.AppendAllText(dayPath,$"{name},{dayCalls.LastValue},{dayTris.LastValue}\\n");
 #endif

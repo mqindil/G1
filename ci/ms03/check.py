@@ -14,7 +14,7 @@ if focused and not compare: raise RuntimeError("Missing comparison baseline")
 if compare: matrix.extend([('OldFirstProfile',1280,720,1),('OldArrival',1280,720,1)])
 
 home_compare=Path("home-baseline/GrowingStreetUnity/Assets").exists()
-home_pairs=['Upper','Veranda','VerandaMorning','Grandma','GrandmaFar','DigPlay','CoverPlay','ArHud','EnHud','ArPrompt','EnPrompt','ArLetter','EnLetter','Drain','Order','Sow','WaterMeter','Rows']
+home_pairs=['Upper','Veranda','VerandaMorning','Grandma','GrandmaFar','DigPlay','CoverPlay','ArHud','EnHud','ArPrompt','EnPrompt','ArLetter','EnLetter','Drain','Order','Sow','WaterMeter','Rows','ArRoute','EnRoute']
 if home_compare:
     matrix.extend([('Old'+scene,1280,720,1) for scene in ['Bedroom','Arrival','Dig']])
 
@@ -134,7 +134,7 @@ if (out/"APX.csv").exists():
 else: errors.append("Missing APX.csv")
 if home_compare:
     shots={r['shot']:r for r in csv.DictReader((out/'APX-Day.csv').open())}
-    for label in ['DigPlay','CoverPlay','Drain','Order','Sow','WaterMeter','Overflow','Rows']:
+    for label in set(shots) | {'DigPlay','CoverPlay','Drain','Order','Sow','WaterMeter','Overflow','Rows','ArRoute','EnRoute'}:
         if label not in shots: errors.append('No counters for '+label)
         elif not (0<int(shots[label]['drawCalls'])<=150 and 0<int(shots[label]['triangles'])<=220000):
             errors.append('Outside budget '+label)
