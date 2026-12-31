@@ -1,7 +1,7 @@
 name: MS-03 phone acceptance
 on:
   push:
-    branches: [feature/zar3a-ms03]
+    branches: [build/zar3a-ms03-phone]
     paths: ['.github/workflows/zar3a-ms03-phone.yml']
   workflow_dispatch:
 permissions:
@@ -11,8 +11,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   android:
-    if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/feature/zar3a-ms03'
-    runs-on: ubuntu-latest
+    if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/build/zar3a-ms03-phone'
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
