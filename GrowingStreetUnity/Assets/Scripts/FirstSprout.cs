@@ -32,7 +32,7 @@ namespace GrowingStreet
             DayPanel.Saeed=>"SaeedChallenge",
             DayPanel.Omar=>"OmarPromise",
             DayPanel.Order=>dayRetry?"TryOrder":"NextPlantStep",
-            DayPanel.Seeds=>sownMask==0?"Seeds":SeedKeys[sownMask==1?1:0],
+            DayPanel.Seeds=>sownMask==0?"SeedChoice":SeedKeys[sownMask==1?1:0],
             DayPanel.Water=>WetKeys[dayIndex],
             _=>null
         };
@@ -63,6 +63,7 @@ namespace GrowingStreet
             finally
             {
                 dayPanel=DayPanel.None;
+                if(panel==DayPanel.Water) PreviewMoisture(0);
                 if(frameRows) storyCamera=false;
                 dayRevision++;
                 touchButtons.Clear();
@@ -95,8 +96,12 @@ namespace GrowingStreet
                     break;
                 case DayPanel.Water:
                     // A dose changes the preview only. Commit water once, on stop.
-                    if(dayIndex==3) { dayIndex=1; return; }
-                    if(input==0) { dayIndex++; return; }
+                    if(dayIndex==3 || input==0)
+                    {
+                        dayIndex=dayIndex==3?1:dayIndex+1;
+                        PreviewMoisture(dayIndex);
+                        return;
+                    }
                     if(dayIndex!=2) return;
                     break;
             }
@@ -104,6 +109,16 @@ namespace GrowingStreet
         }
 
         Transform drainSet,drainValve,drainLeak,drainPlug;
+        readonly Transform[] leakDrops=new Transform[3];
+        void AnimateLeak(float now)
+        {
+            if(!drainLeak || !drainLeak.gameObject.activeInHierarchy) return;
+            for(int i=0;i<leakDrops.Length;i++)
+            {
+                float f=reduceMotion?(i+.5f)/3:Mathf.Repeat(now*2.15f+i/3f,1);
+                leakDrops[i].localPosition=new(.051f*f,-.258f*f*f,.021f*(i-1)*f);
+            }
+        }
         void SyncDrain()
         {
             bool show=onMission && story.drainLesson && Step>=TaskId.Garden && !duel;
@@ -126,8 +141,8 @@ namespace GrowingStreet
                 drainValve=Box(drainSet,"Valve handle",stem.x,.42f,stem.z,.21f,.039f,.063f,"CD5033");
                 drainLeak=Group(drainSet,"Leak",stem+Vector3.right*.19f);
                 Rod(drainLeak,Vector3.zero,new Vector3(.025f,-.27f,0),.013f,"88D9E5");
-                for(int i=0;i<3;i++)
-                    Ball(drainLeak,"Spray",new(.025f*i,-.24f,.027f*(i-1)),new(.019f,.04f,.019f),"ADE6E0");
+                for(int i=0;i<leakDrops.Length;i++)
+                    leakDrops[i]=Ball(drainLeak,"Drip",Vector3.zero,new(.024f,.046f,.024f),"ADE6E0");
             }
             if(drainSet) drainSet.gameObject.SetActive(show);
         }
@@ -215,23 +230,28 @@ namespace GrowingStreet
             for(int side=-1;side<=1;side+=2)
             {
                 var node=root+up*(h*(side<0?.53f:.81f));
-                var basePoint=node+new Vector3(.038f*side,.025f,side<0?-.154f:-.084f);
+                var basePoint=node+new Vector3(.038f*side,.025f+.023f*Mathf.Sin(4*i+side),side<0?-.154f:-.084f);
                 Stem(flowers,node,basePoint,.008f,"64854D","9EBA79");
-                Blade(flowers,basePoint,new(0,.086f,.018f),Vector3.right*.048f,OvalEdge,"FFF6DA","FFFFFF");
+                // A broad standard, paired wings and a pale keel in three-quarter view.
+                // Turn one wing away so only the near wing shows its dark marking.
+                var turn=Quaternion.Euler(0,side*33+5*i,side*(14+i));
+                Blade(flowers,basePoint,turn*new Vector3(0,.085f,.021f),
+                    turn*Vector3.right*.048f,OvalEdge,"FFF7DD","FFFFFF");
+                var wing=basePoint+Vector3.back*.01f;
                 foreach(int sign in new[]{-1,1})
-                {
-                    var wing=basePoint+Vector3.back*.008f;
-                    Blade(flowers,wing,new(.052f*sign,.018f,-.028f),Vector3.up*.027f,OvalEdge,"FFFAEC","FFF2C1");
-                    Blade(flowers,wing+new Vector3(.016f*sign,.009f,-.019f),
-                        new(.024f*sign,.007f,-.015f),Vector3.up*.012f,OvalEdge,"382635","211D2B");
-                }
+                    Blade(flowers,wing,turn*new Vector3(.046f*sign,.028f,-.039f),
+                        turn*Vector3.up*.024f,OvalEdge,"FFF9E5","FFEDB9");
+                Blade(flowers,wing+turn*new Vector3(.015f*side,.014f,-.026f),
+                    turn*new Vector3(.021f*side,.009f,-.019f),turn*Vector3.up*.009f,OvalEdge,"44273B","291929");
+                Blade(flowers,wing,turn*new Vector3(0,-.013f,-.056f),
+                    turn*Vector3.right*.018f,OvalEdge,"F3DA91","FFFAE2");
                 Stem(pods,node,basePoint,.009f,"70924A","B0CC6B");
-                BeanPod(pods,basePoint,side);
+                BeanPod(pods,basePoint,side,1-.16f*Mathf.Sin(i+side));
             }
         }
 
         // One continuous skin, three seed bulges, lighter suture and a tapered beak.
-        static void BeanPod(StreetMesh m,Vector3 basePoint,int side)
+        static void BeanPod(StreetMesh m,Vector3 basePoint,int side,float length)
         {
             int first=m.Count;
             const int steps=18,around=9;
@@ -239,9 +259,9 @@ namespace GrowingStreet
             {
                 float t=(float)j/steps;
                 float bulge=Mathf.Sin(t*Mathf.PI);
-                float r=(.029f-.004f*Mathf.Cos(t*6*Mathf.PI))*
+                float r=(.027f-.005f*Mathf.Cos(t*6*Mathf.PI))*
                     Mathf.Min(1,.15f+6*t,.035f+4*(1-t));
-                var p=basePoint+new Vector3(side*(.039f*bulge-.017f*t),-.197f*t,-.145f*t-.016f*bulge);
+                var p=basePoint+new Vector3(side*(.023f*bulge-.029f*t),-.197f*t*length,-.145f*t-.016f*bulge);
                 for(int k=0;k<around;k++)
                 {
                     float a=k*2*Mathf.PI/around;
@@ -311,7 +331,9 @@ namespace GrowingStreet
                 float growth=Ease(days,firstLeaf,fava?58:27);
                 var shoot=rowShoots[row];
                 shoot.gameObject.SetActive(days>=emergence && days<firstLeaf);
-                shoot.localScale=new Vector3(1,Mathf.Lerp(.3f,1,Ease(days,emergence,firstLeaf)),1);
+                float rise=Mathf.InverseLerp(emergence,firstLeaf,days);
+                float scale=reduceMotion?Ease(rise,0,1):1-Mathf.Exp(-5*rise)*Mathf.Cos(7*rise);
+                shoot.localScale=new Vector3(1,.24f+.76f*scale,1);
                 rowLeaves[row].gameObject.SetActive(days>=firstLeaf);
                 // Preserve seed spacing as stems rise instead of scaling the whole bed to its centre.
                 float height=Mathf.Lerp(fava?.15f:.35f,1,growth);

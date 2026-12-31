@@ -501,12 +501,18 @@ namespace GrowingStreet
         // Centre of Hamza's curled fingers in the packed right-wrist bind space.
         static readonly Vector3 HandleSocket=new(GardenReach.SocketX,GardenReach.SocketY,GardenReach.SocketZ);
 
+        Transform rightSocket,leftSocket;
+        Transform ToolSocketR=>rightSocket?rightSocket:
+            rightSocket=Group(RightHand,"ToolSocket_R",HandleSocket);
+        Transform ToolSocketL=>leftSocket?leftSocket:
+            leftSocket=Group(LeftHand,"ToolSocket_L",new Vector3(.012f,-.064f,.015f));
+
         public void SupportCan(Vector3 brace,Quaternion tilt,float weight)
         {
             // Keep the left elbow out. Blend back to the free arm before the
             // handle goes beyond reach, or when a basket occupies this hand.
             var rotation=tilt*Quaternion.Euler(22,-14,8);
-            var wrist=brace-rotation*new Vector3(.012f,-.064f,.015f);
+            var wrist=brace-rotation*(ToolSocketL.localPosition*LeftHand.lossyScale.y);
             float reach=Vector3.Distance(LeftArm.position,joints[4].position)
                 +Vector3.Distance(joints[4].position,LeftHand.position);
             weight*=Mathf.InverseLerp(reach+.012f,reach-.028f,Vector3.Distance(wrist,LeftArm.position));
@@ -537,9 +543,9 @@ namespace GrowingStreet
 
         public Vector3 Grip(Vector3 point, Quaternion rotation)
         {
-            Reach(6, point - rotation*(HandleSocket*RightHand.lossyScale.y),
+            Reach(6, point - rotation*(ToolSocketR.localPosition*RightHand.lossyScale.y),
                 model.right*.36f-model.forward-Vector3.up*.46f, rotation);
-            return RightHand.TransformPoint(HandleSocket);
+            return ToolSocketR.position;
         }
     }
 }

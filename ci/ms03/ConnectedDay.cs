@@ -82,7 +82,7 @@ namespace GrowingStreet
                     if(dayPanel==DayPanel.Seeds)
                     {
                         int expected=dayIndex==0?0:confirmedGrade==1?1:2;
-                        if(sownMask!=expected || dayIndex==0 && DayLine!="Seeds")
+                        if(sownMask!=expected || dayIndex==0 && DayLine!="SeedChoice")
                             throw new InvalidOperationException("Seed order");
                         if(dayIndex==1) Capture("FirstRow");
                     }
@@ -123,6 +123,7 @@ namespace GrowingStreet
                 if(review.Waiting) { Press(891); continue; }
                 if(busy)
                 {
+                    if(lesson==5 && filmTime>.24f) Capture("Stamp");
                     if(gateScene && unchanged==26) Capture("Approach");
                     if(Step==TaskId.Pump && story.waterPlan==3 && unchanged==31) Capture("Grandpa");
                     if(Step==TaskId.Visit && storyCamera && filmTime<1)
@@ -130,7 +131,12 @@ namespace GrowingStreet
                         float d=CropDay(filmTime);
                         if(d>6 && d<8) Capture("Rocket");
                         if(d>12 && d<15) Capture("Fava");
-                        if(d>57 && d<65) Capture("Bloom");
+                        if(d>57 && d<65)
+                        {
+                            if(!weeksCue || dayKey!="WeeksTogether" || !Has(986))
+                                throw new InvalidOperationException("Calendar narration");
+                            Capture("Bloom");
+                        }
                         if(d>74) Capture("Pods");
                     }
                     continue;
@@ -149,6 +155,11 @@ namespace GrowingStreet
                     if(Step==TaskId.Pump && story.waterPlan==3 && !AdultReady) continue;
                     if(Has(8)) { Capture("At"+Step); tap(8); }
                     continue;
+                }
+                if(dayTrail && trail && trail.gameObject.activeSelf && pathMesh.vertexCount>32)
+                {
+                    if(Step==TaskId.Door) Capture("BedroomPath");
+                    if(Step==TaskId.PlantKit) Capture("YardPath");
                 }
                 target=LeadPoint();
                 if(Step==TaskId.Door || Step==TaskId.Visit)

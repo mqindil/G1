@@ -45,6 +45,7 @@ namespace GrowingStreet
                     Quaternion.Euler(busy?9:nod-3*walkSpeed,busy?0:glance+2.8f*hamza.Sway,busy?0:-1.1f*hamza.Sway),1-Mathf.Exp(-Time.deltaTime*9));
             }
             WalkResidents(now);
+            AnimateLeak(now);
             if(!busy || timeLapse)
                 for(int i=0;i<shoots.Length;i++) shoots[i]?.Breeze(now);
             if(mode==ScreenMode.Play || mode==ScreenMode.Home || mode==ScreenMode.Map) Drive(Time.deltaTime);

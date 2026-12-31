@@ -257,6 +257,7 @@ namespace GrowingStreet
             if(readex) Destroy(readex);
             if(profileKufi) Destroy(profileKufi);
             if(pathMesh) Destroy(pathMesh);
+            if(trailInk) Destroy(trailInk);
             if(repairMesh) Destroy(repairMesh);
             if(caseMesh) Destroy(caseMesh);
             houseCues?.Release();

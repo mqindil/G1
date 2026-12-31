@@ -335,6 +335,18 @@
       "id": "C02_water_once",
       "ar": false,
       "en": false
+    },
+    {
+      "key": "SeedChoice",
+      "id": "C02_seedchoice",
+      "ar": false,
+      "en": false
+    },
+    {
+      "key": "WeeksTogether",
+      "id": "C02_weekstogether",
+      "ar": false,
+      "en": false
     }
   ]
 }

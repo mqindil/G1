@@ -50,8 +50,7 @@ namespace GrowingStreet
             if(nearHand.gameObject.activeSelf!=visible) nearHand.gameObject.SetActive(visible);
             if(visible)
             {
-                nearHand.localRotation=tool==Tool.Grabber?GrabWrist:
-                    Quaternion.Euler(0,0,tool is Tool.Trowel or Tool.Can?-88:0);
+                nearHand.localRotation=gripConfig.closeWrist;
                 PositionArm(view.transform.TransformPoint(tool==Tool.Grabber?
                     new Vector3(.384f,-.32f,.184f):new Vector3(.44f,-.39f,.161f)));
             }

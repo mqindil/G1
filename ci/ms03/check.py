@@ -150,7 +150,7 @@ elif home_compare:
     for locale in ('ArRoute','EnRoute','ArRouteOpening','EnRouteOpening'):
         if locale in shots and int(shots[locale]['drawCalls'])>120:
             errors.append('Full map over 120 calls '+locale)
-    for label in set(shots) | {'DigPlay','CoverPlay','Drain','Order','Sow','WaterMeter','Overflow','Rows','Sown','Rocket','Fava','Leaflets','ArRoute','EnRoute','Fig','SownClose','RocketClose','FavaClose','LeafletsClose','BloomClose','PodsClose','GateSaeed','GateOmar'}:
+    for label in set(shots) | {'DigPlay','CoverPlay','Drain','Order','Sow','WaterMeter','Overflow','Rows','Sown','Rocket','Fava','Leaflets','ArRoute','EnRoute','Fig','SownClose','RocketClose','FavaClose','LeafletsClose','BloomClose','PodsClose','GateSaeed','GateOmar','Drained'}:
         if label not in shots: errors.append('No counters for '+label)
         elif not (0<int(shots[label]['drawCalls'])<=150 and 0<int(shots[label]['triangles'])<=220000):
             errors.append('Outside budget '+label)

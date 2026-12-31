@@ -330,7 +330,7 @@ namespace GrowingStreet
                 if(liquid)
                 {
                     if(!first && !carrying)
-                        hamza.SupportCan(held.TransformPoint(new(-.187f,-.088f,.068f)),hand.rotation,reach);
+                        hamza.SupportCan(held.TransformPoint(gripConfig.brace),hand.rotation,reach);
                     if(!sounded && f>=.28f)
                     {
                         if(pour) gardenAudio.PlayOneShot(pour,.50f);

@@ -18,7 +18,7 @@ namespace GrowingStreet
         int comparing=>review.Decision;
         bool filmHeld;
         bool CanPauseFilm=>negative && playback!=null && comparing<0;
-        bool ButtonsActive=>dayPanel!=DayPanel.None || CanPauseFilm || review.AllowsButtons(busy,demonstration!=null);
+        bool ButtonsActive=>weeksCue || dayPanel!=DayPanel.None || CanPauseFilm || review.AllowsButtons(busy,demonstration!=null);
 
         void ToggleFilm()
         {

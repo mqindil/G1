@@ -26,12 +26,27 @@ namespace GrowingStreet
         BoxCollider basketCollider;
         bool carrying;
         static readonly Vector3 BasketHome = new(2.25f, 0, 2.05f);
-        Vector3 GripOffset => tool switch
+        readonly struct ToolGripConfig
         {
-            Tool.Can => new(.342f,.768f,.164f),
-            Tool.Seed => new(.253f,.82f,.211f),
-            _ => new(.276f,.743f,.143f)
-        };
+            public readonly Vector3 offset,brace;
+            public readonly float scale;
+            public readonly Quaternion wrist,closeWrist;
+            public ToolGripConfig(Tool id)
+            {
+                offset=id switch
+                {
+                    Tool.Can=>new(.342f,.768f,.164f),
+                    Tool.Seed=>new(.253f,.82f,.211f),
+                    _=>new(.276f,.743f,.143f)
+                };
+                scale=id switch {Tool.Can=>.84f,Tool.Trowel=>GardenReach.ScoopScale,Tool.Seed=>.76f,_=>1};
+                wrist=id==Tool.Grabber?GrabWrist:Quaternion.identity;
+                closeWrist=id is Tool.Trowel or Tool.Can?Quaternion.Euler(0,0,-88):wrist;
+                brace=id==Tool.Can?new(-.187f,-.088f,.068f):Vector3.zero;
+            }
+        }
+        ToolGripConfig gripConfig;
+        Vector3 GripOffset=>gripConfig.offset;
 #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
         Vector3 previousMouse;
 #endif
@@ -352,6 +367,7 @@ namespace GrowingStreet
             FitPupil();
             heroHead = hamza.Head;
             basketGrip = Group(hamza.LeftHand, "Basket grip", new Vector3(.012f,-.055f,.021f));
+            gripConfig=new ToolGripConfig(tool);
             hand = Group(hero, "Tool grip", GripOffset);
         }
 
@@ -483,6 +499,7 @@ namespace GrowingStreet
         void Equip(Tool next)
         {
             tool = next;
+            gripConfig=new ToolGripConfig(next);
             DressHands();
             wristFold=0;
             if(next==Tool.Can) ShowCan(CanLevel);
@@ -497,7 +514,7 @@ namespace GrowingStreet
             held = Group(hand, next.ToString(), Vector3.zero);
             equipment[(int)next] = held;
             // All work endpoints and contact probes descend from this same socket.
-            held.localScale=Vector3.one*(next==Tool.Can?.84f:next==Tool.Trowel?GardenReach.ScoopScale:next==Tool.Seed?.76f:1);
+            held.localScale=Vector3.one*gripConfig.scale;
             if(tool==Tool.Sapling)
             {
                 var sapling=Group(held,"Sapling",Vector3.down*GardenReach.StemGrip);
@@ -732,7 +749,7 @@ namespace GrowingStreet
 
         void FitTool()
         {
-            var grip=tool==Tool.Grabber?hand.rotation*GrabWrist:hand.rotation;
+            var grip=hand.rotation*gripConfig.wrist;
             hand.position=hamza.Grip(hand.position,grip);
         }
 

@@ -389,7 +389,7 @@ namespace GrowingStreet
             {
                 title=story.pendingReview!=0?"What if?":LevelNames[CurrentStation];
                 detail=("@Points="+story.Points);
-                stat=story.GreenKey && !story.Restored?"GreenKeyStamp":"@Seeds="+savedSeeds+"|@Picked="+savedHarvest;
+                stat=story.GreenKey && !story.NurseryResults && !story.StreetResults?"GreenKeyStamp":"@Seeds="+savedSeeds+"|@Picked="+savedHarvest;
                 action="Open journal";
             }
             else

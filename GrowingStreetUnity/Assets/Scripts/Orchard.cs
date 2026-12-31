@@ -7,7 +7,26 @@ namespace GrowingStreet
     public sealed partial class GardenGame
     {
         Transform tree,rootBall,earthCap,moisture,plotMarker;
-        Mesh youngTree;
+        Mesh youngTree,wiltedTree;
+        Transform surplus;
+        MeshFilter plantedFig;
+        // Overflow is a reversible preview. Only the existing sapling can wilt
+        // here, since both seed rows are still below ground.
+        void PreviewMoisture(int dose)
+        {
+            bool flooded=dose==3;
+            if(flooded && !wiltedTree)
+            {
+                wiltedTree=OwnStationMesh(FigTree(true));
+                surplus=StreetMesh.Place(tree.parent,OwnStationMesh(
+                    Contour("Standing water",.24f,.20f,.005f,"579998","99C6AC")),Vector3.up*.073f);
+            }
+            if(surplus) surplus.gameObject.SetActive(flooded);
+            plantedFig.sharedMesh=flooded?wiltedTree:youngTree;
+            Dampen(Mathf.Min(1,dose*.5f));
+            if(flooded) Shot(Plot+new Vector3(.31f,.73f,-1.21f),Plot+Vector3.up*.06f,49);
+            else FrameRows();
+        }
         const float FigHeight=GardenReach.FigHeight, BulbHeight=.042f, SoilHeight=.034f;
         // A field initializer in another partial can read Plot before its
         // initializer and silently put the entire lesson at the world origin.
@@ -110,7 +129,7 @@ namespace GrowingStreet
                     if(tip==18 && side<0) continue;
                     Vector2 p=FigEdge[tip];
                     Vector3 end=Point(side*p.x,p.y);
-                    var width=Vector3.Cross(Vector3.up,end-mid).normalized*.009f;
+                    var width=Vector3.Cross(end-mid,Vector3.up).normalized*.011f;
                     var lift=Vector3.up*.003f;
                     mesh.Triangle(mid-width+lift,mid+width+lift,Vector3.Lerp(mid,end,.87f)+lift,ColorOf("BCD676"));
                 }
@@ -144,7 +163,7 @@ namespace GrowingStreet
             return StreetMesh.Place(bed,m.Finish(damp?"Watered basin":"Fig basin"),Vector3.up*SoilHeight);
         }
 
-        static Mesh FigTree()
+        static Mesh FigTree(bool wilt=false)
         {
             var mesh=new StreetMesh();
             void Twig(Vector3 start,Vector3 end,float width)
@@ -161,14 +180,14 @@ namespace GrowingStreet
             var tip=new Vector3(-.036f,1.61f,.04f);
             Twig(new(0,-.1f,0),bend,.052f);
             Twig(bend,tip,.034f);
-            for(int i=0;i<8;i++)
+            for(int i=0;i<6;i++)
             {
-                float u=i/7f;
+                float u=i/5f;
                 var origin=Vector3.Lerp(bend,tip,u);
                 var q=Quaternion.Euler(0,137.51f*i+13,0);
-                var joint=origin+q*new Vector3(.018f,.11f,.21f-.13f*u);
+                var joint=origin+q*new Vector3(.018f,.11f,.27f-.115f*u);
                 Twig(origin,joint,.015f);
-                FigLeaf(mesh,joint,q*Quaternion.Euler(11-30*u,0,9*Mathf.Sin(i*5)),.493f-.075f*u,i%2==0);
+                FigLeaf(mesh,joint,q*Quaternion.Euler(wilt?67-10*u:11-30*u,0,9*Mathf.Sin(i*5)),.493f-.075f*u,i%2==0);
             }
             return mesh.Finish("Young fig");
         }
@@ -209,6 +228,7 @@ namespace GrowingStreet
                     i%2==0?"936441":"755039");
             ShapeLooseSoil();
             tree=StreetMesh.Place(bed,youngTree,Vector3.up*FigHeight);
+            plantedFig=tree.GetComponent<MeshFilter>();
             var trunk=bed.gameObject.AddComponent<CapsuleCollider>();
             trunk.center=new(.015f,.35f,.012f);
             trunk.radius=.117f;
@@ -360,12 +380,13 @@ namespace GrowingStreet
             bool rocket=days<10;
             var row=Plot+new Vector3(-.73f,.064f,rocket?.481f:.095f);
             float growth=Ease(days,15,50);
-            var aim=row+Vector3.up*(rocket?.04f:.048f+.244f*growth);
-            var offset=rocket?new Vector3(.042f,.402f,.453f):
-                new Vector3(-.055f,.36f-.11f*growth,-.455f-.47f*growth);
+            var aim=row+Vector3.up*(rocket?.04f:.068f+.291f*growth);
+            var offset=rocket?new Vector3(.042f,.359f,.505f):
+                new Vector3(-.045f,.35f+.12f*growth,-.512f-.725f*growth);
             Shot(aim+offset,aim,46);
         }
 
+        bool weeksCue;
         IEnumerator Weeks()
         {
             bool wasFirst=first;
@@ -376,6 +397,7 @@ namespace GrowingStreet
             // Keep the grip under the same reach solver as interactive watering.
             var rest=hero.TransformPoint(GripOffset);
             int lastPour=-1;
+            weeksCue=story.drainLesson;
             float duration=story.drainLesson?14:9.4f;
             for(float t=0;t<1;t+=Time.deltaTime/duration)
             {
@@ -416,6 +438,7 @@ namespace GrowingStreet
                 WaterJets(false,held.TransformPoint(CanRose),RootPoint+hero.right*(.21f-.42f*sweep),t*duration,jet);
                 yield return null;
             }
+            weeksCue=false;
             hamza.Crouch(0);
             hamza.ResetPose();
             hand.localPosition=GripOffset;

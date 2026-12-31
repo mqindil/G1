@@ -146,8 +146,9 @@ namespace GrowingStreet
             if(!here && !overview && !sliceActive) return;
             sliceActive=here || overview;
             foreach(var relative in residents) relative.ChooseDetail(from,sliceActive);
-            foreach(var walker in walks) walker.rig.ChooseDetail(from,sliceActive);
-            vendorRig?.ChooseDetail(from,sliceActive);
+            foreach(var walker in walks)
+                if(walker.rig!=vendorRig) walker.rig.ChooseDetail(from,sliceActive);
+            vendorRig?.ChooseDetail(from,sliceActive && !gateScene);
             caretaker?.ChooseDetail(from,sliceActive);
             GeometryUtility.CalculateFrustumPlanes(view,slicePlanes);
             foreach(var item in sliceItems)

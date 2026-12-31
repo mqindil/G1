@@ -14,6 +14,55 @@ namespace GrowingStreet
         readonly StreetMesh pathShape=new();
         Mesh pathMesh;
         Transform trail;
+        Material trailOpaque,trailInk;
+        bool dayTrail;
+        // A single depth-tested draw for both the feather and the centre.
+        // Step along route distance, so short path segments never bunch the arrows.
+        void DrawDayRoute()
+        {
+            float ahead=.44f;
+            float distance=0;
+            for(int j=1;j<course.Count;j++)
+            {
+                Vector3 a=course[j-1],b=course[j];
+                float length=Flat(a,b);
+                if(length<.005f) continue;
+                var forward=new Vector3(b.x-a.x,0,b.z-a.z)/length;
+                var across=Vector3.Cross(Vector3.up,forward);
+                while(ahead<length)
+                {
+                    Vector3 centre=a+forward*ahead;
+                    bool stair=Bedroom.OnFlight(centre);
+                    float span=stair?.084f:.143f;
+                    if(stair)
+                    {
+                        float tread=Bedroom.HalfRun*2/Bedroom.Treads;
+                        float u=(centre.x-Bedroom.Origin.x+Bedroom.HalfRun)/tread;
+                        centre.x+=(Mathf.Floor(u)+.5f-u)*tread;
+                    }
+                    var pos=PavedPoint(centre);
+                    float opacity=Ease(distance+ahead,.24f,1.17f);
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        var end=pos+forward*span*.48f;
+                        var tail=pos+span*(across*side-forward*.41f);
+                        var edge=Vector3.Cross(Vector3.up,(end-tail).normalized)*span;
+                        void Band(float halfWidth,Color tint)
+                        {
+                            tint.a*=opacity;
+                            Vector3 offset=edge*halfWidth;
+                            pathShape.Panel(tail-offset,end-offset,end+offset,tail+offset,tint);
+                        }
+                        Band(.24f,new Color(.08f,.29f,.27f,.54f));
+                        Band(.145f,new Color(1,.91f,.60f,.94f));
+                    }
+                    ahead+=stair?.39f:.74f;
+                }
+                ahead-=length;
+                distance+=length;
+            }
+            pathShape.WriteTo(pathMesh);
+        }
         int courseCell=-2;
         Vector3 pathStart;
         bool courseDirty=true;
@@ -280,13 +329,24 @@ namespace GrowingStreet
                 pathMesh=new Mesh { name="Ground directions" };
                 pathMesh.MarkDynamic();
                 trail=StreetMesh.Place(transform,pathMesh,Vector3.zero);
-                trail.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                var renderer=trail.GetComponent<Renderer>();
+                trailOpaque=renderer.sharedMaterial;
+                trailInk=new Material(Resources.Load<Shader>("Maadi/Wayfinding"));
+                renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            bool day=onMission && story.drainLesson && Step<=TaskId.Visit;
+            if(day!=dayTrail)
+            {
+                dayTrail=day;
+                trail.GetComponent<Renderer>().sharedMaterial=dayTrail?trailInk:trailOpaque;
+                courseDirty=true;
             }
             if(trail.gameObject.activeSelf && !courseDirty && courseCell==startCell &&
                 (pathStart-hero.position).sqrMagnitude<.0289f) return;
             trail.gameObject.SetActive(true);
             TraceCourse();
             pathShape.Clear();
+            if(dayTrail) { DrawDayRoute(); return; }
             float remaining=.64f;
             Color32 outer=ColorOf("153F40"), inner=ColorOf("FFCA54"), sign=ColorOf("FFF4CB");
             for(int i=1;i<course.Count;i++)

@@ -1211,6 +1211,14 @@
     {
       "key": "GreenKeyStamp",
       "value": "Green Key"
+    },
+    {
+      "key": "SeedChoice",
+      "value": "Which seeds shall we sow first?"
+    },
+    {
+      "key": "WeeksTogether",
+      "value": "Weeks of water, sun and patience went by, and the corner started smiling back."
     }
   ]
 }

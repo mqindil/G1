@@ -53,6 +53,9 @@ namespace GrowingStreet
             var vendor=Group(stage,"Saeed",new(-2.1f,0,-1.32f));
             var brother=Group(stage,"Omar",new(-.39f,0,.94f));
             var pupil=Group(stage,"Hamza",new(.4f,0,1.04f));
+            // The travelling vendor normally shares a mesh with the distant stall.
+            // Lock its full facial grid before borrowing it for the close camera.
+            vendorRig.ChooseDetail(seller.position,true);
             var adult=new FamilyRig(vendor,StandIn(vendorRig,stage));
             residents[0].ChooseDetail(neighbours[0].position,true);
             var omar=new FamilyRig(brother,StandIn(residents[0],stage));
@@ -62,8 +65,8 @@ namespace GrowingStreet
             void Look(Vector3 from,Vector3 to,float fov)=>Shot(stage.position+from,stage.position+to,fov);
             void Listen(float t)
             {
-                foreach(var kid in new[]{brother,pupil})
-                    kid.rotation=Quaternion.LookRotation(vendor.position-kid.position);
+                brother.rotation=Quaternion.LookRotation(vendor.position-brother.position);
+                pupil.rotation=Quaternion.LookRotation(vendor.position-pupil.position);
                 omar.Idle(t,0);
                 boy.Idle(t,1);
                 omar.Head.localRotation=Quaternion.Euler(-13,0,0);
@@ -104,7 +107,7 @@ namespace GrowingStreet
                         else
                         {
                             adult.RightArm.localRotation=Quaternion.Euler(-39*wave,0,17*wave);
-                            Look(new(.34f,1.22f,.69f-.21f*u),new(.04f,1.27f,-1.32f),37);
+                            Look(new(.26f,1.28f,.68f-.14f*u),new(.04f,1.24f,-1.32f),37);
                         }
                         yield return line.Current;
                     }

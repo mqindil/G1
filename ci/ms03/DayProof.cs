@@ -53,8 +53,14 @@ namespace GrowingStreet
                     yield return Press(action);
                     if(which==DayPanel.Water && !before && dayIndex==3)
                     {
-                        if(dayKey!="DrainBed") throw new InvalidOperationException("Overwater cue");
+                        if(dayKey!="DrainBed" || !surplus.gameObject.activeSelf || plantedFig.sharedMesh!=wiltedTree) throw new InvalidOperationException("Overwater cue");
                         snap("Overflow");
+                    }
+                    else if(which==DayPanel.Water && !before && dayIndex==1 && surplus)
+                    {
+                        if(surplus.gameObject.activeSelf || plantedFig.sharedMesh!=youngTree)
+                            throw new InvalidOperationException("Drain did not restore fig");
+                        snap("Drained");
                     }
                 }
                 if(!before && sequence.MoveNext()) throw new InvalidOperationException("Unfinished "+shot);
@@ -82,8 +88,10 @@ namespace GrowingStreet
                 if(HintWait(1)!=6 || HintWait(2)!=6 || HintWait(3)!=12 || HintWait(4)!=12 ||
                    !float.IsPositiveInfinity(HintWait(5)) || !float.IsPositiveInfinity(HintWait(6)))
                     throw new InvalidOperationException("Hint schedule");
-                Shot(Plot+new Vector3(.39f,.61f,-.77f),Plot+Vector3.up*.31f,48);
+                Shot(Plot+new Vector3(.56f,.94f,-.91f),Plot+Vector3.up*.34f,46);
                 yield return Picture("Fig");
+                Shot(Plot+new Vector3(.04f,.985f,-.156f),Plot+Vector3.up*.475f,57);
+                yield return Picture("FigLeaves");
                 foreach(var stage in new[]{("Sown",0f),("Rocket",.20f),("Fava",.36f),("Leaflets",.69f),
                     ("Bloom",.795f),("Pods",1f)})
                 {

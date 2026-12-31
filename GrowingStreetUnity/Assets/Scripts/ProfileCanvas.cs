@@ -123,7 +123,7 @@ namespace GrowingStreet
             Guide is not (1 or 2 or 4 or 5 or 6);
         bool MapControls=>mode==ScreenMode.Map && (LiveMap || district);
         bool OverlayVisible=>profileLayer && profileLayer.gameObject.activeSelf && canvasMode==mode &&
-            !completionOpen && !projectOpen && (MapPreview || MapControls || MissionBanner || GuideCanvas || demonstration!=null || dayPanel!=DayPanel.None);
+            !completionOpen && !projectOpen && (MapPreview || MapControls || MissionBanner || GuideCanvas || weeksCue || demonstration!=null || dayPanel!=DayPanel.None);
         readonly System.Collections.Generic.List<HitArea> overlayTargets=new();
         (int stage,bool district,bool zoomed,int progress,bool allowed,int review) mapState;
         (string goal,int points,int deposits,int delivered,bool restored,Tool needed,Tool equipped) missionState;
@@ -287,7 +287,8 @@ namespace GrowingStreet
             string lineKey=null;
             if(onMission && !completionOpen && !projectOpen && !applicationPaused && mode==ScreenMode.Play)
             {
-                if(dayPanel!=DayPanel.None) lineKey=DayLine;
+                if(weeksCue) lineKey="WeeksTogether";
+                else if(dayPanel!=DayPanel.None) lineKey=DayLine;
                 else if(demo!=null)
                 {
                     if(!demo.Paused && demo.activity==Practice.Story && demo.objective<=TaskId.Irrigate)
@@ -299,7 +300,7 @@ namespace GrowingStreet
             bool hadVoice=dayCue!=null;
             SyncDayVoice(lineKey);
             bool drawRadar=banner || (guide && Guide is 5 or 6);
-            if((dayPanel==DayPanel.None && demo==null && !CanvasScreen && !map && !banner && !guide) || completionOpen || projectOpen)
+            if((!weeksCue && dayPanel==DayPanel.None && demo==null && !CanvasScreen && !map && !banner && !guide) || completionOpen || projectOpen)
             {
                 if(profileLayer && profileLayer.gameObject.activeSelf)
                 {
@@ -774,7 +775,7 @@ namespace GrowingStreet
                     Caption(both?Area(result,arabic?.51f:0,0,.49f,1):result,Local("Recycled notebooks and pots at the nursery"),.037f,Ink,arabic,true);
                 if(story.StreetResults)
                     Caption(both?Area(result,arabic?0:.51f,0,.49f,1):result,Local("Clear drain. Tank collected safely."),.037f,Ink,arabic,true);
-                if(story.GreenKey && !story.Restored)
+                if(story.GreenKey && !story.NurseryResults && !story.StreetResults)
                 {
                     var seal=Area(result,.26f,.01f,.48f,.98f);
                     Tile(seal,Pine,.029f);
@@ -815,6 +816,14 @@ namespace GrowingStreet
                 raw.raycastTarget=false;
                 icon.gameObject.SetActive(true);
                 OverlayHit(box,986,ReplayDayVoice);
+            }
+            if(weeksCue)
+            {
+                var note=Area(bounds,.096f,.023f,.808f,.118f);
+                Tile(note,Panel,.034f);
+                Speaker(note);
+                Caption(Inset(note,.013f*h),Local("WeeksTogether"),.042f,Ivory,arabic);
+                return;
             }
             if(dayPanel!=DayPanel.None)
             {
