@@ -1,7 +1,7 @@
 # Zar3a · working instructions
 
-**MS-04 · Batch 7 · 1 January 2027**
-Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [6d1fc498](docs/ms04-review/batch-07/README.md). Awaiting owner art and phone review. Keep GATE-04 open.
+**MS-04 · Batch 8 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [33db2be8](docs/ms04-review/batch-08/README.md). Review the new portraits and motion with the owner. A single free Android rebuild still requires approval. Keep GATE-04 open.
 
 - Verify the latest head and preserve existing commits, identifiers, GUIDs, scenes, recording IDs, saves, approved gameplay and character proportions.
 - Use the free GitHub Actions and GameCI path only. Check availability of configured Unity credentials without reading or logging them. Never publish signing keys, children's information or device reports. Keep normal release builds free of diagnostics. Use only authorized builds.

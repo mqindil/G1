@@ -1,9 +1,9 @@
 # Project state
 
-**MS-04 · Batch 7 · 1 January 2027**
-Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [6d1fc498](docs/ms04-review/batch-07/README.md). Awaiting owner art and phone review. Keep GATE-04 open.
+**MS-04 · Batch 8 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [33db2be8](docs/ms04-review/batch-08/README.md). Review the new portraits and motion with the owner. A single free Android rebuild still requires approval. Keep GATE-04 open.
 
-[Unity gallery and measurements](docs/ms04-review/batch-07/README.md) · [دليل تجربة الموبايل](docs/ms04-review/batch-07/phone.md)
+[Unity gallery and measurements](docs/ms04-review/batch-08/README.md) · [دليل تجربة الموبايل](docs/ms04-review/batch-08/phone.md)
 
 ---
 

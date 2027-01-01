@@ -1,22 +1,27 @@
 # Zar3a · start here
 
-**MS-04 · Batch 7 · 1 January 2027**
+**MS-04 · Batch 8 · 1 January 2027**
 Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md).
 
 [Draft PR 4](https://github.com/mqindil/G1/pull/4) covers Day 1 in `GrowingStreetUnity` with Unity 6000.0.58f2 URP. Use this page first and update it at each batch. The default branch `main` is outdated.
 
 ## Exact next step
 
-Review the [nine faces and dialogue](docs/ms04-review/batch-07/README.md) with the owner. The single approved [Android job](https://github.com/mqindil/G1/actions/runs/53169166297) built an APK but failed during compatibility inspection before any artifact was uploaded. Do not repeat the build without explicit approval. Preserve the old phone installation and all data. Once a compatible build is available, review the owner's private [phone report](docs/ms04-review/batch-07/phone.md). Keep MS-04 and GATE-04 open. No merge or MS-05.
+Review the [nine portraits, expression sheet, gate dialogue and movement video](docs/ms04-review/batch-08/README.md). **Approval pending.** Ask the owner for exactly one free Android debug rebuild. The previous authorization was spent on [run 53169166297](https://github.com/mqindil/G1/actions/runs/53169166297). No new APK is available. Keep the active Android workflow unchanged while waiting. Keep PR 4 in draft, MS-04 and GATE-04 open and MS-05 on hold until the owner's private [phone report](docs/ms04-review/batch-08/phone.md) has been reviewed.
 
-## What works and what is pending
+## Verified source and evidence
 
-- The owner authorized publication of Batch 7. Its [reference package](docs/visual-polish/README.md) passed [SHA-256 verification](https://github.com/mqindil/G1/actions/runs/53138664089). The archive stays outside Assets. No raw third-party character or animation inputs are required.
-- Latest tested game source [6d1fc498](https://github.com/mqindil/G1/commit/6d1fc498a42a330b581e94d22e3218dfd0a3c3df) passed [Unity](https://github.com/mqindil/G1/actions/runs/53166431747) and [.NET](https://github.com/mqindil/G1/actions/runs/53166431735). Both connected C01–C02 runs, G1 Arabic and G6 English, passed including new processes loading their saves. The gate, stamp timing, growing weeks, end HUD and return positions were inspected. See the [gallery, measurements and event counts](docs/ms04-review/batch-07/README.md).
-- [Batch 6](docs/ms04-review/batch-06/README.md) was approved overall. Preserve the accepted puzzle, planting sequence, gate scene, body proportions, clothing, hijab and map behavior. The new facial design and sunset garden still need owner review. Check [remaining issues](KNOWN_ISSUES.md), including Gedo and the trolley, on device.
-- Android source [09b52da0](https://github.com/mqindil/G1/commit/09b52da0a00f5d502551e5140158409816483304) differs from the tested game only in build automation. Unity and the scene receipt check passed. The job printed a size of 71,644,799 bytes and SHA-256 `d8060b593b074f10f077d80a060f5c79f0259ad9a42a8fcb35ae89c9fdc85329`. It reported no signer result and retained no APK. No install was attempted.
+- Tested game source [33db2be86605b9547fdce0f99801c0dcdb0bff8c](https://github.com/mqindil/G1/commit/33db2be86605b9547fdce0f99801c0dcdb0bff8c) passed [Unity](https://github.com/mqindil/G1/actions/runs/53184192301) and [.NET](https://github.com/mqindil/G1/actions/runs/53184192316). The head with player evidence is [11d8a5c6a476cbcfb08880d71505e4e40eb5883a](https://github.com/mqindil/G1/commit/11d8a5c6a476cbcfb08880d71505e4e40eb5883a). Use the [live branch head](https://github.com/mqindil/G1/commits/feature/zar3a-ms04/) for subsequent documentation changes.
+- Connected C01–C02 and cold restarts passed in Grade 1 Arabic and Grade 6 English. Peaks across views were 107 draws and 177,156 triangles. The warmer soil study remains local to the home garden at sunset. The owner still needs to review the revised faces and motion.
+- The side camera shows the new trolley clearance and seated bed pivot. Neither route flagged penetration, Gedo sliding or early opening skips. Verify three bed movement flags and nine objective visibility flags in [the phone guide](docs/ms04-review/batch-08/phone.md). See [remaining issues](KNOWN_ISSUES.md) for device-only checks.
+- Retain the approved gameplay, saves, body proportions, hair, clothing, hijab and map behavior. The [reference archive](docs/visual-polish/README.md) passed [verification](https://github.com/mqindil/G1/actions/runs/53138664089). Leave it outside Assets.
+
+## Android status and installation safety
+
+- Android source [09b52da0](https://github.com/mqindil/G1/commit/09b52da0a00f5d502551e5140158409816483304) differs from the tested Batch 7 game (6d1fc498) only in build automation. Unity and the scene receipt check passed. The job printed a size of 71,644,799 bytes and SHA-256 `d8060b593b074f10f077d80a060f5c79f0259ad9a42a8fcb35ae89c9fdc85329`. It reported no signer result and retained no APK. No install was attempted.
 - The last downloadable [MS-03 diagnostics job](https://github.com/mqindil/G1/actions/runs/52918361729) generated `Zar3a-2083aa95dc26.apk` before Day 1. Keep ID `com.mqindil.ourgrowingstreet.diagnostics`. The old runner used automatic debug signing and the private key is unavailable here. An in-place update requires a compatible signer. Never uninstall to work around a mismatch.
-- [Revised inactive template](ci/android/zar3a-ms04-phone.yml) and [verification script](ci/android/inspect-apk.sh) separate certificate extraction from tool output labels, check the package and provider, and retain the checked APK with an explicit warning if further inspection fails. The public fingerprint extraction was tested against the MS-03 APK. The new workflow has not run. Only after authorization, copy the template to `.github/workflows/zar3a-ms04-phone.yml` and use the dedicated `[ms04-phone]` commit marker once. Do not use the old active file for a retry.
+- The [read-only Linux test](https://github.com/mqindil/G1/actions/runs/53179071794) verified that archived APK, alternate archive names, a simulated no-v1 report and a different-signer warning. The [log excerpt and test output](docs/ms04-review/batch-08/signing.md) explain the remaining uncertainty. No assertion in the old run was uniquely identified as the cause.
+- Only after explicit approval for one free rebuild, replace the active phone workflow with the [inactive template](ci/android/zar3a-ms04-phone.yml) in the single authorized build commit. Use the dedicated marker once and keep automatic debug signing. Check the receipt, SHA-256, signature, ID and provider. Preserve all existing data. If the signer differs, use a separate device only. Hold installation for any unknown result. No further retry without new approval.
 
 ## Branches and account changes
 

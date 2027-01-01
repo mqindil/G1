@@ -1,11 +1,11 @@
 # Open issues
 
-**MS-04 · Batch 7 · 1 January 2027**
-Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [6d1fc498](docs/ms04-review/batch-07/README.md). Awaiting owner art and phone review. Keep GATE-04 open.
+**MS-04 · Batch 8 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [33db2be8](docs/ms04-review/batch-08/README.md). Review the new portraits and motion with the owner. A single free Android rebuild still requires approval. Keep GATE-04 open.
 
-- Get the owner's visual review of the new portraits and the single sunset garden study. Some eyelids and smile shapes are still similar, and the furrows are subtle at midday. Softer tree-canopy edges are optional future polish.
-- [CI candidates and locations](docs/ms04-review/batch-07/README.md) include Gedo's trolley, the bed, objective sightlines, both gait transitions and the fast opening. Inspect in real time. Both end states survived a cold restart.
-- See [installation status](docs/ms04-review/batch-07/phone.md) before any phone test. Preserve the existing application and its data. Test temporary profile isolation, ZIP sharing, safe areas, thermals and frame pacing on device.
+- Get the owner's visual review of the new portraits and the single sunset garden study. Gedo’s moustache still has angular edges. Check how well his worry expression reads and compare Omar’s surprised eyes to the reference. Softer tree-canopy edges are optional future polish.
+- [CI candidates and locations](docs/ms04-review/batch-08/README.md) include 3 Hamza movement flags during the bed transfer and 9 objective sightline hits across both routes. No Gedo sliding, opening or penetration flags recurred. Recheck the trolley, bed, opening and objective visibility on device. Both end states survived a cold restart.
+- See [installation status](docs/ms04-review/batch-08/phone.md) before any phone test. Preserve the existing application and its data. Test temporary profile isolation, ZIP sharing, safe areas, thermals and frame pacing on device.
 - Mesh sampling and voice checks are estimates. Exact TTS timing and dedicated VRAM may be unavailable. Future V4 films cannot be replayed until implemented. Human audio is pending.
 
 ---

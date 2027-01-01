@@ -8,7 +8,7 @@
 - The owner authorized publication of the 64 reviewed files and reference archive. Keep raw third-party source models and private test data out of the public repository.
 - The initial Blender comparison was insufficient. Use the original Cover and Lobby crops alongside real Unity neutral and smile views for the three pupil grades and six other portraits. Aim for roughly 25–30% larger eyes, catchlights, shaped brows, modeled cheeks and distinct faces. Keep the approved proportions. Review speech, smile, worry, surprise and blinking in motion before visual sign-off.
 - Developer tools belong in development players only. Jumps use temporary profiles. Reports remain local until manual sharing. Keep device reports, children's data, secrets and signing keys out of Git.
-- Plan a roughly ten-minute phone test at each milestone. The owner authorized one fresh MS-04 debug APK after the combined checks. Preserve application identity and validate signer continuity. No release, merge, default branch change or MS-05. Keep PR 4, MS-04 and GATE-04 open until the owner's phone report is reviewed.
+- Plan a roughly ten-minute phone test at each milestone. The prior authorization was used by run 53169166297. The owner requested [Batch 8](docs/ms04-review/batch-08/README.md) before any new approval. Keep the active phone workflow unchanged until the owner explicitly authorizes exactly one additional free debug build. Preserve application identity and validate signer continuity. No release, merge, default branch change or MS-05. Keep PR 4, MS-04 and GATE-04 open until the owner's phone report is reviewed.
 
 ---
 
