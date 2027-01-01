@@ -24,9 +24,9 @@ namespace GrowingStreet
                 var m=new StreetMesh();
                 // The planting strip remains navigable. Keep the low edge
                 // plantings outside the playable soil and away from both paths.
-                for(int i=0;i<81;i++)
+                for(int i=0;i<73;i++)
                 {
-                    float a=2*Mathf.PI*i/81;
+                    float a=2*Mathf.PI*(i+.31f*Mathf.Sin(i*29))/73;
                     if(Mathf.Abs(Mathf.Sin(a))<.32f || Mathf.Sin(i*3.31f)<-.41f) continue;
                     float edge=1.03f+.054f*Mathf.Sin(5*a)+.035f*Mathf.Sin(11*a);
                     Vector3 b=SoilCentre+new Vector3(3.83f*edge*Mathf.Sin(a),.021f,1.79f*edge*Mathf.Cos(a));
@@ -40,7 +40,7 @@ namespace GrowingStreet
                         m.Panel(b,p+w,b+reach,p-w,col);
                         m.Panel(b,p-w,b+reach,p+w,col);
                     }
-                    if(i%3==0) continue;
+                    if(Mathf.Sin(i*11.67f)<-.09f) continue;
                     for(int j=0;j<3;j++)
                     {
                         var top=b+new Vector3(.056f*Mathf.Sin(2*j+i),.148f+.085f*Mathf.Sin(.74f*i+j),.057f*j);
@@ -48,8 +48,8 @@ namespace GrowingStreet
                         for(int k=0;k<6;k++)
                         {
                             var q=Quaternion.Euler(0,60*k+i,0);
-                            var u=q*new Vector3(.014f,.009f,.023f);
-                            var v=q*new Vector3(-.014f,.009f,.023f);
+                            var u=q*new Vector3(.023f,.017f,.037f);
+                            var v=q*new Vector3(-.023f,.017f,.037f);
                             var col=ColorOf(i%4==0?"FFF1C4":j==1?"E47841":"FFBD41");
                             m.Triangle(top,u+top,v+top,col);
                             m.Triangle(top,v+top,u+top,col);

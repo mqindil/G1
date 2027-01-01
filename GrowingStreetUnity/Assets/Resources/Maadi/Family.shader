@@ -79,7 +79,7 @@ Shader "GrowingStreet/Family"
                 float t=_Time.y+blinkOffset;
                 float cycle=frac(t/(3.63+tile.x*.56+tile.y*.29));
                 half blink=(1-_ReviewStill)*(1-smoothstep(.006,.029,abs(cycle-.5)));
-                float2 q=float2(abs(local.x-.5)-.236,local.y-lerp(.721,.698,tile.y));
+                float2 q=float2(abs(local.x-.5)-.236,local.y-lerp(.683,.678,tile.y));
                 // Follow the illustrated eye aperture. Keep the corners of the
                 // sclera hidden at full closure, with the brow outside the mask.
                 half eye=1-smoothstep(.90,1.14,length(q*float2(5.18,7.3)));
@@ -97,8 +97,8 @@ Shader "GrowingStreet/Family"
                 skin=lerp(skin,grin,smoothstep(.16,.85,_Expression.x));
                 float gap=max(_Expression.w,.75*_Expression.y);
                 float2 aperture=float2(mouth.x/(.14+.036*_Expression.w-.045*_Expression.y),
-                    (mouth.y+.025)/(.015+.082*gap));
-                half inner=(1-smoothstep(.76,1,dot(aperture,aperture)))*smoothstep(.06,.32,gap);
+                    (mouth.y-.002)/(.012+.064*gap));
+                half inner=(1-smoothstep(.76,1,dot(aperture,aperture)))*smoothstep(.06,.32,gap)*(1-.55*_Expression.x);
                 skin=lerp(skin,lerp(half3(.11,.018,.022),half3(.58,.13,.15),smoothstep(.2,.9,-aperture.y)),inner);
                 // Soft bounce off the ground, with a dark lash line as the lids meet.
                 half3 baseTone=i.color.rgb;
@@ -155,7 +155,7 @@ Shader "GrowingStreet/Family"
                     half key=saturate(dot(refined,sun.direction)*.55h+.5h);
                     half3 bounce=(half3(1,.82,.71)*.28h+sun.color*(.42h+.33h*key))*(1-.77h*_StreetNight);
                     lighting=lerp(lighting,lighting*.55h+bounce*.53h,i.color.a);
-                    color+=half3(1,.77,.54)*.105h*pow(saturate(dot(refined,normalize(sun.direction+V))),18)*i.color.a;
+                    color+=half3(1,.77,.54)*.044h*pow(saturate(dot(refined,normalize(sun.direction+V))),18)*i.color.a;
                 }
                 color*=lighting;
                 return half4(MixFog(color,i.fog),1);

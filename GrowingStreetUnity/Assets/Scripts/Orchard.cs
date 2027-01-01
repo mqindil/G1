@@ -17,7 +17,7 @@ namespace GrowingStreet
         {
             // Leave the lower third free for touch controls. Look from the side
             // of the patch so the can and the furrows stay above the card.
-            Shot(Plot+new Vector3(-.95f,1.74f,-1.24f),Plot+new Vector3(-.27f,.03f,-.29f),49);
+            Shot(Plot+new Vector3(-1.43f,2.12f,-1.65f),Plot+new Vector3(-.24f,.22f,-.21f),51);
         }
         void PreviewMoisture(int dose)
         {
@@ -321,9 +321,14 @@ namespace GrowingStreet
             else
             {
                 var action=step switch { TaskId.Dig=>Act.Dig,TaskId.Cover=>Act.Cover,TaskId.Fill=>Act.Fill,_=>Act.Water };
-                if(story.drainLesson && step==TaskId.Irrigate)
+                bool pouring=story.drainLesson && step==TaskId.Irrigate;
+                if(pouring)
+                {
                     yield return DayPrompt(DayPanel.Water);
+                    WaterView();
+                }
                 yield return ActOut(action,target);
+                if(pouring) storyCamera=false;
                 if(story.drainLesson && step==TaskId.Cover)
                 {
                     yield return DayPrompt(DayPanel.Seeds);

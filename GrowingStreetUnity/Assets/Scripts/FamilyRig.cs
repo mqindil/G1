@@ -382,6 +382,12 @@ namespace GrowingStreet
                 "Grandma"=>.032f,"Grandpa"=>-.022f,"Omar"=>.064f,_=>asset.StartsWith("Senior")?-.026f:.012f };
             for(int j=0;j<p.Length;j++)
             {
+                if(name=="Grandma" && p[j].y>1.30f && p[j].z<-.006f && uv[j].z<.5f && color[j].g>color[j].r)
+                {
+                    // Clear the crown at the back of the scarf in both LODs.
+                    p[j].z-=.009f;
+                    p[j].y+=Mathf.Clamp01((p[j].y-1.33f)/.13f)*.006f;
+                }
                 if(uv[j].z<1.5f) continue;
                 float x=Mathf.Abs(Mathf.Repeat(uv[j].x*2,1)-.5f),y=Mathf.Repeat(uv[j].y*2,1);
                 if(j<start && p[j].z>.052f)
@@ -421,7 +427,7 @@ namespace GrowingStreet
                     float cheek=Mouth((edge-.28f)/.15f,(y-.48f)/.16f);
                     float sign=Mathf.Sign(x);
                     delta[j]=(colors[j].a/255f)*(key switch {
-                        "Smile"=>new Vector3(-sign*.0045f*lip,.008f*lip+.005f*cheek-.003f*jaw,.003f*cheek),
+                        "Smile"=>new Vector3(-sign*.0045f*lip,.004f*lip+.0035f*cheek-.0015f*jaw,.003f*cheek),
                         "Surprise"=>new Vector3(sign*.004f*lip,.006f*brow-.008f*jaw,.002f*lip),
                         "Worry"=>new Vector3(0,.006f*brow*(1-4*edge)-.005f*lip,.001f*brow),
                         _=>new Vector3(0,-.009f*jaw,.002f*lip-.001f*jaw)

@@ -132,7 +132,7 @@ namespace GrowingStreet
                 if(review.Waiting) { Press(891); continue; }
                 if(busy)
                 {
-                    if(Step==TaskId.Irrigate && streams[0] && streams[0].enabled) Capture("Pour");
+                    if(Step==TaskId.Irrigate && streams[0] && streams[0].enabled && streams[0].widthMultiplier>.010f) Capture("Pour");
                     if(lesson==9 && filmTime>.24f)
                     {
                         if(Step!=TaskId.PlantKit || !LoadStory().GreenKey) throw new InvalidOperationException("Green key timing");

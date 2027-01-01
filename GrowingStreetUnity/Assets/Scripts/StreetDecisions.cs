@@ -413,6 +413,12 @@ namespace GrowingStreet
             if(Time.time>=adultSurvey)
             {
                 Survey(escort,adult);
+                if(returningAdult)
+                {
+                    // Extra elbow and cane clearance on the bend past the ficus.
+                    var trunk=Canopy.PatioTrees[0]+new Vector3(.1f,0,.05f);
+                    escort.Block(trunk.x,trunk.z,.26f,.26f,.52f);
+                }
                 escort.Block(hero.position.x,hero.position.z,.24f,.24f);
                 escort.Plan(end.x,end.z);
                 adultSurvey=Time.time+.4f;
@@ -477,8 +483,8 @@ namespace GrowingStreet
                     yield return PumpView(true);
                     residents[2].ResetPose();
                     Checkpoint(TaskId.Pump,3);
-                    if(story.GreenKey) yield return Lesson(9,2.8f);
                     returningAdult=true;
+                    if(story.GreenKey) yield return Lesson(9,2.8f);
                     adultSurvey=0;
                     yield return Review(water);
                     break;

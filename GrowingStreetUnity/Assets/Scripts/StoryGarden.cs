@@ -50,7 +50,7 @@ namespace GrowingStreet
             // Keep the checkpoint actors on their routes. The three shot doubles
             // share their skins and have independent pose bones.
             var stage=Group(transform,"CS02 at the gate",new Vector3(0,.024f,StreetDetails.GateZ));
-            var vendor=Group(stage,"Saeed",new(-2.1f,0,-1.32f));
+            var vendor=Group(stage,"Saeed",new(-1.64f,0,-1.32f));
             var brother=Group(stage,"Omar",new(-.39f,0,.94f));
             var pupil=Group(stage,"Hamza",new(.4f,0,1.04f));
             // The travelling vendor normally shares a mesh with the distant stall.
@@ -78,7 +78,7 @@ namespace GrowingStreet
                 {
                     float u=Ease(t,0,2.61f);
                     Vector3 last=vendor.position;
-                    vendor.localPosition=new(Mathf.Lerp(-2.1f,.06f,u),0,-1.32f);
+                    vendor.localPosition=new(Mathf.Lerp(-1.64f,.06f,u),0,-1.32f);
                     vendor.localRotation=Quaternion.Euler(0,90-93*Ease(t,1.89f,2.78f),0);
                     adult.Travel(vendor.position-last,0,levelPatio:true);
                     Listen(t);
@@ -351,7 +351,7 @@ namespace GrowingStreet
             {
                 if(!run) Shot(Pool+new Vector3(2.13f,2.48f,-2.47f+t*.69f),Pool+new Vector3(0,.41f,-.32f),58);
                 if(!run) caretaker.Idle(Time.time,1);
-                caretaker.Emote(returningAdult?.87f:.19f,0,adultSurvey>.1f?.4f:0,0);
+                if(!run) caretaker.Emote(.19f,0,.35f,0);
                 if(run)
                 {
                     DeployHose(Ease(t,.01f,.19f)*(1-Ease(t,.93f,1)));
@@ -359,6 +359,7 @@ namespace GrowingStreet
                     var adult=residents[2];
                     float reach=Ease(t,.02f,.19f)*(1-Ease(t,.76f,.98f));
                     adult.Crouch(reach);
+                    adult.Emote(.87f*Ease(t,.65f,.91f),0,reach*.35f,0);
                     adult.Chest.localRotation=Quaternion.Euler(40*reach,0,0);
                     adult.Grip(Vector3.Lerp(neighbours[2].TransformPoint(new(.24f,.74f,.16f)),
                         SwitchPoint,reach),neighbours[2].rotation);

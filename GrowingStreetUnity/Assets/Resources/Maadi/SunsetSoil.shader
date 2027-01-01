@@ -22,13 +22,15 @@ Shader "GrowingStreet/SunsetSoil" {
      float grain=SAMPLE_TEXTURE2D(_Soil,sampler_Soil,r*.51).r;
      float wash=SAMPLE_TEXTURE2D(_Soil,sampler_Soil,p*.17+r*.021).g;
      float d=length(p*float2(.25,.53));
+     float grit=SAMPLE_TEXTURE2D(_Soil,sampler_Soil,r*2.4+wash*.16).r;
+     float gritBand=smoothstep(.22,.63,grit);
      float dappling=SAMPLE_TEXTURE2D(_Soil,sampler_Soil,r*.10+grain*.018).b;
      float band=smoothstep(.06,.92,sin(p.x*1.43+p.y*3+wash*3)*.45+.54);
      half3 pigment=lerp(half3(.19,.081,.051),half3(.52,.252,.105),saturate(.15+.51*grain+.64*wash));
      half3 light=lerp(half3(.67,.72,.89),half3(1.15,1.02,.83),saturate(dappling+.58*band));
      light*=1-.27*smoothstep(.7,1.07,d+.13*wash);
      Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
-     half3 soil=pigment*light*(.57+.43*sun.shadowAttenuation)*(.68+.32*_Dusk);
+     half3 soil=pigment*(.86+.21*gritBand+.11*grain)*light*(.57+.43*sun.shadowAttenuation)*(.68+.32*_Dusk);
      #if defined(UNITY_COLORSPACE_GAMMA)
          soil=sqrt(soil);
      #endif
