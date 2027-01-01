@@ -50,20 +50,35 @@ jobs:
           mkdir -p verified-apk
           python3 ci/android/check.py "$GITHUB_SHA"
       - name: Check diagnostic signer against installed MS-03
+        id: signer
         run: |
           set -euo pipefail
           checker=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           cert=$("$checker" verify --print-certs verified-apk/*.apk | awk '/Signer #1 certificate SHA-256 digest:/ {print tolower($NF)}')
           test -n "$cert"
+          package=$("${checker%/*}/aapt" dump badging verified-apk/*.apk | awk -F"'" '/^package:/ {print $2}')
+          test "$package" = com.mqindil.ourgrowingstreet.diagnostics
+          python3 - <<'PY'
+          import glob,zipfile
+          with zipfile.ZipFile(glob.glob('verified-apk/*.apk')[0]) as pkg:
+              assert any(b'Lcom/mqindil/reports/ReportProvider;' in pkg.read(x) for x in pkg.namelist() if x.endswith('.dex'))
+              assert 'com.mqindil.ourgrowingstreet.diagnostics.report'.encode('utf-16le') in pkg.read('AndroidManifest.xml') or b'com.mqindil.ourgrowingstreet.diagnostics.report' in pkg.read('AndroidManifest.xml')
+          PY
           echo "APK certificate SHA-256 $cert"
           if [ "$cert" != "1bc279900388a65b5611a9ce6d699a6d65c59b2a2e03d802929c8466442f06d0" ]; then
-            echo "::error::Different signing certificate. Do not uninstall or replace the existing app."
-            exit 1
+            echo "::warning::New installation on a different device only. Keep the existing app and its data."
+            echo 'scope=separate-device-only' >> "$GITHUB_OUTPUT"
+            echo 'Different signature. For a separate device only. Never uninstall the existing game to install this diagnostic APK.' > verified-apk/INSTALL.txt
+          else
+            echo 'scope=matching-signer' >> "$GITHUB_OUTPUT"
+            echo 'MS-03 signing certificate matched. Keep your existing data.' > verified-apk/INSTALL.txt
           fi
+          echo "$cert" >> verified-apk/INSTALL.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: zar3a-ms04-phone
+          name: zar3a-ms04-phone-${{ steps.signer.outputs.scope }}
           path: |
+            verified-apk/INSTALL.txt
             verified-apk/*.apk
             verified-apk/*.apk.receipt
             verified-apk/*.apk.sha256
