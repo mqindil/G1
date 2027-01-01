@@ -90,7 +90,7 @@ namespace GrowingStreet
                 RecordMotion();
                 monitor.Poll(this,Flag,true);
                 testStick=Vector2.zero;
-                string status=$"{Step} guide={Guide} sorted={story.sorted} plan={story.waterPlan} {mode} busy={busy} {dayPanel}:{dayIndex} {demonstration?.Index} {tool}";
+                string status=$"{Step} guide={Guide} sorted={story.sorted} plan={story.waterPlan} {mode} busy={busy} {dayPanel}:{dayIndex} {demonstration?.Index} {tool} lesson={lesson} outcome={isWhatIfPreview} review={review.Waiting} pending={story.pendingReview} gate={gateScene}";
                 if(status!=last || tick%65==0)
                 {
                     ShotEvent($"day {prefix}{status} hero={hero.position:F2} aim={target:F2} stair={stair}/{uphill}");

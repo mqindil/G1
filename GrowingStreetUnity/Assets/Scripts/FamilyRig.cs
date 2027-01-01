@@ -195,7 +195,7 @@ namespace GrowingStreet
             skin.bones = joints;
             skin.rootBone = joints[0];
             EyeCentre(name switch {
-                "Hamza"=>88,"Omar"=>94,"Grandma"=>79,"Grandpa"=>86,
+                "Hamza"=>88,"Omar"=>93,"Grandma"=>79,"Grandpa"=>86,
                 "Walker"=>80,"Neighbour"=>83,_=>82 });
             FitHeight(name);
             skin.localBounds = new Bounds(Vector3.zero,new Vector3(1.95f,1.93f,1.95f));
@@ -447,8 +447,8 @@ namespace GrowingStreet
                     float sign=Mathf.Sign(x);
                     delta[j]=(colors[j].a/255f)*(key switch {
                         "Smile"=>new Vector3(-sign*.0045f*lip,.005f*lip+.0055f*cheek-.0015f*jaw,.003f*cheek),
-                        "Surprise"=>new Vector3(sign*.004f*lip,.010f*brow-.014f*jaw,.002f*lip),
-                        "Worry"=>new Vector3(0,.011f*brow*(1-4.8f*edge)-.008f*lip,.001f*brow),
+                        "Surprise"=>new Vector3(sign*.004f*lip,.0065f*brow-.011f*jaw,.002f*lip),
+                        "Worry"=>new Vector3(0,.008f*brow*(1-4.8f*edge)-.0045f*lip,.001f*brow),
                         _=>new Vector3(0,-.013f*jaw,.0035f*lip-.001f*jaw)
                     });
                 }
