@@ -1,8 +1,8 @@
 # Verification ledger
 
-**MS-04 · batch 3 · open** · [Draft PR 4](https://github.com/mqindil/G1/pull/4) · [Unity stills, checked scope and APX counters](docs/ms04-review/batch-03/README.md)
+**MS-04 · batch 6 · open** · [Draft PR 4](https://github.com/mqindil/G1/pull/4) · [Unity comparisons](docs/ms04-review/batch-06/README.md) · [مراجعة بالمصري](docs/ms04-review/batch-06/phone.md)
 
-MS-03 art was approved and [PR 3](https://github.com/mqindil/G1/pull/3) merged. Continue on `feature/zar3a-ms04` with Day 1. The bilingual reader uses Android device voices. Device narration and the complete C01–C02 flow still need verification. Keep PR 4 unmerged and MS-04 open pending review of the owner's phone test report.
+[Unity Linux](https://github.com/mqindil/G1/actions/runs/53076640295) and [.NET](https://github.com/mqindil/G1/actions/runs/53076640308) passed on `9203b271`. G1 Arabic planted fava first and G6 English planted rocket first. Both sessions checked the saved post-C02 state. The earlier [failed run](https://github.com/mqindil/G1/actions/runs/53041412497) measured 233,740 triangles during Omar’s reply. The camera now skips the off-screen vendor double and the fixture resets the plot before filming. The new shot measured 158,290 triangles and 105 draw calls. See [the raw counters](docs/ms04-review/batch-06/APX-Day.csv). Phone performance, touch and voice sync remain unverified.
 
 ## Previous milestones
 

@@ -1,8 +1,8 @@
-# Zar3a / Our Growing Street · 30 Dec 2026
+# Zar3a / Our Growing Street · 1 Jan 2027
 
-**MS-03 / VP-03 · GATE-03 open** · [Art review, captures, APX-02 and phone instructions](docs/ms-03.md) · [PR 3](https://github.com/mqindil/G1/pull/3)
+**MS-04 · batch 6 · open** · [Draft PR 4](https://github.com/mqindil/G1/pull/4) · [Unity comparisons](docs/ms04-review/batch-06/README.md) · [مراجعة بالمصري](docs/ms04-review/batch-06/phone.md)
 
-The owner approved MS-02. [PR 2](https://github.com/mqindil/G1/pull/2) merged into `feature/zar3a-ms01` at `6547708`. Continue only the acceptance review on `feature/zar3a-ms03`. Wait for the four visual approvals and the ten-minute Android results before any later milestone.
+The working branch is `feature/zar3a-ms04` against `feature/zar3a-ms01`. Day 1 passed two connected Linux runs, including the post-C02 save. Review the phone report and voice playback before advancing. No additional Android package was built for this batch.
 
 ## Previous milestones
 

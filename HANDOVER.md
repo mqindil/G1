@@ -1,8 +1,8 @@
 # Resume Our Growing Street
 
-**MS-04 · batch 3 · open** · [Draft PR 4](https://github.com/mqindil/G1/pull/4) · [Unity stills, checked scope and APX counters](docs/ms04-review/batch-03/README.md)
+**MS-04 · batch 6 · open** · [Draft PR 4](https://github.com/mqindil/G1/pull/4) · [Unity comparisons](docs/ms04-review/batch-06/README.md) · [مراجعة بالمصري](docs/ms04-review/batch-06/phone.md)
 
-MS-03 art was approved and [PR 3](https://github.com/mqindil/G1/pull/3) merged. Continue on `feature/zar3a-ms04` with Day 1. The bilingual reader uses Android device voices. Device narration and the complete C01–C02 flow still need verification. Keep PR 4 unmerged and MS-04 open pending review of the owner's phone test report.
+Continue Day 1 on `feature/zar3a-ms04` from [the tested source](https://github.com/mqindil/G1/commit/9203b2712b7147f16ed696e8aeed49916b8987f0). The gate dialogue, crop close-ups, seed choices, puzzle and excess-water recovery are in the gallery. Both Linux sessions reached the saved checkpoint after C02. Keep the 58 dialogue IDs, 116 placeholder clips and Android TTS fallback until recordings are available. Review the owner's phone report before merging or closing MS-04.
 
 ## Previous milestones
 
