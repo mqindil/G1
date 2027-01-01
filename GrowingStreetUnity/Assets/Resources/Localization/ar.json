@@ -558,7 +558,7 @@
     },
     {
       "key": "Fill the watering can",
-      "value": "املأ الرشّاشة بالميّه"
+      "value": "املا الرشّاشة بالميّه"
     },
     {
       "key": "Pick ripe beans",
@@ -1219,6 +1219,30 @@
     {
       "key": "WeeksTogether",
       "value": "عدّت أسابيع من الصبر والميّه والشمس، والركن بدأ يردّ الجميل."
+    },
+    {
+      "key": "DayOneDone",
+      "value": "خلّصنا اليوم الأول"
+    },
+    {
+      "key": "AfterGarden",
+      "value": "المحطة الجاية نقطة التجميع"
+    },
+    {
+      "key": "GardenReady",
+      "value": "جنينتنا كبرت!"
+    },
+    {
+      "key": "DrainClear",
+      "value": "المصرف اتفتح!"
+    },
+    {
+      "key": "KeyEarned",
+      "value": "خدت طابع المفتاح الأخضر"
+    },
+    {
+      "key": "GardenPoints",
+      "value": "+٥٠   /   الزرع كبر في الصفّين"
     }
   ]
 }

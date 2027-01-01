@@ -1,28 +1,16 @@
-name: Import owner-approved visual reference
+name: Verify archived visual reference
 on:
   push:
     branches: ['feature/zar3a-ms04']
-    paths: ['.github/workflows/zar3a-package.yml']
+    paths: ['docs/visual-polish/zar3a_visual_polish_package.zip']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  archive:
-    if: github.repository == 'mqindil/G1' && github.ref == 'refs/heads/feature/zar3a-ms04'
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
     steps:
-      - name: Reassemble and verify the approved archive as an unreferenced Git blob
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          import subprocess,hashlib,base64,json
-          chunks=["9ce1955d73dfe9f40fcf7a1dbf03558c7241dbda","8589340a000fd99373a3e274686a734003b539f3","d03f208e4d181345460ab3ef28e706b79c82bf88","94706217a2d06129781ec844ad08b44604f3db73","c49d0eb86f59483876e2086a45ea629ee6e058ea","d57a16067659c6544c4cd74560faa0177cec6b2a","7e38e48f0c70a4d2d8de9e1f33315139c68b8175","426cc97ac3f95ab5808538853763a438b5328bd4","523ad10af5cf77405d5b9d055760fbf87d75aa5a"]
-          path='repos/mqindil/G1/git/blobs'
-          data=b''.join(base64.b64decode(subprocess.check_output(['gh','api',path+'/'+part,'--jq','.content'])) for part in chunks)
-          assert len(data)==25177585 and hashlib.sha256(data).hexdigest()=='2b5ecf753ea7c198ada67506c57016b31261cbe3ccef5d6eb0b5c3327528ff4b'
-          body=json.dumps(dict(content=base64.b64encode(data).decode(),encoding='base64')).encode()
-          result=json.loads(subprocess.check_output(['gh','api',path,'--method','POST','--input','-'],input=body))
-          assert result['sha']=='a729774b37d2c0a6294a986be60671fd8cffc91b'
-          print(result['sha'])
-          PY
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/visual-polish
+      - run: echo '2b5ecf753ea7c198ada67506c57016b31261cbe3ccef5d6eb0b5c3327528ff4b  docs/visual-polish/zar3a_visual_polish_package.zip' | sha256sum --check

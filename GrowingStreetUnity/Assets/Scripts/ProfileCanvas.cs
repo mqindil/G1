@@ -831,7 +831,7 @@ namespace GrowingStreet
                 bool order=dayPanel==DayPanel.Order;
                 bool wet=dayPanel==DayPanel.Water;
                 bool seeds=dayPanel==DayPanel.Seeds;
-                var card=Area(bounds,.118f,chat?.626f:order?.505f:.536f,.764f,chat?.329f:order?.452f:.42f);
+                var card=Area(bounds,.118f,chat?.712f:order?.505f:wet?.603f:.536f,.764f,chat?.263f:order?.452f:wet?.373f:.42f);
                 Tile(card,Panel,.046f);
                 string chapter=chat?(dayPanel==DayPanel.Saeed?"SaeedName":"Omar"):
                     dayPanel==DayPanel.Drain?"FenceTitle":"FirstSprout";
@@ -1046,7 +1046,7 @@ namespace GrowingStreet
                 if(Needed==Tool.Hand) Mark(cue,WaterChoice?Glyph.Duo:Glyph.Map,Sand);
                 else ToolImage(cue,Needed);
                 var words=Area(title,arabic?.02f:.18f,.01f,.80f,.98f);
-                string heading=story.Restored?story.delivered+" / 4":
+                string heading=DayOneDone?Local("DayOneDone"):story.Restored?story.delivered+" / 4":
                     Step is TaskId.Pickup or TaskId.Sort?story.Deposits+" / "+story.LitterCount:dayCue!=null && Step>=TaskId.PlantKit?Local("FirstSprout"):Local("Mission 01");
                 if(bounds.height>=340)
                     Caption(Area(words,0,.012f,1,.39f),heading,.037f,Mint,arabic);

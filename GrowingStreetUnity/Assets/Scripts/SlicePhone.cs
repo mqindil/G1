@@ -1,4 +1,4 @@
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
 using UnityEngine;
 using Unity.Profiling;
 using System.IO;
@@ -66,7 +66,7 @@ namespace GrowingStreet
             playSeconds=0;
             peakGraphics=0;
             string name="APX-"+path+"-"+System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss",CultureInfo.InvariantCulture)+".csv";
-            sheet=new StreamWriter(Path.Combine(Application.persistentDataPath,name));
+            sheet=new StreamWriter(Path.Combine(sessionRoot,name));
             sheet.WriteLine("sample,frame_ms,draw_calls,setpass,triangles,gfx_used_bytes");
             apxDraw=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Draw Calls Count");
             apxSet=ProfilerRecorder.StartNew(ProfilerCategory.Render,"SetPass Calls Count");
@@ -74,7 +74,7 @@ namespace GrowingStreet
             apxGraphics=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"Gfx Used Memory");
             diagnosticOpen=false;
             skipPhoneFrame=true;
-            Resume();
+            if(mode==ScreenMode.Pause) Resume();
         }
 
         string PhoneSummary()
@@ -94,6 +94,7 @@ namespace GrowingStreet
         {
             if(sheet==null) return;
             lastReport=PhoneSummary();
+            soaks.Add(lastReport);
             sheet.Dispose();
             sheet=null;
             apxDraw.Dispose();

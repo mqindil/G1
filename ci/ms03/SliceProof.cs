@@ -87,6 +87,71 @@ namespace GrowingStreet
                 snap("Portrait"+grade);
             }
         }
+        // In this disposable player only, hold the exact same rig, camera and
+        // light for each pair. No extra models are shipped with the game.
+        IEnumerator FaceStudy(Action<string> snap)
+        {
+            var frame=new WaitForEndOfFrame();
+            var root=new GameObject("Portrait review").transform;
+            root.position=new Vector3(.4f,.03f,2.03f);
+            root.rotation=Quaternion.Euler(0,180,0);
+            int oldGrade=confirmedGrade;
+            float rate=Time.timeScale;
+            Time.timeScale=0;
+            SetLightingPreset(MaadiTimeOfDay.Afternoon,0);
+            var list=new[]{"Junior","Hamza","Senior","Omar","Grandma","Grandpa","Vendor","Walker","Neighbour"};
+            for(int i=0;i<list.Length;i++)
+            {
+                string label=list[i];
+                if(i<3) { confirmedGrade=i*2+1;FitPupil(); }
+                float height=i<3?PupilHeight:i switch {3=>1.08f,4=>1.60f,5=>1.72f,6=>1.68f,7=>1.460625f,_=>1.66f};
+                float ratio=i<3?5+.7f*i:i==3?4.1f:5.55f;
+                float head=height/ratio;
+                photo_focus=root.position+Vector3.up*(height-head*.54f);
+                photo_eye=photo_focus+root.forward*(head*2.6f)+root.right*(.27f*head);
+                photo_lens=32;
+                foreach(bool prior in new[]{true,false})
+                {
+                    FamilyRig.LegacyPortrait=prior;
+                    var stage=new GameObject(label).transform;
+                    stage.SetParent(root,false);
+                    var rig=new FamilyRig(stage,i<3?"Hamza":label);
+                    if(i<3) rig.FitPupil(confirmedGrade);
+                    FamilyRig.LegacyPortrait=false;
+                    string atlas=i<3?"Pupil":i<6?"Kin":"Faces";
+                    var paint=prior?new Material(Resources.Load<Shader>("Maadi/Batch6Family")):
+                        new Material(rig.Skin.sharedMaterial);
+                    if(prior)
+                    {
+                        paint.SetTexture("_Faces",Resources.Load<Texture2D>("Maadi/Batch6"+atlas));
+                        paint.SetTexture("_Cloth",Resources.Load<Texture2D>("Maadi/Textiles"));
+                    }
+                    else
+                    {
+                        paint.SetFloat("_ReviewStill",1);
+                        if(!paint.GetTexture("_Smile") || rig.Skin.sharedMesh.GetBlendShapeIndex("Smile")<0)
+                            throw new InvalidOperationException("Missing expression "+label);
+                    }
+                    rig.Skin.sharedMaterial=paint;
+                    rig.ResetPose();
+                    rig.Idle(.2f,0);
+                    for(int j=0;j<(prior?1:2);j++)
+                    {
+                        string key=(prior?"OldFace":j==0?"Face":"Smile")+label;
+                        rig.Emote(j,0,0,0);
+                        for(int wait=0;wait<4;wait++) yield return frame;
+                        CheckLens(key);
+                        snap(key);
+                    }
+                    stage.gameObject.SetActive(false);
+                    Destroy(paint);Destroy(stage.gameObject);
+                }
+            }
+            Destroy(root.gameObject);
+            confirmedGrade=oldGrade;FitPupil();
+            Time.timeScale=rate;
+        }
+
         IEnumerator GardenProof(Action<string> snap)
         {
             exhibition=true;
@@ -124,6 +189,19 @@ namespace GrowingStreet
                         photo_eye=camera switch {0=>new(-.71f,2.09f,-.42f),1=>new(.71f,2.72f,.23f),_=>Pool+new Vector3(.66f,1.38f,-1.44f)};
                         photo_focus=camera switch {0=>SoilCentre,1=>Bedroom.Origin+new Vector3(0,3.18f,3.63f),_=>Pool};
                         photo_lens=camera==2?49:camera==1?54:55;
+                        bool compareSun=HomePair && scenario==SliceLighting.Path.Dynamic && camera==0 && light==MaadiTimeOfDay.Sunset;
+                        if(compareSun)
+                        {
+                            sunsetStudy=false;
+                            for(int j=0;j<8;j++) yield return frame;
+                            CheckLens("EarlierSunset");
+#if DEVELOPMENT_BUILD
+                            ShotEvent($"earlier sunset draws={calls.LastValue} tris={tris.LastValue}");
+#else
+                            snap("EarlierSunset");
+#endif
+                            sunsetStudy=true;
+                        }
                         for(int settle=0;settle<6;settle++) yield return frame;
 #if DEVELOPMENT_BUILD
                         // A recorder can briefly return zero. Keep the same pose
@@ -136,6 +214,12 @@ namespace GrowingStreet
                         data.Flush();
                         ShotEvent($"done {shot} draws={draws} tris={triangles}");
 #else
+                        if(compareSun)
+                        {
+                            if(!sunsetBorder || !sunsetBorder.gameObject.activeInHierarchy)
+                                throw new InvalidOperationException("Missing sunset garden");
+                            CheckLens(shot);
+                        }
                         snap(shot);
 #endif
 #if DEVELOPMENT_BUILD
@@ -157,6 +241,7 @@ namespace GrowingStreet
             Time.timeScale=oldRate;
             SliceLighting.Set(SliceLighting.Path.Dynamic);
             if(Debug.isDebugBuild) yield break;
+            if(HomePair && Environment.GetEnvironmentVariable("PRIOR_HOME")!="1") yield return FaceStudy(snap);
             if(!PairsOnly)
             {
                 ShotEvent("begin Veranda");

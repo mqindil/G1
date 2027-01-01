@@ -295,6 +295,7 @@ namespace GrowingStreet
             var soil=Group(yard,"Unplanted soil",Vector3.zero).gameObject;
             soil.AddComponent<MeshFilter>().sharedMesh=mesh;
             soil.AddComponent<MeshRenderer>().sharedMaterial=Finish("6A4B35","Loam");
+            sunsetSoil=soil.GetComponent<MeshRenderer>();
             dryRim=StreetMesh.Place(yard,OwnStationMesh(grass.Finish("Wild grass")),Vector3.zero);
             greenRim=StreetMesh.Place(yard,OwnStationMesh(green.Finish("New ground cover")),Vector3.zero);
             greenRim.gameObject.SetActive(false);

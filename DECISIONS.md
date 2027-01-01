@@ -1,3 +1,19 @@
+# Current owner decisions
+
+[Start here](HANDOVER.md) · 1 January 2027 · [Full instruction and review history](docs/ms04-review/batch-07/owner-review.md)
+
+- V4 and Appendix A govern the story, supplemented by these later owner decisions. Preserve Unity 6 URP, the approved plot, controls, existing functions, clothing, hijab, proportions, scene identity and saves. English and Egyptian Arabic are separate modes.
+- Use free GitHub Actions and GameCI only unless the owner specifically approves a paid service. Retain placeholders and TTS for the 58 dialogue IDs until human Egyptian Arabic recordings arrive.
+- Build each day's cutscenes with that day. Final polish comes later. Use the original cover and lobby only as mood references. Keep the sunset study local to the home garden pending owner review. The [visual package](docs/visual-polish/README.md) is reference material.
+- Developer tools belong in development players only. Jumps use temporary profiles. Reports remain local until manual sharing. Keep device reports, children's data, secrets and signing keys out of Git.
+- Plan a roughly ten-minute phone test at each milestone. The owner authorized one fresh MS-04 debug APK after the combined checks. Preserve application identity and validate signer continuity. No release, merge, default branch change or MS-05. Keep PR 4, MS-04 and GATE-04 open until the owner's phone report is reviewed.
+
+---
+
+## Historical archive through Batch 6
+
+Earlier instructions, branch names, approvals and build links below describe their original dates. Use the current handover for decisions.
+
 # Decision record
 
 **18 Dec · Owner override** Exactly one selected language at a time, including labels and dialogue. V2 governs the twelve stations. Preserve v1 data and asset identities. The owner assigned Android to Dot. Never run platform builds, exports, deployments or cloud automation under this brief. Use offline checks and available local Editor tests.

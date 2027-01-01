@@ -12,6 +12,13 @@ namespace GrowingStreet
         MeshFilter plantedFig;
         // Overflow is a reversible preview. Only the existing sapling can wilt
         // here, since both seed rows are still below ground.
+        Material floodSurface;
+        void WaterView()
+        {
+            // Leave the lower third free for touch controls. Look from the side
+            // of the patch so the can and the furrows stay above the card.
+            Shot(Plot+new Vector3(-.95f,1.74f,-1.24f),Plot+new Vector3(-.27f,.03f,-.29f),49);
+        }
         void PreviewMoisture(int dose)
         {
             bool flooded=dose==3;
@@ -20,12 +27,13 @@ namespace GrowingStreet
                 wiltedTree=OwnStationMesh(FigTree(true));
                 surplus=StreetMesh.Place(tree.parent,OwnStationMesh(
                     Contour("Standing water",.24f,.20f,.005f,"579998","99C6AC")),Vector3.up*.073f);
+                floodSurface=new Material(Resources.Load<Shader>("Maadi/BasinWater"));
+                surplus.GetComponent<Renderer>().sharedMaterial=floodSurface;
             }
             if(surplus) surplus.gameObject.SetActive(flooded);
             plantedFig.sharedMesh=flooded?wiltedTree:youngTree;
             Dampen(Mathf.Min(1,dose*.5f));
-            if(flooded) Shot(Plot+new Vector3(.31f,.73f,-1.21f),Plot+Vector3.up*.06f,49);
-            else FrameRows();
+            WaterView();
         }
         const float FigHeight=GardenReach.FigHeight, BulbHeight=.042f, SoilHeight=.034f;
         // A field initializer in another partial can read Plot before its
@@ -103,7 +111,7 @@ namespace GrowingStreet
         static void FigLeaf(StreetMesh mesh,Vector3 joint,Quaternion q,float size,bool pale)
         {
             Vector3 Point(float x,float z)=>joint+q*new Vector3(x*size,
-                .058f*Mathf.Sin(2.9f*z)-.062f*x*x+.074f*z,z*size);
+                .091f*Mathf.Sin(3.48f*z)-.18f*x*x+.058f*z+.019f*Mathf.Sin(x*9+z*3),z*size);
             var mid=Point(0,.26f);
             var sun=ColorOf(pale?"88B752":"739F46");
             var shade=ColorOf(pale?"4E8939":"39773F");
@@ -129,9 +137,9 @@ namespace GrowingStreet
                     if(tip==18 && side<0) continue;
                     Vector2 p=FigEdge[tip];
                     Vector3 end=Point(side*p.x,p.y);
-                    var width=Vector3.Cross(end-mid,Vector3.up).normalized*.011f;
+                    var width=Vector3.Cross(end-mid,Vector3.up).normalized*.0042f;
                     var lift=Vector3.up*.003f;
-                    mesh.Triangle(mid-width+lift,mid+width+lift,Vector3.Lerp(mid,end,.87f)+lift,ColorOf("BCD676"));
+                    mesh.Triangle(mid-width+lift,mid+width+lift,Vector3.Lerp(mid,end,.87f)+lift,ColorOf("91B55A"));
                 }
             }
         }
@@ -185,9 +193,9 @@ namespace GrowingStreet
                 float u=i/5f;
                 var origin=Vector3.Lerp(bend,tip,u);
                 var q=Quaternion.Euler(0,137.51f*i+13,0);
-                var joint=origin+q*new Vector3(.018f,.11f,.27f-.115f*u);
+                var joint=origin+q*new Vector3(.018f,.082f+.087f*u,.307f-.122f*u);
                 Twig(origin,joint,.015f);
-                FigLeaf(mesh,joint,q*Quaternion.Euler(wilt?67-10*u:11-30*u,0,9*Mathf.Sin(i*5)),.493f-.075f*u,i%2==0);
+                FigLeaf(mesh,joint,q*Quaternion.Euler(wilt?67-10*u:15-34*u,0,16*Mathf.Sin(i*5)),.462f-.084f*u,i%2==0);
             }
             return mesh.Finish("Young fig");
         }
@@ -449,6 +457,11 @@ namespace GrowingStreet
             tree.localRotation=Quaternion.identity;
             if(wasFirst) ToggleCamera();
             Checkpoint(TaskId.Visit);
+            if(DayOneDone)
+            {
+                ReturnFromWeeks();
+                Shot(Plot+new Vector3(-2.6f,1.86f,-3.4f),Plot+new Vector3(-.63f,.57f,-.25f),46);
+            }
             Celebrate();
             yield return Lesson(5,2.35f);
         }

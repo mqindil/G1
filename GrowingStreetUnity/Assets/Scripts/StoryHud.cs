@@ -262,7 +262,7 @@ namespace GrowingStreet
 
         int lastTask=-1,lastCount=-1,lastPoints=-1,lastMetres=-1;
         string storyHeading,rangeLabel;
-        string MissionGoal()=>Guide==7 && hero.position.y>.31f?"Go downstairs":WaterChoice?WaterGoals[story.waterPlan]:Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)];
+        string MissionGoal()=>DayOneDone?"AfterGarden":Guide==7 && hero.position.y>.31f?"Go downstairs":WaterChoice?WaterGoals[story.waterPlan]:Step==TaskId.Travel?Destinations[story.delivered*2+story.choice]:Goals[(int)(Step==TaskId.Choose && !AtGoal?TaskId.Collection:Step)];
         void DrawStory(Rect r)
         {
             float h=r.height,d=h*.112f;
@@ -284,7 +284,8 @@ namespace GrowingStreet
                 lastTask=(int)Step; lastCount=story.Deposits; lastPoints=story.Points;
                 storyHeading=story.Restored?"Mission 02":"Mission 01";
                 if(Step is TaskId.Pickup or TaskId.Sort) storyHeading=story.Deposits+" / "+story.LitterCount;
-                if(story.Restored) storyHeading=story.delivered+" / 4";
+                if(DayOneDone) storyHeading="DayOneDone";
+                else if(story.Restored) storyHeading=story.delivered+" / 4";
             }
             var cue=Area(title,arabic?.82f:.014f,.2f,.163f,.6f);
             if(Needed==Tool.Sapling) Icon(cue,Glyph.Leaf,Mint);
@@ -329,7 +330,7 @@ namespace GrowingStreet
             RoundButton(new Rect(r.xMax-d,r.y,d,d),2,Glyph.Camera,ToggleCamera);
             RoundButton(new Rect(r.xMax-d*2.1f,r.y,d,d),3,Glyph.Bag,OpenInventory);
             Hit(title,5,PointRoute);
-            if(Step==TaskId.Pool || Step==TaskId.Collection)
+            if(Step==TaskId.Pool || (Step==TaskId.Collection && !DayOneDone))
             {
                 var strip=Area(r,.345f,.153f,.386f,.091f);
                 Plate(strip,Panel,Edge,h*.023f);

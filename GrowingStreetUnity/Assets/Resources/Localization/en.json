@@ -1219,6 +1219,30 @@
     {
       "key": "WeeksTogether",
       "value": "Weeks of water, sun and patience went by, and the corner started smiling back."
+    },
+    {
+      "key": "DayOneDone",
+      "value": "Day 1 complete"
+    },
+    {
+      "key": "AfterGarden",
+      "value": "Next stop: collection point"
+    },
+    {
+      "key": "GardenReady",
+      "value": "Our garden is growing!"
+    },
+    {
+      "key": "DrainClear",
+      "value": "The drain is clear!"
+    },
+    {
+      "key": "KeyEarned",
+      "value": "You earned the Green Key stamp"
+    },
+    {
+      "key": "GardenPoints",
+      "value": "+50   /   Both rows have grown"
     }
   ]
 }

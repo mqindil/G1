@@ -60,7 +60,7 @@ namespace GrowingStreet
             residents[0].ChooseDetail(neighbours[0].position,true);
             var omar=new FamilyRig(brother,StandIn(residents[0],stage));
             var boy=new FamilyRig(pupil,StandIn(hamza,stage));
-            if(boy.Skin.sharedMesh.blendShapeCount>0) boy.Skin.SetBlendShapeWeight(0,100);
+            if(boy.Skin.sharedMesh.blendShapeCount>4) boy.Skin.SetBlendShapeWeight(0,100);
             gateScene=true;
             void Look(Vector3 from,Vector3 to,float fov)=>Shot(stage.position+from,stage.position+to,fov);
             void Listen(float t)
@@ -100,18 +100,23 @@ namespace GrowingStreet
                         float wave=Ease(t,.3f,1.2f)*(1-Ease(t,3.6f,5));
                         adult.Idle(t,.8f);
                         Listen(t+3);
+                        float syllable=reduceMotion?0:Mathf.Clamp01(.45f+.4f*Mathf.Sin(t*16)+.31f*Mathf.Sin(t*27))*
+                            (1-Ease(t,2.8f,3.5f));
+                        adult.Emote(reply?.42f:.19f+.69f*Ease(t,2.5f,4.2f),reply?0:wave*.56f,reply?0:.22f,reply?0:syllable);
+                        omar.Emote(reply?.94f:.36f,reply?.18f:wave*.7f,0,reply?syllable:0);
+                        boy.Emote(reply?.9f:.15f,reply?.12f:.26f,reply?0:.44f,0);
                         adult.Head.localRotation=Quaternion.Euler(11,reply?-6:4,reply?1:-4*wave);
                         if(reply)
                         {
                             omar.LeftArm.localRotation=Quaternion.Euler(-55*wave,0,-19*wave);
                             omar.Head.localRotation*=Quaternion.Euler(4*Mathf.Sin(5*t)*wave,0,3);
                             boy.Head.localRotation=Quaternion.Euler(-2,27*wave,0);
-                            Look(new(.02f,1.37f,-.95f+.17f*u),new(0,.85f,1),38);
+                            Look(new(.02f,1.28f,-1.01f+.12f*u),new(0,.74f,1),42);
                         }
                         else
                         {
                             adult.RightArm.localRotation=Quaternion.Euler(-39*wave,0,17*wave);
-                            Look(new(.26f,1.28f,.68f-.14f*u),new(.04f,1.24f,-1.32f),37);
+                            Look(new(.19f,1.29f,.76f-.10f*u),new(.04f,1.10f,-1.32f),42);
                         }
                         yield return line.Current;
                     }
@@ -346,6 +351,7 @@ namespace GrowingStreet
             {
                 if(!run) Shot(Pool+new Vector3(2.13f,2.48f,-2.47f+t*.69f),Pool+new Vector3(0,.41f,-.32f),58);
                 if(!run) caretaker.Idle(Time.time,1);
+                caretaker.Emote(returningAdult?.87f:.19f,0,adultSurvey>.1f?.4f:0,0);
                 if(run)
                 {
                     DeployHose(Ease(t,.01f,.19f)*(1-Ease(t,.93f,1)));

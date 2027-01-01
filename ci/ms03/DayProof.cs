@@ -79,6 +79,7 @@ namespace GrowingStreet
             yield return Activity(DayPanel.Seeds,"Sow",new[]{0,1});
             story.task=TaskId.Irrigate;
             arabic=true;
+            if(before) WaterView();
             yield return Activity(DayPanel.Water,"WaterMeter",new[]{0,0,0,0,0,1});
             FrameRows();
             if(!before) SyncRows(true,1);

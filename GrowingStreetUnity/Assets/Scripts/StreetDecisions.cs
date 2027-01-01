@@ -30,7 +30,7 @@ namespace GrowingStreet
 
         void TraceReview(string phase,int decision)
         {
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
             PhoneTrace(phase,decision);
 #endif
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
@@ -477,6 +477,7 @@ namespace GrowingStreet
                     yield return PumpView(true);
                     residents[2].ResetPose();
                     Checkpoint(TaskId.Pump,3);
+                    if(story.GreenKey) yield return Lesson(9,2.8f);
                     returningAdult=true;
                     adultSurvey=0;
                     yield return Review(water);
@@ -497,7 +498,7 @@ namespace GrowingStreet
         {
             applicationPaused=paused;
             if(paused) SyncDayVoice(null);
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
             skipPhoneFrame=true;
             if(paused) sheet?.Flush();
 #endif

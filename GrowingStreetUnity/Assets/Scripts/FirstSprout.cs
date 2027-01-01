@@ -47,7 +47,8 @@ namespace GrowingStreet
             dayRetry=orderHint=false;
             orderIdle=0;
             bool frameRows=panel is DayPanel.Order or DayPanel.Seeds or DayPanel.Water;
-            if(frameRows) FrameRows();
+            if(panel==DayPanel.Water) WaterView();
+            else if(frameRows) FrameRows();
             dayPanel=panel;
             dayRevision++;
             touchButtons.Clear();
@@ -245,8 +246,10 @@ namespace GrowingStreet
                     turn*new Vector3(.021f*side,.009f,-.019f),turn*Vector3.up*.009f,OvalEdge,"44273B","291929");
                 Blade(flowers,wing,turn*new Vector3(0,-.013f,-.056f),
                     turn*Vector3.right*.018f,OvalEdge,"F3DA91","FFFAE2");
-                Stem(pods,node,basePoint,.009f,"70924A","B0CC6B");
-                BeanPod(pods,basePoint,side,1-.16f*Mathf.Sin(i+side));
+                var neck=Vector3.Lerp(node,basePoint,.72f);
+                neck+=new Vector3(.016f*side,.012f*Mathf.Sin(i),.009f*i);
+                Stem(pods,node,neck,.007f,"486439","7D994A");
+                BeanPod(pods,neck,side,.82f-.12f*Mathf.Sin(i+side));
             }
         }
 
@@ -259,14 +262,14 @@ namespace GrowingStreet
             {
                 float t=(float)j/steps;
                 float bulge=Mathf.Sin(t*Mathf.PI);
-                float r=(.027f-.005f*Mathf.Cos(t*6*Mathf.PI))*
+                float r=(.0215f-.0036f*Mathf.Cos(t*6*Mathf.PI))*
                     Mathf.Min(1,.15f+6*t,.035f+4*(1-t));
-                var p=basePoint+new Vector3(side*(.023f*bulge-.029f*t),-.197f*t*length,-.145f*t-.016f*bulge);
+                var p=basePoint+new Vector3(side*(.035f*bulge+.012f*t),-.192f*t*length,-.088f*t*length-.013f*bulge);
                 for(int k=0;k<around;k++)
                 {
                     float a=k*2*Mathf.PI/around;
                     var n=new Vector3(Mathf.Sin(a),.59f*Mathf.Cos(a),-.81f*Mathf.Cos(a));
-                    m.Vertex(p+n*r,ColorOf(k==0?"DBE978":k<4?"9ECF46":k>6?"80B13C":"54863C"));
+                    m.Vertex(p+n*r,ColorOf(k==0?"ADB965":k<4?"83A550":k>6?"678B42":"426A42"));
                     if(j==0) continue;
                     int last=first+(j-1)*around, a0=last+k, a1=last+(k+1)%around;
                     m.Quad(a0,a1,a1+around,a0+around);
@@ -288,16 +291,27 @@ namespace GrowingStreet
             for(int i=0;i<7;i++)
             {
                 float x=.101f*(i-3);
-                float left=x-.051f;
-                for(int band=0;band<4;band++)
+                float left=x-.0505f;
+                for(int band=0;band<10;band++)
                 {
                     Vector3 Ridge(float u,int side)
                     {
-                        float d=(side-2)*.5f;
-                        return new(u,.034f*(1-d*d)-.013f+.007f*Mathf.Cos(29*u),d*(.141f+.012f*Mathf.Sin(34*u)));
+                        float d=(side-5)*.2f;
+                        float end=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.27f,.422f,Mathf.Abs(u)));
+                        float y=.021f-.046f*d*d-.035f*end+.007f*Mathf.Cos(29*u+3*d)
+                            +.005f*Mathf.Sin(34*u+side*13+row);
+                        float width=.182f+.014f*Mathf.Sin(31*u+row)-.041f*end;
+                        return new(u+.004f*Mathf.Sin(3*side),y,d*width+.008f*Mathf.Cos(18*u));
                     }
-                    soil.Panel(Ridge(left,band),Ridge(left,band+1),Ridge(left+.102f,band+1),Ridge(left+.102f,band),
-                        ColorOf(band==1?"94613F":band==2?"805233":"603F2C"));
+                    void Patch(float lo,float hi)
+                    {
+                        var tint=Color.Lerp(ColorOf("7D5033"),ColorOf("AD7147"),
+                            .44f+.31f*Mathf.Sin(band*7+i*3+row)+.19f*Mathf.Abs(band-5)/5);
+                        soil.Panel(Ridge(lo,band),Ridge(lo,band+1),Ridge(hi,band+1),Ridge(hi,band),tint);
+                    }
+                    Patch(left,left+.101f);
+                    if(i==0) Patch(-.438f,left);
+                    if(i==6) Patch(left+.101f,.438f);
                 }
                 // Small seed impressions remain in the furrow after covering.
                 var spot=new Vector3(x,.021f+.007f*Mathf.Cos(29*x),.009f*Mathf.Sin(i*5));

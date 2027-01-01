@@ -1,3 +1,16 @@
+# Verification
+
+**MS-04 · Batch 7 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. The Day 1 revision needs player verification and owner phone review. Keep GATE-04 open.
+
+[Batch 7 changes and pending checks](docs/ms04-review/batch-07/README.md) · [Last tested Unity player](docs/ms04-review/batch-06/README.md)
+
+---
+
+## Historical archive through Batch 6
+
+Earlier instructions, branch names, approvals and build links below describe their original dates. Use the current handover for decisions.
+
 # Verification ledger
 
 **MS-04 · batch 6 · open** · [Draft PR 4](https://github.com/mqindil/G1/pull/4) · [Unity comparisons](docs/ms04-review/batch-06/README.md) · [مراجعة بالمصري](docs/ms04-review/batch-06/phone.md)

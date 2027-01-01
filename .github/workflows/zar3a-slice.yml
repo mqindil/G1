@@ -32,6 +32,19 @@ jobs:
             /GrowingStreetUnity/Assets/Scripts/GardenActions.cs
             /GrowingStreetUnity/Assets/Resources/Maadi/Grandma.bytes
             /GrowingStreetUnity/Assets/Resources/Maadi/GrandmaFar.bytes
+      - name: Read batch 6 portrait paint for the comparison camera
+        if: github.ref == 'refs/heads/feature/zar3a-ms04'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f7b97ab2b0ce59ec8f1f23726c6c5c67cd911e42
+          persist-credentials: false
+          path: portrait-baseline
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /GrowingStreetUnity/Assets/Resources/Maadi/Family.shader
+            /GrowingStreetUnity/Assets/Resources/Maadi/Kin.png
+            /GrowingStreetUnity/Assets/Resources/Maadi/Pupil.png
+            /GrowingStreetUnity/Assets/Resources/Maadi/Faces.jpg
       - name: Fetch the approved branch's canopy for a matched comparison
         if: github.ref == 'refs/heads/feature/zar3a-ms03'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -103,33 +116,3 @@ jobs:
           name: player-proof
           path: player-proof/
           retention-days: 30
-
-  publish-reviewed-scope:
-    needs: player
-    # This one PR update only. No publication on later pushes or other branches.
-    if: >-
-      github.repository == 'mqindil/G1' &&
-      github.ref == 'refs/heads/feature/zar3a-ms03' &&
-      github.event_name == 'push' &&
-      github.event.before == '8c33c0a9d3afcd5a32394782c7ecd17cc89e5a75'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: player-proof
-          path: incoming
-      - name: Publish paired stills and measured counts on the open review branch
-        run: |
-          set -euo pipefail
-          python3 ci/ms03/publish.py
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f -- docs/ms03-review/engine
-          git diff --cached --quiet && exit 0
-          git commit -m 'MS-03 | Unity capture pairs and measured APX counters [skip ci]'
-          git push origin HEAD:refs/heads/feature/zar3a-ms03

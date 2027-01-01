@@ -68,6 +68,12 @@ home=Path('home-baseline/GrowingStreetUnity/Assets')
 if home.exists():
     old=home/'Resources/Maadi'
     resources=s.parent/'Resources/Maadi'
+    portraits=Path('portrait-baseline/GrowingStreetUnity/Assets/Resources/Maadi')
+    rig=s/'FamilyRig.cs'
+    rig.write_text(rig.read_text().replace('static bool LegacyPortrait=>false;', 'internal static bool LegacyPortrait;'))
+    for item in ('Pupil.png','Kin.png','Faces.jpg'):
+        shutil.copy(portraits/item,resources/('Batch6'+item))
+    (resources/'Batch6Family.shader').write_text((portraits/'Family.shader').read_text().replace('GrowingStreet/Family','GrowingStreet/Batch6Family'))
     for stem in ['Grandma','GrandmaFar']:
         shutil.copy(old/(stem+'.bytes'),resources/('Prior'+stem+'.bytes'))
     patch('CourtyardArt.cs','    public static class CourtyardArt\n    {',
@@ -224,9 +230,36 @@ if home.exists():
             'if(inspect!=Inspection.Onboarding && !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("CAPTURE_DIR"))) continue;')
     replace('ProfileProof.cs','            if(inspect==Inspection.FirstProfile)','''            if(inspect==Inspection.Onboarding)
             {
-                yield return ConnectedDay(Snap,Tap);
+                if(Environment.GetEnvironmentVariable("REOPEN")=="1")
+                {
+                    for(int j=0;j<24;j++) yield return new WaitForEndOfFrame();
+                    if(!DayOneDone || !story.GreenKey || MissionGoal()!="AfterGarden" || !LoadStory().Valid() ||
+                        confirmedGrade!=inspectStep || arabic!=(inspectStep==1) || Flat(hero.position,Plot)<1)
+                        throw new InvalidOperationException("Lost day completion after restart");
+                    Snap("G"+confirmedGrade+"-Reopen");
+                    ShotEvent("PASS cold restart grade "+confirmedGrade);
+                }
+                else yield return ConnectedDay(Snap,Tap);
                 File.WriteAllText(Path.Combine(folder,"done"),"OK");
                 Application.Quit(0);
                 yield break;
             }
             if(inspect==Inspection.FirstProfile)''')
+
+    # The two processes share a dedicated directory, never the user's save.
+    patch('GardenGame.cs','                owner=game;', '''                if(game.inspect==Inspection.Onboarding)
+                {
+                    string folder=System.Environment.GetEnvironmentVariable("TEST_SAVE");
+                    System.IO.Directory.CreateDirectory(folder);
+                    var disk=new SaveSystem(folder,Preview);
+                    disk.Open(k=>false,k=>0,k=>"");
+                    if(System.Environment.GetEnvironmentVariable("REOPEN")!="1")
+                    {
+                        disk.SetInt(GradeKey,game.inspectStep);
+                        disk.SetInt(LanguageKey,game.inspectStep==1?1:0);
+                        disk.Save();
+                    }
+                    isolated=false;
+                    store=disk;
+                    return;
+                }''')

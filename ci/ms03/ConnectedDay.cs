@@ -39,12 +39,15 @@ namespace GrowingStreet
             var mark=hero.position;
             int stopped=0;
             int attempted=0;
+            var monitor=new PlayWatch();
+            void Flag(string label,Vector3 position)=>ShotEvent("candidate "+label+" at "+position.ToString("F3"));
             bool wrong=false;
             driveTest=true;
             Time.captureDeltaTime=.08f;
             for(int tick=0;tick<5400;tick++)
             {
                 yield return frame;
+                monitor.Poll(this,Flag,true);
                 testStick=Vector2.zero;
                 string status=$"{Step} guide={Guide} sorted={story.sorted} plan={story.waterPlan} {mode} busy={busy} {dayPanel}:{dayIndex} {demonstration?.Index} {tool}";
                 if(status!=last || tick%65==0)
@@ -62,7 +65,13 @@ namespace GrowingStreet
                        !saved.Restored || saved.pendingReview!=0 || !favaPods.gameObject.activeInHierarchy ||
                        !seen.Contains("Rocket") || !seen.Contains("Fava") || !seen.Contains("Bloom") || !seen.Contains("Pods") || !seen.Contains("Omar") || !seen.Contains("Saeed") || !wrong)
                         throw new InvalidOperationException("End of C02 incomplete");
+                    if(!DayOneDone || MissionGoal()!="AfterGarden" || Flat(hero.position,Plot)<1 ||
+                       !seen.Contains("Stamp") || !seen.Contains("DayEnd"))
+                        throw new InvalidOperationException("Wrong end of day");
+                    for(int j=0;j<8;j++) yield return frame;
                     Capture("Complete");
+                    ShotEvent("watch "+monitor.Summary);
+                    monitor.Release();
                     ShotEvent("PASS connected "+prefix+"C01-C02 saved five items, Green Key, planted and watered through weeks");
                     driveTest=false;
                     yield break;
@@ -123,7 +132,13 @@ namespace GrowingStreet
                 if(review.Waiting) { Press(891); continue; }
                 if(busy)
                 {
-                    if(lesson==5 && filmTime>.24f) Capture("Stamp");
+                    if(Step==TaskId.Irrigate && streams[0] && streams[0].enabled) Capture("Pour");
+                    if(lesson==9 && filmTime>.24f)
+                    {
+                        if(Step!=TaskId.PlantKit || !LoadStory().GreenKey) throw new InvalidOperationException("Green key timing");
+                        Capture("Stamp");
+                    }
+                    if(lesson==5 && filmTime>.24f) Capture("DayEnd");
                     if(gateScene && unchanged==26) Capture("Approach");
                     if(Step==TaskId.Pump && story.waterPlan==3 && unchanged==31) Capture("Grandpa");
                     if(Step==TaskId.Visit && storyCamera && filmTime<1)

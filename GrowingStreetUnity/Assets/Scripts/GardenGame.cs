@@ -183,8 +183,14 @@ namespace GrowingStreet
 #else
             PlayerPrefs.Begin(false);
 #endif
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
+            if(testStation>0 && inspect==Inspection.Off) TestSeed();
+#endif
             PlayerPrefs.Attach(this);
             LoadAdventure();
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
+            if(inspect==Inspection.Off) InitTools();
+#endif
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
 #if UNITY_EDITOR
             if(inspect==Inspection.PlasticPreview) BeginPlasticPreview();
@@ -585,7 +591,8 @@ namespace GrowingStreet
         void Update()
         {
             FitPupil();
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
+            if(ToolInput()) return;
             SamplePhone();
 #endif
 #if UNITY_EDITOR
@@ -764,10 +771,31 @@ namespace GrowingStreet
             {
                 float distance=(view.transform.position-hero.position).sqrMagnitude;
                 int mood=mode==ScreenMode.Home?1:busy?2:message=="closer"?3:0;
+                if(gateScene || weeksCue || lesson==9 || lesson==5) mood=1;
                 hamza.PupilDetail(confirmedGrade,distance>324f,mood,tool==Tool.Hand && !busy);
+                hamza.Emote(mood==1?.84f:.12f,mood==2?.45f:0,mood==3?.78f:0,0);
             }
             RenderControls();
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
+            if(free) view.transform.SetPositionAndRotation(freeEye,Quaternion.Euler(freePitch,freeYaw,0));
+#endif
+            UpdateSunsetGarden();
             ApplySliceVisibility();
+            // When a branch crosses the third-person sight line, keep the
+            // player readable. Restore the tree for story inserts and maps.
+            if(plantedFig && view && hero)
+            {
+                var stem=plantedFig.GetComponent<Renderer>();
+                bool blocked=false;
+                if(onMission && story.Restored && !first && !busy && !storyCamera && mode==ScreenMode.Play)
+                {
+                    var a=view.transform.position;
+                    var arm=hero.position+Vector3.up*1.16f-a;
+                    float t=Vector3.Dot(Plot+Vector3.up*1.07f-a,arm)/Mathf.Max(.001f,arm.sqrMagnitude);
+                    blocked=t>0 && t<1 && Flat(a+arm*t,Plot)<.69f;
+                }
+                if(stem.enabled==blocked) stem.enabled=!blocked;
+            }
         }
 
         void UpdateView()

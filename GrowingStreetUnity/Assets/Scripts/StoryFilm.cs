@@ -93,11 +93,11 @@ namespace GrowingStreet
             var card=Area(r,.19f,.19f,.62f,.62f);
             Plate(card,Panel,Edge,h*.047f);
             Fill(Area(card,.08f,.91f,.84f*filmTime,.013f),Mint,h*.004f);
-            if(lesson==5 || lesson==6)
+            if(lesson is 5 or 6 or 9)
             {
                 var seal=Area(card,.38f,.084f,.24f,.29f);
                 Icon(seal,Glyph.Leaf,Mint);
-                if(lesson==5 && story.GreenKey)
+                if(lesson==9 && story.GreenKey)
                 {
                     DrawCopy(Area(card,.61f,.16f,.34f,.14f),Local("GreenKeyStamp"),h*.042f,Mint,true,TextAnchor.MiddleCenter);
                     // Reuse the StreetCanvas layer pool. No particle systems or
@@ -116,6 +116,12 @@ namespace GrowingStreet
                             Stroke(c-Vector2.right*size,c+Vector2.right*size,h*.004f,Sand);
                         }
                     }
+                }
+                if(lesson==9 || (lesson==5 && DayOneDone))
+                {
+                    DrawCopy(Area(card,.04f,.39f,.92f,.22f),Local(lesson==9?"DrainClear":"DayOneDone"),h*.066f,Ivory,true,TextAnchor.MiddleCenter);
+                    DrawCopy(Area(card,.04f,.62f,.92f,.18f),Local(lesson==9?"KeyEarned":"GardenPoints"),h*.045f,Sand,true,TextAnchor.MiddleCenter);
+                    return;
                 }
                 if(lesson==6) DrawText(Area(card,.63f,.127f,.31f,.16f),null,"+15   /   "+story.Points,.046f*h,Mint,true);
                 DrawText(Area(card,.05f,.394f,.9f,.22f),null,lesson==5?"Mission 01 Completed":"Mission 02 Completed",.075f*h,Ivory,true);

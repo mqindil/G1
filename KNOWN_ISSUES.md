@@ -1,3 +1,19 @@
+# Open issues
+
+**MS-04 · Batch 7 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. The Day 1 revision needs player verification and owner phone review. Keep GATE-04 open.
+
+- Verify the G1 Arabic and G6 English end state after a full restart. Check the stamp, dialogue readability, hero clearance, both furrows, watering can and pods in the player.
+- Review all nine matched face pairs and the sunset comparison. Confirm the view counters and clipping candidates on both paths. Softer tree-canopy edges are optional future polish.
+- Android update compatibility is unresolved. The old runner used automatic debug signing. Never remove the original app. Confirm native ZIP sharing, test-profile isolation, safe areas, thermals and frame pacing on the owner's device.
+- Mesh sampling and voice checks are estimates. Exact TTS timing and dedicated VRAM may be unavailable. Future V4 films cannot be replayed until implemented. Human audio is pending.
+
+---
+
+## Historical archive through Batch 6
+
+Earlier instructions, branch names, approvals and build links below describe their original dates. Use the current handover for decisions.
+
 # Issues and limitations
 
 **30 Dec · MS-02 + VP-01** The warm paper backgrounds exceed the automated upper luminance limit. [Per-frame assessments](docs/ms-02-review.md) cover all 27 warnings. Arabic captions now use TMP. Historical PNGs are retained pending sign-off. Device touch, speech availability, frame pacing, physical safe areas and recovery still need Android verification.

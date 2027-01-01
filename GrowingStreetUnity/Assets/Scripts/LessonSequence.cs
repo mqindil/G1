@@ -49,6 +49,15 @@ namespace GrowingStreet
             }
         }
 
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
+        internal void DebugStation(int number)
+        {
+            if(number<3 || number>12) throw new System.ArgumentOutOfRangeException(nameof(number));
+            Number=number;
+            ExtremeHeat=number==10 && Grade>=5;
+            Revision++;
+        }
+#endif
         public int Number { get; private set; }=2;
         public int Grade { get; private set; }=2;
         public bool Guided=>Grade<=2;

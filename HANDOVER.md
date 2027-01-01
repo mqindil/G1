@@ -1,3 +1,38 @@
+# Zar3a · start here
+
+**MS-04 · Batch 7 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md).
+
+[Draft PR 4](https://github.com/mqindil/G1/pull/4) covers Day 1 in `GrowingStreetUnity` with Unity 6000.0.58f2 URP. Use this page first and update it at each batch. The default branch `main` is outdated.
+
+## Exact next step
+
+Check PR 4's current head against `f7b97ab2b0ce59ec8f1f23726c6c5c67cd911e42`, the base of Batch 7. If the patch is already present, inspect its checks first and avoid a duplicate build. If unpublished, confirm authorization to publish the included reference files and apply the verified patch to this branch only. Use one combined free Unity and .NET pass. Inspect the [review checklist](docs/ms04-review/batch-07/README.md) and fix regressions before the single authorized diagnostic APK. Update this section with the actual tested revision, results, open defects and artifact. Review the owner's phone report before any decision on GATE-04. No merge or MS-05.
+
+## What works and what is pending
+
+- Last tested source [9203b271](https://github.com/mqindil/G1/commit/9203b2712b7147f16ed696e8aeed49916b8987f0) passed [Unity](https://github.com/mqindil/G1/actions/runs/53076640295) and [.NET](https://github.com/mqindil/G1/actions/runs/53076640308). Both connected Day 1 playthroughs passed. [Batch 6 gallery](docs/ms04-review/batch-06/README.md) was accepted overall including the seed puzzle, crop order, gate scene and map explanation.
+- Batch 7 changes the end-of-day text and return position, moves the visible stamp to the drain, revises characters, soil, crops, watering and framing, and adds diagnostics. The garden art study is sunset-only. These changes still need actual player verification. [Open issues](KNOWN_ISSUES.md) and [owner review](docs/ms04-review/batch-07/owner-review.md).
+- Last known [diagnostic APK run](https://github.com/mqindil/G1/actions/runs/52918361729) built `Zar3a-2083aa95dc26.apk` from MS-03. It predates Day 1. No Batch 7 APK has been verified. Keep `com.mqindil.ourgrowingstreet.diagnostics`. The old job used Unity debug signing. Its private key is not in the repo. Verify the certificate before offering any update. Never advise deleting the existing app or its local data.
+- Use the [phone guide](docs/ms04-review/batch-07/phone.md) once an update is verified. Keep the private report outside this public repository.
+
+## Branches and account changes
+
+| PR | From | Into | State at handover |
+| --- | --- | --- | --- |
+| [1](https://github.com/mqindil/G1/pull/1) | feature/zar3a-ms01 | feature/maadi-restoration | Open draft with MS-01 and the merged MS-02 and MS-03 |
+| [2](https://github.com/mqindil/G1/pull/2) | feature/zar3a-ms02 | feature/zar3a-ms01 | Merged at 6547708f |
+| [3](https://github.com/mqindil/G1/pull/3) | feature/zar3a-ms03 | feature/zar3a-ms01 | Merged at 8680341b |
+| [4](https://github.com/mqindil/G1/pull/4) | feature/zar3a-ms04 | feature/zar3a-ms01 | Active draft, awaiting phone review |
+
+Give the next account the [branch-specific handover](https://github.com/mqindil/G1/blob/feature/zar3a-ms04/HANDOVER.md) and PR 4. Verify the branch selector and latest SHA before editing. A future owner-approved, docs-only PR could put a link on main. Keep both open drafts and the default branch unchanged.
+
+---
+
+## Historical archive through Batch 6
+
+Earlier instructions, branch names, approvals and build links below describe their original dates. Use the current handover for decisions.
+
 # Resume Our Growing Street
 
 **MS-04 · batch 6 · open** · [Draft PR 4](https://github.com/mqindil/G1/pull/4) · [Unity comparisons](docs/ms04-review/batch-06/README.md) · [مراجعة بالمصري](docs/ms04-review/batch-06/phone.md)

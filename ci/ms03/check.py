@@ -58,7 +58,7 @@ def run_player(args,env,home,name,scene):
 
 if home_compare:
     matrix.append(('DayMetrics',1280,720,1))
-    matrix[0:0]=[('Onboarding',1280,720,g) for g in (1,6)]
+    matrix[0:0]=[(name,1280,720,g) for g in (1,6) for name in ('Onboarding','Reopen')]
 for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     metrics=scene in ('Metrics','DayMetrics')
     name=f'{scene}{w}-{step}'
@@ -69,10 +69,14 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     env=dict(os.environ,HOME=str(home),XDG_CONFIG_HOME=str(home/'.config'),CAPTURE_DIR=str(home),LIBGL_ALWAYS_SOFTWARE='1')
     env['METRICS_ONLY']='1' if metrics else '0'
     binary=Path('metrics' if metrics else 'player')/'Street.x86_64'
+    if scene in ('Onboarding','Reopen'):
+        env['TEST_SAVE']=str(Path('profiles','disk'+str(step)).resolve())
+        env['REOPEN']='1' if scene=='Reopen' else '0'
+        scene='Onboarding'
     prior=scene.startswith('Old')
     env['PRIOR_CROWN']='1' if prior and compare else '0'
     env['PRIOR_HOME']='1' if prior and home_compare else '0'
-    env['HOME_PAIR']='1' if home_compare and scene.removeprefix('Old') in ('Bedroom','Arrival','Dig','DayMetrics') else '0'
+    env['HOME_PAIR']='1' if home_compare and scene.removeprefix('Old') in ('Bedroom','Arrival','Dig','DayMetrics','Metrics') else '0'
     if prior: scene=scene[3:]
     if metrics: scene='Dig' if scene=='DayMetrics' else 'Arrival'
     run_player([str(binary),'-screen-fullscreen','0','-screen-width',str(w),
@@ -103,6 +107,17 @@ if home_compare:
         journal=out/f'Onboarding1280-{g}-shots.txt'
         if not journal.exists() or f'PASS connected G{g}-C01-C02' not in journal.read_text():
             errors.append('Incomplete connected day grade '+str(g))
+        if journal.exists():
+            counts=[line for line in journal.read_text().splitlines() if line.startswith('watch ')]
+            if len(counts)!=1: errors.append('Missing collision summary G'+str(g))
+            else:
+                print('G'+str(g),counts[0])
+                (out/f'G{g}-watch.txt').write_text(counts[0]+'\n')
+        for shot in ('Reopen','Stamp','DayEnd','Complete','Water','Pour'):
+            if not (out/f'G{g}-{shot}1280.png').is_file(): errors.append('Missing '+str(g)+' '+shot)
+        second=out/f'Reopen1280-{g}-shots.txt'
+        if not second.exists() or 'PASS cold restart' not in second.read_text():
+            errors.append('No restart proof G'+str(g))
     frames={}
     for log in out.glob('*-shots.txt'):
         if log.name.startswith('DayMetrics'): continue
@@ -110,10 +125,23 @@ if home_compare:
             if line.startswith('match '):
                 _,shot,params=line.partition(' frame=')[0].split(' ',2)
                 frames[('Before-' if log.name.startswith('Old') else '')+shot]=params
+    for key in ('Junior','Hamza','Senior','Omar','Grandma','Grandpa','Vendor','Walker','Neighbour','Sunset'):
+        old,new=('EarlierSunset','L-DYNYardSunset') if key=='Sunset' else ('OldFace'+key,'Face'+key)
+        if not frames.get(old) or frames.get(old)!=frames.get(new):
+            errors.append('Art study lens mismatch '+key)
+        if not all((out/(t+'1280.png')).is_file() for t in (old,new)):
+            errors.append('Missing pair '+key)
+        if key!='Sunset':
+            smile=out/('Smile'+key+'1280.png')
+            neutral=out/(new+'1280.png')
+            if frames.get(new)!=frames.get('Smile'+key) or not smile.exists() or not neutral.exists() or smile.read_bytes()==neutral.read_bytes():
+                errors.append('Unmatched expression or unchanged face '+key)
     approved=Path("docs/ms04-review/batch-04")
     settings={line.split(' ',1)[0]:line.partition(' ')[2].partition(' frame=')[0]
               for line in (approved/'capture-settings.txt').read_text().splitlines()[1:]}
-    for shot in ('Order','CoverPlay','Sow','WaterMeter','Rows','ArRoute','EnRoute'):
+    # The water activity now reframes both furrows above the controls.
+    # Match it against the same new lens in the paired control process.
+    for shot in ('Order','CoverPlay','Sow','Rows','ArRoute','EnRoute'):
         if settings.get(shot)!=frames.get(shot): errors.append('Approved camera mismatch '+shot)
         shutil.copy(approved/(shot+'1280.png'),out/('Batch4-'+shot+'1280.png'))
     for stem in home_pairs:
