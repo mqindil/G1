@@ -245,10 +245,12 @@ namespace GrowingStreet
         void OnDestroy()
         {
             if(owner!=this) return;
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
             EndProbe();
+            ShutdownTools();
 #endif
             ReleaseMenu();
+            if(dustPigment) Destroy(dustPigment);
             owner=null;
             if(profileTile) { Destroy(profileTile.texture); Destroy(profileTile); }
             if(balooLatin) Destroy(balooLatin);
@@ -256,6 +258,9 @@ namespace GrowingStreet
             if(readex) Destroy(readex);
             if(profileKufi) Destroy(profileKufi);
             if(pathMesh) Destroy(pathMesh);
+            if(trailInk) Destroy(trailInk);
+            if(floodSurface) Destroy(floodSurface);
+            if(sunsetLoam) Destroy(sunsetLoam);
             if(repairMesh) Destroy(repairMesh);
             if(caseMesh) Destroy(caseMesh);
             houseCues?.Release();

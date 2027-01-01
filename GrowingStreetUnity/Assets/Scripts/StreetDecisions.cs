@@ -18,7 +18,7 @@ namespace GrowingStreet
         int comparing=>review.Decision;
         bool filmHeld;
         bool CanPauseFilm=>negative && playback!=null && comparing<0;
-        bool ButtonsActive=>CanPauseFilm || review.AllowsButtons(busy,demonstration!=null);
+        bool ButtonsActive=>weeksCue || dayPanel!=DayPanel.None || CanPauseFilm || review.AllowsButtons(busy,demonstration!=null);
 
         void ToggleFilm()
         {
@@ -30,7 +30,7 @@ namespace GrowingStreet
 
         void TraceReview(string phase,int decision)
         {
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
             PhoneTrace(phase,decision);
 #endif
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || ZAR3A_CAPTURE
@@ -358,7 +358,7 @@ namespace GrowingStreet
             actor.SetPositionAndRotation(tank.position+tank.forward*PusherGap,
                 facing*Quaternion.Euler(0,180,0));
             rig.Travel(actor.position-previous,Mathf.DeltaAngle(before,actor.eulerAngles.y)/
-                Mathf.Max(.001f,Time.deltaTime),levelPatio:true);
+                Mathf.Max(.001f,Time.deltaTime),levelPatio:true,trolley:true);
             rig.PushBar(tank);
         }
 
@@ -405,14 +405,21 @@ namespace GrowingStreet
                         cartMoving=true;
                     return;
                 }
-                adult.position=Vector3.MoveTowards(adult.position,end,.51f*Time.deltaTime);
+                var step=Vector3.MoveTowards(adult.position,end,.51f*Time.deltaTime)-adult.position;
+                adult.position+=step;
                 adult.rotation=Quaternion.RotateTowards(adult.rotation,Quaternion.Euler(0,PumpYaw,0),Time.deltaTime*166);
-                rig.Idle(Time.time,1);
+                rig.Travel(step,0,levelPatio:true);
                 return;
             }
             if(Time.time>=adultSurvey)
             {
                 Survey(escort,adult);
+                if(returningAdult)
+                {
+                    // Extra elbow and cane clearance on the bend past the ficus.
+                    var trunk=Canopy.PatioTrees[0]+new Vector3(.1f,0,.05f);
+                    escort.Block(trunk.x,trunk.z,.26f,.26f,.52f);
+                }
                 escort.Block(hero.position.x,hero.position.z,.24f,.24f);
                 escort.Plan(end.x,end.z);
                 adultSurvey=Time.time+.4f;
@@ -478,6 +485,7 @@ namespace GrowingStreet
                     residents[2].ResetPose();
                     Checkpoint(TaskId.Pump,3);
                     returningAdult=true;
+                    if(story.GreenKey) yield return Lesson(9,2.8f);
                     adultSurvey=0;
                     yield return Review(water);
                     break;
@@ -496,7 +504,8 @@ namespace GrowingStreet
         void OnApplicationPause(bool paused)
         {
             applicationPaused=paused;
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+            if(paused) SyncDayVoice(null);
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
             skipPhoneFrame=true;
             if(paused) sheet?.Flush();
 #endif

@@ -28,7 +28,11 @@ namespace GrowingStreet
             {
                 var weekBox=Area(r,.306f,.797f,.388f,.126f);
                 Plate(weekBox,Panel,Edge,h*.04f);
-                DrawText(weekBox,null,filmTime<.13f?"NEXT DAYS":"@Week="+(1+Mathf.FloorToInt(filmTime*4)),.055f*h,Ivory,true);
+                float day=CropDay(filmTime);
+                string caption=story.drainLesson
+                    ? day<1?"NEXT DAYS":day<14?"@Day="+Mathf.FloorToInt(day):"@Week="+Mathf.Min(12,1+Mathf.FloorToInt(day/7))
+                    : filmTime<.13f?"NEXT DAYS":"@Week="+(1+Mathf.FloorToInt(filmTime*4));
+                DrawText(weekBox,null,caption,.055f*h,Ivory,true);
             }
             if(lesson==8)
             {
@@ -89,9 +93,36 @@ namespace GrowingStreet
             var card=Area(r,.19f,.19f,.62f,.62f);
             Plate(card,Panel,Edge,h*.047f);
             Fill(Area(card,.08f,.91f,.84f*filmTime,.013f),Mint,h*.004f);
-            if(lesson==5 || lesson==6)
+            if(lesson is 5 or 6 or 9)
             {
-                Icon(Area(card,.38f,.084f,.24f,.29f),Glyph.Leaf,Mint);
+                var seal=Area(card,.38f,.084f,.24f,.29f);
+                Icon(seal,Glyph.Leaf,Mint);
+                if(lesson==9 && story.GreenKey)
+                {
+                    DrawCopy(Area(card,.61f,.16f,.34f,.14f),Local("GreenKeyStamp"),h*.042f,Mint,true,TextAnchor.MiddleCenter);
+                    // Reuse the StreetCanvas layer pool. No particle systems or
+                    // object creation on the return trip to the journal.
+                    if(!reduceMotion && filmTime<.62f)
+                    {
+                        float t=filmTime/.62f;
+                        float radius=h*(.072f+.049f*Ease(t,0,.93f));
+                        for(int i=0;i<8;i++)
+                        {
+                            float a=Mathf.PI*i/4;
+                            var c=seal.center+radius*new Vector2(Mathf.Cos(a),Mathf.Sin(a));
+                            float size=h*(.006f+.009f*(i%2))*Mathf.Sin(Mathf.PI*t);
+                            if(size<1) continue;
+                            Stroke(c-Vector2.up*size,c+Vector2.up*size,h*.004f,Sand);
+                            Stroke(c-Vector2.right*size,c+Vector2.right*size,h*.004f,Sand);
+                        }
+                    }
+                }
+                if(lesson==9 || (lesson==5 && DayOneDone))
+                {
+                    DrawCopy(Area(card,.04f,.39f,.92f,.22f),Local(lesson==9?"DrainClear":"DayOneDone"),h*.066f,Ivory,true,TextAnchor.MiddleCenter);
+                    DrawCopy(Area(card,.04f,.62f,.92f,.18f),Local(lesson==9?"KeyEarned":"GardenPoints"),h*.045f,Sand,true,TextAnchor.MiddleCenter);
+                    return;
+                }
                 if(lesson==6) DrawText(Area(card,.63f,.127f,.31f,.16f),null,"+15   /   "+story.Points,.046f*h,Mint,true);
                 DrawText(Area(card,.05f,.394f,.9f,.22f),null,lesson==5?"Mission 01 Completed":"Mission 02 Completed",.075f*h,Ivory,true);
                 DrawText(Area(card,.06f,.616f,.88f,.167f),null,lesson==5?"+50   /   Care for your tree":"Level 2 unlocked",.05f*h,Sand);

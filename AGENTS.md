@@ -1,6 +1,22 @@
+# Zar3a · working instructions
+
+**MS-04 · Batch 8 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [33db2be8](docs/ms04-review/batch-08/README.md). Review the new portraits and motion with the owner. A single free Android rebuild still requires approval. Keep GATE-04 open.
+
+- Verify the latest head and preserve existing commits, identifiers, GUIDs, scenes, recording IDs, saves, approved gameplay and character proportions.
+- Use the free GitHub Actions and GameCI path only. Check availability of configured Unity credentials without reading or logging them. Never publish signing keys, children's information or device reports. Keep normal release builds free of diagnostics. Use only authorized builds.
+- Test both UI languages separately. Give a short Egyptian Arabic phone guide. Distinguish Blender previews, automated player evidence and actual device measurements. Update HANDOVER.md every batch.
+- The review's section E and past branch recovery plans are history. No MS-05, merges, default branch change or closure of MS-04 or GATE-04.
+
+---
+
+## Historical archive through Batch 6
+
+Earlier instructions, branch names, approvals and build links below describe their original dates. Use the current handover for decisions.
+
 # Zar3a / Our Growing Street — current agent instructions (29 Dec 2026)
 
-## Current authority and scope
+## Superseded MS-02 scope
 
 - Read [V4 master](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md), and [MS-01 execution](MS-01_EXECUTION_PROMPT.md). V4 supersedes earlier design documents; Appendix A corrects V4 where stated. Actual source at the verified working branch governs the baseline; record discrepancies rather than changing behavior.
 - The owner confirmed the diagnostic APK opens and requested progression. GATE-01 accepted. MS-02 is active on feature/zar3a-ms02 from feature/zar3a-ms01 at bf33c6b. MS-01 restrictions apply to the historical verification stage. Follow V4 MS-02 and Appendix A for the new work. Keep the existing save keys, GUIDs, application identifiers, mission logic and story compatibility. No MS-03 before GATE-02 and owner acceptance.
@@ -37,7 +53,7 @@
 - استكمل من فرع العمل المذكور في PROJECT_STATUS. راجع [تصميم المستوى الأول](docs/level-01.md). احفظ كل مجموعة متماسكة منفصلة وتحقق من الفرع قبل أي بناء مجاني. لا تخلط أرقام المهمات بأرقام المستويات.
 - اختبر StoryTest مع StrideTest وSpace.py بعد تغيير المسافات أو الحالات. عدّل ترجمات القصة في ArtSource/story_labels.py ثم ولّد الملفين StoryArabic.cs وStoryAR.png معًا.
 
-## Cross-account recovery
+## Archived cross-account notes for Maadi restoration only
 
 Start on feature/maadi-restoration. Read HANDOVER.md and PROJECT_STATE.md alongside PROJECT_STATUS.md. MASTER_PROMPT.md holds the full requirements. Preserve direct user instructions and amend the record when the owner changes direction. Keep the separate checkpoint for Android 11. Confirm branch and remote before writing. Never force-push, rewrite shared history or silently merge into main.
 

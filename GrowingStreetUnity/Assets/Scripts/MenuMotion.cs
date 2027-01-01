@@ -118,11 +118,102 @@ namespace GrowingStreet
                 using var activity=unity.GetStatic<AndroidJavaObject>("currentActivity");
                 narrator.speech=new AndroidJavaObject("android.speech.tts.TextToSpeech",activity,narrator);
             }
-            catch(AndroidJavaException) { Debug.LogWarning("Grade narration unavailable"); }
+            catch(AndroidJavaException) { Debug.LogWarning("Narration unavailable"); }
 #endif
         }
 
+        // A single active line owns playback. Drop stale requests when the reader
+        // finishes starting up after the player has already moved on.
+        [System.Serializable]
+        sealed class VoiceLine
+        {
+            public string key,id;
+            public bool ar,en;
+        }
+        [System.Serializable]
+        sealed class VoiceTable { public VoiceLine[] lines; }
+        readonly Dictionary<string,VoiceLine> voiceIndex=new();
+        AudioSource dayReader;
+        string dayCue,pendingCue,dayKey;
+        float voiceDeadline;
+        VoiceLine VoiceFor(string key)
+        {
+            if(voiceIndex.Count==0)
+            {
+                var asset=Resources.Load<TextAsset>("Voice/lines");
+                if(asset)
+                    foreach(var row in JsonUtility.FromJson<VoiceTable>(asset.text).lines)
+                        voiceIndex[row.key]=row;
+            }
+            return voiceIndex.TryGetValue(key,out var line)?line:null;
+        }
+
+        bool PlayRecorded(VoiceLine line,bool rtl)
+        {
+            var clip=Resources.Load<AudioClip>("Voice/"+(rtl?"ar/":"en/")+line.id);
+            if(!clip || clip.loadState==AudioDataLoadState.Failed) return false;
+            if(!dayReader)
+            {
+                dayReader=gameObject.AddComponent<AudioSource>();
+                dayReader.playOnAwake=false;
+                dayReader.spatialBlend=0;
+            }
+            dayReader.Stop();
+            dayReader.clip=clip;
+            dayReader.Play();
+            return true;
+        }
+        bool cueArabic;
+        static bool AutoDayVoice(int grade)=>grade is 1 or 2;
+
+        void ReplayDayVoice()
+        {
+            if(dayCue==null || applicationPaused) return;
+            voiceDeadline=Time.unscaledTime+2f;
+            pendingCue=dayCue;
+        }
+
+        void SyncDayVoice(string key)
+        {
+            if(key!=dayKey || cueArabic!=arabic)
+            {
+                if(dayReader) { dayReader.Stop(); dayReader.clip=null; }
+#if UNITY_ANDROID && !UNITY_EDITOR
+                if(dayCue!=null && narrator?.ready==true)
+                {
+                    try { narrator.speech.Call<int>("stop"); }
+                    catch(AndroidJavaException) { Debug.LogWarning("Speech interrupted"); }
+                }
+#endif
+                cueArabic=arabic;
+                pendingCue=null;
+                dayKey=key;
+                dayCue=key==null?null:Local(key);
+                if(AutoDayVoice(confirmedGrade)) ReplayDayVoice();
+            }
+            if(pendingCue==null) return;
+            var line=VoiceFor(dayKey);
+            // Locale readiness is independent. Never play another language or
+            // a development marker in place of a missing spoken line.
+            if(line!=null && (arabic?line.ar:line.en) && PlayRecorded(line,arabic))
+            {
+                pendingCue=null;
+                return;
+            }
+#if UNITY_ANDROID && !UNITY_EDITOR
+            SetupNarration();
+            if(narrator?.ready!=true && narrator?.speech!=null && Time.unscaledTime<voiceDeadline) return;
+#endif
+            if(!SpeakInstalled(pendingCue) && chime) uiAudio.PlayOneShot(chime,.26f);
+            pendingCue=null;
+        }
+
         void SpeakGrade(string text)
+        {
+            if(!SpeakInstalled(text) && chime) uiAudio.PlayOneShot(chime,.26f);
+        }
+
+        bool SpeakInstalled(string text)
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
             if(narrator!=null && narrator.ready)
@@ -133,13 +224,13 @@ namespace GrowingStreet
                     if(narrator.speech.Call<int>("setLanguage",locale)>=0)
                     {
                         using var options=new AndroidJavaObject("java.util.HashMap");
-                        if(narrator.speech.Call<int>("speak",text,0,options)==0) return;
+                        if(narrator.speech.Call<int>("speak",text,0,options)==0) return true;
                     }
                 }
-                catch(AndroidJavaException) { Debug.LogWarning("No local grade voice"); }
+                catch(AndroidJavaException) { Debug.LogWarning("No local voice"); }
             }
 #endif
-            if(chime) uiAudio.PlayOneShot(chime,.26f);
+            return false;
         }
 
         void ReleaseMenu()

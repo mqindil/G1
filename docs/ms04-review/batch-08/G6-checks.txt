@@ -1,0 +1,20 @@
+candidate objective blocked by Cedar at (-5.191, 1.420, -7.313) frame=193 t=12.00
+candidate objective blocked by Standing water at (-0.398, 0.720, 4.391) frame=665 t=34.54
+candidate objective blocked by Standing water at (-0.429, 0.720, 3.629) frame=729 t=38.45
+candidate objective blocked by Standing water at (-0.644, 0.720, 3.808) frame=877 t=47.74
+candidate objective blocked by Standing water at (-0.336, 0.720, 3.753) frame=901 t=49.39
+done G6-Stamp frame=1319 t=82.13
+done G6-AtPlantKit frame=1791 t=100.03
+done G6-Water frame=2618 t=143.79
+done G6-Pour frame=2633 t=144.52
+candidate sliding Hamza at (-8.914, 3.014, -7.514) frame=2938 t=160.78
+done G6-Rocket frame=3225 t=174.93
+done G6-Fava frame=3256 t=176.00
+done G6-Bloom frame=3326 t=178.98
+done G6-Pods frame=3353 t=180.26
+done G6-DayEnd frame=3376 t=181.69
+done G6-Complete frame=3408 t=184.08
+watch camera=0 occlusion=5 penetration=0 stuck=0 fall=0 pose=1 sceneVoice=0 frame=3408 t=184.08
+PASS connected G6-C01-C02 saved five items, Green Key, planted and watered through weeks frame=3408 t=184.08
+done G6-Reopen frame=24 t=4.96
+PASS cold restart grade 6 frame=24 t=4.96

@@ -315,15 +315,24 @@ namespace GrowingStreet
             }
             else
             {
+                var previous=attendant.position;
+                float yawBefore=attendant.eulerAngles.y;
                 tank.SetPositionAndRotation(TankBase+TrolleyFloor,Quaternion.identity);
                 var stand=TankBase+TrolleyFloor+Vector3.forward*PusherGap;
                 float arrive=done?1:Ease(t,0,.18f);
                 attendant.SetPositionAndRotation(Vector3.Lerp(stand,PumpSide,arrive),
                     Quaternion.Euler(0,Mathf.Lerp(180,PumpYaw,arrive),0));
+                if(arrive<1)
+                {
+                    var delta=attendant.position-previous;
+                    if(delta.sqrMagnitude>.25f) { caretaker.ResetSteps();delta=Vector3.zero; }
+                    caretaker.Travel(delta,Mathf.DeltaAngle(yawBefore,attendant.eulerAngles.y)/
+                        Mathf.Max(.001f,Time.deltaTime),levelPatio:true);
+                }
+                else caretaker.Idle(t*3,1);
             }
-            caretaker.Idle(t*3,1);
-            float operate=wait || done?0:Ease(t,.15f,.30f)*(1-Ease(t,.76f,1));
-            caretaker.Crouch(operate);
+            float operate=wait || done?0:Ease(t,.19f,.32f)*(1-Ease(t,.76f,1));
+            if(done || t>=.18f) caretaker.Crouch(operate);
             caretaker.Chest.localRotation=Quaternion.Euler(40*operate,0,0);
             caretaker.Grip(Vector3.Lerp(attendant.TransformPoint(new(.25f,.76f,.1f)),
                 SwitchPoint,operate),attendant.rotation);

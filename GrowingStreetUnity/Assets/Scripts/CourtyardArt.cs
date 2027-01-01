@@ -34,15 +34,15 @@ namespace GrowingStreet
             bool metal=hex is "B3A071" or "D7A65B" or "398C89" or "A9BAB8";
             mat.SetFloat("_Metallic",metal ? .38f:0);
             mat.SetFloat("_Smoothness",metal ? .39f:hex=="274856" ? .61f:
-                texture=="Loam" ? .025f:texture=="Plaster" ? .065f:texture=="Cedar" ? .20f:.105f);
+                texture=="Loam" ? .025f:(texture=="Plaster" || texture=="UpperPlaster") ? .065f:texture=="Cedar" ? .20f:.105f);
             mat.enableInstancing=true;
             Color color=ColorOf(hex);
             if(texture!=null)
             {
-                mat.SetTexture("_BaseMap",Surface(texture=="Loam"?"Sienna":texture));
+                mat.SetTexture("_BaseMap",Surface(texture=="Loam"?"Sienna":texture=="UpperPlaster"?"Plaster":texture));
                 if (texture=="Loam") color=hex=="5D4939"?ColorOf("815C53"):ColorOf("CDB799");
-                else color=Color.Lerp(color,Color.white,hex=="859564" ? .08f:texture=="Cedar" ? .52f:texture=="Plaster" ? .34f:.56f);
-                if(texture=="Plaster") mat.SetTextureScale("_BaseMap",new Vector2(3,3));
+                else color=Color.Lerp(color,Color.white,hex=="859564" ? .08f:texture=="Cedar" ? .52f:(texture=="Plaster" || texture=="UpperPlaster") ? .34f:.56f);
+                if((texture=="Plaster" || texture=="UpperPlaster")) mat.SetTextureScale("_BaseMap",new Vector2(3,3));
             }
             mat.color=color;
             Materials[key]=mat;
@@ -51,7 +51,11 @@ namespace GrowingStreet
 
         static string Detail(string label,bool stone) => label switch
         {
-            "Pilaster" or "Roof parapet" or "Room wall" or "Entry wall" or "Upper rear wall" or "Upper facade" or "Header" or
+            "Upper rear wall" or "Upper return" or "Bedroom partition" or "Entry jamb" or
+            "Apron" or "Balcony fascia" or "Upper skirting" or "Villa parapet" or "Villa cornice" or
+            "Porch roof" or "Ceiling" or "Room wall" => "UpperPlaster",
+            "Lintel" when stone => "UpperPlaster",
+            "Pilaster" or "Roof parapet" or "Upper facade" or "Entry wall" or "Header" or
             "Rear wall" or "Stair wall" or "Stair riser" or
             "Plaster volume" or "Garden wall" or "West boundary" or "East boundary" or "Far boundary" => "Plaster",
             "Soil" or "Soil shoulder" or "Soil rim" or "Recess base" or "Border earth" => "Loam",
@@ -132,7 +136,7 @@ namespace GrowingStreet
 
         public const float DayIntensity=1f;
 
-        public static void Build(Transform root)
+        public static void Build(Transform root,System.Action<MeshFilter,Mesh> prepareMap=null)
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = ColorOf("CBDEEE") * 1.10f;
@@ -179,15 +183,15 @@ namespace GrowingStreet
             AddGardenDetails(root);
 
             // Merge decorative world meshes by material while keeping physics and animated objects separate.
-            canopy.Plant(root);
-            BakeBlocks(root,painted:true);
+            canopy.Plant(root,prepareMap);
+            BakeBlocks(root,painted:true,prepareMap:prepareMap);
             CourtyardPot.Arrange(root);
             new MaadiSkyline().Build(root);
         }
 
         // Bake only the immutable neighborhood. Keep separate blocks for frustum culling.
         static Material trim;
-        internal static void BakeBlocks(Transform root,List<Mesh> owned=null,bool painted=false)
+        internal static void BakeBlocks(Transform root,List<Mesh> owned=null,bool painted=false,System.Action<MeshFilter,Mesh> prepareMap=null)
         {
             var blocks=new Dictionary<(Material,int,int),List<CombineInstance>>();
             Matrix4x4 local=root.worldToLocalMatrix;
@@ -229,7 +233,7 @@ namespace GrowingStreet
                 var cell=(pair.Key.Item2,pair.Key.Item3);
                 if(!pages.TryGetValue(cell,out var list)) pages[cell]=list=new();
                 var ink=ColorOf(mat.name.Split('/')[0]);
-                ink.a=mat.name=="FFE6AD"?.12f:mat.name=="274856"?.22f:mat.name.EndsWith("/Cedar")?.33f:mat.name.EndsWith("/Plaster")?.67f:
+                ink.a=mat.name=="FFE6AD"?.12f:mat.name=="274856"?.22f:mat.name.EndsWith("/Cedar")?.33f:mat.name.EndsWith("/UpperPlaster")?.78f:mat.name.EndsWith("/Plaster")?.67f:
                     mat.name.Contains("/")?1:0;
                 var pos=mesh.vertices;
                 var accents=new Color32[pos.Length];
@@ -264,9 +268,12 @@ namespace GrowingStreet
             void Publish(Mesh mesh,Material material)
             {
                 var host=Group(root,"Block / "+material.name,Vector3.zero);
-                mesh.UploadMeshData(true);
-                host.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
+                var filter=host.gameObject.AddComponent<MeshFilter>();
+
+                filter.sharedMesh=mesh;
                 host.gameObject.AddComponent<MeshRenderer>().sharedMaterial=material;
+                if(material==trim) prepareMap?.Invoke(filter,mesh);
+                mesh.UploadMeshData(true);
             }
         }
 
@@ -357,7 +364,7 @@ namespace GrowingStreet
                         tile%3==0?"C56844":"BB5E3C").localRotation=Quaternion.Euler(8,0,0);
             }
             else Box(house, "Plaster volume", 0, h / 2, 0, 5.3f, h, 4.0f, plaster, true, true);
-            Box(house, "Cornice", 0, h, home?.74f:0, 5.56f, .22f, home?7.28f:4.26f, "EEDDCA");
+            Box(house, home?"Villa cornice":"Cornice", 0, h, home?.74f:0, 5.56f, .22f, home?7.28f:4.26f, "EEDDCA");
             if(!home) canopy.Balcony(house,floors,variant);
             StreetDetails.Facade(house,h,variant,home);
             if(z==StreetDetails.VillaZ || variant%3==1)

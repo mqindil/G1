@@ -1,0 +1,57 @@
+﻿Dialogue ID,Arabic (Egypt),English
+C01_fenceletter,بص يا حمزة! فيه ظرف فاضي على السور!,"Look, Hamza! An empty envelope on the fence!"
+C01_hamzareply,مكتوب عليه «في انتظار الجار الجديد». يلا ننزل نشوف!,It says “Waiting for the new neighbor.” Let’s go downstairs!
+C01_find_the_door,دوّر على الباب,Find the door
+C01_check_the_map,بصّ على الخريطة,Check the map
+C01_follow_the_path,امشي على الخط الأصفر,Follow the path
+C01_go_downstairs,انزل السلم,Go downstairs
+C01_open_the_bag,افتح الشنطة,Open the bag
+C01_go_to_the_garden,روح الجنينة,Go to the garden
+C01_get_cleaning_tools,خد القفازات والملقاط,Get cleaning tools
+C01_choosegrabber,طلّع الملقاط من الشنطة,Take out the grabber
+C01_cleardrain,لمّ المخلفات بالملقاط,Pick up litter with the grabber
+C01_sortfind,حطّها في السلة الصح,Choose the right bin
+C01_checkleak,شوف الميّه جاية منين,Find the leak
+C01_leakalert,الخرطوم بيسرب والمصرف مسدود. نعمل إيه؟,The hose leaks and the drain is blocked. What can we do?
+C01_waterblocked,الميّه هتتجمع وتسدّ الباب. مين يقدر يساعدنا؟,Water will block the gate. Who can help?
+C01_choose_a_route,اختار هتروح فين,Choose a route
+C01_go_to_grandpa,روح لجدّو,Go to Grandpa
+C01_go_to_the_river,روح لمطلّ النيل,Go to the river
+C01_follow_grandpa,امشي ورا جدّو,Follow Grandpa
+C01_gloves_on,إنت لابس الجوانتي,Gloves on
+C01_pick_up,لقّط بالملقاط,Pick up
+C01_sort,افرز,Sort
+C01_clean_ground,الأرض نضفت,Clean ground
+C01_stay_back,خليك بعيد,Stay back
+C01_bring_the_tank,قرّب الخزّان,Bring the tank
+C01_watch_the_adult,شوف جدو بيعمل إيه,Watch the adult
+C01_sealed_tank,خزّان مقفول,Sealed tank
+C01_saeedchallenge,الركن ده نايم بقاله سنين. هتلحقوا تصحّوه؟,This corner’s been asleep for years. Can you wake it up?
+C01_omarpromise,هتشوف يا عم سعيد! هنخلّيه أحلى حتة في الشارع!,"Just watch, Uncle Saeed! It’ll be the best spot on the street!"
+C01_watch_grandpa,راقب جدّك من بعيد,Watch Grandpa
+C02_get_the_planting_kit,خد أدوات الزراعة,Get the planting kit
+C02_makehole,احفر حفرة لشتلة التين,Dig a hole for the fig tree
+C02_choosespade,طلّع الجاروف من الشنطة,Take out the trowel
+C02_choosefig,اختار شتلة التين,Choose the fig sapling
+C02_plantfig,نزّل الجذور في الحفرة,Lower the roots into the hole
+C02_hideroots,غطّي الجذور بالتراب,Cover the roots with soil
+C02_choosecan,طلّع الرشّاشة من الشنطة,Take out the watering can
+C02_fill_at_the_clean_tap,املأ من الحنفية النظيفة,Fill at the clean tap
+C02_waterfig,اسقي الشتلة بالراحة,Water the sapling gently
+C02_loosen,قلّب التربة,Loosen the soil
+C02_nextplantstep,اختار الخطوة الجاية للزراعة,Which planting step comes next?
+C02_tryorder,جرّب تاني. بصّ على الخطوة الملوّنة,Try again. Look for the highlighted step.
+C02_beansrow,ازرع الفول,Sow fava beans
+C02_rocketrow,ازرع الجرجير,Sow rocket
+C02_drybed,التربة ناشفة. نبدأ بشويّة ميّه,The soil is dry. Start with a little water.
+C02_addwater,لسّه محتاجة شويّة ميّه,The soil needs a little more water.
+C02_moistbed,التربة رطبة كفاية. نوقّف هنا,The soil is moist enough. Stop here.
+C02_drainbed,الميّه زادت! خلّي الزيادة تتصفّى,Too wet! Let the extra water drain away.
+C02_trowel,جاروف,Trowel
+C02_dig,احفر,Dig
+C02_plant_the_fig,ازرع شتلة التين,Plant the fig
+C02_cover_roots,غطّي الجذور,Cover roots
+C02_fill_at_clean_tap,املأ من الحنفية النضيفة,Fill at clean tap
+C02_water_then_stop,اسقي وبعدين وقّف,"Water, then stop"
+C02_moist_soil,تربة رطبة,Moist soil
+C02_water_once,اسقي مرّة,Water once

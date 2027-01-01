@@ -1,6 +1,19 @@
+# Project state
+
+**MS-04 · Batch 8 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [33db2be8](docs/ms04-review/batch-08/README.md). Review the new portraits and motion with the owner. A single free Android rebuild still requires approval. Keep GATE-04 open.
+
+[Unity gallery and measurements](docs/ms04-review/batch-08/README.md) · [دليل تجربة الموبايل](docs/ms04-review/batch-08/phone.md)
+
+---
+
+## Historical archive through Batch 6
+
+Earlier instructions, branch names, approvals and build links below describe their original dates. Use the current handover for decisions.
+
 # Project state • 30 December 2026
 
-**30 Dec · MS-02 + VP-01** The owner accepted MS-01. The active branch is feature/zar3a-ms02, stacked on feature/zar3a-ms01 in draft PR 2. [Screen comparisons and tests](docs/ms-02-vp-01.md) cover the current player. The installed Android version still shows MS-01.
+**30 Dec · MS-02 + VP-01** The owner accepted MS-01. The former branch was feature/zar3a-ms02, stacked on feature/zar3a-ms01 in draft PR 2. [Screen comparisons and tests](docs/ms-02-vp-01.md) cover the current player. The installed Android version still shows MS-01.
 
 **18 Dec · [Maadi walk](docs/maadi-pupil-review.md)** The accepted grade drives skeleton, eye and capsule height. Bedroom desk clue, garden survey, gate and repair aisle wired into active partials.
 **18 Dec 2026 · feature/maadi-restoration** Web provenance 45e1a6b and C01 garden a5295d7 followed by C12 arrival and deferred collection checks. See [handover](HANDOVER.md). Source only.

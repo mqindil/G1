@@ -152,7 +152,8 @@ namespace GrowingStreet
             }
             Skin.bones=joints;
             Skin.rootBone=joints[0];
-            FitHeight(src.sharedMesh.name);
+            EyeCentre(source.eyeCentre);
+            FitHeight(src.sharedMesh.name,source.Scale*1.5625f);
             ResetPose();
         }
 
@@ -165,7 +166,8 @@ namespace GrowingStreet
             {
                 fabric = new Material(Resources.Load<Shader>("Maadi/Family"));
                 fabric.SetTexture("_Cloth", Resources.Load<Texture2D>("Maadi/Textiles"));
-                fabric.SetTexture("_Faces", Resources.Load<Texture2D>("Maadi/Faces"));
+                fabric.SetTexture("_Faces",Resources.Load<Texture2D>("Maadi/Faces"));
+                fabric.SetTexture("_Smile",Resources.Load<Texture2D>("Maadi/FacesSmile"));
             }
             var skin = parent.gameObject.AddComponent<SkinnedMeshRenderer>();
             Skin=skin;
@@ -176,6 +178,7 @@ namespace GrowingStreet
             {
                 skin.sharedMaterial=new Material(fabric);
                 skin.sharedMaterial.SetTexture("_Faces",Resources.Load<Texture2D>("Maadi/Pupil"));
+                skin.sharedMaterial.SetTexture("_Smile",Resources.Load<Texture2D>("Maadi/PupilSmile"));
                 suit=name;
             }
             else if(nearRelative)
@@ -184,18 +187,32 @@ namespace GrowingStreet
                 {
                     kin=new Material(fabric);
                     kin.SetTexture("_Faces",Resources.Load<Texture2D>("Maadi/Kin"));
+                kin.SetTexture("_Smile",Resources.Load<Texture2D>("Maadi/KinSmile"));
                 }
                 skin.sharedMaterial=kin;
                 farRelative=ReadSuit(name,name+"Far");
             }
             skin.bones = joints;
             skin.rootBone = joints[0];
+            EyeCentre(name switch {
+                "Hamza"=>88,"Omar"=>93,"Grandma"=>79,"Grandpa"=>86,
+                "Walker"=>80,"Neighbour"=>83,_=>82 });
             FitHeight(name);
             skin.localBounds = new Bounds(Vector3.zero,new Vector3(1.95f,1.93f,1.95f));
         }
 
         string suit;
-        int expression;
+        static readonly int Expression=Shader.PropertyToID("_Expression");
+        MaterialPropertyBlock expressionBlock;
+        Vector4 lastPose;
+        float eyeCentre;
+        void EyeCentre(float pixels)
+        {
+            eyeCentre=pixels;
+            expressionBlock??=new MaterialPropertyBlock();
+            expressionBlock.SetFloat("_EyeCentre",1-pixels/256f);
+            Skin.SetPropertyBlock(expressionBlock);
+        }
         public void DressPupil(string key)
         {
             if(key==suit) return;
@@ -203,6 +220,7 @@ namespace GrowingStreet
             Skin.sharedMesh=ReadSuit("Hamza",key);
             if(protectedHands) Skin.sharedMesh.colors32=coated;
             suit=key;
+            EyeCentre(key.StartsWith("Junior")?92:key.StartsWith("Senior")?82:88);
             Object.Destroy(old);
         }
 
@@ -210,14 +228,12 @@ namespace GrowingStreet
         {
             string key=grade<=2?"Junior":grade<=4?"Hamza":"Senior";
             DressPupil(distant?key+"Far":key);
-            if(Skin.sharedMesh.blendShapeCount!=0)
+            if(Skin.sharedMesh.blendShapeCount>4)
             {
                 float target=emptyHand?100:0;
                 if(Skin.GetBlendShapeWeight(0)!=target) Skin.SetBlendShapeWeight(0,target);
             }
-            if(mood==expression) return;
-            expression=mood;
-            Skin.sharedMaterial.SetVector("_Expression",new Vector4(.5f*(mood%2),-.5f*(mood/2),0,0));
+            // Facial weights live on this renderer, including cutscene doubles.
         }
 
         Mesh ReadSuit(string name,string asset)
@@ -304,6 +320,8 @@ namespace GrowingStreet
             }
             var indices = new int[indexCount];
             for (int i = 0; i < indices.Length; i++) indices[i] = reader.ReadUInt16();
+            if(!LegacyPortrait)
+                ShapePortrait(name,asset,positions,uvs,colors,ref indices);
             var mesh = new Mesh {name=name, vertices=positions, normals=normals, colors32=colors,
                 triangles=indices, bindposes=bind, boneWeights=weights};
             if(name=="Hamza" && !asset.EndsWith("Far"))
@@ -318,6 +336,7 @@ namespace GrowingStreet
                 }
                 mesh.AddBlendShapeFrame("Rest fingers",100,open,null,null);
             }
+            PaintMotion(mesh,uvs,colors);
             mesh.SetUVs(0,uvs);
             // Keep both designed facial grids. Reuse the same rig, material and
             // contiguous cane range when switching without decoding per frame.
@@ -346,6 +365,114 @@ namespace GrowingStreet
                 while(bodyCount<indices.Length && indices[bodyCount]<caneStart) bodyCount+=3;
             }
             return mesh;
+        }
+
+        // Only the disposable screenshot project changes this for the control.
+        static bool LegacyPortrait=>false;
+
+        static void ShapePortrait(string name,string asset,Vector3[] p,List<Vector3> uv,Color32[] color,ref int[] index)
+        {
+            // The three old street models include disconnected, rigid eye and
+            // mouth shells. Drop only those triangles, retaining the original
+            // skeleton, skin, beard, headwear, clothes and bind vertex IDs.
+            var (start,end,expected)=name switch
+            {
+                "Vendor"=>(2184,3783,9375), "Walker"=>(2184,3703,11041),
+                "Neighbour"=>(6336,8065,13417), _=>(0,0,0)
+            };
+            if(start>0)
+            {
+                if(p.Length!=expected) throw new InvalidDataException("Review facial shell boundaries for "+name);
+                int write=0;
+                for(int t=0;t<index.Length;t+=3)
+                {
+                    if(index[t]>=start && index[t]<end) continue;
+                    index[write++]=index[t];index[write++]=index[t+1];index[write++]=index[t+2];
+                }
+                System.Array.Resize(ref index,write);
+            }
+            bool young=asset.StartsWith("Junior"),older=asset.StartsWith("Senior");
+            float width=name switch { "Vendor"=>.081f,"Walker"=>-.072f,"Neighbour"=>.048f,
+                "Grandma"=>.046f,"Grandpa"=>-.014f,"Omar"=>.115f,_=>older?-.105f:young?.092f:.012f };
+            for(int j=0;j<p.Length;j++)
+            {
+                if(name=="Grandma" && p[j].y>1.30f && p[j].z<-.006f && uv[j].z<.5f && color[j].g>color[j].r)
+                {
+                    // Clear the crown at the back of the scarf in both LODs.
+                    p[j].z-=.009f;
+                    p[j].y+=Mathf.Clamp01((p[j].y-1.33f)/.13f)*.006f;
+                }
+                if(uv[j].z<1.5f) continue;
+                float x=Mathf.Abs(Mathf.Repeat(uv[j].x*2,1)-.5f),y=Mathf.Repeat(uv[j].y*2,1);
+                // Three separate painted cells. Only move the portrait UVs.
+                if(young) uv[j]+=new Vector3(.5f,0,0);
+                if(older) uv[j]-=new Vector3(0,.5f,0);
+                if(j<start && p[j].z>.052f)
+                {
+                    float opacity=Mathf.Min((.491f-x)*13,(.997f-y)*15);
+                    opacity=Mathf.Min(opacity,Mathf.Min((y-.03f)*10,(p[j].z-.052f)/.0194f));
+                    color[j].a=(byte)(255*Mathf.Clamp01(opacity));
+                }
+                if(color[j].a==0) continue;
+                float mask=color[j].a/255f;
+                float cheek=Mathf.Exp(-40*(x-.285f)*(x-.285f)-36*(y-.45f)*(y-.45f));
+                float jaw=Mathf.Exp(-32*(y-.26f)*(y-.26f));
+                float bridge=Mathf.Exp(-160*x*x-43*(y-.523f)*(y-.523f));
+                float lip=Mathf.Exp(-36*x*x-145*(y-.277f)*(y-.277f));
+                p[j].x*=1+mask*width*(.82f*jaw+.45f*cheek);
+                float chin=Mathf.Exp(-55*(y-.13f)*(y-.13f));
+                p[j].y+=mask*chin*(older?-.009f:young?.006f:name=="Omar"?.012f:0);
+                p[j].z+=mask*((name=="Omar"?.010f:young?.006f:.0035f)*cheek+
+                    (name=="Grandpa"?.005f:name=="Omar"?-.0065f:young?-.001f:.002f)*bridge+.0026f*lip);
+            }
+        }
+
+        // All painted OGS1 portraits share landmarks in a 2x2 atlas. Shape
+        // deltas are sparse and confined to the front mask, in bind metres.
+        static void PaintMotion(Mesh mesh,List<Vector3> uv,Color32[] colors)
+        {
+            var delta=new Vector3[uv.Count];
+            foreach(string key in new[]{"Smile","Surprise","Worry","Speech"})
+            {
+                for(int j=0;j<uv.Count;j++)
+                {
+                    if(uv[j].z<1.5f || colors[j].a==0) continue;
+                    float x=Mathf.Repeat(uv[j].x*2,1)-.5f,y=Mathf.Repeat(uv[j].y*2,1);
+                    float edge=Mathf.Abs(x);
+                    float Mouth(float dx,float dy)=>Mathf.Exp(-dx*dx-dy*dy);
+                    float jaw=Mouth(x/.22f,(y-.16f)/.18f);
+                    float lip=Mouth((edge-.17f)/.11f,(y-.30f)/.12f);
+                    float brow=Mouth((edge-.18f)/.14f,(y-.84f)/.105f);
+                    float cheek=Mouth((edge-.28f)/.15f,(y-.48f)/.16f);
+                    float sign=Mathf.Sign(x);
+                    delta[j]=(colors[j].a/255f)*(key switch {
+                        "Smile"=>new Vector3(-sign*.0045f*lip,.005f*lip+.0055f*cheek-.0015f*jaw,.003f*cheek),
+                        "Surprise"=>new Vector3(sign*.004f*lip,.0065f*brow-.011f*jaw,.002f*lip),
+                        "Worry"=>new Vector3(0,.008f*brow*(1-4.8f*edge)-.0045f*lip,.001f*brow),
+                        _=>new Vector3(0,-.013f*jaw,.0035f*lip-.001f*jaw)
+                    });
+                }
+                mesh.AddBlendShapeFrame(key,100,delta,null,null);
+            }
+        }
+
+        public void Emote(float smile,float surprise,float worry,float talk)
+        {
+            int slot=Skin.sharedMesh.blendShapeCount-4;
+            if(slot<0) return;
+            void Weight(int i,float w)
+            {
+                float value=100*Mathf.Clamp01(w);
+                if(Mathf.Abs(Skin.GetBlendShapeWeight(slot+i)-value)>.5f)
+                    Skin.SetBlendShapeWeight(slot+i,value);
+            }
+            Weight(0,smile); Weight(1,surprise); Weight(2,worry); Weight(3,talk);
+            var pose=new Vector4(smile,surprise,worry,talk);
+            if((pose-lastPose).sqrMagnitude<.000025f) return;
+            lastPose=pose;
+            expressionBlock??=new MaterialPropertyBlock();
+            expressionBlock.SetVector(Expression,pose);
+            Skin.SetPropertyBlock(expressionBlock);
         }
 
         public void ResetPose()
@@ -501,12 +628,18 @@ namespace GrowingStreet
         // Centre of Hamza's curled fingers in the packed right-wrist bind space.
         static readonly Vector3 HandleSocket=new(GardenReach.SocketX,GardenReach.SocketY,GardenReach.SocketZ);
 
+        Transform rightSocket,leftSocket;
+        Transform ToolSocketR=>rightSocket?rightSocket:
+            rightSocket=Group(RightHand,"ToolSocket_R",HandleSocket);
+        Transform ToolSocketL=>leftSocket?leftSocket:
+            leftSocket=Group(LeftHand,"ToolSocket_L",new Vector3(.012f,-.064f,.015f));
+
         public void SupportCan(Vector3 brace,Quaternion tilt,float weight)
         {
             // Keep the left elbow out. Blend back to the free arm before the
             // handle goes beyond reach, or when a basket occupies this hand.
             var rotation=tilt*Quaternion.Euler(22,-14,8);
-            var wrist=brace-rotation*new Vector3(.012f,-.064f,.015f);
+            var wrist=brace-rotation*(ToolSocketL.localPosition*LeftHand.lossyScale.y);
             float reach=Vector3.Distance(LeftArm.position,joints[4].position)
                 +Vector3.Distance(joints[4].position,LeftHand.position);
             weight*=Mathf.InverseLerp(reach+.012f,reach-.028f,Vector3.Distance(wrist,LeftArm.position));
@@ -527,7 +660,7 @@ namespace GrowingStreet
             Quaternion turn=trolley.rotation*Quaternion.Euler(0,180,0);
             for(int side=-1;side<=1;side+=2)
             {
-                Vector3 centre=trolley.TransformPoint(new Vector3(-side*.187f,.94f,.421f));
+                Vector3 centre=trolley.TransformPoint(new Vector3(-side*.187f,.94f,GardenGame.HandleDepth));
                 Quaternion wrist=turn*Quaternion.Euler(-43,90*side,0);
                 var socket=new Vector3(side*HandleSocket.x,HandleSocket.y,HandleSocket.z);
                 Reach(side==1?6:3,centre-wrist*(socket*Scale),
@@ -537,9 +670,9 @@ namespace GrowingStreet
 
         public Vector3 Grip(Vector3 point, Quaternion rotation)
         {
-            Reach(6, point - rotation*(HandleSocket*RightHand.lossyScale.y),
+            Reach(6, point - rotation*(ToolSocketR.localPosition*RightHand.lossyScale.y),
                 model.right*.36f-model.forward-Vector3.up*.46f, rotation);
-            return RightHand.TransformPoint(HandleSocket);
+            return ToolSocketR.position;
         }
     }
 }

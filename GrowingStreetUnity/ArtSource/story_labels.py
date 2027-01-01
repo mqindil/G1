@@ -5,7 +5,7 @@ import json
 rows="""Restore the garden|رمّم الجنينة
 Grow and harvest|ازرع واحصد
 Go to the Garden|روح الجنينة
-Get cleaning tools|خد القفازات والملقاط
+Get cleaning tools|خد الجوانتي والملقاط
 Collect litter|لمّ المخلفات
 Sort at the station|افرز عند نقطة التجميع
 Check the pool|بص على الميّه الراكدة
@@ -14,8 +14,8 @@ Get the planting kit|خد أدوات الزراعة
 Dig here|احفر في المكان المحدد
 Set the sapling|حط الشتلة
 Cover the roots|غطّي الجذور
-Fill at the clean tap|املأ من الحنفية النظيفة
-Water the sapling|اسقِ الشتلة
+Fill at the clean tap|املا من الحنفية النضيفة
+Water the sapling|اسقي الشتلة
 Return Home|ارجع البيت
 Go to bed|روح للسرير
 Visit your tree|اطمّن على شجرتك
@@ -26,15 +26,15 @@ Level 1 complete|خلّصت المستوى الأول
 Open door|افتح الباب
 Explore|استكشف
 Take kit|خد الأدوات
-Pick up|التقط
+Pick up|لمّ
 Sort|افرز
 Inspect|افحص
 Start pump|راقب المضخة
 Dig|احفر
 Plant|ازرع
 Cover|غطّي
-Fill|املأ
-Water|اسقِ
+Fill|املا
+Water|اسقي
 Return|ارجع
 Sleep|نام
 Look|بص
@@ -53,9 +53,9 @@ Trowel|مجرفة
 Sapling|شتلة
 Can|سقّاية
 Collect tools at the nursery|خد الأدوات من المشتل
-Gloves on|لبست القفازات
-Clean water   1 / 1|ميّه نظيفة ١ من ١
-Clean water   0 / 1|ميّه نظيفة ٠ من ١
+Gloves on|لبست الجوانتي
+Clean water   1 / 1|ميّه نضيفة ١ من ١
+Clean water   0 / 1|ميّه نضيفة ٠ من ١
 Paper collection|مركز تدوير الورق
 Burn the paper|حرق الورق
 Throw in the Nile|رميها في النيل
@@ -86,7 +86,7 @@ WEEK   3|الأسبوع التالت
 WEEK   4|الأسبوع الرابع
 WHAT IF?|إيه اللي ممكن يحصل؟
 DELIVERED|تم التسليم
-Gloves on  /  Pick up  /  Sort|البس القفازات • التقط • افرز
+Gloves on  /  Pick up  /  Sort|البس الجوانتي • لمّ • افرز
 With an adult  /  Closed tank|مع شخص كبير • خزان مغلق
 Reuse|استخدم من جديد
 Recycle|أعد التدوير
@@ -97,7 +97,7 @@ Mission 02 Completed|المهمة التانية اكتملت
 Level 2 unlocked|فتحت المستوى التاني
 Find the spot|حدّد المكان
 Place the sapling|حط الشتلة
-Water once|اسقِ مرة
+Water once|اسقي مرة
 Keep caring|واصل الرعاية
 Open the bag|افتح الشنطة
 Try again at the station|جرّب تاني عند نقطة التجميع
@@ -139,7 +139,7 @@ Watering can|سقّاية
 Free hands|إيد فاضية
 Collect safe litter|لمّ المخلّفات الآمنة
 Place the root ball|حطّ الجذور في الحفرة
-One clean dose|كمية واحدة من ميّه نظيفة
+One clean dose|كمية واحدة من ميّه نضيفة
 Dig and cover|احفر وغطّي
 Carry or harvest|شيل أو احصد
 Open inventory|افتح الشنطة
@@ -222,8 +222,8 @@ Watch the adult|راقب جدّو
 Sealed tank|الخزّان مقفول
 Plant the fig|ازرع التينة
 Cover roots|غطّي الجذور
-Fill at clean tap|املأ من الحنفية
-Water, then stop|اسقِ مرة واحدة
+Fill at clean tap|املا من الحنفية
+Water, then stop|اسقي مرة واحدة
 Moist soil|التربة رطبة
 Keep separate|افصل الأنواع
 Take two|خد اتنين
@@ -265,7 +265,7 @@ Misses|محاولات
 Bag|الشنطة
 Use the trowel|استخدم المجرفة
 Sow one bean|ازرع حبّة فول
-Fill the watering can|املأ السقّاية
+Fill the watering can|املا السقّاية
 Pick ripe beans|اقطف الفول الناضج
 Find paper desk|روح لشباك الورق
 Go to the lookout|روح للمطلّ
@@ -274,13 +274,13 @@ Find the bin|روح لصندوق الباقي
 Go to the corner|روح للناصية
 Find the phone|روح لنقطة الاتصال
 Bondok needs help|بندق محتاج مساعدة
-Gloves|قفازات
+Gloves|جوانتي
 Tank|خزّان
 Pump|مضخة
 Soil|تربة
 Roots|جذور
 Bean|حبّة فول
-Clean water|ميّه نظيفة
+Clean water|ميّه نضيفة
 Ripe bean|فول ناضج
 Basket|سلّة
 Cup|كوب
@@ -456,9 +456,9 @@ PLAY AGAIN|العب تاني
 Harvest first|احصد الأول
 Complete both missions|كمّل المهمّتين
 Water left|الميّه الباقية
-Fill up at the tap|املأ السقّاية من الحنفية
-Water the soil|اسقِ التربة
-Fill the can|املأ السقّاية
+Fill up at the tap|املا السقّاية من الحنفية
+Water the soil|اسقي التربة
+Fill the can|املا السقّاية
 Cover the bean|غطّي حبّة الفول
 Dig a hole|احفر حفرة
 Next day|اليوم اللي بعده
@@ -467,7 +467,7 @@ Use|استخدم
 Plant|ازرع
 Cover|غطّي
 Dig|احفر
-Fill|املأ
+Fill|املا
 Leave round|سيب الجولة
 Home|البيت
 Seconds|ثواني
@@ -495,10 +495,10 @@ market=['اخرج من بوابة الجنينة','روح لبسطة الفاك�
 
 hints=dict(line.split("|") for line in """action_cover|غطّي
 action_dig|احفر
-action_fill|املأ
+action_fill|املا
 action_harvest|احصد
 action_sow|ازرع
-action_water|اسقِ
+action_water|اسقي
 already_wet|التربة رطبة، ادّي الزرعة وقت
 arabic|عربي
 back_ui|رجوع
@@ -518,7 +518,7 @@ cover_hint|غطّي الحبّة بالجاروف
 covered|متغطّية
 dig_first|احفر حفرة صغيرة الأول
 duel|تحدّي
-empty|السقّاية فاضية، املأها من الحنفية
+empty|السقّاية فاضية، املاها من الحنفية
 equip_tool|امسك الأداة
 filled|السقّاية اتمَلَت، ارجع للحوض
 free_garden|الجنينة الحرّة
@@ -560,7 +560,7 @@ title|زرعة
 trowel|جاروف
 use|استخدم
 wait|اضغط على اليوم اللي بعده وشوفها بتكبر
-water_hint|املأ السقّاية من الحنفية واسقِ التربة
+water_hint|املا السقّاية من الحنفية واسقي التربة
 wet|رطبة
 win1|اللاعب الأول كسب
 win2|اللاعب التاني كسب

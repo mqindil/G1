@@ -178,7 +178,7 @@
     },
     {
       "key": "Get cleaning tools",
-      "value": "Get cleaning tools"
+      "value": "Get the gloves and grabber"
     },
     {
       "key": "Collect litter",
@@ -194,7 +194,7 @@
     },
     {
       "key": "Watch Grandpa",
-      "value": "Watch Grandpa"
+      "value": "Stay back and watch Grandpa"
     },
     {
       "key": "Get the planting kit",
@@ -718,7 +718,7 @@
     },
     {
       "key": "Clean ground",
-      "value": "Clean ground"
+      "value": "The ground is clean"
     },
     {
       "key": "Clean water",
@@ -762,7 +762,7 @@
     },
     {
       "key": "Fill at clean tap",
-      "value": "Fill at clean tap"
+      "value": "Fill at the clean tap"
     },
     {
       "key": "Gloves",
@@ -894,7 +894,7 @@
     },
     {
       "key": "Watch the adult",
-      "value": "Watch the adult"
+      "value": "Watch Grandpa from a safe distance"
     },
     {
       "key": "Water once",
@@ -1071,6 +1071,178 @@
     {
       "key": "Year6",
       "value": "Grade 6"
+    },
+    {
+      "key": "FenceLetter",
+      "value": "Look, Hamza! An empty envelope on the fence!"
+    },
+    {
+      "key": "ChooseGrabber",
+      "value": "Take out the grabber"
+    },
+    {
+      "key": "ClearDrain",
+      "value": "Pick up litter with the grabber"
+    },
+    {
+      "key": "SortFind",
+      "value": "Choose the right bin"
+    },
+    {
+      "key": "CheckLeak",
+      "value": "Find the leak"
+    },
+    {
+      "key": "ChooseSpade",
+      "value": "Take out the trowel"
+    },
+    {
+      "key": "MakeHole",
+      "value": "Dig a hole for the fig tree"
+    },
+    {
+      "key": "ChooseFig",
+      "value": "Choose the fig sapling"
+    },
+    {
+      "key": "PlantFig",
+      "value": "Lower the roots into the hole"
+    },
+    {
+      "key": "HideRoots",
+      "value": "Cover the roots with soil"
+    },
+    {
+      "key": "ChooseCan",
+      "value": "Take out the watering can"
+    },
+    {
+      "key": "WaterFig",
+      "value": "Water the sapling gently"
+    },
+    {
+      "key": "FirstSprout",
+      "value": "First Sprout"
+    },
+    {
+      "key": "FenceTitle",
+      "value": "The empty envelope"
+    },
+    {
+      "key": "LeakAlert",
+      "value": "The hose leaks and the drain is blocked. What can we do?"
+    },
+    {
+      "key": "WaterBlocked",
+      "value": "Water will block the gate. Who can help?"
+    },
+    {
+      "key": "LeaveWater",
+      "value": "Leave it"
+    },
+    {
+      "key": "CallGedo",
+      "value": "Call Grandpa"
+    },
+    {
+      "key": "SaeedName",
+      "value": "Uncle Saeed"
+    },
+    {
+      "key": "SaeedChallenge",
+      "value": "This corner’s been asleep for years. Can you wake it up?"
+    },
+    {
+      "key": "OmarPromise",
+      "value": "Just watch, Uncle Saeed! It’ll be the best spot on the street!"
+    },
+    {
+      "key": "Loosen",
+      "value": "Loosen the soil"
+    },
+    {
+      "key": "NextPlantStep",
+      "value": "Which planting step comes next?"
+    },
+    {
+      "key": "TryOrder",
+      "value": "Try again. Look for the highlighted step."
+    },
+    {
+      "key": "BeansRow",
+      "value": "Sow fava beans"
+    },
+    {
+      "key": "RocketRow",
+      "value": "Sow rocket"
+    },
+    {
+      "key": "DryBed",
+      "value": "The soil is dry. Start with a little water."
+    },
+    {
+      "key": "AddWater",
+      "value": "The soil needs a little more water."
+    },
+    {
+      "key": "MoistBed",
+      "value": "The soil is moist enough. Stop here."
+    },
+    {
+      "key": "DrainBed",
+      "value": "Too wet! Let the extra water drain away."
+    },
+    {
+      "key": "PourLittle",
+      "value": "Water a little"
+    },
+    {
+      "key": "StopPouring",
+      "value": "Stop"
+    },
+    {
+      "key": "LetDrain",
+      "value": "Drain the excess"
+    },
+    {
+      "key": "HamzaReply",
+      "value": "It says “Waiting for the new neighbor.” Let’s go downstairs!"
+    },
+    {
+      "key": "GreenKeyStamp",
+      "value": "Green Key"
+    },
+    {
+      "key": "SeedChoice",
+      "value": "Which seeds shall we sow first?"
+    },
+    {
+      "key": "WeeksTogether",
+      "value": "Weeks of water, sun and patience went by, and the corner started smiling back."
+    },
+    {
+      "key": "DayOneDone",
+      "value": "Day 1 complete"
+    },
+    {
+      "key": "AfterGarden",
+      "value": "Next stop: collection point"
+    },
+    {
+      "key": "GardenReady",
+      "value": "Our garden is growing!"
+    },
+    {
+      "key": "DrainClear",
+      "value": "The drain is clear!"
+    },
+    {
+      "key": "KeyEarned",
+      "value": "You earned the Green Key stamp"
+    },
+    {
+      "key": "GardenPoints",
+      "value": "+50   /   Both rows have grown"
     }
   ]
 }

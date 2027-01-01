@@ -1,0 +1,25 @@
+name: MS-04 Linux inspection of archived MS-03 package
+on:
+  push:
+    branches: [feature/zar3a-ms04]
+    paths: ['.github/workflows/zar3a-signer-check.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: ci/android
+      - name: Read existing MS-03 sample from run 52918361729
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/mqindil/G1/actions/artifacts/18310384658/zip > "$RUNNER_TEMP/archive.zip"
+          unzip -p "$RUNNER_TEMP/archive.zip" 'Zar3a-2083aa95dc26.apk' > "$RUNNER_TEMP/MS03.apk"
+      - name: Exercise certificate extraction and compatibility warnings
+        run: bash ci/android/test-inspection.sh "$RUNNER_TEMP/MS03.apk"

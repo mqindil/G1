@@ -190,6 +190,22 @@ namespace GrowingStreet
 
         static readonly Vector3 GardenSpawn=new(0,.05f,2.08f);
         static readonly Vector3 MarketSpawn=new(0,.05f,-3.32f);
+        // Preserve the v1 collection checkpoint. It belongs to the next
+        // activity, so its empty delivery counter is not Day 1 progress.
+        bool DayOneDone=>story!=null && story.drainLesson && Step==TaskId.Collection;
+        static Vector3 GardenExit=>new(.31f,.055f,2.66f);
+        void ReturnFromWeeks()
+        {
+            body.enabled=false;
+            hero.SetPositionAndRotation(GardenExit,Quaternion.Euler(0,22,0));
+            body.enabled=true;
+            desiredYaw=yaw=22;
+            desiredPitch=pitch=15;
+            hamza.ResetSteps();
+            ResetBoom();
+            Physics.SyncTransforms();
+            RouteToGoal(true);
+        }
         float StoryYaw=>Step is TaskId.Door or TaskId.Visit?180:0;
         Vector3 StorySpawn=>Step switch
         {
@@ -219,6 +235,7 @@ namespace GrowingStreet
             Equip(selected.HasValue && CanEquip(selected.Value) ? selected.Value :
                 Step is TaskId.Pickup or TaskId.Sort ? Tool.Grabber : Tool.Hand);
             SyncStory();
+            if(DayOneDone) ReturnFromWeeks();
             RouteToGoal(true);
             if(story.pendingReview!=0) StartCoroutine(DecisionRun(ResumeReview()));
             else if(Guide==3) OpenInventory();

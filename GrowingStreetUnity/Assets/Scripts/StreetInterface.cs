@@ -130,6 +130,25 @@ namespace GrowingStreet
                 }
             }
             if(string.IsNullOrEmpty(english)) return;
+            if(english is "AfterGarden" or "DayOneDone")
+            {
+                DrawCopy(box,Local(english),size,color,display,align);
+                return;
+            }
+            // The fallback HUD and the TMP lesson must speak the same line.
+            // Keep the historical English lookup keys for saves and replays.
+            string dayCopy=english switch
+            {
+                "Clean water   1 / 1"=>"Clean water 1/1",
+                "Clean water   0 / 1"=>"Clean water 0/1",
+                "Clean water" or "Gloves" or "One clean dose"=>english,
+                _=>onMission && VoiceFor(english)!=null?english:null
+            };
+            if(dayCopy!=null)
+            {
+                DrawCopy(box,Local(dayCopy),size,color,display,align);
+                return;
+            }
             if(english=="X") english="×";
             if(arabic)
             {
@@ -313,7 +332,7 @@ namespace GrowingStreet
             buttons.Clear();
             if (lastMode != mode) { entered=Time.unscaledTime; lastMode=mode; }
             Rect r = Layout;
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
             if(diagnosticOpen && mode==ScreenMode.Pause && inspect==Inspection.Off)
             {
                 Diagnostics(r);

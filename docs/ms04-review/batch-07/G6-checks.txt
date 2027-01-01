@@ -1,0 +1,26 @@
+candidate short CS-1 at (-8.180, 2.947, -7.947) frame=12 t=5.09
+candidate sliding Hamza at (-8.180, 2.947, -7.947) frame=12 t=5.09
+candidate objective blocked by Cedar at (-5.040, 1.497, -7.313) frame=174 t=14.73
+candidate objective blocked by Standing water at (-0.423, 0.720, 4.482) frame=583 t=43.37
+candidate objective blocked by Standing water at (-0.418, 0.720, 3.684) frame=643 t=48.57
+candidate objective blocked by Standing water at (-0.644, 0.720, 3.808) frame=793 t=62.52
+candidate objective blocked by Standing water at (-0.336, 0.720, 3.753) frame=817 t=64.92
+candidate sliding Grandpa at (-1.494, 0.024, 2.591) frame=877 t=69.62
+candidate mesh Grandpa in Trolley at (-3.616, 0.184, 1.726) frame=1051 t=89.32
+candidate mesh Grandpa in Trolley at (-3.085, 0.173, 2.008) frame=1059 t=90.25
+candidate mesh Grandpa in Trolley at (-1.777, 0.182, 1.726) frame=1079 t=92.55
+done G6-Stamp frame=1181 t=102.75
+done G6-AtPlantKit frame=1579 t=121.30
+done G6-Water frame=2272 t=177.15
+done G6-Pour frame=2287 t=178.23
+candidate mesh Hamza in Single bed at (-8.952, 3.476, -7.567) frame=2591 t=201.43
+done G6-Rocket frame=2885 t=221.02
+done G6-Fava frame=2916 t=222.28
+done G6-Bloom frame=2986 t=226.51
+done G6-Pods frame=3013 t=228.28
+done G6-DayEnd frame=3034 t=230.08
+done G6-Complete frame=3061 t=232.95
+watch camera=0 occlusion=5 penetration=4 stuck=0 fall=0 pose=2 sceneVoice=1 frame=3061 t=232.95
+PASS connected G6-C01-C02 saved five items, Green Key, planted and watered through weeks frame=3061 t=232.95
+done G6-Reopen frame=24 t=5.77
+PASS cold restart grade 6 frame=24 t=5.77

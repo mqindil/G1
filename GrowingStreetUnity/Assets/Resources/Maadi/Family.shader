@@ -3,7 +3,10 @@ Shader "GrowingStreet/Family"
     Properties
     {
         _Cloth ("Tailoring", 2D) = "white" {}
-        _Expression ("Expression offset", Vector) = (0,0,0,0)
+        _Smile ("Smile portraits", 2D) = "white" {}
+        _ReviewStill ("Hold eyes", Float) = 0
+        _EyeCentre ("Lid height", Float) = .665
+        _Expression ("Smile surprise worry speech", Vector) = (0,0,0,0)
         _Faces ("Portraits", 2D) = "white" {}
     }
     SubShader
@@ -16,6 +19,8 @@ Shader "GrowingStreet/Family"
             float4 _Cloth_ST;
             float4 _Faces_ST;
             float4 _Expression;
+            float _ReviewStill;
+            float _EyeCentre;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -33,6 +38,7 @@ Shader "GrowingStreet/Family"
             #include "SliceLighting.hlsl"
 
             TEXTURE2D(_Cloth); SAMPLER(sampler_Cloth);
+            TEXTURE2D(_Smile);
             TEXTURE2D(_Faces); SAMPLER(sampler_Faces);
             struct Vertex
             {
@@ -68,25 +74,48 @@ Shader "GrowingStreet/Family"
             // Portraits have a two-by-two layout. Keep lids and glances inside each eye.
             half3 Portrait(Varying i)
             {
-                float2 uv=i.uv.xy+_Expression.xy;
+                float2 uv=i.uv.xy;
                 float2 local=frac(uv*2);
                 float2 tile=floor(uv*2);
                 float blinkOffset=dot(tile,float2(1.37,2.13))+dot(TransformObjectToWorld(float3(0,0,0)).xz,float2(.013,.017));
                 float t=_Time.y+blinkOffset;
                 float cycle=frac(t/(3.63+tile.x*.56+tile.y*.29));
-                half blink=1-smoothstep(.006,.029,abs(cycle-.5));
-                float2 q=float2(abs(local.x-.5)-.236,local.y-lerp(.721,.698,tile.y));
-                // Follow the illustrated eye aperture. Keep the corners of the
-                // sclera hidden at full closure, with the brow outside the mask.
-                half eye=1-smoothstep(.85,1.14,length(q*float2(6.25,9.7)));
+                // Review values 1..2 freeze the same eyelid sweep used in play.
+                half blink=_ReviewStill>0?saturate(_ReviewStill-1):
+                    1-smoothstep(.006,.029,abs(cycle-.5));
+                float2 q=float2(abs(local.x-.5)-.234,local.y-_EyeCentre);
+                half eye=1-smoothstep(.86,1.12,length(q*float2(4.75,7.1)));
+                float2 mouth=local-float2(.5,.272);
+                float brow=smoothstep(_EyeCentre+.075,_EyeCentre+.15,local.y)*(1-smoothstep(.947,.997,local.y));
+                float lift=(_Expression.y*.03+_Expression.z*(.078-.285*abs(mouth.x)))*brow;
+                float frown=_Expression.z*.064*smoothstep(.05,.22,abs(mouth.x))*
+                    (1-smoothstep(.064,.18,abs(mouth.y)));
+                // Lift the lid in surprise. Contract the mouth into a rounded O.
+                uv.y+=.5*(frown-lift-q.y*eye*_Expression.y*.091);
+                uv.x+=.17*mouth.x*_Expression.y*(1-smoothstep(.035,.12,abs(mouth.y)));
+                uv=clamp(uv,.5*tile+.003,.5*tile+.497);
                 // Brief gaze changes with stable fixations between them.
                 half glance=smoothstep(.38,.46,cycle)-smoothstep(.67,.74,cycle);
                 uv.x+=eye*(.0036*glance-.0018);
                 half3 skin=SAMPLE_TEXTURE2D(_Faces,sampler_Faces,uv).rgb;
+                half3 grin=SAMPLE_TEXTURE2D(_Smile,sampler_Faces,uv).rgb;
+                skin=lerp(skin,grin,smoothstep(.16,.85,_Expression.x));
+                float gap=max(_Expression.w,1.12*_Expression.y);
+                float2 aperture=float2(mouth.x/(.125+.022*_Expression.w-.036*_Expression.y),
+                    (mouth.y-.002)/(.010+.052*gap));
+                half inner=(1-smoothstep(.76,1,dot(aperture,aperture)))*smoothstep(.06,.32,gap)*(1-.55*_Expression.x);
+                skin=lerp(skin,lerp(half3(.16,.029,.03),half3(.67,.21,.15),smoothstep(.02,.8,-aperture.y)),inner);
                 // Soft bounce off the ground, with a dark lash line as the lids meet.
                 half3 baseTone=i.color.rgb;
-                half lid=1-smoothstep(.006,.014,abs(q.y+.012-1.03*q.x*q.x));
-                skin=lerp(skin,baseTone*(.97h-.64h*lid),blink*eye);
+                half lid=1-smoothstep(.006,.014,abs(q.y+.026-1.03*q.x*q.x));
+                float crease=q.y+.012-1.03*q.x*q.x;
+                float upper=lerp(.156,-.014,blink);
+                float lower=lerp(-.15,-.014,blink*blink);
+                half cover=max(smoothstep(upper-.01,upper+.004,crease),
+                    1-smoothstep(lower-.004,lower+.01,crease));
+                half lidEdge=1-smoothstep(.004,.012,abs(crease-upper));
+                half3 closed=baseTone*half3(1.14,.99,.89)*(.98h-.54h*max(lid*smoothstep(.86,1,blink),lidEdge));
+                skin=lerp(skin,closed,eye*smoothstep(0,.22,blink)*saturate(cover+lidEdge));
                 return lerp(baseTone,lerp(skin,baseTone,.09h),i.color.a);
             }
             float4 _StreetSight;
@@ -124,6 +153,22 @@ Shader "GrowingStreet/Family"
                 #endif
                 if(_SliceMode>.5 && InSlice(i.world)>.5)
                     lighting*=.72h+.37h*BakedSlice(i.world);
+                if(i.uv.z>1.5)
+                {
+                    // Small nose bridge and cheek relief in painted face space.
+                    float2 f=frac(i.uv.xy*2)-float2(.5,.484);
+                    half2 cheek=half2((abs(f.x)-.27)*6,(f.y-.023)*7);
+                    half2 tip=f*float2(13,10);
+                    half2 slope=cheek*half2(sign(f.x),1)*saturate(1-dot(cheek,cheek))*.28h
+                                +tip*saturate(1-dot(tip,tip))*.62h;
+                    half3 V=GetWorldSpaceNormalizeViewDir(i.world);
+                    half3 up=half3(0,1,0);
+                    half3 refined=normalize(normal+cross(normal,up)*slope.x+up*slope.y);
+                    half key=saturate(dot(refined,sun.direction)*.55h+.5h);
+                    half3 bounce=(half3(1,.82,.71)*.28h+sun.color*(.42h+.33h*key))*(1-.77h*_StreetNight);
+                    lighting=lerp(lighting,lighting*.55h+bounce*.53h,i.color.a);
+                    color+=half3(1,.77,.54)*.044h*pow(saturate(dot(refined,normalize(sun.direction+V))),18)*i.color.a;
+                }
                 color*=lighting;
                 return half4(MixFog(color,i.fog),1);
             }

@@ -27,7 +27,7 @@ namespace GrowingStreet
         bool capturePending;
         float previousDelta;
 
-#if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
+#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
         // Real play only. No fixed inspection clock, cloud upload or player identifiers.
         sealed class PhoneFrames
         {
@@ -76,7 +76,9 @@ namespace GrowingStreet
         {
             if(inspect!=Inspection.Off) return;
             if(phoneEvents.Count>=32) phoneEvents.Dequeue();
-            phoneEvents.Enqueue($"{Time.realtimeSinceStartup:F3} {phase} id={id} buttons={buttons.Count} ready={(StillReady(0)?1:0)}{(StillReady(1)?1:0)}");
+            string entry=$"{Time.realtimeSinceStartup:F3} {phase} id={id} buttons={buttons.Count} ready={(StillReady(0)?1:0)}{(StillReady(1)?1:0)}";
+            phoneEvents.Enqueue(entry);
+            LogSample(entry);
         }
 
         void CopyPhoneReport()

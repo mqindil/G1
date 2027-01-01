@@ -13,7 +13,12 @@ namespace GrowingStreet
     [Serializable]
     sealed class Restoration
     {
+        // Keep all six material slots for v1 saves. In the new route only
+        // five are loose litter. The adult deals with the blocked grate.
         public const int Count = 6;
+        public bool drainLesson;
+        public int LitterCount=>drainLesson?5:Count;
+        public bool GreenKey=>drainLesson && task>=TaskId.PlantKit;
         public int version = 1, sorted, carried = -1, delivered, choice = -1;
         public TaskId task;
         public int guide;
@@ -73,7 +78,7 @@ namespace GrowingStreet
         {
             get { int n=0; for(int mask=sorted;mask>0;mask>>=1) n+=mask&1; return n; }
         }
-        public bool Available(int item) => item>=0 && item<Count && item!=carried && (sorted & (1<<item))==0;
+        public bool Available(int item) => item>=0 && item<LitterCount && item!=carried && (sorted & (1<<item))==0;
         public bool InBin(int item) => (sorted & (1<<item))!=0 && item%3>=delivered;
         // Material order: paper, bottle, film, tank. The options swap sides.
         // Both water decisions reuse one imaginary prop. The bottle route
@@ -85,7 +90,7 @@ namespace GrowingStreet
 
         public bool Valid()
         {
-            if(guide<0 || guide>11 || version!=1 || task<TaskId.Door || task>TaskId.Done || sorted<0 || sorted>=1<<Count ||
+            if(guide<0 || guide>11 || version!=1 || task<TaskId.Door || task>TaskId.Done || sorted<0 || sorted>=1<<LitterCount ||
                 delivered<0 || delivered>4 || Complete!=(delivered==4)) return false;
             if(waterPlan<0 || waterPlan>3 || task!=TaskId.Pump && waterPlan!=0 ||
                 seen<0 || seen>15 || pendingReview<0 || pendingReview>5) return false;
@@ -93,8 +98,8 @@ namespace GrowingStreet
                 (task!=TaskId.Choose && !Complete) || pendingReview!=delivered)) return false;
             if(guide>0 && (guide<=7 && task!=TaskId.Door || guide>=8 && guide<=10 && task!=TaskId.Garden)) return false;
             if(!Complete && (harvestedLater || packedLater)) return false;
-            if(task<TaskId.Pickup && sorted!=0 || (task>TaskId.Sort)!=(Deposits==Count)) return false;
-            if(task==TaskId.Sort ? carried<0 || carried>=Count || (sorted & (1<<carried))!=0 : carried!=-1) return false;
+            if(task<TaskId.Pickup && sorted!=0 || (task>TaskId.Sort)!=(Deposits==LitterCount)) return false;
+            if(task==TaskId.Sort ? carried<0 || carried>=LitterCount || (sorted & (1<<carried))!=0 : carried!=-1) return false;
             if(task<TaskId.Choose && delivered!=0) return false;
             return task==TaskId.Travel ? choice==0 || choice==1 : choice==-1;
         }
@@ -118,7 +123,7 @@ namespace GrowingStreet
                     if(input!=carried%3) return false;
                     sorted|=1<<carried;
                     carried=-1;
-                    task=Deposits==Count?TaskId.Pool:TaskId.Pickup;
+                    task=Deposits==LitterCount?TaskId.Pool:TaskId.Pickup;
                     break;
                 case TaskId.Pump:
                     if(waterPlan==0 && (input==0 || input==1)) waterPlan=input+1;

@@ -1,6 +1,19 @@
+# Next steps
+
+**MS-04 · Batch 8 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [33db2be8](docs/ms04-review/batch-08/README.md). Review the new portraits and motion with the owner. A single free Android rebuild still requires approval. Keep GATE-04 open.
+
+[Unity gallery and measurements](docs/ms04-review/batch-08/README.md) · [دليل تجربة الموبايل](docs/ms04-review/batch-08/phone.md)
+
+---
+
+## Historical archive through Batch 6
+
+Earlier instructions, branch names, approvals and build links below describe their original dates. Use the current handover for decisions.
+
 # نقطة الاستكمال
 
-**زرعة · MS-03** اعتمد المالك المرحلة الثانية ودُمج طلب التغيير رقم ٢. راجع [الصور وقياسات الإضاءة واختبار الهاتف](docs/ms-03.md) على فرع `feature/zar3a-ms03`. يظل اعتماد الشكل والأداء مفتوحًا لحين مراجعة الصور الأربع وقياسات عشر دقائق على الهاتف. توقّف هنا.
+**زرعة · MS-04 · الدفعة السادسة** على فرع `feature/zar3a-ms04`. افتح [المراجعة من الموبايل](docs/ms04-review/batch-06/phone.md) أو [الصور والقياسات](docs/ms04-review/batch-06/README.md). المساران بالعربي والإنجليزي وصلوا لنقطة الحفظ بعد الزراعة. النسخة التشخيصية القديمة تسبق تعديلات اليوم الأول. راجع تقرير الموبايل والصوت قبل دمج [طلب التعديل رقم ٤](https://github.com/mqindil/G1/pull/4) أو إنهاء المرحلة. سيب النطق التلقائي والملفات المؤقتة زي ما هي لحين توفير التسجيلات.
 
 ## سجل سابق
 

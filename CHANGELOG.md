@@ -1,3 +1,18 @@
+# Change log
+
+**MS-04 · Batch 8 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [33db2be8](docs/ms04-review/batch-08/README.md). Review the new portraits and motion with the owner. A single free Android rebuild still requires approval. Keep GATE-04 open.
+
+[Unity gallery and measurements](docs/ms04-review/batch-08/README.md) · [دليل تجربة الموبايل](docs/ms04-review/batch-08/phone.md)
+
+Batch 8 revises age-specific faces and expressions, trolley clearance, bed movement and home sunset soil. The [signer test](docs/ms04-review/batch-08/signing.md) uses an existing APK. The active phone workflow is unchanged.
+
+---
+
+## Historical archive through Batch 6
+
+Earlier instructions, branch names, approvals and build links below describe their original dates. Use the current handover for decisions.
+
 # Change history
 
 **30 Dec · MS-02 + VP-01** Adapted the onboarding screens and live garden menu, moved the remaining interaction panels to uGUI and preserved the camera render wait on save recovery. Checked in URP assets, four Maadi lighting presets and the 30 FPS target. Fixed the character shader and collider access in source. [Evidence](docs/ms-02-vp-01.md).

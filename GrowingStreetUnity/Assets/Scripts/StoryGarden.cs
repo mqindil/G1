@@ -44,6 +44,93 @@ namespace GrowingStreet
             lens=fov;
         }
 
+        bool gateScene;
+        IEnumerator GateConversation()
+        {
+            // Keep the checkpoint actors on their routes. The three shot doubles
+            // share their skins and have independent pose bones.
+            var stage=Group(transform,"CS02 at the gate",new Vector3(0,.024f,StreetDetails.GateZ));
+            var vendor=Group(stage,"Saeed",new(-1.64f,0,-1.32f));
+            var brother=Group(stage,"Omar",new(-.39f,0,.94f));
+            var pupil=Group(stage,"Hamza",new(.4f,0,1.04f));
+            // The travelling vendor normally shares a mesh with the distant stall.
+            // Lock its full facial grid before borrowing it for the close camera.
+            vendorRig.ChooseDetail(seller.position,true);
+            var adult=new FamilyRig(vendor,StandIn(vendorRig,stage));
+            residents[0].ChooseDetail(neighbours[0].position,true);
+            var omar=new FamilyRig(brother,StandIn(residents[0],stage));
+            var boy=new FamilyRig(pupil,StandIn(hamza,stage));
+            if(boy.Skin.sharedMesh.blendShapeCount>4) boy.Skin.SetBlendShapeWeight(0,100);
+            gateScene=true;
+            void Look(Vector3 from,Vector3 to,float fov)=>Shot(stage.position+from,stage.position+to,fov);
+            void Listen(float t)
+            {
+                brother.rotation=Quaternion.LookRotation(vendor.position-brother.position);
+                pupil.rotation=Quaternion.LookRotation(vendor.position-pupil.position);
+                omar.Idle(t,0);
+                boy.Idle(t,1);
+                omar.Head.localRotation=Quaternion.Euler(-13,0,0);
+                boy.Head.localRotation=Quaternion.Euler(-7,0,2);
+            }
+            try
+            {
+                for(float t=0;t<3;t+=Time.deltaTime)
+                {
+                    float u=Ease(t,0,2.61f);
+                    Vector3 last=vendor.position;
+                    vendor.localPosition=new(Mathf.Lerp(-1.64f,.06f,u),0,-1.32f);
+                    vendor.localRotation=Quaternion.Euler(0,90-93*Ease(t,1.89f,2.78f),0);
+                    adult.Travel(vendor.position-last,0,levelPatio:true);
+                    Listen(t);
+                    Look(new(-.8f,1.57f,3.51f),new(-.15f,.8f,0),42);
+                    yield return null;
+                }
+                foreach(var panel in new[]{DayPanel.Saeed,DayPanel.Omar})
+                {
+                    bool reply=panel==DayPanel.Omar;
+                    // The reverse angle starts in front of Saeed. His full-detail
+                    // double still intersects the shadow cascades behind the lens.
+                    // Keep the shared face intact and cull just this shot's renderer.
+                    adult.Skin.forceRenderingOff=reply;
+                    var line=DayPrompt(panel);
+                    for(float t=0;line.MoveNext();t+=Time.deltaTime)
+                    {
+                        // Hold the final pose until Next so each child can read or replay.
+                        float u=reduceMotion?1:Ease(t,0,5.5f);
+                        float wave=Ease(t,.3f,1.2f)*(1-Ease(t,3.6f,5));
+                        adult.Idle(t,.8f);
+                        Listen(t+3);
+                        float syllable=reduceMotion?0:Mathf.Clamp01(.45f+.4f*Mathf.Sin(t*16)+.31f*Mathf.Sin(t*27))*
+                            (1-Ease(t,2.8f,3.5f));
+                        adult.Emote(reply?.42f:.19f+.69f*Ease(t,2.5f,4.2f),reply?0:wave*.56f,reply?0:.22f,reply?0:syllable);
+                        omar.Emote(reply?.94f:.36f,reply?.18f:wave*.7f,0,reply?syllable:0);
+                        boy.Emote(reply?.9f:.15f,reply?.12f:.26f,reply?0:.44f,0);
+                        adult.Head.localRotation=Quaternion.Euler(11,reply?-6:4,reply?1:-4*wave);
+                        if(reply)
+                        {
+                            omar.LeftArm.localRotation=Quaternion.Euler(-55*wave,0,-19*wave);
+                            omar.Head.localRotation*=Quaternion.Euler(4*Mathf.Sin(5*t)*wave,0,3);
+                            boy.Head.localRotation=Quaternion.Euler(-2,27*wave,0);
+                            Look(new(.02f,1.28f,-1.01f+.12f*u),new(0,.74f,1),42);
+                        }
+                        else
+                        {
+                            adult.RightArm.localRotation=Quaternion.Euler(-39*wave,0,17*wave);
+                            Look(new(.19f,1.29f,.76f-.10f*u),new(.04f,1.10f,-1.32f),42);
+                        }
+                        yield return line.Current;
+                    }
+                }
+            }
+            finally
+            {
+                stage.gameObject.SetActive(false);
+                RestoreActors();
+                Destroy(stage.gameObject);
+                gateScene=storyCamera=false;
+            }
+        }
+
         IEnumerator GardenStory(TaskId step)
         {
             if(Needed!=Tool.Hand && Needed!=tool)
@@ -72,6 +159,11 @@ namespace GrowingStreet
                     mode=ScreenMode.Sorting;
                     break;
                 case TaskId.Pool:
+                    if(story.drainLesson)
+                    {
+                        Shot(Pool+new Vector3(1.36f,1.54f,-1.14f),Pool+Vector3.up*.05f,49);
+                        yield return DayPrompt(DayPanel.Drain);
+                    }
                     yield return PumpView(false);
                     Checkpoint(step);
                     OfferDecision();
@@ -88,8 +180,16 @@ namespace GrowingStreet
                     yield return VisitDestination();
                     break;
                 case TaskId.PlantKit:
+                    if(story.GreenKey)
+                    {
+                        yield return GateConversation();
+                    }
                     yield return TakeAtDesk();
                     yield return Demonstrate(TaskId.PlantKit);
+                    if(story.drainLesson)
+                    {
+                        yield return DayPrompt(DayPanel.Order);
+                    }
                     Checkpoint(step);
                     break;
                 case TaskId.Dig:
@@ -237,7 +337,7 @@ namespace GrowingStreet
                 item.SetPositionAndRotation(Vector3.Lerp(p,to,f)+Vector3.up*(.48f*Mathf.Sin(Mathf.PI*f)),Quaternion.Slerp(q,Quaternion.identity,f));
                 yield return null;
             }
-            if(story.Deposits==5) Equip(Tool.Hand);
+            if(story.Deposits==story.LitterCount-1) Equip(Tool.Hand);
             Checkpoint(TaskId.Sort,bin);
             Celebrate();
             busy=false;
@@ -251,6 +351,7 @@ namespace GrowingStreet
             {
                 if(!run) Shot(Pool+new Vector3(2.13f,2.48f,-2.47f+t*.69f),Pool+new Vector3(0,.41f,-.32f),58);
                 if(!run) caretaker.Idle(Time.time,1);
+                if(!run) caretaker.Emote(.19f,0,.35f,0);
                 if(run)
                 {
                     DeployHose(Ease(t,.01f,.19f)*(1-Ease(t,.93f,1)));
@@ -258,6 +359,7 @@ namespace GrowingStreet
                     var adult=residents[2];
                     float reach=Ease(t,.02f,.19f)*(1-Ease(t,.76f,.98f));
                     adult.Crouch(reach);
+                    adult.Emote(.87f*Ease(t,.65f,.91f),0,reach*.35f,0);
                     adult.Chest.localRotation=Quaternion.Euler(40*reach,0,0);
                     adult.Grip(Vector3.Lerp(neighbours[2].TransformPoint(new(.24f,.74f,.16f)),
                         SwitchPoint,reach),neighbours[2].rotation);

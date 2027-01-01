@@ -1,3 +1,19 @@
+# Open issues
+
+**MS-04 · Batch 8 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [33db2be8](docs/ms04-review/batch-08/README.md). Review the new portraits and motion with the owner. A single free Android rebuild still requires approval. Keep GATE-04 open.
+
+- Get the owner's visual review of the new portraits and the single sunset garden study. Gedo’s moustache still has angular edges. Check how well his worry expression reads and compare Omar’s surprised eyes to the reference. Softer tree-canopy edges are optional future polish.
+- [CI candidates and locations](docs/ms04-review/batch-08/README.md) include 3 Hamza movement flags during the bed transfer and 9 objective sightline hits across both routes. No Gedo sliding, opening or penetration flags recurred. Recheck the trolley, bed, opening and objective visibility on device. Both end states survived a cold restart.
+- See [installation status](docs/ms04-review/batch-08/phone.md) before any phone test. Preserve the existing application and its data. Test temporary profile isolation, ZIP sharing, safe areas, thermals and frame pacing on device.
+- Mesh sampling and voice checks are estimates. Exact TTS timing and dedicated VRAM may be unavailable. Future V4 films cannot be replayed until implemented. Human audio is pending.
+
+---
+
+## Historical archive through Batch 6
+
+Earlier instructions, branch names, approvals and build links below describe their original dates. Use the current handover for decisions.
+
 # Issues and limitations
 
 **30 Dec · MS-02 + VP-01** The warm paper backgrounds exceed the automated upper luminance limit. [Per-frame assessments](docs/ms-02-review.md) cover all 27 warnings. Arabic captions now use TMP. Historical PNGs are retained pending sign-off. Device touch, speech availability, frame pacing, physical safe areas and recovery still need Android verification.

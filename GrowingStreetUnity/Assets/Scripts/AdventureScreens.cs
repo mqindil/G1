@@ -29,7 +29,10 @@ namespace GrowingStreet
             finishedStages = Mathf.Clamp(PlayerPrefs.GetInt(CompletedKey, legacy), 0, 3);
             routeVisible=PlayerPrefs.GetInt("street.gps",1)!=0;
             if(!PlayerPrefs.HasKey(StoryKey) && !PlayerPrefs.HasKey(StoryKey+".previous") && finishedStages==0 && legacy==0)
+            {
                 story.guide=1;
+                story.drainLesson=true;
+            }
             if(story.ReadyForNextLevel) finishedStages=Mathf.Max(1,finishedStages);
             LoadProfile();
             Home();

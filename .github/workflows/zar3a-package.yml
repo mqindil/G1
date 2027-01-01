@@ -1,0 +1,16 @@
+name: Verify archived visual reference
+on:
+  push:
+    branches: ['feature/zar3a-ms04']
+    paths: ['docs/visual-polish/zar3a_visual_polish_package.zip']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/visual-polish
+      - run: echo '2b5ecf753ea7c198ada67506c57016b31261cbe3ccef5d6eb0b5c3327528ff4b  docs/visual-polish/zar3a_visual_polish_package.zip' | sha256sum --check

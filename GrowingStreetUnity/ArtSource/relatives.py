@@ -30,12 +30,26 @@ class Relative(Pupil):
         n=self.n
         if self.teta:
             # Wrap around the face opening, sweeping into a soft knot below the chin.
-            for r,col in [(0,'29595b'),(1,'428588'),(2,'7ab4a4'),(3,'efcf8c')]:
-                def shawl(j,u,a):
-                    t=pi*2*u
-                    rx,ry,z=[(.002,.002,-.142),(.091,.117,-.096),(.107,.145,-.017),(.097,.125,.047),(.085,.113,.061),(.076,.098,.063)][j+r]
-                    self.vertex(vec(rx*sin(t),.086+ry*cos(t),z+.019*cos(t)**2),HEAD,dye(col,.91+.09*cos(5*t)))
-                self.grid(3 if r==0 else 2,16 if self.far else 26,lambda j,u,a:shawl(j+(1 if r else 0),u,a),flip=True)
+            # Separate strips share their boundary positions but not their
+            # dye. Roll the shell through the bend before binding the edge.
+            bands=[
+                ('29595b',[(.002,.002,-.142),(.089,.114,-.096),(.102,.143,-.036),(.103,.145,-.017)]),
+                ('428588',[(.103,.145,-.017),(.102,.141,.006),(.098,.133,.034),(.094,.124,.047)]),
+                ('7ab4a4',[(.094,.124,.047),(.090,.119,.056),(.085,.112,.061)]),
+                ('efcf8c',[(.085,.112,.061),(.082,.108,.064),(.075,.099,.062),(.073,.097,.057)]),
+                # Turn the lining back inside the opening at the cheeks.
+                ('6b9690',[(.073,.097,.057),(.072,.096,.051),(.068,.093,.031)])]
+            for col,rings in bands:
+                def shawl(j,u,t):
+                    rx,ry,z=rings[j]
+                    # Leave clearance at ear height only on the outer fold.
+                    if -.036 <= z <= .006:
+                        rx+=.0038*sin(t)**12
+                    if col in ('efcf8c','6b9690') and rx<.077:
+                        z-=.010*sin(t)**4
+                    self.vertex(vec(rx*sin(t),.086+ry*cos(t),z+.019*cos(t)**2),
+                                HEAD,dye(col,.91+.09*cos(5*t)))
+                self.grid(len(rings),20 if self.far else 36,shawl,flip=True)
             for s in (-1,1):
                 self.oval(HEAD,'75645a',(.034*s,.155,.056),(.036,.016,.016),n,5,-s*.39)
             return
@@ -58,7 +72,7 @@ class Relative(Pupil):
             self.oval(HEAD,'baaca0',(0,.197,-.043),(.078,.032,.073),n,5)
             self.oval(HEAD,'938279',(0,.148,-.061),(.093,.075,.074),n,6)
             for s in [-1,1]:
-                self.oval(HEAD,'c9bbae',(.024*s,.052,.083),(.026,.009,.01),n,5,-.26*s)
+                self.oval(HEAD,'f6e8cf',(.025*s,.051,.084),(.032,.0135,.013),n,5,-.25*s)
                 self.oval(HEAD,'b6a598',(.078*s,.139,-.023),(.019,.051,.062),n,5,-.28*s)
                 if not self.far:
                     for k in range(4):

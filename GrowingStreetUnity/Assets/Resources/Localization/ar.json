@@ -174,11 +174,11 @@
     },
     {
       "key": "Go to the Garden",
-      "value": "روح الجنينة"
+      "value": "روح للجنينة"
     },
     {
       "key": "Get cleaning tools",
-      "value": "خد القفازات والملقاط"
+      "value": "خد الجوانتي والملقاط"
     },
     {
       "key": "Collect litter",
@@ -194,7 +194,7 @@
     },
     {
       "key": "Watch Grandpa",
-      "value": "راقب جدّك من بعيد"
+      "value": "خلّيك بعيد واتفرّج على جدو"
     },
     {
       "key": "Get the planting kit",
@@ -214,11 +214,11 @@
     },
     {
       "key": "Fill at the clean tap",
-      "value": "املأ من الحنفية النظيفة"
+      "value": "املا من الحنفية النضيفة"
     },
     {
       "key": "Water the sapling",
-      "value": "اسقِ الشتلة"
+      "value": "اسقي الشتلة"
     },
     {
       "key": "Return Home",
@@ -254,7 +254,7 @@
     },
     {
       "key": "Go to Grandpa",
-      "value": "روح لجدّو"
+      "value": "روح لجدو"
     },
     {
       "key": "Go to the river",
@@ -262,7 +262,7 @@
     },
     {
       "key": "Follow Grandpa",
-      "value": "امشي ورا جدّو"
+      "value": "امشي ورا جدو"
     },
     {
       "key": "Find paper desk",
@@ -362,7 +362,7 @@
     },
     {
       "key": "Meet Grandpa",
-      "value": "قابل جدّك"
+      "value": "قابل جدو"
     },
     {
       "key": "Point the arrow",
@@ -558,7 +558,7 @@
     },
     {
       "key": "Fill the watering can",
-      "value": "املأ الرشّاشة بالميّه"
+      "value": "املا الرشّاشة بالميّه"
     },
     {
       "key": "Pick ripe beans",
@@ -718,7 +718,7 @@
     },
     {
       "key": "Clean ground",
-      "value": "الأرض نضفت"
+      "value": "الأرض بقت نضيفة"
     },
     {
       "key": "Clean water",
@@ -762,7 +762,7 @@
     },
     {
       "key": "Fill at clean tap",
-      "value": "املأ من الحنفية النضيفة"
+      "value": "املا من الحنفية النضيفة"
     },
     {
       "key": "Gloves",
@@ -774,7 +774,7 @@
     },
     {
       "key": "Moist soil",
-      "value": "تربة رطبة"
+      "value": "التربة رطبة"
     },
     {
       "key": "Pack",
@@ -798,7 +798,7 @@
     },
     {
       "key": "Pick up",
-      "value": "لقّط بالملقاط"
+      "value": "لمّ بالملقاط"
     },
     {
       "key": "Plant a bean",
@@ -870,7 +870,7 @@
     },
     {
       "key": "Stay back",
-      "value": "خليك بعيد"
+      "value": "خلّيك بعيد"
     },
     {
       "key": "Take two",
@@ -894,11 +894,11 @@
     },
     {
       "key": "Watch the adult",
-      "value": "شوف جدو بيعمل إيه"
+      "value": "اتفرّج على جدو من بعيد"
     },
     {
       "key": "Water once",
-      "value": "اسقي مرّة"
+      "value": "اسقي مرّة واحدة"
     },
     {
       "key": "Water, then stop",
@@ -1071,6 +1071,178 @@
     {
       "key": "Year6",
       "value": "سادسة"
+    },
+    {
+      "key": "FenceLetter",
+      "value": "بصّ يا حمزة! فيه ظرف فاضي على السور!"
+    },
+    {
+      "key": "ChooseGrabber",
+      "value": "طلّع الملقاط من الشنطة"
+    },
+    {
+      "key": "ClearDrain",
+      "value": "لمّ المخلفات بالملقاط"
+    },
+    {
+      "key": "SortFind",
+      "value": "حطّها في السلة الصح"
+    },
+    {
+      "key": "CheckLeak",
+      "value": "شوف الميّه جاية منين"
+    },
+    {
+      "key": "ChooseSpade",
+      "value": "طلّع الجاروف من الشنطة"
+    },
+    {
+      "key": "MakeHole",
+      "value": "احفر حفرة لشتلة التين"
+    },
+    {
+      "key": "ChooseFig",
+      "value": "اختار شتلة التين"
+    },
+    {
+      "key": "PlantFig",
+      "value": "نزّل الجذور في الحفرة"
+    },
+    {
+      "key": "HideRoots",
+      "value": "غطّي الجذور بالتراب"
+    },
+    {
+      "key": "ChooseCan",
+      "value": "طلّع الرشّاشة من الشنطة"
+    },
+    {
+      "key": "WaterFig",
+      "value": "اسقي الشتلة بالراحة"
+    },
+    {
+      "key": "FirstSprout",
+      "value": "أول زرعة في الركن"
+    },
+    {
+      "key": "FenceTitle",
+      "value": "سر الظرف الفاضي"
+    },
+    {
+      "key": "LeakAlert",
+      "value": "الخرطوم بيسرّب والمصرف مسدود. نعمل إيه؟"
+    },
+    {
+      "key": "WaterBlocked",
+      "value": "الميّه هتتجمّع وتسدّ البوابة. مين يقدر يساعدنا؟"
+    },
+    {
+      "key": "LeaveWater",
+      "value": "نسيبها"
+    },
+    {
+      "key": "CallGedo",
+      "value": "ننادي جدو"
+    },
+    {
+      "key": "SaeedName",
+      "value": "عم سعيد"
+    },
+    {
+      "key": "SaeedChallenge",
+      "value": "الركن ده نايم بقاله سنين. هتلحقوا تصحّوه؟"
+    },
+    {
+      "key": "OmarPromise",
+      "value": "هتشوف يا عم سعيد! هنخلّيه أحلى حتة في الشارع!"
+    },
+    {
+      "key": "Loosen",
+      "value": "قلّب التربة"
+    },
+    {
+      "key": "NextPlantStep",
+      "value": "إيه الخطوة الجاية في الزراعة؟"
+    },
+    {
+      "key": "TryOrder",
+      "value": "جرّب تاني. بصّ على الخطوة الملوّنة"
+    },
+    {
+      "key": "BeansRow",
+      "value": "ازرع الفول"
+    },
+    {
+      "key": "RocketRow",
+      "value": "ازرع الجرجير"
+    },
+    {
+      "key": "DryBed",
+      "value": "التربة ناشفة. نبدأ بشويّة ميّه"
+    },
+    {
+      "key": "AddWater",
+      "value": "لسّه محتاجة شويّة ميّه"
+    },
+    {
+      "key": "MoistBed",
+      "value": "التربة رطبة كفاية. نوقّف هنا"
+    },
+    {
+      "key": "DrainBed",
+      "value": "الميّه زادت! خلّي الزيادة تتصفّى"
+    },
+    {
+      "key": "PourLittle",
+      "value": "اسقي شويّة"
+    },
+    {
+      "key": "StopPouring",
+      "value": "كفاية"
+    },
+    {
+      "key": "LetDrain",
+      "value": "صفّي الزيادة"
+    },
+    {
+      "key": "HamzaReply",
+      "value": "مكتوب عليه «في انتظار الجار الجديد». يلا ننزل نشوف!"
+    },
+    {
+      "key": "GreenKeyStamp",
+      "value": "المفتاح الأخضر"
+    },
+    {
+      "key": "SeedChoice",
+      "value": "نبدأ بأنهي بذور؟"
+    },
+    {
+      "key": "WeeksTogether",
+      "value": "عدّت أسابيع من الصبر والميّه والشمس، والركن بدأ يردّ الجميل."
+    },
+    {
+      "key": "DayOneDone",
+      "value": "خلّصنا اليوم الأول"
+    },
+    {
+      "key": "AfterGarden",
+      "value": "المحطة الجاية نقطة التجميع"
+    },
+    {
+      "key": "GardenReady",
+      "value": "جنينتنا كبرت!"
+    },
+    {
+      "key": "DrainClear",
+      "value": "المصرف اتفتح!"
+    },
+    {
+      "key": "KeyEarned",
+      "value": "خدت طابع المفتاح الأخضر"
+    },
+    {
+      "key": "GardenPoints",
+      "value": "+٥٠   /   الزرع كبر في الصفّين"
     }
   ]
 }

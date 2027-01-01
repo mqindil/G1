@@ -1,8 +1,21 @@
-# Zar3a / Our Growing Street · 30 Dec 2026
+# Project status
 
-**MS-03 / VP-03 · GATE-03 open** · [Art review, captures, APX-02 and phone instructions](docs/ms-03.md) · [PR 3](https://github.com/mqindil/G1/pull/3)
+**MS-04 · Batch 8 · 1 January 2027**
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [33db2be8](docs/ms04-review/batch-08/README.md). Review the new portraits and motion with the owner. A single free Android rebuild still requires approval. Keep GATE-04 open.
 
-The owner approved MS-02. [PR 2](https://github.com/mqindil/G1/pull/2) merged into `feature/zar3a-ms01` at `6547708`. Continue only the acceptance review on `feature/zar3a-ms03`. Wait for the four visual approvals and the ten-minute Android results before any later milestone.
+[Unity gallery and measurements](docs/ms04-review/batch-08/README.md) · [دليل تجربة الموبايل](docs/ms04-review/batch-08/phone.md)
+
+---
+
+## Historical archive through Batch 6
+
+Earlier instructions, branch names, approvals and build links below describe their original dates. Use the current handover for decisions.
+
+# Zar3a / Our Growing Street · 1 Jan 2027
+
+**MS-04 · batch 6 · open** · [Draft PR 4](https://github.com/mqindil/G1/pull/4) · [Unity comparisons](docs/ms04-review/batch-06/README.md) · [مراجعة بالمصري](docs/ms04-review/batch-06/phone.md)
+
+The working branch is `feature/zar3a-ms04` against `feature/zar3a-ms01`. Day 1 passed two connected Linux runs, including the post-C02 save. Review the phone report and voice playback before advancing. No additional Android package was built for this batch.
 
 ## Previous milestones
 
