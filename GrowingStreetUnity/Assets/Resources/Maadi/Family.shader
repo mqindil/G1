@@ -5,6 +5,7 @@ Shader "GrowingStreet/Family"
         _Cloth ("Tailoring", 2D) = "white" {}
         _Smile ("Smile portraits", 2D) = "white" {}
         _ReviewStill ("Hold eyes", Float) = 0
+        _EyeCentre ("Lid height", Float) = .665
         _Expression ("Smile surprise worry speech", Vector) = (0,0,0,0)
         _Faces ("Portraits", 2D) = "white" {}
     }
@@ -19,6 +20,7 @@ Shader "GrowingStreet/Family"
             float4 _Faces_ST;
             float4 _Expression;
             float _ReviewStill;
+            float _EyeCentre;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -78,32 +80,42 @@ Shader "GrowingStreet/Family"
                 float blinkOffset=dot(tile,float2(1.37,2.13))+dot(TransformObjectToWorld(float3(0,0,0)).xz,float2(.013,.017));
                 float t=_Time.y+blinkOffset;
                 float cycle=frac(t/(3.63+tile.x*.56+tile.y*.29));
-                half blink=(1-_ReviewStill)*(1-smoothstep(.006,.029,abs(cycle-.5)));
-                float2 q=float2(abs(local.x-.5)-.236,local.y-lerp(.683,.678,tile.y));
-                // Follow the illustrated eye aperture. Keep the corners of the
-                // sclera hidden at full closure, with the brow outside the mask.
-                half eye=1-smoothstep(.90,1.14,length(q*float2(5.18,7.3)));
+                // Review values 1..2 freeze the same eyelid sweep used in play.
+                half blink=_ReviewStill>0?saturate(_ReviewStill-1):
+                    1-smoothstep(.006,.029,abs(cycle-.5));
+                float2 q=float2(abs(local.x-.5)-.234,local.y-_EyeCentre);
+                half eye=1-smoothstep(.86,1.12,length(q*float2(4.75,7.1)));
                 float2 mouth=local-float2(.5,.272);
-                float brow=smoothstep(.78,.87,local.y)*(1-smoothstep(.945,1,local.y));
-                float lift=(_Expression.y*.048+_Expression.z*(.072-.245*abs(mouth.x)))*brow;
-                float frown=_Expression.z*.083*smoothstep(.06,.22,abs(mouth.x))*
-                    (1-smoothstep(.04,.15,abs(mouth.y)));
-                uv.y+=.5*(frown-lift);
+                float brow=smoothstep(_EyeCentre+.075,_EyeCentre+.15,local.y)*(1-smoothstep(.947,.997,local.y));
+                float lift=(_Expression.y*.062+_Expression.z*(.098-.353*abs(mouth.x)))*brow;
+                float frown=_Expression.z*.108*smoothstep(.025,.204,abs(mouth.x))*
+                    (1-smoothstep(.064,.18,abs(mouth.y)));
+                // Lift the lid in surprise. Contract the mouth into a rounded O.
+                uv.y+=.5*(frown-lift-q.y*eye*_Expression.y*.27);
+                uv.x+=.23*mouth.x*_Expression.y*(1-smoothstep(.08,.19,abs(mouth.y)));
+                uv=clamp(uv,.5*tile+.003,.5*tile+.497);
                 // Brief gaze changes with stable fixations between them.
                 half glance=smoothstep(.38,.46,cycle)-smoothstep(.67,.74,cycle);
                 uv.x+=eye*(.0036*glance-.0018);
                 half3 skin=SAMPLE_TEXTURE2D(_Faces,sampler_Faces,uv).rgb;
                 half3 grin=SAMPLE_TEXTURE2D(_Smile,sampler_Faces,uv).rgb;
                 skin=lerp(skin,grin,smoothstep(.16,.85,_Expression.x));
-                float gap=max(_Expression.w,.75*_Expression.y);
-                float2 aperture=float2(mouth.x/(.14+.036*_Expression.w-.045*_Expression.y),
-                    (mouth.y-.002)/(.012+.064*gap));
+                float gap=max(_Expression.w,1.12*_Expression.y);
+                float2 aperture=float2(mouth.x/(.14+.041*_Expression.w-.058*_Expression.y),
+                    (mouth.y-.002)/(.012+.075*gap));
                 half inner=(1-smoothstep(.76,1,dot(aperture,aperture)))*smoothstep(.06,.32,gap)*(1-.55*_Expression.x);
                 skin=lerp(skin,lerp(half3(.11,.018,.022),half3(.58,.13,.15),smoothstep(.2,.9,-aperture.y)),inner);
                 // Soft bounce off the ground, with a dark lash line as the lids meet.
                 half3 baseTone=i.color.rgb;
                 half lid=1-smoothstep(.006,.014,abs(q.y+.012-1.03*q.x*q.x));
-                skin=lerp(skin,baseTone*(.97h-.64h*lid),blink*eye);
+                float crease=q.y+.012-1.03*q.x*q.x;
+                float upper=lerp(.156,0,blink);
+                float lower=lerp(-.15,0,blink);
+                half cover=max(smoothstep(upper-.01,upper+.004,crease),
+                    1-smoothstep(lower-.004,lower+.01,crease));
+                half line=1-smoothstep(.004,.012,abs(crease-upper));
+                half3 closed=baseTone*half3(1.14,.99,.89)*(.98h-.54h*max(lid*blink,line));
+                skin=lerp(skin,closed,eye*smoothstep(0,.22,blink)*saturate(cover+line));
                 return lerp(baseTone,lerp(skin,baseTone,.09h),i.color.a);
             }
             float4 _StreetSight;

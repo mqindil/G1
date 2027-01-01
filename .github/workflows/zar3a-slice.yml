@@ -45,6 +45,8 @@ jobs:
             /GrowingStreetUnity/Assets/Resources/Maadi/Kin.png
             /GrowingStreetUnity/Assets/Resources/Maadi/Pupil.png
             /GrowingStreetUnity/Assets/Resources/Maadi/Faces.jpg
+            /GrowingStreetUnity/Assets/Resources/Maadi/Grandpa.bytes
+            /GrowingStreetUnity/Assets/Resources/Maadi/GrandpaFar.bytes
       - name: Fetch the approved branch's canopy for a matched comparison
         if: github.ref == 'refs/heads/feature/zar3a-ms03'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

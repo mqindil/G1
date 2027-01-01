@@ -72,7 +72,7 @@ class Relative(Pupil):
             self.oval(HEAD,'baaca0',(0,.197,-.043),(.078,.032,.073),n,5)
             self.oval(HEAD,'938279',(0,.148,-.061),(.093,.075,.074),n,6)
             for s in [-1,1]:
-                self.oval(HEAD,'c9bbae',(.024*s,.052,.083),(.026,.009,.01),n,5,-.26*s)
+                self.oval(HEAD,'f6e8cf',(.025*s,.051,.084),(.032,.0135,.013),n,5,-.25*s)
                 self.oval(HEAD,'b6a598',(.078*s,.139,-.023),(.019,.051,.062),n,5,-.28*s)
                 if not self.far:
                     for k in range(4):

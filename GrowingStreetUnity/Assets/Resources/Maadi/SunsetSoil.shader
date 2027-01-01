@@ -26,8 +26,8 @@ Shader "GrowingStreet/SunsetSoil" {
      float gritBand=smoothstep(.22,.63,grit);
      float dappling=SAMPLE_TEXTURE2D(_Soil,sampler_Soil,r*.10+grain*.018).b;
      float band=smoothstep(.06,.92,sin(p.x*1.43+p.y*3+wash*3)*.45+.54);
-     half3 pigment=lerp(half3(.19,.081,.051),half3(.52,.252,.105),saturate(.15+.51*grain+.64*wash));
-     half3 light=lerp(half3(.67,.72,.89),half3(1.15,1.02,.83),saturate(dappling+.58*band));
+     half3 pigment=lerp(half3(.112,.023,.009),half3(.41,.109,.033),saturate(.15+.51*grain+.64*wash));
+     half3 light=lerp(half3(.69,.59,.61),half3(1.16,.94,.74),saturate(dappling+.58*band));
      light*=1-.27*smoothstep(.7,1.07,d+.13*wash);
      Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
      half3 soil=pigment*(.86+.21*gritBand+.11*grain)*light*(.57+.43*sun.shadowAttenuation)*(.68+.32*_Dusk);

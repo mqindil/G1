@@ -16,6 +16,8 @@ namespace GrowingStreet
             readonly Dictionary<int,Vector3> previous=new();
             readonly List<SkinnedMeshRenderer> actors=new();
             readonly List<Vector3> vertices=new();
+            readonly List<int> triangles=new();
+            bool[] rendered=Array.Empty<bool>();
             readonly List<Bounds> boxes=new();
             readonly Collider[] hits=new Collider[32];
             readonly RaycastHit[] rays=new RaycastHit[32];
@@ -115,6 +117,12 @@ namespace GrowingStreet
                     a.BakeMesh(baked);
                     baked.GetVertices(vertices);
                     if(vertices.Count==0) { Flag("empty rig "+a.name,origin,ref animation); continue; }
+                    // BakeMesh also returns unreferenced vertices, including the cane
+                    // while both hands are on the bar. Sample the live LOD's index buffer.
+                    if(rendered.Length<vertices.Count) rendered=new bool[vertices.Count];
+                    Array.Clear(rendered,0,vertices.Count);
+                    a.sharedMesh.GetTriangles(triangles,0);
+                    foreach(int index in triangles) rendered[index]=true;
                     var box=new Bounds(bones[1].position,new Vector3(.30f,.63f,.26f));
                     boxes[k]=box;
                     for(int m=0;m<k;m++)
@@ -129,8 +137,10 @@ namespace GrowingStreet
                             c.bounds.max.y<origin.y+.13f || c is MeshCollider mc && !mc.convex) continue;
                         Bounds b=c.bounds;
                         b.Expand(-.026f);
-                        for(int v=0;v<vertices.Count;v+=17)
+                        int stride=c.name is "Single bed" or "Trolley"?1:17;
+                        for(int v=0;v<vertices.Count;v+=stride)
                         {
+                            if(!rendered[v]) continue;
                             Vector3 p=a.transform.TransformPoint(vertices[v]);
                             if(p.y<origin.y+.13f || !b.Contains(p) || (c.ClosestPoint(p)-p).sqrMagnitude>1e-8f) continue;
                             Flag("mesh "+a.name+" in "+c.name,p,ref penetration);

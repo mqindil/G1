@@ -224,6 +224,25 @@ namespace GrowingStreet
             return floor;
         }
 
+        public void RestOnBed(float tuck,float recline)
+        {
+            // Fold the thighs towards the torso, then extend towards the foot rail.
+            float bend=tuck*(1-recline);
+            SetHipHeight(0);
+            joints[0].localRotation=Quaternion.identity;
+            for(int k=0;k<2;k++)
+            {
+                int i=9+k*3;
+                joints[i].localRotation=Quaternion.Euler(-80*bend,0,0);
+                joints[i+1].localRotation=Quaternion.Euler(74*bend*(1-Mathf.Clamp01(recline*2)),0,0);
+                joints[i+2].localRotation=Quaternion.Euler(7*bend,0,0);
+            }
+            Chest.localRotation=Quaternion.Euler(14*bend,0,0);
+            joints[3].localRotation=Quaternion.Euler(-12,0,-5);
+            joints[6].localRotation=Quaternion.Euler(-12,0,5);
+            RelaxArms();
+        }
+
         public void Crouch(float down,bool groundWork=false)
         {
             float offset=0;

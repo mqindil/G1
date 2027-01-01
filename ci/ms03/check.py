@@ -96,6 +96,12 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
     if metrics:
         for p in home.glob('APX*.csv'): shutil.copy(p,out)
         continue
+    if name.startswith("Onboarding"):
+        for clip in home.glob("G*-motion.csv"):
+            shutil.copy(clip,out)
+            for record in clip.read_text().splitlines():
+                frame=record.split(',')[0]
+                shutil.copy(home/frame,out)
     for p in home.glob('*.png'):
         if Image.open(p).size!=(w,h): errors.append('wrong resolution '+name)
         if prior and p.stem not in (home_pairs if home_compare else pairs): continue
@@ -136,6 +142,16 @@ if home_compare:
             neutral=out/(new+'1280.png')
             if frames.get(new)!=frames.get('Smile'+key) or not smile.exists() or not neutral.exists() or smile.read_bytes()==neutral.read_bytes():
                 errors.append('Unmatched expression or unchanged face '+key)
+            if key in ('Hamza','Omar','Grandma','Grandpa'):
+                samples=set()
+                for pose in ('Face','Smile','Surprise','Worry','Speech','Blink'):
+                    sample=out/(pose+key+'1280.png')
+                    if frames.get(new)!=frames.get(pose+key) or not sample.exists():
+                        errors.append('Missing expression or changed lens '+pose+key)
+                        continue
+                    with Image.open(sample) as portrait:
+                        samples.add(portrait.crop((468,263,812,564)).tobytes())
+                if len(samples)!=6: errors.append('Duplicate expression '+key)
     approved=Path("docs/ms04-review/batch-04")
     settings={line.split(' ',1)[0]:line.partition(' ')[2].partition(' frame=')[0]
               for line in (approved/'capture-settings.txt').read_text().splitlines()[1:]}

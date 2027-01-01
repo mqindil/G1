@@ -44,9 +44,49 @@ namespace GrowingStreet
             bool wrong=false;
             driveTest=true;
             Time.captureDeltaTime=.08f;
+            // A second camera observes the same simulation, with no changes to
+            // controls, culling of the play camera, time scale or actor poses.
+            var observer=new GameObject("Contact review").AddComponent<Camera>();
+            observer.enabled=false;
+            observer.CopyFrom(view);
+            observer.enabled=false;
+            observer.depth=-5;
+            observer.fieldOfView=51;
+            observer.nearClipPlane=.042f;
+            var rt=new RenderTexture(640,360,24);
+            observer.targetTexture=rt;
+            observer.aspect=16f/9;
+            var shot=new Texture2D(640,360,TextureFormat.RGB24,false);
+            string folder=Environment.GetEnvironmentVariable("CAPTURE_DIR");
+            string recording=null;
+            void RecordMotion()
+            {
+                if(recording!=null)
+                {
+                    var old=RenderTexture.active;
+                    RenderTexture.active=rt;
+                    shot.ReadPixels(new Rect(0,0,640,360),0,0,false);
+                    shot.Apply(false,false);
+                    RenderTexture.active=old;
+                    string file=prefix+recording+"-"+Time.frameCount.ToString("D5")+".jpg";
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,file),shot.EncodeToJPG(91));
+                    System.IO.File.AppendAllText(System.IO.Path.Combine(folder,prefix+"motion.csv"),
+                        FormattableString.Invariant($"{file},{Time.time:F4},{Time.deltaTime:F4}\n"));
+                }
+                bool demo=Step==TaskId.Pool && busy && demonstration!=null;
+                bool bed=Step==TaskId.Sleep && busy;
+                recording=cartMoving?"Trolley":bed?"Bed":demo?"Lesson":null;
+                observer.enabled=recording!=null;
+                if(!observer.enabled) return;
+                var at=bed?Bedroom.Bed+new Vector3(.21f,.81f,0):
+                    tank.position+Vector3.up*.89f+tank.forward*.37f;
+                var offset=bed?new Vector3(1.48f,1.24f,1.24f):new Vector3(-.17f,.46f,-2.27f);
+                observer.transform.SetPositionAndRotation(at+offset, Quaternion.LookRotation(-offset));
+            }
             for(int tick=0;tick<5400;tick++)
             {
                 yield return frame;
+                RecordMotion();
                 monitor.Poll(this,Flag,true);
                 testStick=Vector2.zero;
                 string status=$"{Step} guide={Guide} sorted={story.sorted} plan={story.waterPlan} {mode} busy={busy} {dayPanel}:{dayIndex} {demonstration?.Index} {tool}";
@@ -72,6 +112,10 @@ namespace GrowingStreet
                     Capture("Complete");
                     ShotEvent("watch "+monitor.Summary);
                     monitor.Release();
+                    observer.enabled=false;
+                    observer.targetTexture=null;
+                    rt.Release();
+                    Destroy(observer.gameObject);Destroy(rt);Destroy(shot);
                     ShotEvent("PASS connected "+prefix+"C01-C02 saved five items, Green Key, planted and watered through weeks");
                     driveTest=false;
                     yield break;
@@ -160,7 +204,12 @@ namespace GrowingStreet
                 if(mode==ScreenMode.Decision) { Press(selectedOption<0?40:42); continue; }
                 if(mode==ScreenMode.Inventory) { Press(10+Array.IndexOf(StoryTools,Needed)); continue; }
                 if(mode!=ScreenMode.Play) continue;
-                if(Guide==1) Capture("Envelope");
+                if(Guide==1)
+                {
+                    Capture("Envelope");
+                    // Give the opening its reading time before simulating a tap.
+                    if(unchanged<22) continue;
+                }
                 if(Guide==2) { Capture("Reply"); Press(3); continue; }
                 if(Guide is 4 or 5 or 6 || Introducing) { Press(883); continue; }
                 if(Guide==3) continue;

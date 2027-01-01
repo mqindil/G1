@@ -360,16 +360,32 @@ namespace GrowingStreet
             body.enabled=false;
             Vector3 start=hero.position;
             var initial=hero.rotation;
-            var end=Bedroom.Bed+new Vector3(0,.73f,.68f);
+            // Keep the feet outside the timber until the knees have tucked.
+            // Roll from the hip on top of the duvet, without floor IK pulling
+            // the soles through the mattress as the body turns horizontal.
+            Vector3 edge=Bedroom.Bed+new Vector3(.695f,.028f,.16f);
+            Vector3 end=Bedroom.Bed+new Vector3(0,.758f,PupilHeight-.69f);
             for(float t=0;t<1;t+=Time.deltaTime/4.57f)
             {
-                float sit=Ease(t,0,.22f),rest=Ease(t,.22f,.49f);
-                var sitting=Bedroom.Bed+new Vector3(.44f,.045f,.18f);
-                hero.position=Vector3.Lerp(Vector3.Lerp(start,sitting,sit),end,rest);
-                // Local up turns towards the pillow. The face turns upwards.
-                hero.rotation=Quaternion.Slerp(Quaternion.Slerp(initial,Quaternion.Euler(0,90,0),sit),
-                    Quaternion.Euler(-90,0,0),rest);
-                hamza.Crouch(.67f*sit*(1-rest));
+                float sit=Ease(t,0,.17f),tuck=Ease(t,.17f,.29f),rest=Ease(t,.27f,.49f);
+                var side=Quaternion.Euler(0,90,0);
+                hero.rotation=Quaternion.Slerp(initial,side,sit);
+                if(tuck==0)
+                {
+                    Vector3 previous=hero.position;
+                    hero.position=Vector3.Lerp(start,edge,sit);
+                    hamza.Travel(hero.position-previous,0,levelPatio:true);
+                }
+                else
+                {
+                    float hip=.71f*PupilHeight/1.5625f;
+                    var contact=Bedroom.Bed+new Vector3(.40f,.742f,.14f);
+                    Vector3 support=Vector3.Lerp(edge+Vector3.up*hip,contact,tuck);
+                    Vector3 pivot=Vector3.Lerp(support,end+Vector3.back*hip,rest);
+                    hero.rotation=Quaternion.Euler(0,90*(1-rest),0)*Quaternion.Euler(-90*rest,0,0);
+                    hero.position=pivot-hero.up*hip;
+                    hamza.RestOnBed(tuck,rest);
+                }
                 Shot(Bedroom.Bed+new Vector3(1.23f,1.99f,1.051f),Bedroom.Bed+Vector3.up*.81f,57);
                 cutFade=Ease(t,.48f,.62f)*(1-Ease(t,.81f,1));
                 SetDaylight(.5f+.5f*Ease(t,.62f,.94f));

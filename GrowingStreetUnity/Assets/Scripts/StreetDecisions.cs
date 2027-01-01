@@ -405,9 +405,10 @@ namespace GrowingStreet
                         cartMoving=true;
                     return;
                 }
-                adult.position=Vector3.MoveTowards(adult.position,end,.51f*Time.deltaTime);
+                var step=Vector3.MoveTowards(adult.position,end,.51f*Time.deltaTime)-adult.position;
+                adult.position+=step;
                 adult.rotation=Quaternion.RotateTowards(adult.rotation,Quaternion.Euler(0,PumpYaw,0),Time.deltaTime*166);
-                rig.Idle(Time.time,1);
+                rig.Travel(step,0,levelPatio:true);
                 return;
             }
             if(Time.time>=adultSurvey)

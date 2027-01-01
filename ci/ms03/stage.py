@@ -71,7 +71,7 @@ if home.exists():
     portraits=Path('portrait-baseline/GrowingStreetUnity/Assets/Resources/Maadi')
     rig=s/'FamilyRig.cs'
     rig.write_text(rig.read_text().replace('static bool LegacyPortrait=>false;', 'internal static bool LegacyPortrait;'))
-    for item in ('Pupil.png','Kin.png','Faces.jpg'):
+    for item in ('Pupil.png','Kin.png','Faces.jpg','Grandpa.bytes','GrandpaFar.bytes'):
         shutil.copy(portraits/item,resources/('Batch6'+item))
     (resources/'Batch6Family.shader').write_text((portraits/'Family.shader').read_text().replace('GrowingStreet/Family','GrowingStreet/Batch6Family'))
     for stem in ['Grandma','GrandmaFar']:
@@ -84,7 +84,7 @@ if home.exists():
         assert data.count(anchor)==1, (file,anchor)
         p.write_text(data.replace(anchor,replacement))
     replace('FamilyRig.cs','Resources.Load<TextAsset>("Maadi/"+asset)',
-            'Resources.Load<TextAsset>("Maadi/"+(CourtyardArt.PriorHome && name=="Grandma"?"Prior":"")+asset)')
+            'Resources.Load<TextAsset>("Maadi/"+(LegacyPortrait && name=="Grandpa"?"Batch6":CourtyardArt.PriorHome && name=="Grandma"?"Prior":"")+asset)')
     shutil.copy('ci/ms03/DayProof.cs',s)
     replace('SliceVisibility.cs','bool overview=view.orthographic && LiveMap;',
             'bool overview=!CourtyardArt.PriorHome && view.orthographic && LiveMap;')

@@ -152,6 +152,7 @@ namespace GrowingStreet
             }
             Skin.bones=joints;
             Skin.rootBone=joints[0];
+            EyeCentre(source.eyeCentre);
             FitHeight(src.sharedMesh.name,source.Scale*1.5625f);
             ResetPose();
         }
@@ -193,6 +194,9 @@ namespace GrowingStreet
             }
             skin.bones = joints;
             skin.rootBone = joints[0];
+            EyeCentre(name switch {
+                "Hamza"=>88,"Omar"=>94,"Grandma"=>79,"Grandpa"=>86,
+                "Walker"=>80,"Neighbour"=>83,_=>82 });
             FitHeight(name);
             skin.localBounds = new Bounds(Vector3.zero,new Vector3(1.95f,1.93f,1.95f));
         }
@@ -201,6 +205,14 @@ namespace GrowingStreet
         static readonly int Expression=Shader.PropertyToID("_Expression");
         MaterialPropertyBlock expressionBlock;
         Vector4 lastPose;
+        float eyeCentre;
+        void EyeCentre(float pixels)
+        {
+            eyeCentre=pixels;
+            expressionBlock??=new MaterialPropertyBlock();
+            expressionBlock.SetFloat("_EyeCentre",1-pixels/256f);
+            Skin.SetPropertyBlock(expressionBlock);
+        }
         public void DressPupil(string key)
         {
             if(key==suit) return;
@@ -208,6 +220,7 @@ namespace GrowingStreet
             Skin.sharedMesh=ReadSuit("Hamza",key);
             if(protectedHands) Skin.sharedMesh.colors32=coated;
             suit=key;
+            EyeCentre(key.StartsWith("Junior")?92:key.StartsWith("Senior")?82:88);
             Object.Destroy(old);
         }
 
@@ -378,8 +391,9 @@ namespace GrowingStreet
                 }
                 System.Array.Resize(ref index,write);
             }
-            float width=name switch { "Vendor"=>.063f,"Walker"=>-.064f,"Neighbour"=>.025f,
-                "Grandma"=>.032f,"Grandpa"=>-.022f,"Omar"=>.064f,_=>asset.StartsWith("Senior")?-.026f:.012f };
+            bool young=asset.StartsWith("Junior"),older=asset.StartsWith("Senior");
+            float width=name switch { "Vendor"=>.081f,"Walker"=>-.072f,"Neighbour"=>.048f,
+                "Grandma"=>.046f,"Grandpa"=>-.014f,"Omar"=>.115f,_=>older?-.105f:young?.092f:.012f };
             for(int j=0;j<p.Length;j++)
             {
                 if(name=="Grandma" && p[j].y>1.30f && p[j].z<-.006f && uv[j].z<.5f && color[j].g>color[j].r)
@@ -390,6 +404,9 @@ namespace GrowingStreet
                 }
                 if(uv[j].z<1.5f) continue;
                 float x=Mathf.Abs(Mathf.Repeat(uv[j].x*2,1)-.5f),y=Mathf.Repeat(uv[j].y*2,1);
+                // Three separate painted cells. Only move the portrait UVs.
+                if(young) uv[j]+=new Vector3(.5f,0,0);
+                if(older) uv[j]-=new Vector3(0,.5f,0);
                 if(j<start && p[j].z>.052f)
                 {
                     float opacity=Mathf.Min((.491f-x)*13,(.997f-y)*15);
@@ -403,8 +420,10 @@ namespace GrowingStreet
                 float bridge=Mathf.Exp(-160*x*x-43*(y-.523f)*(y-.523f));
                 float lip=Mathf.Exp(-36*x*x-145*(y-.277f)*(y-.277f));
                 p[j].x*=1+mask*width*(.82f*jaw+.45f*cheek);
-                p[j].z+=mask*((name=="Omar"?.006f:.0035f)*cheek+
-                    (name=="Grandpa"?.005f:name=="Omar"?-.0025f:.002f)*bridge+.0026f*lip);
+                float chin=Mathf.Exp(-55*(y-.13f)*(y-.13f));
+                p[j].y+=mask*chin*(older?-.009f:young?.006f:name=="Omar"?.012f:0);
+                p[j].z+=mask*((name=="Omar"?.010f:young?.006f:.0035f)*cheek+
+                    (name=="Grandpa"?.005f:name=="Omar"?-.0065f:young?-.001f:.002f)*bridge+.0026f*lip);
             }
         }
 
@@ -427,10 +446,10 @@ namespace GrowingStreet
                     float cheek=Mouth((edge-.28f)/.15f,(y-.48f)/.16f);
                     float sign=Mathf.Sign(x);
                     delta[j]=(colors[j].a/255f)*(key switch {
-                        "Smile"=>new Vector3(-sign*.0045f*lip,.004f*lip+.0035f*cheek-.0015f*jaw,.003f*cheek),
-                        "Surprise"=>new Vector3(sign*.004f*lip,.006f*brow-.008f*jaw,.002f*lip),
-                        "Worry"=>new Vector3(0,.006f*brow*(1-4*edge)-.005f*lip,.001f*brow),
-                        _=>new Vector3(0,-.009f*jaw,.002f*lip-.001f*jaw)
+                        "Smile"=>new Vector3(-sign*.0045f*lip,.005f*lip+.0055f*cheek-.0015f*jaw,.003f*cheek),
+                        "Surprise"=>new Vector3(sign*.004f*lip,.010f*brow-.014f*jaw,.002f*lip),
+                        "Worry"=>new Vector3(0,.011f*brow*(1-4.8f*edge)-.008f*lip,.001f*brow),
+                        _=>new Vector3(0,-.013f*jaw,.0035f*lip-.001f*jaw)
                     });
                 }
                 mesh.AddBlendShapeFrame(key,100,delta,null,null);

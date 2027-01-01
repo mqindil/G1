@@ -135,10 +135,19 @@ namespace GrowingStreet
                     rig.Skin.sharedMaterial=paint;
                     rig.ResetPose();
                     rig.Idle(.2f,0);
-                    for(int j=0;j<(prior?1:2);j++)
+                    string[] poses={"Face","Smile","Surprise","Worry","Speech","Blink"};
+                    int samples=prior?1:(i==1 || i>=3 && i<=5)?poses.Length:2;
+                    for(int j=0;j<samples;j++)
                     {
-                        string key=(prior?"OldFace":j==0?"Face":"Smile")+label;
-                        rig.Emote(j,0,0,0);
+                        string key=(prior?"OldFace":poses[j])+label;
+                        if(!prior) paint.SetFloat("_ReviewStill",j==5?1.63f:1f);
+                        rig.Emote(j==1?1:0,j==2?1:0,j==3?1:0,j==4?1:0);
+                        if(j>=1 && j<=4)
+                        {
+                            int slot=rig.Skin.sharedMesh.GetBlendShapeIndex(poses[j]);
+                            if(slot<0 || rig.Skin.GetBlendShapeWeight(slot)<99)
+                                throw new InvalidOperationException("Inactive blendshape "+key);
+                        }
                         for(int wait=0;wait<4;wait++) yield return frame;
                         CheckLens(key);
                         snap(key);
