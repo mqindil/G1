@@ -1,11 +1,11 @@
 # Open issues
 
 **MS-04 · Batch 7 · 1 January 2027**
-Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. The Day 1 revision needs player verification and owner phone review. Keep GATE-04 open.
+Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [6d1fc498](docs/ms04-review/batch-07/README.md). Awaiting owner art and phone review. Keep GATE-04 open.
 
-- Verify the G1 Arabic and G6 English end state after a full restart. Check the stamp, dialogue readability, hero clearance, both furrows, watering can and pods in the player.
-- Review all nine matched face pairs and the sunset comparison. Confirm the view counters and clipping candidates on both paths. Softer tree-canopy edges are optional future polish.
-- Android update compatibility is unresolved. The old runner used automatic debug signing. Never remove the original app. Confirm native ZIP sharing, test-profile isolation, safe areas, thermals and frame pacing on the owner's device.
+- Get the owner's visual review of the new portraits and the single sunset garden study. Some eyelids and smile shapes are still similar, and the furrows are subtle at midday. Softer tree-canopy edges are optional future polish.
+- [CI candidates and locations](docs/ms04-review/batch-07/README.md) include Gedo's trolley, the bed, objective sightlines, both gait transitions and the fast opening. Inspect in real time. Both end states survived a cold restart.
+- See [installation status](docs/ms04-review/batch-07/phone.md) before any phone test. Preserve the existing application and its data. Test temporary profile isolation, ZIP sharing, safe areas, thermals and frame pacing on device.
 - Mesh sampling and voice checks are estimates. Exact TTS timing and dedicated VRAM may be unavailable. Future V4 films cannot be replayed until implemented. Human audio is pending.
 
 ---

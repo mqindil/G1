@@ -1,6 +1,6 @@
 # MS-04 review
 
-[Batch 7 pending verification](batch-07/README.md) · [Last tested comparisons · batch 6](batch-06/README.md) · [مراجعة بالمصري](batch-06/phone.md) · [Approved batch 5](batch-05/README.md) · [Approved batch 4](batch-04/README.md) · [Approved batch 3](batch-03/README.md) · [Approved plaster and scarf colors · batch 2](batch-02/README.md)
+[Batch 7 · faces, Day 1 and sunset](batch-07/README.md) · [Previous comparisons · batch 6](batch-06/README.md) · [مراجعة بالمصري](batch-07/phone.md) · [Approved batch 5](batch-05/README.md) · [Approved batch 4](batch-04/README.md) · [Approved batch 3](batch-03/README.md) · [Approved plaster and scarf colors · batch 2](batch-02/README.md)
 
 ## Archived batch 1 — changes requested
 

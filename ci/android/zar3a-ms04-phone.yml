@@ -49,34 +49,17 @@ jobs:
         run: |
           mkdir -p verified-apk
           python3 ci/android/check.py "$GITHUB_SHA"
-      - name: Check diagnostic signer against installed MS-03
-        id: signer
+      - name: Mark checked package as pending compatibility inspection
+        id: package
         run: |
-          set -euo pipefail
-          checker=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          cert=$("$checker" verify --print-certs verified-apk/*.apk | awk '/Signer #1 certificate SHA-256 digest:/ {print tolower($NF)}')
-          test -n "$cert"
-          package=$("${checker%/*}/aapt" dump badging verified-apk/*.apk | awk -F"'" '/^package:/ {print $2}')
-          test "$package" = com.mqindil.ourgrowingstreet.diagnostics
-          python3 - <<'PY'
-          import glob,zipfile
-          with zipfile.ZipFile(glob.glob('verified-apk/*.apk')[0]) as pkg:
-              assert any(b'Lcom/mqindil/reports/ReportProvider;' in pkg.read(x) for x in pkg.namelist() if x.endswith('.dex'))
-              assert 'com.mqindil.ourgrowingstreet.diagnostics.report'.encode('utf-16le') in pkg.read('AndroidManifest.xml') or b'com.mqindil.ourgrowingstreet.diagnostics.report' in pkg.read('AndroidManifest.xml')
-          PY
-          echo "APK certificate SHA-256 $cert"
-          if [ "$cert" != "1bc279900388a65b5611a9ce6d699a6d65c59b2a2e03d802929c8466442f06d0" ]; then
-            echo "::warning::New installation on a different device only. Keep the existing app and its data."
-            echo 'scope=separate-device-only' >> "$GITHUB_OUTPUT"
-            echo 'Different signature. For a separate device only. Never uninstall the existing game to install this diagnostic APK.' > verified-apk/INSTALL.txt
-          else
-            echo 'scope=matching-signer' >> "$GITHUB_OUTPUT"
-            echo 'MS-03 signing certificate matched. Keep your existing data.' > verified-apk/INSTALL.txt
-          fi
-          echo "$cert" >> verified-apk/INSTALL.txt
+          echo 'DO NOT INSTALL. Verify the Android signature, package identity and report provider before use. Never remove the original app or clear its data.' > verified-apk/INSTALL.txt
+      - name: Compare the diagnostic certificate and inspect report sharing
+        id: signer
+        run: bash ci/android/inspect-apk.sh verified-apk/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && steps.package.outcome == 'success'
         with:
-          name: zar3a-ms04-phone-${{ steps.signer.outputs.scope }}
+          name: zar3a-ms04-phone-${{ steps.signer.outputs.scope || 'review-only-do-not-install' }}
           path: |
             verified-apk/INSTALL.txt
             verified-apk/*.apk
