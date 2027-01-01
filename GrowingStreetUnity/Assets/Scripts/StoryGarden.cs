@@ -88,6 +88,10 @@ namespace GrowingStreet
                 foreach(var panel in new[]{DayPanel.Saeed,DayPanel.Omar})
                 {
                     bool reply=panel==DayPanel.Omar;
+                    // The reverse angle starts in front of Saeed. His full-detail
+                    // double still intersects the shadow cascades behind the lens.
+                    // Keep the shared face intact and cull just this shot's renderer.
+                    adult.Skin.forceRenderingOff=reply;
                     var line=DayPrompt(panel);
                     for(float t=0;line.MoveNext();t+=Time.deltaTime)
                     {

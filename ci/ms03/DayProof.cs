@@ -109,7 +109,13 @@ namespace GrowingStreet
                     InspectCrop(stage.Item1=="Sown"?10:CropDay(stage.Item2));
                     yield return Picture(stage.Item1+"Close");
                 }
-                // Sample the actual dialogue and all three skins with the render counters.
+                // CS-02 happens before the first planting, even when this test
+                // follows the close-ups of the mature plants.
+                story.task=TaskId.PlantKit;
+                ShowTree();
+                if(tree.gameObject.activeSelf || plantedRows[0].gameObject.activeSelf ||
+                   plantedRows[1].gameObject.activeSelf)
+                    throw new InvalidOperationException("Crops visible before planting");
                 var gate=GateConversation();
                 int count=0;
                 while(gate.MoveNext())
