@@ -12,7 +12,10 @@ namespace GrowingStreet
         static readonly Vector3 TankStore=new(-3.70f,0,1.90f);
         static readonly Quaternion CartHeading=Quaternion.Euler(0,-90,0);
         static readonly Vector3 TrolleyFloor=Vector3.up*.024f;
-        const float PusherGap=.788f;
+        // Extend the handle with the stand-off. The reach from shoulders to
+        // grips stays fixed and there is space for the toe during the turn.
+        const float PusherGap=.912f;
+        public const float HandleDepth=PusherGap-.367f;
         static Vector3 PickupStand=>TankStore+TrolleyFloor+Vector3.left*PusherGap;
         Transform deliveryHose,pumpLight;
         const float PumpYaw=112;
@@ -494,8 +497,8 @@ namespace GrowingStreet
             tank=Group(transform,"Sealed service trolley",TankBase);
             Box(tank,"Trolley",0,.167f,0,.76f,.095f,.75f,"294247",true);
             foreach(int side in new[]{-1,1})
-                Rod(tank,new(side*.264f,.18f,.306f),new(side*.264f,.94f,.421f),.024f,"284048");
-            Rod(tank,new(-.277f,.94f,.421f),new(.277f,.94f,.421f),.028f,"284048");
+                Rod(tank,new(side*.264f,.18f,.306f),new(side*.264f,.94f,HandleDepth),.024f,"284048");
+            Rod(tank,new(-.277f,.94f,HandleDepth),new(.277f,.94f,HandleDepth),.028f,"284048");
             int wheel=0;
             foreach(int s in new[]{-1,1}) foreach(int v in new[]{-1,1})
             {

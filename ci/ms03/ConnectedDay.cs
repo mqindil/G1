@@ -7,6 +7,7 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
+        bool contactCamera;
         // One profile, one StartStory. All state changes after spawn are driven
         // through the locomotion input and the player's live touch targets.
         IEnumerator ConnectedDay(Action<string> snap,Action<int> tap)
@@ -76,11 +77,11 @@ namespace GrowingStreet
                 bool demo=Step==TaskId.Pool && busy && demonstration!=null;
                 bool bed=Step==TaskId.Sleep && busy;
                 recording=cartMoving?"Trolley":bed?"Bed":demo?"Lesson":null;
-                observer.enabled=recording!=null;
+                contactCamera=observer.enabled=recording!=null;
                 if(!observer.enabled) return;
                 var at=bed?Bedroom.Bed+new Vector3(.21f,.81f,0):
                     tank.position+Vector3.up*.89f+tank.forward*.37f;
-                var offset=bed?new Vector3(1.48f,1.24f,1.24f):new Vector3(-.17f,.46f,-2.27f);
+                var offset=bed?new Vector3(1.48f,1.24f,1.24f):new Vector3(.17f,.49f,2.27f);
                 observer.transform.SetPositionAndRotation(at+offset, Quaternion.LookRotation(-offset));
             }
             for(int tick=0;tick<5400;tick++)

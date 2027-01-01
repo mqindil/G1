@@ -660,7 +660,7 @@ namespace GrowingStreet
             Quaternion turn=trolley.rotation*Quaternion.Euler(0,180,0);
             for(int side=-1;side<=1;side+=2)
             {
-                Vector3 centre=trolley.TransformPoint(new Vector3(-side*.187f,.94f,.421f));
+                Vector3 centre=trolley.TransformPoint(new Vector3(-side*.187f,.94f,GardenGame.HandleDepth));
                 Quaternion wrist=turn*Quaternion.Euler(-43,90*side,0);
                 var socket=new Vector3(side*HandleSocket.x,HandleSocket.y,HandleSocket.z);
                 Reach(side==1?6:3,centre-wrist*(socket*Scale),

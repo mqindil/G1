@@ -358,7 +358,7 @@ namespace GrowingStreet
             actor.SetPositionAndRotation(tank.position+tank.forward*PusherGap,
                 facing*Quaternion.Euler(0,180,0));
             rig.Travel(actor.position-previous,Mathf.DeltaAngle(before,actor.eulerAngles.y)/
-                Mathf.Max(.001f,Time.deltaTime),levelPatio:true);
+                Mathf.Max(.001f,Time.deltaTime),levelPatio:true,trolley:true);
             rig.PushBar(tank);
         }
 

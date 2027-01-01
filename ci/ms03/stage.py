@@ -215,6 +215,10 @@ if home.exists():
 
 if home.exists():
     shutil.copy('ci/ms03/ConnectedDay.cs',s)
+    # The trolley can be outside the input camera. Keep its actual renderers
+    # submitted while the observation camera is active, in this player only.
+    patch('SliceVisibility.cs','                bool hide=d>item.distance*item.distance || item.house && d>144 || (!visible && !casts);',
+          '                if(contactCamera && tank && r.transform.IsChildOf(tank)) hide=false;')
     patch('StreetInspection.cs','            PlayerPrefs.SetInt(GradeKey,2);','''            if(inspect==Inspection.Onboarding)
             {
                 PlayerPrefs.SetInt(GradeKey,inspectStep);

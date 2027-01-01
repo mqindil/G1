@@ -113,9 +113,9 @@ Shader "GrowingStreet/Family"
                 float lower=lerp(-.15,0,blink);
                 half cover=max(smoothstep(upper-.01,upper+.004,crease),
                     1-smoothstep(lower-.004,lower+.01,crease));
-                half line=1-smoothstep(.004,.012,abs(crease-upper));
-                half3 closed=baseTone*half3(1.14,.99,.89)*(.98h-.54h*max(lid*blink,line));
-                skin=lerp(skin,closed,eye*smoothstep(0,.22,blink)*saturate(cover+line));
+                half lidEdge=1-smoothstep(.004,.012,abs(crease-upper));
+                half3 closed=baseTone*half3(1.14,.99,.89)*(.98h-.54h*max(lid*blink,lidEdge));
+                skin=lerp(skin,closed,eye*smoothstep(0,.22,blink)*saturate(cover+lidEdge));
                 return lerp(baseTone,lerp(skin,baseTone,.09h),i.color.a);
             }
             float4 _StreetSight;

@@ -33,7 +33,7 @@ namespace GrowingStreet
         }
 
         // Advance on actual displacement, so pushing against a planter never plays running steps.
-        public bool Travel(Vector3 delta, float turn, bool basket=false, bool levelPatio=false)
+        public bool Travel(Vector3 delta, float turn, bool basket=false, bool levelPatio=false,bool trolley=false)
         {
             float dt=Mathf.Max(.001f,Time.deltaTime);
             float scale=Scale;
@@ -60,6 +60,9 @@ namespace GrowingStreet
             stairs=Mathf.Lerp(stairs,climbing?Mathf.Abs(path.x):0,response);
             // A complete left/right cycle spans two treads at walking speed.
             float cycle=Mathf.Lerp(Stride.Cycle(rate,run),4*Bedroom.HalfRun/(Bedroom.Treads*scale),stairs);
+            // Short steps under load. Frequency follows the same stride length,
+            // so the planted shoe still travels at the speed of the chassis.
+            if(trolley) cycle=Mathf.Min(cycle,.68f);
             float stance=Stride.Stance(run);
             int lastHalf=Mathf.FloorToInt(phase*2);
             float movingPhase=metres/(cycle*Mathf.Max(.62f,effort))+turnStep*Mathf.Abs(turn)*dt/235;
