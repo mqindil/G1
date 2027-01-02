@@ -1,0 +1,41 @@
+name: Prepare pinned MS-05 Unity assets
+on:
+  push:
+    branches: [feature/zar3a-ms05a]
+    paths: ['ci/ms05/BakeStreet.cs','.github/workflows/zar3a-ms05-bake.yml']
+permissions:
+  contents: read
+jobs:
+  bake:
+    if: github.repository == 'mqindil/G1' && contains(github.event.head_commit.message, '[ms05-bake]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: cp ci/ms05/BakeStreet.cs GrowingStreetUnity/Assets/Editor/
+      - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: GrowingStreetUnity
+          targetPlatform: StandaloneLinux64
+          cliVersion: v0.1.86
+          buildMethod: BakeStreet.Build
+          versioning: None
+          allowDirtyBuild: true
+      - name: Collect only serialized settings and SDF assets
+        run: |
+          cd GrowingStreetUnity
+          mkdir ../baked
+          cp ProjectSettings/{ProjectSettings,GraphicsSettings,QualitySettings,TagManager}.asset ../baked/
+          cp Assets/Resources/Street{Arabic,Reading,Title}.asset{,.meta} 'Assets/Resources/TMP Settings.asset' ../baked/
+          test ! -e ../baked/Unity_lic.ulf
+          ls -lh ../baked/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: baked-street
+          path: baked/
+          retention-days: 3
