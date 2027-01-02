@@ -140,11 +140,12 @@ namespace GrowingStreet
             child=source.child;
             var src=source.Skin;
             Skin=parent.gameObject.AddComponent<SkinnedMeshRenderer>();
-            Skin.sharedMesh=src.sharedMesh;
+            var mesh=src.sharedMesh;
+            var bind=mesh.bindposes;
+            if(bind.Length!=joints.Length)
+                throw new InvalidDataException("Unexpected joint count in "+mesh.name);
             Skin.sharedMaterial=src.sharedMaterial;
             Skin.quality=src.quality;
-            Skin.localBounds=src.localBounds;
-            var bind=src.sharedMesh.bindposes;
             for(int i=0;i<joints.Length;i++)
             {
                 joints[i]=Group(i==0?parent:joints[Parents[i]],Names[i],Vector3.zero);
@@ -152,6 +153,10 @@ namespace GrowingStreet
             }
             Skin.bones=joints;
             Skin.rootBone=joints[0];
+            // A live cutaway renderer must have its own complete bone array
+            // before Unity can evaluate the shared mesh or its bounds.
+            Skin.sharedMesh=mesh;
+            Skin.localBounds=src.localBounds;
             EyeCentre(source.eyeCentre);
             FitHeight(src.sharedMesh.name,source.Scale*1.5625f);
             ResetPose();

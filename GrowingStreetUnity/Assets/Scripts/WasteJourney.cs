@@ -184,13 +184,6 @@ namespace GrowingStreet
             cutFade=0;
         }
 
-        // Temporary models and camera only. No fire, ignition, real-world
-        // dumping or permanent changes to the player's inventory.
-        IEnumerator RiskStill(int kind)
-        {
-            yield return Simulation(kind,true);
-        }
-
         // A projected decision mark resolves into a ripple beyond the rail.
         // The real tote, sealed token, hands and trolley never enter the water.
         IEnumerator RiverTransition(int kind)
@@ -228,24 +221,24 @@ namespace GrowingStreet
             outcomeLabel=null;
         }
 
-        IEnumerator Simulation(int kind,bool still=false)
+        IEnumerator Simulation(int kind)
         {
             bool prior=isWhatIfPreview;
             isWhatIfPreview=true;
-            try { yield return SimulateOutcome(kind,still); }
+            try { yield return SimulateOutcome(kind); }
             finally { isWhatIfPreview=prior; }
         }
 
-        IEnumerator SimulateOutcome(int kind,bool still)
+        IEnumerator SimulateOutcome(int kind)
         {
             outcomeLabel=null;
             filmKind=kind;
             bool river=kind==1 || kind==3;
             Vector3 anchor=river?RiverScene:
                 kind==2?Lookouts[2]+Vector3.right*1.63f:new Vector3(-1.44f,.032f,-14.27f);
-            negative=!still;
-            if(river && !still) yield return RiverTransition(kind);
-            if(kind==0 && !still) yield return StreetCollection(anchor);
+            negative=true;
+            if(river) yield return RiverTransition(kind);
+            if(kind==0) yield return StreetCollection(anchor);
             if(kind==0) anchor=new Vector3(-1.21f,.032f,-14.16f);
             var root=imaginarySet=Group(transform,"What if",anchor);
             var moving=new Transform[kind==3?3:12];
@@ -262,7 +255,7 @@ namespace GrowingStreet
             Transform backwater=null;
             Transform[] rain=null;
             var fish=river?RiverLife(root):null;
-            var wings=kind==3 && !still?new Transform[2]:null;
+            var wings=kind==3?new Transform[2]:null;
             var bird=wings!=null?Dove(root,wings):null;
             AirScene air=kind==0?new AirScene(root,StandIn(vendorRig,root)):null;
             if(kind==2)
@@ -273,7 +266,7 @@ namespace GrowingStreet
                 for(int i=0;i<rain.Length;i++)
                     rain[i]=Ball(root,"Rain",Vector3.zero,Vector3.one,"ABDADE");
             }
-            for(float t=still?.73f:0;t<1;t+=FilmDelta/(kind==0?6.55f:kind==3?5.68f:4.91f))
+            for(float t=0f;t<1;t+=FilmDelta/(kind==0?6.55f:kind==3?5.68f:4.91f))
             {
                 if(river)
                 {
@@ -348,16 +341,8 @@ namespace GrowingStreet
                         else obj.localRotation=Quaternion.Euler(0,57*i+f*32,0);
                     }
                 }
-                if(still) break;
                 yield return null;
             }
-            // Keep the school and the spreading edge together in the summary.
-            if(river)
-            {
-                // A separate still camera must not flash its framing into the film.
-                yield return ReviewPhoto(1,anchor+new Vector3(1.19f,3.91f,-2.32f),anchor+new Vector3(.35f,0,-.24f),51);
-            }
-            else yield return ReviewPhoto(1,eye,subject,lens);
             if(bird) yield return CareCutaway(root,bird,wings);
             outcomeLabel=null;
             negative=false;

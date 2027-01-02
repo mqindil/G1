@@ -62,7 +62,14 @@ namespace GrowingStreet
         Bedroom.HouseCues houseCues;
         ScreenMode mode;
         Tool tool;
-        bool arabic, first, busy, duel;
+        bool arabic, firstRequested, busy, duel;
+        bool first
+        {
+            get=>firstRequested && !storyCamera && !busy && mode==ScreenMode.Play &&
+                 !overhead && !showGrowth && !timeLapse && !inLobby;
+            set=>firstRequested=value;
+        }
+        bool? renderedFirst;
         readonly GardenFocus gardenFocus=new();
         int chosen { get=>gardenFocus.Nearby; set=>gardenFocus.Nearby=value; }
         int water, seeds = 3, day = 1, harvest, mistakes, player, timerStart;
@@ -462,7 +469,7 @@ namespace GrowingStreet
             basket.SetParent(carrying ? basketGrip : transform, false);
             basket.SetPositionAndRotation(carrying ? basketGrip.TransformPoint(Vector3.down * .375f) : place, hero.rotation);
             basketCollider.enabled = !carrying;
-            UpdateHeroVisibility();
+            SyncHeroVisibility(true);
             message = carrying ? "basket_held" : "basket_down";
             busy = false;
         }
@@ -765,6 +772,8 @@ namespace GrowingStreet
         {
             SyncProfile();
             UpdateMenuMotion();
+            // Covers interrupted actions, every coroutine finally and return from pause.
+            SyncHeroVisibility();
             UpdateView();
             TrackCourtyard();
             if(hamza!=null && view)
@@ -1001,13 +1010,15 @@ namespace GrowingStreet
 
         void ToggleCamera()
         {
-            first = !first;
+            first = !firstRequested;
             ResetBoom();
-            UpdateHeroVisibility();
+            SyncHeroVisibility(true);
         }
 
-        void UpdateHeroVisibility()
+        void SyncHeroVisibility(bool force=false)
         {
+            if(!hero || hamza==null || !basket || (!force && renderedFirst==first)) return;
+            renderedFirst=first;
             if(nearHand) nearHand.gameObject.SetActive(false);
             hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
             foreach (Renderer r in hero.GetComponentsInChildren<Renderer>())
@@ -1037,7 +1048,7 @@ namespace GrowingStreet
             gardenRouteId=-1;
             SyncStory();
             if (!second) { player = 0; scores = new int[2]; }
-            if (first) ToggleCamera();
+            if (firstRequested) ToggleCamera();
             hamza.ResetPose();
             hamza.SetHipHeight(0);
             mode = ScreenMode.Play;
@@ -1062,7 +1073,7 @@ namespace GrowingStreet
             basket.SetParent(transform, false);
             basket.SetPositionAndRotation(BasketHome, Quaternion.identity);
             basketCollider.enabled = true;
-            UpdateHeroVisibility();
+            SyncHeroVisibility(true);
             desiredYaw=yaw=180; desiredPitch=pitch=13;
             velocity=viewLead=Vector3.zero;
             cameraReach=cameraLead=walkSpeed=turnRate=0;

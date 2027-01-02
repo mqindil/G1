@@ -6,6 +6,65 @@ namespace GrowingStreet
 {
     public sealed partial class GardenGame
     {
+        void CheckDecisionResources()
+        {
+            var previousLeft=cards[0];
+            var previousRight=cards[1];
+            try
+            {
+                for(int id=0;id<Options.Length/2;id++)
+                {
+                    LoadDecisionArt(id,false);
+                    var service=cards[id&1];
+                    var risk=cards[1-(id&1)];
+                    if(!service || !risk || service==risk || service.width!=384 || risk.width!=384 ||
+                       service.height!=240 || risk.height!=240)
+                        throw new InvalidOperationException("Missing or duplicate choice art "+id);
+                    LoadDecisionArt(id,true);
+                    if(cards[0]!=service || cards[1]!=risk)
+                        throw new InvalidOperationException("Wrong comparison order "+id);
+                }
+                ShotEvent("PASS decision resources and comparison order");
+            }
+            finally { cards[0]=previousLeft; cards[1]=previousRight; }
+        }
+
+        void CheckPlantCamera()
+        {
+            var savedMode=mode;
+            bool requested=firstRequested,wasBusy=busy,wasLobby=inLobby,wasShot=storyCamera;
+            var oldEye=eye;
+            var oldSubject=subject;
+            float oldLens=lens;
+            try
+            {
+                mode=ScreenMode.Play;
+                inLobby=busy=storyCamera=false;
+                firstRequested=false;
+                ToggleCamera();
+                if(!first || hamza.Skin.enabled) throw new InvalidOperationException("First-person entry");
+                foreach(Action shot in new Action[]{FrameRows,WaterView})
+                {
+                    shot();
+                    if(!storyCamera || first || !hamza.Skin.enabled || (nearHand && nearHand.gameObject.activeSelf))
+                        throw new InvalidOperationException("Invisible hero or detached hand in planting shot");
+                    storyCamera=false;
+                    if(!first || hamza.Skin.enabled) throw new InvalidOperationException("First-person return");
+                }
+                ShotEvent("PASS first-person planting and watering camera return");
+            }
+            finally
+            {
+                mode=savedMode;
+                inLobby=wasLobby;
+                busy=wasBusy;
+                firstRequested=requested;
+                storyCamera=wasShot;
+                eye=oldEye; subject=oldSubject; lens=oldLens;
+                SyncHeroVisibility(true);
+            }
+        }
+
         IEnumerator DayProof(Action<string> snap,Action<int> tap)
         {
             var frame=new WaitForEndOfFrame();
@@ -25,6 +84,11 @@ namespace GrowingStreet
                     throw new InvalidOperationException("Gedo checkpoint");
             }
 
+            if(!CourtyardArt.PriorHome)
+            {
+                CheckDecisionResources();
+                CheckPlantCamera();
+            }
             var original=story;
             bool before=CourtyardArt.PriorHome;
             story=new Restoration {drainLesson=!before,sorted=before?63:31,task=TaskId.Pool};

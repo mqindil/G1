@@ -12,7 +12,7 @@ namespace GrowingStreet
         static readonly string[] WaterActions={"Choose","Ask","Dump","Watch"};
         static readonly string[] Healthy={"Paper collected","Bottles collected","Clear drain","Tank collected","Clean ground"};
         static readonly string[] Risks={"Smoke","Plastic in water","Blocked drain","Dirty water"};
-        readonly RenderTexture[] cards=new RenderTexture[2];
+        readonly Texture2D[] cards=new Texture2D[2];
         int selectedOption=-1, filmKind;
         readonly ReviewInput review=new();
         int comparing=>review.Decision;
@@ -38,22 +38,7 @@ namespace GrowingStreet
 #endif
         }
 
-        bool StillReady(int i)=>cards[i] && cards[i].IsCreated();
-        bool PrepareStill(int slot)
-        {
-            try
-            {
-                if(!cards[slot])
-                {
-                    // Destination photos are opaque, including sky and fully shaded surfaces.
-                    var format=SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGB565)?
-                        RenderTextureFormat.RGB565:RenderTextureFormat.Default;
-                    cards[slot]=new RenderTexture(384,240,16,format){name="Destination "+slot};
-                }
-                return StillReady(slot) || cards[slot].Create();
-            }
-            catch(System.Exception error) { Debug.LogException(error); return false; }
-        }
+        bool StillReady(int slot)=>cards[slot]!=null;
 
         void AnswerReview(bool replay)
         {
@@ -62,88 +47,26 @@ namespace GrowingStreet
             touchButtons.Clear();
         }
 
-        // Render a pair of views through URP for one frame only. No synchronous
-        // readback, continuous minimap cameras or duplicated destination assets.
-        IEnumerator Photograph(int slot,Vector3 from,Vector3 aim,float fov=47)
+        static Texture2D DecisionArt(int decision,int slot)
         {
-            TraceReview(slot==0?"photo0-start":"photo1-start",comparing);
-            if(!PrepareStill(slot))
-            {
-                TraceReview(slot==0?"photo0-unavailable":"photo1-unavailable",comparing);
-                yield break;
-            }
-            GameObject cameraObject=null;
-            Camera cam=null;
-            try
-            {
-                try
-                {
-                    cameraObject=new GameObject("Choice still");
-                    cameraObject.transform.SetParent(transform,false);
-                    cam=cameraObject.AddComponent<Camera>();
-                    cam.CopyFrom(view);
-                    cam.cullingMask=~0;
-                    cam.allowMSAA=false;
-                    cam.allowHDR=false;
-                    cam.targetTexture=cards[slot];
-                    cam.rect=new Rect(0,0,1,1);
-                    cam.aspect=1.6f;
-                    cam.fieldOfView=fov;
-                    cam.depth=view.depth-5;
-                    cam.transform.SetPositionAndRotation(from,Quaternion.LookRotation(aim-from));
-                    cam.ResetProjectionMatrix();
-                    cam.enabled=true;
-                }
-                catch(System.Exception error)
-                {
-                    Debug.LogException(error);
-                    if(cards[slot]) cards[slot].Release();
-                    yield break;
-                }
-                // A choice can open in Awake before the first camera pass. Do not
-                // tear down the still camera on the first Update of the same frame.
-                yield return new WaitForEndOfFrame();
-            }
-            finally
-            {
-                if(cam) { cam.enabled=false; cam.targetTexture=null; }
-                if(cameraObject) Destroy(cameraObject);
-                TraceReview(slot==0?"photo0-end":"photo1-end",comparing);
-            }
+            var texture=Resources.Load<Texture2D>($"Decisions/D{decision}_{slot}");
+            if(!texture) Debug.LogError($"Missing decision illustration {decision}/{slot}");
+            return texture;
         }
 
-        void DestinationPhoto(int slot,int decision,bool service)
+        void LoadDecisionArt(int decision,bool comparison)
         {
-            if(!service)
-            {
-                if(Restoration.Film(decision) is 1 or 3)
-                    StartCoroutine(Photograph(slot,RiverView+new Vector3(.79f,1.74f,-1.89f),RiverScene,53));
-                else
-                {
-                    var at=decision==0?Lookouts[0]:Lookouts[2]+Vector3.right*1.63f;
-                    StartCoroutine(Photograph(slot,at+new Vector3(.89f,1.33f,1.42f),at,56));
-                }
-                return;
-            }
-            if(decision==4)
-            {
-                var grandpa=neighbours[2];
-                var p=grandpa.position+Vector3.up*1.31f;
-                StartCoroutine(Photograph(slot,p+grandpa.forward*1.24f+Vector3.up*.16f,p));
-            }
-            else
-            {
-                var p=Desk(decision)+Vector3.up*.56f;
-                var side=decision<2?Vector3.forward:decision==2?Vector3.left:Vector3.right;
-                StartCoroutine(Photograph(slot,p+side*1.92f+Vector3.up*.46f,p,44));
-            }
+            // Odd-numbered decisions put the service on the second button.
+            int left=comparison ? decision&1 : 0;
+            cards[0]=DecisionArt(decision,left);
+            cards[1]=DecisionArt(decision,1-left);
         }
 
         void OfferDecision()
         {
             selectedOption=-1;
+            LoadDecisionArt(DecisionId,false);
             mode=ScreenMode.Decision;
-            for(int i=0;i<2;i++) DestinationPhoto(i,DecisionId,i==(DecisionId&1));
         }
 
         void PreviewRoute(int slot)
@@ -636,44 +559,22 @@ namespace GrowingStreet
 
         void PictureFailed(System.Exception error)
         {
-            Debug.LogWarning("Optional What If presentation interrupted. "+error.Message);
+            Debug.LogWarning("Optional What If replay interrupted. "+error.Message);
             if(imaginarySet)
             {
                 imaginarySet.gameObject.SetActive(false);
                 Destroy(imaginarySet.gameObject);
                 imaginarySet=null;
             }
-            if(cards[1]) cards[1].Release();
             negative=false;
             outcomeLabel=null;
             cutFade=0;
-        }
-
-        // The still is optional even when the film itself is required.
-        // Drop only the failed slot. In particular, keep a live clinic set
-        // intact if the preceding river photograph fails.
-        IEnumerator ReviewPhoto(int slot,Vector3 from,Vector3 aim,float fov)
-        {
-            yield return DecisionPlayback.OptionalStill(Photograph(slot,from,aim,fov),
-                error=>DiscardPhoto(slot,error));
-        }
-
-        void DiscardPhoto(int slot,System.Exception error)
-        {
-            Debug.LogWarning("What If card "+slot+" using its icon. "+error.Message);
-            if(cards[slot]) cards[slot].Release();
         }
 
         IEnumerator Review(int decision)
         {
             if(story.pendingReview!=decision+1) yield break;
             int film=Restoration.Film(decision);
-            bool useIcon=false;
-            void Fallback(System.Exception error)
-            {
-                useIcon=true;
-                PictureFailed(error);
-            }
             // The attendant has already removed the tank at decision 3.
             // Frame the cleared garden rather than photographing an empty trolley socket.
             Vector3 aim=decision==4?Pool:decision==3?Vector3.Lerp(Plot,Pool,.45f)+Vector3.up*.42f:Desk(decision)+Vector3.up*.56f;
@@ -681,10 +582,9 @@ namespace GrowingStreet
             Vector3 offset=decision==3?new Vector3(2.4f,3.1f,-4.2f):decision==4?new Vector3(3.28f,2.82f,-.57f):
                 (decision==2?new Vector3(-1.31f,1.43f,1.18f):new Vector3(1.08f,1.29f,1.32f));
             Shot(aim+offset,aim,48);
-            yield return ReviewPhoto(0,eye,subject,lens);
+            LoadDecisionArt(decision,true);
             for(float t=0;t<1.18f;t+=FilmDelta) yield return null;
             if(!story.Watched(decision)) yield return WatchOnce(decision);
-            else yield return DecisionPlayback.OptionalStill(RiskStill(film),Fallback);
             while(true)
             {
                 Shot(aim+offset,aim,48);
@@ -694,22 +594,15 @@ namespace GrowingStreet
                 TraceReview("open",decision);
                 while(review.Waiting)
                 {
-                    // After context loss try twice, then keep the labelled
-                    // controls usable even if the GPU cannot allocate a still.
-                    if(review.RefreshPictures(StillReady(0) && (useIcon || StillReady(1))))
-                    {
-                        if(!StillReady(0)) yield return ReviewPhoto(0,aim+offset,aim,48);
-                        if(review.Waiting && !useIcon && !StillReady(1))
-                            yield return DecisionPlayback.OptionalStill(RiskStill(film),Fallback);
-                        Shot(aim+offset,aim,48);
-                    }
+                    if(review.RefreshPictures(StillReady(0) && StillReady(1)))
+                        LoadDecisionArt(decision,true);
                     yield return null;
                 }
                 bool replay=review.Replay;
                 TraceReview(replay?"replay":"continue",decision);
                 review.Reset();
                 if(!replay) break;
-                yield return DecisionPlayback.OptionalReplay(Simulation(film),Fallback,()=>FilmDelta);
+                yield return DecisionPlayback.OptionalReplay(Simulation(film),PictureFailed,()=>FilmDelta);
             }
             string before=JsonUtility.ToJson(story);
             if(!story.CloseReview(decision))

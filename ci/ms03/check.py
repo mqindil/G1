@@ -1,6 +1,10 @@
 from pathlib import Path
 import os, subprocess, csv, shutil, sys, time
 from PIL import Image
+import choice_pixels
+art=Path("GrowingStreetUnity/Assets/Resources/Decisions")
+choice_pixels.regression()
+choice_pixels.assets(art)
 subprocess.run([sys.executable,"ci/ms03/assets.py","--portraits"],check=True)
 out=Path("player-proof")
 out.mkdir(exist_ok=True)
@@ -97,6 +101,12 @@ for scene,w,h,step in matrix+[('Metrics',1280,720,1)]:
         for p in home.glob('APX*.csv'): shutil.copy(p,out)
         continue
     if name.startswith("Onboarding"):
+        try:
+            choice_pixels.validate(home,art,step)
+        except (ValueError,OSError) as exc:
+            errors.append(f'{name} choice pixels failed {exc}')
+        for bounds in home.glob('G*-C*.csv'):
+            shutil.copy(bounds,out)
         for clip in home.glob("G*-motion.csv"):
             shutil.copy(clip,out)
             for record in clip.read_text().splitlines():

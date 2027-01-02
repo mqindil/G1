@@ -284,6 +284,22 @@ static class StationTest
 
     static void C10()
     {
+        for(int grade=1;grade<=6;grade++)
+        for(int station=3;station<=12;station++)
+        {
+            var jump=new CornerProject();
+            jump.Support(grade);
+            jump.DebugStation(station);
+            Check(jump.Packed==(station>6),"jump bag prerequisite C"+station);
+            if(station!=10) continue;
+            bool later=grade>=5;
+            jump.Act(later?2:1,jump.Revision);
+            jump.Act(later?4:3,jump.Revision);
+            Check(jump.Rested && jump.Finished,"finish direct C10 G"+grade);
+            jump.Advance();
+            Check(jump.Number==11 && jump.Packed,"direct C10 to C11");
+        }
+        Console.WriteLine("60 station jumps and direct C10 completion for six grades passed");
         foreach(int grade in new[]{1,6})
         foreach(bool later in new[]{false,true})
         {

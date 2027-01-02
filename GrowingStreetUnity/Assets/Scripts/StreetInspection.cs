@@ -525,12 +525,11 @@ namespace GrowingStreet
                             for(int loss=0;loss<2;loss++)
                             {
                                 OnApplicationPause(true);
-                                cards[0].Release();
-                                cards[1].Release();
+                                cards[0]=cards[1]=null;
                                 yield return null;
                                 OnApplicationPause(false);
                                 for(int i=0;i<12;i++) yield return null;
-                                if(!review.Waiting || !cards[0].IsCreated() || !cards[1].IsCreated() || negative)
+                                if(!review.Waiting || !StillReady(0) || !StillReady(1) || negative)
                                     throw new System.InvalidOperationException("Resume lost one or both outcomes");
                             }
                             yield return TouchProbe(false);

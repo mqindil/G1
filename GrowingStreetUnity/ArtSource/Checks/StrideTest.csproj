@@ -3,6 +3,7 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>9</LangVersion>
+    <DefineConstants>$(DefineConstants);ZAR3A_STATION_TEST</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/Scripts/Stride.cs" />

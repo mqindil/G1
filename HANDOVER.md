@@ -1,5 +1,21 @@
 # Zar3a · start here
 
+**MS-05A · first batch · 2 January 2027**
+
+The owner accepted Batch 8 faces and contact evidence for MS-04 and authorized the start of A on `feature/zar3a-ms05a`. The [single Android rebuild](https://github.com/mqindil/G1/actions/runs/53190402606) used `cc7b0b31`. No further Android build is authorized. Keep MS-04 and GATE-04 open, [PR 4](https://github.com/mqindil/G1/pull/4) in draft and main untouched. Keep device reports private.
+
+See the [roadmap](ROADMAP.md). This batch replaces transient card cameras with ten illustrations, checks actual choice and comparison pixels, synchronizes Hamza’s body with shot changes, prepares the bag for test shortcuts and orders cutaway rig initialization. Test results belong to the new branch runs. Device acceptance remains open.
+
+## Next checks
+
+- Verify Unity connected Grade 1 Arabic and Grade 6 English, card interiors, direct C10 to C11, first-person transitions and cutaway playback. Inspect the device console for bone mismatch errors and missing font warnings.
+- Continue A with the house and indoor camera, staged startup, shader warm-up, pinned settings and save checks. Track broken Arabic as critical through B.
+- لما تتاح نسخة موبايل معتمدة، افتح اللعبة وقيس أول استجابة. جرّب الزرع والري من منظور الشخص الأول، واطلع وانزل السلم. اتأكد إن الصورتين واضحتين قبل أي ضغطة وفي المقارنة. جرّب إعادة مشهد الورق والدخان. في ملف الاختبار بس، اقفز للمحطة ١٠ وكمّل لـ١١. ابعت التقرير بشكل خاص.
+
+## Historical MS-04 handover
+
+The following instructions and pending approvals describe the state before the Android rebuild. The current status above supersedes them.
+
 **MS-04 · Batch 8 · 1 January 2027**
 Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md).
 

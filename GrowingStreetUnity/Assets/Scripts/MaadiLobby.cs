@@ -53,7 +53,7 @@ namespace GrowingStreet
             else
             {
                 Equip(lobbyChoice ?? Tool.Hand);
-                UpdateHeroVisibility();
+                SyncHeroVisibility(true);
             }
         }
 
@@ -149,7 +149,7 @@ namespace GrowingStreet
             basket.SetParent(transform,false);
             basket.SetPositionAndRotation(BasketHome,Quaternion.identity);
             basketCollider.enabled = true;
-            UpdateHeroVisibility();
+            SyncHeroVisibility(true);
 
             water=savedWater = Mathf.Clamp(PlayerPrefs.GetInt("water"),0,3);
             harvest = savedHarvest;

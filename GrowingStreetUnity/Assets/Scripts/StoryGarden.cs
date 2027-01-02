@@ -25,7 +25,17 @@ namespace GrowingStreet
             _=>Tool.Hand
         };
 
-        bool storyCamera;
+        bool storyShotActive;
+        bool storyCamera
+        {
+            get=>storyShotActive;
+            set
+            {
+                if(storyShotActive==value) return;
+                storyShotActive=value;
+                SyncHeroVisibility();
+            }
+        }
         Vector3 eye,subject;
         float lens;
         void FrameStory()
@@ -38,6 +48,7 @@ namespace GrowingStreet
             if(!storyCamera && !first)
                 hamza.Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
             storyCamera=true;
+            SyncHeroVisibility();
             if(nearHand) nearHand.gameObject.SetActive(false);
             eye=camera;
             subject=target;

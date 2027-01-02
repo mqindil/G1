@@ -21,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Load the approved soil stroke and scarf for MS-04 comparisons
-        if: github.ref == 'refs/heads/feature/zar3a-ms04'
+        if: github.ref == 'refs/heads/feature/zar3a-ms04' || github.ref == 'refs/heads/feature/zar3a-ms05a'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: 4d643b1b44a0354994463ca2749ccb9273646e4a
@@ -33,7 +33,7 @@ jobs:
             /GrowingStreetUnity/Assets/Resources/Maadi/Grandma.bytes
             /GrowingStreetUnity/Assets/Resources/Maadi/GrandmaFar.bytes
       - name: Read batch 6 portrait paint for the comparison camera
-        if: github.ref == 'refs/heads/feature/zar3a-ms04'
+        if: github.ref == 'refs/heads/feature/zar3a-ms04' || github.ref == 'refs/heads/feature/zar3a-ms05a'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: f7b97ab2b0ce59ec8f1f23726c6c5c67cd911e42

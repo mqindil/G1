@@ -60,6 +60,27 @@ namespace GrowingStreet
             var shot=new Texture2D(640,360,TextureFormat.RGB24,false);
             string folder=Environment.GetEnvironmentVariable("CAPTURE_DIR");
             string recording=null;
+            // Inspect the painted UI after render, before input. The icon in
+            // the top corner must never be accepted as the whole illustration.
+            void ChoiceEvidence(string phase)
+            {
+                if(seen.Contains(phase)) return;
+                var rows=new List<string>();
+                var corners=new Vector3[4];
+                foreach(var image in profileLayer.GetComponentsInChildren<UnityEngine.UI.RawImage>())
+                {
+                    if(image.name!="Destination photo" || !image.isActiveAndEnabled) continue;
+                    if(!image.texture || image.canvasRenderer.cull)
+                        throw new InvalidOperationException("Missing or culled image "+phase);
+                    image.rectTransform.GetWorldCorners(corners);
+                    int x0=Mathf.RoundToInt(corners[0].x),x1=Mathf.RoundToInt(corners[2].x);
+                    int y0=Screen.height-Mathf.RoundToInt(corners[2].y),y1=Screen.height-Mathf.RoundToInt(corners[0].y);
+                    rows.Add($"{x0},{y0},{x1},{y1}");
+                }
+                Capture(phase);
+                if(rows.Count!=2) throw new InvalidOperationException(phase+" expected two visible illustrations, got "+rows.Count);
+                System.IO.File.WriteAllLines(System.IO.Path.Combine(folder,prefix+phase+".csv"),rows);
+            }
             void RecordMotion()
             {
                 if(recording!=null)
@@ -174,7 +195,12 @@ namespace GrowingStreet
                     continue;
                 }
                 if(demonstration!=null) { Press(822); continue; }
-                if(review.Waiting) { Press(891); continue; }
+                if(review.Waiting)
+                {
+                    if(Has(891)) ChoiceEvidence("Compare");
+                    Press(891);
+                    continue;
+                }
                 if(busy)
                 {
                     if(Step==TaskId.Irrigate && streams[0] && streams[0].enabled && streams[0].widthMultiplier>.010f) Capture("Pour");
@@ -202,7 +228,12 @@ namespace GrowingStreet
                     continue;
                 }
                 if(mode==ScreenMode.Sorting) { Capture("Sort"); Press(20+story.carried%3); continue; }
-                if(mode==ScreenMode.Decision) { Press(selectedOption<0?40:42); continue; }
+                if(mode==ScreenMode.Decision)
+                {
+                    if(selectedOption<0 && Has(40)) ChoiceEvidence("Choice");
+                    Press(selectedOption<0?40:42);
+                    continue;
+                }
                 if(mode==ScreenMode.Inventory) { Press(10+Array.IndexOf(StoryTools,Needed)); continue; }
                 if(mode!=ScreenMode.Play) continue;
                 if(Guide==1)

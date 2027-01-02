@@ -1,7 +1,15 @@
 # Roadmap
 
-**MS-04 · Batch 8 · 1 January 2027**
-Work on `feature/zar3a-ms04` under [V4](ZAR3A_V4_MASTER.md), [Appendix A](ZAR3A_V4_APPENDIX_A.md) and [later owner decisions](DECISIONS.md). Start with [HANDOVER.md](HANDOVER.md). [PR 4](https://github.com/mqindil/G1/pull/4) is a draft. Both connected Day 1 paths and cold restarts passed on [33db2be8](docs/ms04-review/batch-08/README.md). Review the new portraits and motion with the owner. A single free Android rebuild still requires approval. Keep GATE-04 open.
+**MS-05A · 2 January 2027** · [Handover](HANDOVER.md) · [V4](ZAR3A_V4_MASTER.md) · [Appendix A](ZAR3A_V4_APPENDIX_A.md)
+
+Work on `feature/zar3a-ms05a`, based on the tested MS-04 Android source `cc7b0b31`. Keep [PR 4](https://github.com/mqindil/G1/pull/4) in draft, MS-04 and GATE-04 open. No merge into main. Android authorization has been used.
+
+1. **MS-05A — stability, in progress.** Critical findings include disappearing Hamza in first-person planting, house culling, blank decision images, startup stalls and all progress blockers including an unprepared bag on a C10 test jump. Check cutaway skin binding, save recovery, graphics settings, shader warm-up and camera collision. Measure first frame (target ≤200 ms), first response and world readiness separately. Broken Arabic is also critical and blocks acceptance through B.
+2. **MS-05B — readable interface and teaching.** Fix Arabic shaping and wrapping, default fonts and retained uGUI controls. Verify hints and explanations with children. Evaluate 30/60 FPS, graphics presets and independent audio controls on devices.
+3. **MS-05C — hero and Egyptian voice.** Add the second hero and local names. Make cleared Egyptian Arabic recordings or generated speech files primary. Only fall back to device TTS if a clip is missing or fails. Keep raw takes private. Export from `GrowingStreetUnity/ArtSource/VoiceInbox/{ar,en}/` with `ArtSource/voice.py` as 24 kHz mono Vorbis. Use `{lineId}.ogg`, `{lineId}_m.ogg` and `{lineId}_f.ogg` for neutral and gendered lines. Use يا بطل or يا بطلة for spoken addresses and the chosen name in written subtitles only. Plan a Unity import processor with Force To Mono, Compressed In Memory, Vorbis quality 0.7 for speech and Streaming for music. Sync subtitles, stop the previous line, support one-tap replay and test missing clips offline.
+4. **MS-05 Story — separate milestone after C and before D.** Finish all new V4 story scenes after Day 1 and replace the legacy activities at C03–C12. Cover Day 2 (C03–C07) and Day 3 (C08–C12), including transitions and ending. Preserve Day 1 and CS-05. Verify both languages, grades 1–6, both outcomes, stamps and save/restart across days. A developer jump does not establish connected completion.
+5. **MS-05D — environment and art.** Require on-device A and B checks first. Compare materials, lighting and prop readability within the approved budgets. Keep the sunset study in the home garden.
+6. **MS-06 — portrait polish.** Keep accepted silhouettes and outfits. Revisit Gedo’s moustache, Omar’s surprise and cheek softness.
 
 [Unity gallery and measurements](docs/ms04-review/batch-08/README.md) · [دليل تجربة الموبايل](docs/ms04-review/batch-08/phone.md)
 

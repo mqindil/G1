@@ -643,7 +643,7 @@ namespace GrowingStreet
                         Restoration.Film(decision) is 1 or 3?Glyph.River:Glyph.Road;
                     if(StillReady(i))
                     {
-                        // Keep render textures unmirrored, with their original aspect.
+                        // Keep illustrations unmirrored, with their original aspect.
                         float fit=Mathf.Min(picture.width/384f,picture.height/240f);
                         var size=new Vector2(384,240)*fit;
                         var photo=Node("Destination photo",new Rect(picture.center-size*.5f,size));

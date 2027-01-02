@@ -266,7 +266,6 @@ namespace GrowingStreet
             houseCues?.Release();
             foreach(var mesh in stationMeshes) if(mesh) Destroy(mesh);
             stationMeshes.Clear();
-            foreach(var card in cards) if(card) { card.Release(); Destroy(card); }
             if(weather) Destroy(weather);
             Shader.SetGlobalFloat(NightId,0);
             Shader.SetGlobalFloat(DuskId,0);

@@ -49,11 +49,17 @@ namespace GrowingStreet
             }
         }
 
-#if DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR
+#if (DEVELOPMENT_BUILD && (UNITY_ANDROID || ZAR3A_CAPTURE) && !UNITY_EDITOR) || ZAR3A_STATION_TEST
         internal void DebugStation(int number)
         {
             if(number<3 || number>12) throw new System.ArgumentOutOfRangeException(nameof(number));
             Number=number;
+            if(number>6)
+            {
+                // Same packing choices as a completed C06. No progress or
+                // points are awarded and only this test profile is affected.
+                slots[0]=0; slots[1]=1; slots[2]=2;
+            }
             ExtremeHeat=number==10 && Grade>=5;
             Revision++;
         }
